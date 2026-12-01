@@ -269,6 +269,18 @@ static xWORD l_nMedalDice[] = {0,30,26,22,18};
 #define DICEROLL_MEDAL(n) (dice(1,g.Options.bCombatDice,0))
 #endif
 
+static xBOOL missileHit(const FIGHTSTATS &archer, const FIGHTSTATS &target,
+						xBOOL archerRoll, xBOOL targetRoll)
+{
+#ifdef WARLORDS_3_DELUXE
+	// A missile has its own strength roll, even against a ground unit.
+	archerRoll = DICEROLL <= archer.bStrength + (target.fFly ? 3 : 0);
+	return archerRoll && !targetRoll && (target.fFly || target.bHits < 4);
+#else
+	return archerRoll && !targetRoll && target.bHits < 4;
+#endif
+}
+
 xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 {
 	xWORD att=0,def=0,attpos=0,defpos=0,done=0;
@@ -474,6 +486,11 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 		// ............Combat result for this round...............
 
+#ifdef WARLORDS_3_DELUXE
+		// A missed assassination or missile continues with the same two combatants.
+		fResetNew = TRUE;
+#endif
+
 		if (nAttAssassin) {
 
 			// Attacker tries to assassinate defender
@@ -500,7 +517,7 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 			// Attacker shoots a missile at defender
 			fAddDie = FALSE;
-			if (attok && !defok && p_fd->Def[def].bHits < 4) {
+			if (missileHit(p_fd->Att[att], p_fd->Def[def], attok, defok)) {
 				p_fr->bResult[cnt++] = ATT_FIRSTSTRIKE;
 				defhits = 0;
 			} else {
@@ -511,7 +528,7 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 			// Defender shoots a missile at attacker
 			fAddDie = FALSE;
-			if (!attok && defok && p_fd->Att[att].bHits < 4) {
+			if (missileHit(p_fd->Def[def], p_fd->Att[att], defok, attok)) {
 				p_fr->bResult[cnt++] = DEF_FIRSTSTRIKE;
 				atthits = 0;
 			} else {

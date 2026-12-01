@@ -29,7 +29,7 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 | `research/extern-patch.h` | Later header preserved verbatim |
 | `ResearchFiles/` | Local patch installers, extracted update and demo distribution |
 
-The [patch comparison](research/patch-comparison.md) records the differences verified against the retail files.
+The [Darklords Rising 1.01 changelog](research/darklords-1.01-changelog.md) compares the documented patch with the playable build and tracks each port. The [patch comparison](research/patch-comparison.md) records the executable and data evidence.
 
 [The working build's asset list](research/runtime-assets.txt) records the installed paths, origin and SHA-256 of each file as initially staged. Run the three import commands below to recreate the local data from your Steam installation. The source supplies the global text and interface. The soundtrack rows refer to the corresponding numbered Steam Ogg files. Settings, strategic maps and campaign progress can change during play.
 
