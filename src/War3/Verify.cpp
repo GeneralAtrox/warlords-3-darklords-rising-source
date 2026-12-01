@@ -33,7 +33,6 @@ static char  l_szMyVersion[6];
 static char  l_aszVersion[MAX_PLAYERS][6];
 static xBOOL l_aCD[MAX_PLAYERS];
 static xBOOL l_fCanBegin=FALSE;
-static xBOOL l_fEnoughCDs=FALSE;
 
 xBOOL gVerifyScreenOn=FALSE;
 
@@ -172,7 +171,7 @@ static void verifyLegal(void)
 {
 	xWORD i;
 
-	if (l_fCanBegin && l_fEnoughCDs) {
+	if (l_fCanBegin) {
 		if (xCommMyNumber() == 0)
     		xSetButton(BUTT_OKAY,xk_UP);
 		else
@@ -325,10 +324,8 @@ static void draw_verify(BOOL p_fDrawAll)
 
 	if (!fHaveAll)
 		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,0));
-	else if (l_fCanBegin && l_fEnoughCDs)
+	else if (l_fCanBegin)
 		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,1));
-	else if (l_fCanBegin && !l_fEnoughCDs)
-		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,2));
 	else
 		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,3));
 
@@ -349,8 +346,7 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 	}
 
 	xWORD i;
-	BOOL fHaveAll=TRUE, fAllMatch=TRUE,fEnoughCDs=TRUE;
-	xWORD cdCount=0;
+	BOOL fHaveAll=TRUE, fAllMatch=TRUE;
 
 	// Check if we have them all
 	for (i=0;i<xCommPlayerNumber();i++) {
@@ -358,7 +354,6 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 			fHaveAll = FALSE;
 			break;
 		}
-		if (l_aCD[i]) cdCount++;
 	}
 
 	if (fHaveAll) {
@@ -369,14 +364,8 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 				break;
 			}
 		}
-		l_fCanBegin = fAllMatch;
 	}
-
-	// Check CD count
-	if (cdCount < xCommPlayerNumber()) {
-		fEnoughCDs = FALSE;
-	}
-	l_fEnoughCDs = fEnoughCDs;
+	l_fCanBegin = fHaveAll && fAllMatch;
 
 	draw_verify(FALSE);
 	xLegalButtons();

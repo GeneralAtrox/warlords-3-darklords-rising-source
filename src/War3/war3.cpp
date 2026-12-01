@@ -75,21 +75,8 @@ BOOL SageInit(void)
 	// Command Line
 	actOnSwitches();
 
-	// Copy Protection
+	// Locate optional CD music and videos.
 	detectCD();
-	if (!gHasCD) {
-		CString s1,s2;
-		s1.LoadString(IDS_NOCD);
-		s2.LoadString(IDS_WARLORDS3);
-		int result=IDRETRY;
-		while (result == IDRETRY) {
-			result = MessageBox(NULL,(LPCTSTR)s1,(LPCTSTR)s2,
-							MB_RETRYCANCEL|MB_ICONERROR);
-			if (result == IDCANCEL) exit(0);
-			detectCD();
-			if (gHasCD) break;
-		}
-	}
 
 	// Perform user initialization code here...
 	if (gComm.xOpen("NET.INI",UpdateComms, openConnectionWindow)) {

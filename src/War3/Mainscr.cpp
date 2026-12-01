@@ -73,7 +73,6 @@
 #include "talkhead.h"
 #include "sound.h"
 #include "optmsg.h"
-#include "cdcheck.h"
 #include "eog.h"
 #include "syncdat.h"
 #include "netstat.h"
@@ -88,7 +87,6 @@
 //#define DETECT_DROPPED_PACKETS
 //#define ALLOW_LOCKUP
 #define ALLOW_CORRUPTION
-//#define TURN_CD_CHECKING 1
 //#define PRINT_ARMY_DATABASE
 
 
@@ -1515,12 +1513,7 @@ BOOL doNextPlayer(void)
 
 		// Turn dialog
 		//debugMsg((DL+1, " *** *** *** doNextPlayer() ** Human Turn %d **\n",nCurr));
-#ifdef TURN_CD_CHECKING
-		if (checkForCD()) openNewturn();
-		else openCdcheck();
-#else
 		openNewturn();
-#endif
 
 	} else if (g.Player[nCurr].nLevel == HUMAN && gTurn.GetLock()) {
 
