@@ -11,7 +11,7 @@
 #include "res.h"
 #include "war3.h"
 #include "extern.h"
-#include "string.h"
+#include "StringDialog.h"
 #include "vstring.h"
 #include "help.h"
 

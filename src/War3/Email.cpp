@@ -301,7 +301,7 @@ static void draw_email(BOOL p_fDrawAll)
 }
 
 
-static l_nHumans=0;
+static int l_nHumans=0;
 
 void initDetectSwitches(void)
 {

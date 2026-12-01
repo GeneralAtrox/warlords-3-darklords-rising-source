@@ -233,7 +233,7 @@ static void remapSquare(xID bm, MAP *pmap, xWORD destx, xWORD desty, xWORD w, xW
 	xWORD col[7],fraccol[4][4],fracrand[4][8],fracrandindex[4];
 	xBYTE *pat;
 	xWORD sx,sy,typ,fracindex,nType;
-	COLORSCHEME cs;
+	WAR3_COLORSCHEME cs;
 
 	// First map the terrain
 

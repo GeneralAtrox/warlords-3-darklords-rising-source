@@ -1108,16 +1108,16 @@ typedef struct {
   xWORD nPeak;
   xBYTE bType;
   xBYTE bPattern[65];
-} COLORSCHEME;
+} WAR3_COLORSCHEME;
 
 typedef struct {
 	xWORD nRoadColor;
 	xWORD nCityColor;
 	xWORD nRuinColor;
 	xWORD nSiteColor;
-	COLORSCHEME terrColor[MAX_TERRAIN];
+	WAR3_COLORSCHEME terrColor[MAX_TERRAIN];
 	xWORD nRiverColor;
-	COLORSCHEME forestColor;
+	WAR3_COLORSCHEME forestColor;
 } TERRAIN_COLOR;
 
 extern TERRAINLIST   gTerrainList;

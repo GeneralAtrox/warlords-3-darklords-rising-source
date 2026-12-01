@@ -3268,7 +3268,7 @@ DEP_CPP_MAINS=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Sync.h"\
 	".\Syncdat.h"\
 	".\talkhead.h"\
@@ -3358,7 +3358,7 @@ DEP_CPP_MAINS=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Sync.h"\
 	".\Syncdat.h"\
 	".\talkhead.h"\
@@ -4762,7 +4762,7 @@ DEP_CPP_SETUP=\
 	".\Shlddes.h"\
 	".\Sidchos.h"\
 	".\Startup.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Syschat.h"\
 	".\Viewopt.h"\
 	".\Vsetup.h"\
@@ -4804,7 +4804,7 @@ DEP_CPP_SETUP=\
 	".\Shlddes.h"\
 	".\Sidchos.h"\
 	".\Startup.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Syschat.h"\
 	".\Viewopt.h"\
 	".\Vsetup.h"\
@@ -5853,7 +5853,7 @@ DEP_CPP_STRIN=\
 	".\Help.h"\
 	".\res.h"\
 	".\Sagetext.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Vstring.h"\
 	".\war3.h"\
 	".\war3curs.h"\
@@ -5871,7 +5871,7 @@ DEP_CPP_STRIN=\
 	".\Help.h"\
 	".\res.h"\
 	".\Sagetext.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Vstring.h"\
 	".\war3.h"\
 	".\war3curs.h"\
@@ -16452,7 +16452,7 @@ DEP_CPP_SIDCH=\
 	".\Sidchos.h"\
 	".\Sidedit.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Vsidchos.h"\
 	".\war3.h"\
@@ -16493,7 +16493,7 @@ DEP_CPP_SIDCH=\
 	".\Sidchos.h"\
 	".\Sidedit.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Vsidchos.h"\
 	".\war3.h"\
@@ -16587,7 +16587,7 @@ DEP_CPP_SIDED=\
 	".\Sidchos.h"\
 	".\Sidedit.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Vsidedit.h"\
 	".\war3.h"\
@@ -16631,7 +16631,7 @@ DEP_CPP_SIDED=\
 	".\Sidchos.h"\
 	".\Sidedit.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Vsidedit.h"\
 	".\war3.h"\
@@ -19160,7 +19160,7 @@ DEP_CPP_SHORT=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Text.h"\
 	".\turn.h"\
 	".\Tute.h"\
@@ -19271,7 +19271,7 @@ DEP_CPP_SHORT=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\Text.h"\
 	".\turn.h"\
 	".\Tute.h"\
@@ -19536,7 +19536,7 @@ DEP_CPP_RESIG=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Tute.h"\
 	".\war3.h"\
@@ -19607,7 +19607,7 @@ DEP_CPP_RESIG=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\turn.h"\
 	".\Tute.h"\
 	".\war3.h"\
@@ -23293,7 +23293,7 @@ DEP_CPP_TALKH=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\talkhead.h"\
 	".\turn.h"\
 	".\Tute.h"\
@@ -23363,7 +23363,7 @@ DEP_CPP_TALKH=\
 	".\Stakinf.h"\
 	".\Startup.h"\
 	".\strdisp.h"\
-	".\String.h"\
+	".\StringDialog.h"\
 	".\talkhead.h"\
 	".\turn.h"\
 	".\Tute.h"\

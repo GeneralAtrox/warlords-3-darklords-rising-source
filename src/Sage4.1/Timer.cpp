@@ -251,7 +251,7 @@ char *xcTimer::xGetTime(char *p_szString)
 char *xcTimer::xGetDate(char *p_szString)
 {
    	struct tm *newtime;
-   	long ltime;
+   	time_t ltime;
 
    	time( &ltime );
    	newtime = gmtime( &ltime );

@@ -26,7 +26,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 // Bitmap
 //
 
-IDB_CONNBG2             BITMAP  DISCARDABLE     "Winga2.bmp"
+IDB_CONNBG2             BITMAP  DISCARDABLE     "../Sage4.1/Demo/connbg2.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -142,7 +142,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 // Bitmap
 //
 
-IDB_CONNECT             BITMAP  DISCARDABLE     "bitmap1.bmp"
+IDB_CONNECT             BITMAP  DISCARDABLE     "../Sage4.1/Demo/bitmap1.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //

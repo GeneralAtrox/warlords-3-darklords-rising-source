@@ -28,7 +28,7 @@
 #include "sidchos.h"
 #include "vsidchos.h"
 
-#include "string.h"
+#include "StringDialog.h"
 #include "sidedit.h"
 #include "message.h"
 

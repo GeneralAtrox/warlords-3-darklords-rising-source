@@ -11,7 +11,7 @@
 #define _STR_H
 
 #include <string.h>
-#include <iostream.h>			// Borland
+#include <iostream>			// Borland
 
 const char LEFT   = 0;
 const char CENTER = 1;
@@ -180,8 +180,8 @@ public:
 
 typedef xcString string;			// compatibility with older versions
 
-ostream& operator<<(ostream&, const xcString&);
-istream& operator>>(istream&, xcString&);
+std::ostream& operator<<(std::ostream&, const xcString&);
+std::istream& operator>>(std::istream&, xcString&);
 
 /* ----- Awk-style functions ------------------------------------------ */
 

@@ -162,9 +162,9 @@ void CMainFrame::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
 	//tell("CMainFrame::OnActivate: exit");
 }
 
-void CMainFrame::OnActivateApp(BOOL bActive, HTASK hTask) 
+void CMainFrame::OnActivateApp(BOOL bActive, DWORD threadId) 
 {
-	CFrameWnd::OnActivateApp(bActive, hTask);
+	CFrameWnd::OnActivateApp(bActive, threadId);
 	
 	//debugMsg((DL+0,"CMainFrame::OnActivateApp: entry bActive=%d AppAct=%d\n",(xWORD)bActive,(xWORD)g_fApplicationActive));
 

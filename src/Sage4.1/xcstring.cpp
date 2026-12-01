@@ -765,10 +765,10 @@ xcString& xcString::operator<<(const double n)
 xWORD index(const xcString& s, const xcString& t)
 {
   xWORD pos;
-  char *tmp;
+  const char *tmp;
 
-  if((tmp = strstr(s, t)) != NULL)
-    pos = (xWORD)(tmp-(const)s());
+  if((tmp = strstr(s(), t())) != NULL)
+    pos = (xWORD)(tmp-s());
   else
     pos = -1;
 
@@ -885,12 +885,12 @@ xcString trim(const xcString& s, xWORD mode)
 
 /* ----- Stream I/O --------------------------------------------------- */
 
-ostream& operator<<(ostream& strm, const xcString& s)
+std::ostream& operator<<(std::ostream& strm, const xcString& s)
 {
   return strm << s();
 }
 
-istream& operator>>(istream& strm, xcString& s)
+std::istream& operator>>(std::istream& strm, xcString& s)
 {
   char p[256];
 

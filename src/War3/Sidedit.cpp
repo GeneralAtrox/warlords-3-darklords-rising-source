@@ -29,7 +29,7 @@
 #include "vsidedit.h"
 
 #include "selist.h"
-#include "string.h"
+#include "StringDialog.h"
 #include "sidchos.h"
 #include "disk.h"
 

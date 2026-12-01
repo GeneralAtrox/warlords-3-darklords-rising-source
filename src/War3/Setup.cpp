@@ -16,7 +16,7 @@
 #include "vsetup.h"
 #include "help.h"
 #include "ds.h"
-#include "string.h"
+#include "StringDialog.h"
 #include "shield.h"
 #include "shlddes.h"
 #include "startup.h"

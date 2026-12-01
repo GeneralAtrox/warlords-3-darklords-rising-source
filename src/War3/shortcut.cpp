@@ -12,7 +12,7 @@
 #include "mainscr.h"
 #include "help.h"
 #include "ds.h"
-#include "string.h"
+#include "StringDialog.h"
 #include "mapdisp.h"
 #include "strdisp.h"
 #include "armypos.h"

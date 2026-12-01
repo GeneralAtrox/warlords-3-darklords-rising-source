@@ -16,7 +16,7 @@
 #include "mainscr.h"
 #include "help.h"
 #include "ds.h"
-#include "string.h"
+#include "StringDialog.h"
 #include "mapdisp.h"
 #include "strdisp.h"
 #include "armypos.h"
@@ -118,7 +118,7 @@ static xWORD l_nMainButtY = 0;
 #define MAINBUTT_FORCEDRAW -2 
 static void drawMainButt(xWORD id);
 
-static l_fMoveAllBailOut=FALSE;
+static int l_fMoveAllBailOut=FALSE;
 
 static void doTogglePath(void);
 static xBOOL checkForBreak(void);

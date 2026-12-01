@@ -491,7 +491,7 @@ LPWAVEHDR xcDigiSystem::LoadWaveData(xcDigi *pSound,  xcFile *pFile)
     // Set up the secondary direct sound buffer. 
     memset(&dsbd, 0, sizeof(DSBUFFERDESC));
     dsbd.dwSize = sizeof(DSBUFFERDESC);
-    dsbd.dwFlags = DSBCAPS_CTRLDEFAULT|DSBCAPS_LOCSOFTWARE;
+    dsbd.dwFlags = (DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME)|DSBCAPS_LOCSOFTWARE;
     dsbd.dwBufferBytes = dwDataSize;
     dw = pwfxInfo->cbSize + sizeof(WAVEFORMATEX);
 
@@ -519,7 +519,7 @@ LPWAVEHDR xcDigiSystem::LoadWaveData(xcDigi *pSound,  xcFile *pFile)
     if (lpDirectSoundBuffer->Lock(
             0,
             dwDataSize,
-            (LPLPVOID)&lpData,
+            reinterpret_cast<void **>(&lpData),
             &dwBSize,
             &lpWrapPtr,
             &dwWrapBSize,
@@ -566,7 +566,7 @@ LPWAVEHDR xcDigiSystem::LoadWaveData(xcDigi *pSound,  xcFile *pFile)
     // used to play the sounds at the appropriate time.
     lpWaveHdr->lpData = (char *) lpData;
     lpWaveHdr->dwBufferLength = dwDataSize;
-    lpWaveHdr->dwFlags = DSBCAPS_CTRLDEFAULT|DSBCAPS_LOCSOFTWARE;
+    lpWaveHdr->dwFlags = (DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME)|DSBCAPS_LOCSOFTWARE;
     lpWaveHdr->dwLoops = 0L;
 
     pSound->m_weInfo.lpDirectSoundBuffer = lpDirectSoundBuffer;
@@ -630,7 +630,7 @@ LPWAVEHDR xcDigiSystem::OpenStreamBuffer(xcDigi *pSound,  xcFile *pFile,  xDWORD
     // Set up the secondary direct sound buffer. 
     memset(&dsbd, 0, sizeof(DSBUFFERDESC));
     dsbd.dwSize = sizeof(DSBUFFERDESC);
-    dsbd.dwFlags = DSBCAPS_CTRLDEFAULT|DSBCAPS_LOCSOFTWARE;
+    dsbd.dwFlags = (DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME)|DSBCAPS_LOCSOFTWARE;
     dsbd.dwBufferBytes = dwDataSize;
     dw = pwfxInfo->cbSize + sizeof(WAVEFORMATEX);
 
@@ -658,7 +658,7 @@ LPWAVEHDR xcDigiSystem::OpenStreamBuffer(xcDigi *pSound,  xcFile *pFile,  xDWORD
     if (lpDirectSoundBuffer->Lock(
             0,
             dwDataSize,
-            (LPLPVOID)&lpData,
+            reinterpret_cast<void **>(&lpData),
             &dwBSize,
             &lpWrapPtr,
             &dwWrapBSize,
@@ -705,7 +705,7 @@ LPWAVEHDR xcDigiSystem::OpenStreamBuffer(xcDigi *pSound,  xcFile *pFile,  xDWORD
     // used to play the sounds at the appropriate time.
     lpWaveHdr->lpData = (char *) lpData;
     lpWaveHdr->dwBufferLength = dwDataSize;
-    lpWaveHdr->dwFlags = DSBCAPS_CTRLDEFAULT|DSBCAPS_LOCSOFTWARE;
+    lpWaveHdr->dwFlags = (DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLPAN | DSBCAPS_CTRLVOLUME)|DSBCAPS_LOCSOFTWARE;
     lpWaveHdr->dwLoops = 0L;
 
     pSound->m_weInfo.lpDirectSoundBuffer = lpDirectSoundBuffer;
@@ -731,9 +731,9 @@ void xcDigiSystem::ZeroStreamBuffer(xcDigi *pSound, xUDWORD lOffset, xDWORD lSiz
     if (pSound->m_weInfo.lpDirectSoundBuffer->Lock(
             (xDWORD)lOffset,
             lSize,
-            &pData,
+            reinterpret_cast<void **>(&pData),
             &lDataSize,
-            &pWrap,
+            reinterpret_cast<void **>(&pWrap),
             &lWrapSize,
             0L) != DS_OK)
     {	
@@ -765,9 +765,9 @@ BOOL xcDigiSystem::ReadStreamBuffer(xcDigi *pSound, xUDWORD lOffset, xDWORD lSiz
     if (pSound->m_weInfo.lpDirectSoundBuffer->Lock(
             (xDWORD)lOffset,
             lSize,
-            &pData,
+            reinterpret_cast<void **>(&pData),
             &lDataSize,
-            &pWrap,
+            reinterpret_cast<void **>(&pWrap),
             &lWrapSize,
             0L) != DS_OK)
     {	

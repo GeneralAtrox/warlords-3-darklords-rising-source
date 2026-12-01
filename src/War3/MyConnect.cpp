@@ -6,7 +6,6 @@
 
 #include <stdafx.h>
 
-#define INITGUID
 
 #include <sage4.h>
 #include "resource.h"
@@ -32,6 +31,7 @@ BNetBIC *gpBNet=NULL;
 // Use UUIDGEN.EXE which is in the MSDEV\BIN directory
 // There is no need to register this number with Microsoft (!)
 
+#include <initguid.h>
 DEFINE_GUID(MY_GUID,0x6777EDE0,0x2FB6,0x11CF,0xA2,0xD5,0x44,0x45,0x53,0x54,0x00,0x00);
 
 
