@@ -1,0 +1,83 @@
+// VMISCDAT.H  -  SAGE4 View-Resource Header file
+//
+
+
+#define STRC_TITLE  1
+#define BUTT_OKAY  2
+#define BUTT_CANCEL  3
+#define STRC_MONSTERS  4
+#define STRC_DESCRIPTION  5
+#define STRC_CITIES  6
+#define STRC_RUINS  7
+#define STRC_SITES  8
+#define EDIT_MONSTER0  9
+#define EDIT_MONSTER1  10
+#define EDIT_MONSTER2  11
+#define EDIT_MONSTER3  12
+#define EDIT_MONSTER4  13
+#define EDIT_MONSTER5  14
+#define EDIT_MONSTER6  15
+#define EDIT_MONSTER7  16
+#define STRV_STR0  17
+#define STRV_STR1  18
+#define STRV_STR2  19
+#define STRV_STR3  20
+#define STRV_STR4  21
+#define STRV_STR5  22
+#define STRV_STR6  23
+#define STRV_STR7  24
+#define EDIT_DESCRIPTION  25
+#define SBAR_STR0  26
+#define SBAR_STR1  27
+#define SBAR_STR2  28
+#define SBAR_STR3  29
+#define SBAR_STR4  30
+#define SBAR_STR5  31
+#define SBAR_STR6  32
+#define SBAR_STR7  33
+#define STRV_RUIN0  34
+#define STRV_RUIN1  35
+#define STRV_RUIN2  36
+#define STRV_RUIN3  37
+#define STRV_RUIN4  38
+#define STRV_RUIN5  39
+#define STRV_RUIN6  40
+#define STRV_RUIN7  41
+#define STRV_SITE0  42
+#define STRV_SITE1  43
+#define STRV_SITE2  44
+#define STRV_SITE3  45
+#define STRV_SITE4  46
+#define STRV_SITE5  47
+#define STRV_SITE6  48
+#define STRV_SITE7  49
+#define STRV_CITY0  50
+#define STRV_CITY1  51
+#define STRV_CITY2  52
+#define STRV_CITY3  53
+#define BUTT_RUIN0  54
+#define BUTT_RUIN1  55
+#define BUTT_RUIN2  56
+#define BUTT_RUIN3  57
+#define BUTT_RUIN4  58
+#define BUTT_RUIN5  59
+#define BUTT_RUIN6  60
+#define BUTT_RUIN7  61
+#define BUTT_SITE0  62
+#define BUTT_SITE1  63
+#define BUTT_SITE2  64
+#define BUTT_SITE3  65
+#define BUTT_SITE4  66
+#define BUTT_SITE5  67
+#define BUTT_SITE6  68
+#define BUTT_SITE7  69
+#define BUTT_CITY0  70
+#define BUTT_CITY1  71
+#define BUTT_CITY2  72
+#define BUTT_CITY3  73
+#define SBAR_WORLD  74
+#define STRC_WORLD  75
+#define LB_WORLD  76
+
+
+// End of file

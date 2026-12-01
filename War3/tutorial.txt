@@ -1,0 +1,19 @@
+The Warlords III Tutorial will introduce you to the game
+by taking you step by step through a small and simple 
+Scenario.
+~H~
+~P~
+The object of Warlords III is simple: Crush all the enemy
+until nobody else is left on the map (except maybe your allies)!
+You will do this by capturing cities.  Any city with a gray flag
+is a neutral city - they belong to nobody at the start of the game.
+Cities with colored flags belong to your opponents.  You will need
+to gather a group of armies (called a 'stack') and... attaaaaack!
+~H~
+~P~
+This introductory scenario has only 7 cities and 2 sides.  You are white.
+The enemy is black.
+~H~
+~P~
+Glory awaits... Good Luck!
+

@@ -1,0 +1,30 @@
+!MS$FREEFORM
+! Microsoft Developer Studio generated include file.
+! Used by war3ed.rc
+!
+      integer, parameter :: IDS_WAR3ED                      = 1
+      integer, parameter :: IDD_ABOUTBOX                    = 100
+      integer, parameter :: IDD_WAITCONNECT                 = 104
+      integer, parameter :: IDD_WAITNOTIFY                  = 105
+      integer, parameter :: IDB_CONNECT                     = 107
+      integer, parameter :: IDD_Q_CREATE                    = 108
+      integer, parameter :: IDC_POINTER                     = 114
+      integer, parameter :: IDC_MAGNIFY                     = 116
+      integer, parameter :: IDC_SELECT                      = 117
+      integer, parameter :: IDC_WALK                        = 118
+      integer, parameter :: IDR_MAINFRAME                   = 128
+      integer, parameter :: IDR_WAR3EDTYPE                  = 129
+      integer, parameter :: IDD_CHOOSEPROVIDER              = 129
+      integer, parameter :: IDD_SELSESSION                  = 130
+      integer, parameter :: IDC_SEARCH                      = 130
+      integer, parameter :: IDC_PRODCTY                     = 131
+      integer, parameter :: IDC_FIGHT                       = 132
+      integer, parameter :: IDC_ADVISOR                     = 133
+      integer, parameter :: IDC_RUIN                        = 134
+      integer, parameter :: IDC_MYARROW                     = 151
+      integer, parameter :: IDC_MYWAIT                      = 152
+      integer, parameter :: IDC_JOINED                      = 1000
+      integer, parameter :: IDC_CREATE                      = 1005
+      integer, parameter :: IDC_CONNECT                     = 1006
+      integer, parameter :: IDC_LIST1                       = 1021
+      integer, parameter :: IDC_LB_SESSION                  = 1024

@@ -1,0 +1,31 @@
+~GL~<versal_t.pcx><70,66>
+his is a simple file to test out the uses of the new
+SAGE3 text formatting system.
+It contains all manner of strange formats, some of which may or
+may not work!
+~H~ ~E~ 
+About to skip a quarter row
+~Q~ ~E~
+About to skip a half of one
+~H~ ~E~
+Abou to skip a full one
+~B~ ~E~
+Done with skip tests!
+~B~ ~E~
+~TR~<smiley.pcx><32,30>
+Now we have a new paragraph to ~COL~<16> check ~COL~<11> the formatting on.
+And it's even got a smiley face too!
+~Q~ ~E~ ~C~
+Now we'll try ~E~
+some centre formatting! ~E~
+~Q~ ~E~ ~J~
+Now we'll go back to full justification and print some more junk out
+just to see what happens when we have multiple pages.
+~Q~ ~E~ 
+~GC~<smiley.pcx><32,30>
+~Q~ ~E~
+Blah blah blah blah, rhubarb, blah blah
+rhubarb, pork chop, blah blah
+~Q~ ~E~
+One last paragraph...
+

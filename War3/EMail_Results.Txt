@@ -1,0 +1,19 @@
+These are the results for your latest
+EMail Game
+Please EMail them to the following people:
+
+  Steve1            < sf@fred.com.au >
+  Steve2            < sf@joe.com.au >
+
+
+2 turns have passed!
+
+1. Gallia           Steve1               VPs: 6       Cities: 2       Gold: 423
+2. Nordheim         Steve2               VPs: 5       Cities: 3       Gold: 111
+3. Nirndorf         Computer             VPs: 4       Cities: 1       Gold: 266
+   Koln             Computer             VPs: 4       Cities: 1       Gold: 296
+   Skellheim        Computer             VPs: 4       Cities: 2       Gold: 161
+6. Maethelburg      Computer             VPs: 3       Cities: 1       Gold: 130
+   Drakenburg       Computer             VPs: 3       Cities: 1       Gold: 138
+   Wistenport       Computer             VPs: 3       Cities: 1       Gold: 194
+

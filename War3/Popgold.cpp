@@ -1,0 +1,209 @@
+// POPGOLD.CPP
+//
+// Code file for the view: V_POPGOLD
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "popgold.h"
+#include "vpopgold.h"
+
+
+// Static function declarations
+static xWORD popgoldEvent(xcEvent *p_e);
+static void popgoldLegal(void);
+static void popgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void popgoldPrePost(xWORD p_nFlag);
+static void popgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_popgold(BOOL p_fDrawAll);
+
+
+
+/////////////////////////////////////////////////////////
+//
+// openPopgold()
+//
+void openPopgold(xWORD nX, xWORD nY)
+{
+	xINT iX=-1, iY=-1;
+
+	if (nX >= 0 && nY >= 0)
+		xGetDialogCentreCoords(DLG_POPGOLD,nX,nY,&iX,&iY);
+
+    gDisplay.xOpenDialog(DLG_POPGOLD, popgoldEvent, popgoldLegal, popgoldCursor, popgoldPrePost, NULL, iX, iY);
+
+    draw_popgold(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popgoldEvent()
+//
+static xWORD popgoldEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+				default:
+					gDisplay.xCloseDialog();
+					break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        case xk_ET_LEFTBUTTON:
+        case xk_ET_RIGHTBUTTON:
+			if (!p_e->xGetMessage())	{
+				gDisplay.xCloseDialog();
+			}
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popgoldLegal()
+//
+static void popgoldLegal(void)
+{
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popgoldCursor()
+//
+static void popgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popgoldPrePost()
+//
+static void popgoldPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_popgold()
+//
+static void draw_popgold(BOOL p_fDrawAll)
+{
+	xWORD nCurr = gTurn.GetCurrentPlayer();
+	recalcIncome();
+	recalcUpkeep();
+	xSetStrvf(STRV_INCOME,wtText(k_TXT_GOLDINCOME),goldString(gIncome[nCurr]));
+	xSetStrvf(STRV_UPKEEP,wtText(k_TXT_GOLDUPKEEP),goldString(gUpkeep[nCurr]));
+	xSetStrvf(STRV_TOTAL,wtText(k_TXT_GOLDTOTAL), goldString(g.Player[nCurr].lGold));
+    return;
+}
+
+
+
+// End of POPGOLD.CPP

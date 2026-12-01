@@ -1,0 +1,40 @@
+
+Milestone 1  -  December 15th
+-----------
+
+Map Editor & Item Editor Completed
+1 x 4 Campaign Completed
+AI Modifications 50% Complete
+New Assets 25% Complete
+
+
+
+Milestone 2  -  February 15th
+-----------
+
+Unit Editor
+Hero Editor
+Campaign Editor
+1 x 10-Campaign Completed
+1 x 4-Cmapaign Completed
+3 Standalone Scenarios Completed
+AI Modifications 100% Complete
+New Assets 50% Complete
+
+
+
+Milestone 3  -  April 15th
+-----------
+
+All Editor Programs ready for Final Beta
+New Assets 100% Complete
+2 x 10-Campaigns Completed
+2 x 4-Campaign Completed
+6 Standalone Scenarios Completed
+New Musical Score Completed
+
+
+Sign-Out - June 15th
+--------
+
+Final Archive

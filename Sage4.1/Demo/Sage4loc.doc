@@ -1,0 +1,699 @@
+
+001. ******************** VSTARTUP.RCE ********************
+
+  STRING CONSTANTS...
+
+    #ID:    STRC_188
+    #ENG:   <Changed to test it!>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  BUTTONS...
+
+    #ID:    BUTT_PREVPAGE
+    #ENG:   <<<<>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #ID:    BUTT_TEXT
+    #ENG:   <Text2>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #ID:    BUTT_FILE
+    #ENG:   <File2>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #ID:    BUTT_NEXTPAGE
+    #ENG:   <>>>>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+
+
+  RADIO BUTTONS...
+
+
+
+  CHECK BOXES...
+
+
+
+  PADS...
+
+
+
+  EDITORS...
+
+
+*********************************************************
+
+
+
+
+002. ******************** VPLAIN.RCE ********************
+
+  STRING CONSTANTS...
+
+    #ID:    STRC_TITLE
+    #ENG:   <The New Title>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  BUTTONS...
+
+    #ID:    BUTT_TXT
+    #ENG:   <Date or Time>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+
+
+  RADIO BUTTONS...
+
+    #ID:    BUTT_RADIO0
+    #ENG:   <Radio Zero (0)>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+
+
+  CHECK BOXES...
+
+    #ID:    BUTT_CHK
+    #ENG:   <Checkit!>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #ID:    BUTT_CHKGFX
+    #ENG:   <Graphic>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+
+
+  PADS...
+
+
+
+  EDITORS...
+
+
+*********************************************************
+
+
+
+
+003. ******************** VTRANS.RCE ********************
+
+  STRING CONSTANTS...
+
+    #ID:    STRC_TEXT
+    #ENG:   <Transparent>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  BUTTONS...
+
+    #ID:    BUTT_DONE
+    #ENG:   <Done>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+
+
+  RADIO BUTTONS...
+
+
+
+  CHECK BOXES...
+
+
+
+  PADS...
+
+
+
+  EDITORS...
+
+
+*********************************************************
+
+
+
+
+004. ******************** VSETUP.RCE ********************
+
+
+  STRING CONSTANTS...
+
+    #ID:    STRC_TITLE
+    #ENG:   <Personnaliser les options>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_VIEWING
+    #ENG:   <Options>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_NEUTRALS
+    #ENG:   <Villes neutres>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_CITYSETUP
+    #ENG:   <Configuration des villes>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_ARMYSETUP
+    #ENG:   <Configuration des armées>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_COMBATDICE
+    #ENG:   <Dés de combat>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_CDDESC
+    #ENG:   <18 (qualité) - 26 (quantité)>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_COMBAT
+    #ENG:   <Options de combat>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_GAME
+    #ENG:   <Options de Jeu>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    STRC_RAZE
+    #ENG:   <Raser>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  BUTTONS...
+
+    #ID:    BUTT_OKAY
+    #ENG:   <Ok>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Ok>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Accepter ces options>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CANCEL
+    #ENG:   <Annuler>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Annuler>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Fermer l'écran de dialogue>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CUSTCITY
+    #ENG:   <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Configuration spéciale des villes>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CUSTARMY
+    #ENG:   <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Configuration spéciale des armées>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_COMBOPT
+    #ENG:   <Ecran de combat>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Combat>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Configurer les options de combat>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_PREFERENCES
+    #ENG:   <Configurer prf.>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Préferences>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Configurer les diverses options>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  RADIO BUTTONS...
+
+    #ID:    BUTT_NEUTSTR0
+    #ENG:   <Armées faibles>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Armées faibles>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les défenseurs des villes neutres sont plus faibles>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_NEUTSTR1
+    #ENG:   <Armées fortes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Armées fortes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les armées des villes neutres sont plus fortes>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CITYSETUP0
+    #ENG:   <Scénario>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Villes du scénario>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les villes sont créées pendant l'élaboration du scénario>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CITYSETUP1
+    #ENG:   <Déjà prises>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Déjà prises>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Il ne reste aucune ville neutre>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CITYSETUP2
+    #ENG:   <Une à chacun>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Une ville à chacun>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Chaque camp reçoit seulement une capitale>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CITYSETUP3
+    #ENG:   <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Config. Perso.>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <La configuration des villes est déterminée par le joueur>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_ARMYSETUP0
+    #ENG:   <Scénario>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Config. Scénario>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Utiliser la configuration des armées définie dans le scénario>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_ARMYSETUP1
+    #ENG:   <1 par ville>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <1 par ville>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Une armée seulement dans chaque ville>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_ARMYSETUP2
+    #ENG:   <1 à 4 par ville>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <1 à 4 par ville>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <1 à 4 armées dans chaque ville>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_ARMYSETUP3
+    #ENG:   <Personnaliser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Config. Perso.>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Nombre de points des armées défini par l'utilisateur>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_RAZE0
+    #ENG:   <Ne rien raser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Ne rien raser>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Aucune ville ne doit être rasée>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_RAZE1
+    #ENG:   <Prise d'assaut>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Prise d'assaut>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Raser la ville une fois prise d'assaut>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_RAZE2
+    #ENG:   <N'importe quand>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <N'importe quand>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Raser les villes à tout moment>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  CHECK BOXES...
+
+    #ID:    BUTT_SEEMOVE
+    #ENG:   <Espionner ennemi>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Espionner ennemi>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Observer les mouvements de l'ennemi>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_SEECITY
+    #ENG:   <Voir dans villes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Voir dans villes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Permet de voir les villes ennemies>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_SEESTACK
+    #ENG:   <Voir les unités>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Voir les unités>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Observer l'ensemble des unités ennemies>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_DISCOVER
+    #ENG:   <Trouver Ruines>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Trouver>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Trouver en chemin les ruines dissimulées>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_HIDDENMAP
+    #ENG:   <Dissimuler Carte>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Dissimuler Carte>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Empêche de voir la carte>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_FOGOFWAR
+    #ENG:   <Brouillard de guerre>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Brouillard de guerre>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Montre seulement ce que vos armées peuvent voir>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_NEUTACTIVE
+    #ENG:   <Activer>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Activer Neutres>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Une fois prises d'assaut, les villes neutres commenceront à produire>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_RANDOMCAPS
+    #ENG:   <Capit. aléatoire>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Capit. aléatoire>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Tous les camps reçoivent une capitale au hasard>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_ADVISOR
+    #ENG:   <Conseiller>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Conseiller>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Révèle vos chances de remporter un combat>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_CITYDAMAGE
+    #ENG:   <Dégâts des villes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Dégâts des villes>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les combats font chuter les villes d'un niveau>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_DIPLOMACY
+    #ENG:   <Diplomacie>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Diplomacie>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Relations diplomatiques avec les autres camps>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_HIDDENRUINS
+    #ENG:   <Ruines masquées>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Ruines masquées>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Toutes les ruines ne sont non visibles au début de la partie>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_QUESTS
+    #ENG:   <Missions>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Missions>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Permet aux héros d'effectuer des missions>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_SPELLS
+    #ENG:   <Sortilèges>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Sortilèges>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Permet aux héros de jeter des sorts>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_MERCHANTS
+    #ENG:   <Marchands>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Marchands>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Apparition de marchands vendant des articles>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_MERCENARIES
+    #ENG:   <Mercenaires>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Mercenaires>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les mercenaires se proposent de vous accompagner>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+    #ID:    BUTT_RANDOMTURNS
+    #ENG:   <Tours aléatoires>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP0: <Tours aléatoires>
+    #LOC:   <>
+    #NOTES: Limited to 15 characters
+
+    #HELP1: <Les camps jouent dans un ordre non déterminé>
+    #LOC:   <>
+    #NOTES: Limited to 63 characters
+
+
+
+  PADS...
+
+
+
+  EDITORS...
+
+
+*********************************************************
+
+
+

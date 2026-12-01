@@ -1,0 +1,1445 @@
+// Text for Warlords III
+//
+// SET = FANTASY
+// LANGUAGE = ENGLISH
+
+// ...............................................Miscellaneous........................................................
+
+k_TXT_WARLORDS3				.Warlords |
+k_TXT_NEUTRALS				.Neutrals
+k_TXT_NOTUSED				.Not Used
+k_TXT_MISCELLANEOUS			.Miscellaneous
+k_TXT_RANDOM				.Random
+k_TXT_RANDOMDEFNAME			.Random
+k_TXT_RANDOMMAPS			.Random Maps
+k_TXT_DEAD				.Dead
+k_TXT_PAGE				.Page %d of %d
+k_TXT_AREA0				.Wilderness
+k_TXT_NOMOVEBONUS			.No Move Bonus
+k_TXT_FLYING				.Flying
+k_TXT_NOCOMBATBONUS			.No Terrain Bonus
+k_TXT_NOSPECIALABILITIES			.No Special Abilities
+k_TXT_BLESS				.%d Army has been Blessed!
+					.%d Armies have been Blessed!
+k_TXT_PLAYERID				.Player %d of %d
+k_TXT_HEROID				.Hero %d of %d
+k_TXT_CITYCAPTURED			.Bad News...
+					.That city was just captured!
+k_TXT_COMBATNOTIFY			.Sorry...
+					.A combat has just taken place
+k_TXT_ADDTURNS				.,    %d turn
+					.,    %d turns
+k_TXT_ADDUPKEEP				.,    Upkeep %s
+k_TXT_TURN				.Turn %d
+					.Turn %d of %d
+					.Turn %d  (%ld min remains)
+					.Turn %d  (%ld min's remain)
+k_TXT_CRYSTALS				.+%d Crystal
+					.+%d Crystals
+k_TXT_ENGINEER				.Engineering Skill: +%d
+k_TXT_HELP				.Help
+k_TXT_GROUPMOVE				.Group Move: %d
+k_TXT_DIPLOMATICRATING			.Diplomatic Rating: %s
+k_TXT_INTRODUCTION			.Introduction
+k_TXT_TIMEABBREVIATION			.%dt
+k_TXT_DISCOVERED				.You have discovered %s!
+k_TXT_BLANK0				.Blank (0)
+k_TXT_NOLONGEROWN				.You no longer own this city!
+k_TXT_PLEASEWAIT				.Please wait...
+
+k_TXT_TELEPORT_ERROR			.You cannot teleport...
+k_TXT_CHOOSECAPS			.%s: Choose a Capitol
+							.%s...
+							.Waiting...
+k_TXT_SETASIDEQUEST			.You have set aside your quest!
+							.No more quests for the next %d turns
+k_TXT_SETASIDEQUEST_YN		.Set Aside
+							.Are you sure you want
+							.to set aside this
+							.quest?
+							.(2 turn penalty)
+							.(3 turn penalty)
+							.(4 turn penalty)
+							.(2 turn penalty)
+							.(3 turn penalty)
+							.(4 turn penalty)
+k_TXT_ERROR_PGS				.Error!
+							.Only 2000 points allowed!
+k_TXT_KINGCITY				.Utopia - %d turns until victory!
+
+// ................................................Quest Stuff............................................................
+
+k_TXT_GETQUEST     .%s the %s seeks a quest in %s
+			       .%s the %s seeks a quest in %s
+
+k_TXT_QUESTRATING	.Rating: Easy
+					.Rating: Average
+					.Rating: Difficult
+					.Rating: Easy
+					.Rating: Difficult
+
+k_TXT_QUEST_TRAVELMYCITY              	.Escort Duty
+					.Escort Duty
+					.Escort Duty
+k_TXT_QUEST_TRAVELENEMYCITY       	.A Secret Message
+					.A Secret Message
+					.A Secret Message
+k_TXT_QUEST_PILLAGE      		.Some Looting & Pillaging
+					.Obtaining Some Temple Gold
+					.Some Judicious Looting & Pillaging
+k_TXT_QUEST_SEARCH			.Searching a Ruin
+					.Searching a Ruin
+					.Searching a Ruin
+k_TXT_QUEST_SLAYUNITS			.Killing Some Enemy
+					.Killing Some Enemy
+					.Killing Some Enemy
+k_TXT_QUEST_TRAVELSITE		.Carrying a Gift
+					.Carrying a Message
+					.Carrying a Gift
+k_TXT_QUEST_OCCUPYCITY		.Capturing a City
+					.Occupying a Rival Temple
+					.Annexing a New City
+k_TXT_QUEST_RAZECITY			.Razing a City
+					.Razing a Rival Temple
+					.Razing a Rival City
+k_TXT_QUEST_FINDITEM			.Finding an Item
+					.Finding a Holy Relic
+					.Recovering a Stolen Item
+k_TXT_QUEST_RAZESITE			.Destroying an Enemy Site
+					.Burning an Enemy Site
+					.Destroying an Enemy Site
+k_TXT_QUEST_KILLHERO			.Assassinating an Enemy
+					.Killing a Heathen
+					.Assassinating an Enemy Leader
+k_TXT_QUEST_KILLSPECIFICUNIT		.Hunting Some Enemy Units
+					.Hunting Some Enemy Units
+					.Hunting Some Enemy Units
+
+k_LTXT_QUEST_TRAVELMYCITY              	.%s must escort a merchant to the nearby city of %s.
+					.%s must escort a merchant to the city of %s.
+					.%s must escort a merchant to far-off city of %s.
+k_LTXT_QUEST_TRAVELENEMYCITY       	.%s must carry a secret message to the nearby enemy city %s.
+					.%s must carry a secret missive to the enemy city %s.
+					.%s must carry a secret message to the far-off enemy city %s.
+k_LTXT_QUEST_PILLAGE      		.%s needs to loot and pillage a total of %s.
+					.%s must obtain the grand sum of %s for the Temple coffers.
+					.%s must loot and pillage the princely sum of %s.
+k_LTXT_QUEST_SEARCH			.%s must search the nearby ruin of %s.
+					.%s must search the ruin of %s.
+					.%s must search the long lost ruin of  %s.
+k_LTXT_QUEST_SLAYUNITS		.%s must hunt down %d armies belonging to %s.
+					.%s must hunt down %d armies belonging to %s.
+					.%s must hunt down %d armies belonging to %s.
+k_LTXT_QUEST_TRAVELSITE		.%s must carry a gift to the nearby site of %s.
+					.%s must carry a message to the site of %s.
+					.%s must carry a gift to the far-off site of %s.
+k_LTXT_QUEST_OCCUPYCITY		.%s must capture the mighty city of %s.
+					.%s must capture and occupy the rival Temple in %s.
+					.%s must attack %s and add it to our glorious Empire.
+k_LTXT_QUEST_RAZECITY			.%s must capture and raze the nearby city of %s.
+					.%s must capture and raze the rival Temple in %s.
+					.%s must capture and raze the mighty city of %s.
+k_LTXT_QUEST_FINDITEM			.%s must uncover the whereabouts of %s.
+					.%s must find and return the holy relic, %s.
+					.%s must recover the lost item, %s.
+k_LTXT_QUEST_RAZESITE			.%s must destroy the enemy Site of %s.
+					.%s must burn the enemy Site of %s.
+					.%s must destroy the enemy Site %s.
+k_LTXT_QUEST_KILLHERO			.%s must assassinate the enemy Hero, %s.
+					.%s must slay the foul heathen enemy Hero, %s.
+					.%s must assassinate the enemy Leader, %s.
+k_LTXT_QUEST_KILLSPECIFICUNIT		.%s must hunt down and vanquish %d unit(s) of %s belonging to %s.
+					.%s must hunt down and vanquish %d unit(s) of %s belonging to %s.
+					.%s must hunt down and vanquish %d unit(s) of %s belonging to %s.
+
+k_TXT_QUEST_TALLYNUM			.  The tally so far is %d.
+k_TXT_QUEST_TALLYSTR			.  The tally so far is %s.
+
+k_TXT_QUEST_FAIL			.Alas, your quest has failed!
+
+k_TXT_QUEST_REMINDER			.Your heroes have not quested for many turns...
+					.Seek a quest for them in a nearby city!
+
+k_TXT_REWARD_HERO			.%s, you have completed your quest!
+
+k_TXT_REWARD_NONE			.Quest Completed!
+					.But no reward is given!
+
+k_TXT_REWARD_GOLD			.Some Gold Coins
+					.A Chest of Gold
+					.Mountains of Gold!
+k_TXT_REWARD_ITEM			.A Magical Trinket
+					.A Useful Magical Item
+					.A Magical Artifact
+k_TXT_REWARD_ALLY			.A Powerful Companion
+					.Some Powerful Allies
+					.A Host of Powerful Allies
+k_TXT_REWARD_MERC			.A Few Loyal Mercenaries
+					.A Group of Mercenaries
+					.A Small Legion of Mercenaries
+k_TXT_REWARD_RUIN			.The Map to a Lost Ruin
+					.The Map to a Nearby Lost Ruin
+					.The Map to a Nearby Lost Ruin
+k_TXT_REWARD_TRAINING		.Some Simple Training
+					.Some Simple Training at the Temple
+					.A Week's Tuition at the Palace
+
+k_TXT_REWARD_XP		.An Ancient Tome
+					.xxx
+					.xxx
+
+k_LTXT_REWARD_GOLD			.%s receives %s
+k_LTXT_REWARD_ITEM			.%s is given the %s
+k_LTXT_REWARD_ALLY			.%d unit(s) of %s join %s
+k_LTXT_REWARD_MERC			.%d unit(s) of %s join %s
+k_LTXT_REWARD_RUIN			.%s is shown the way to %s
+k_LTXT_REWARD_TRAINING			.xxx
+k_LTXT_REWARD_XP			.%s receives %d xp
+
+k_TXT_CHSQST_NONE			.No Easy Quests Available!
+					.No Average Quests Available!
+					.No Hard Quests Available!
+k_TXT_CHSQST_LEVEL			.%s seeks a simple quest...
+					.%s enters the Temple...
+					.%s seeks a dangerous quest...
+
+k_TXT_QUEST_BAIL			.Quest
+					.You face a hard decision...
+					.The object of your quest is now
+					.owned by a friend.
+					.owned by an ally.
+					.Do you wish to lay aside your quest?
+
+k_TXT_YOURREWARD			.Your Reward...
+
+
+//.................................................BUILD STUFF..................................................
+
+k_TXT_BUILD_CURRENT			.%s is a %s (+%d)
+k_TXT_BUILD_CANNOT			.It cannot be rebuilt!
+k_TXT_BUILD_COST			.A %s will cost %s
+k_TXT_BUILD_DONE			.Already done!
+k_TXT_BUILD_GOLD			.You currently have %s
+k_TXT_BUILD_SITE0			.Rebuilding %s
+k_TXT_BUILD_SITE1			.will cost %s
+k_TXT_REBUILD_ERROR			.Cannot rebuild! Other armies are here...
+k_TXT_REBUILD_GOLD			.You do not have enough gold!
+k_TXT_REBUILD				.Rebuild
+k_TXT_REBUILD0				.Would you like to rebuild
+k_TXT_REBUILD1				.%s?
+k_TXT_REBUILD2				.It will cost %s
+
+//...............................................ABILITY POINTS................................................
+
+k_TXT_ABILITYPOINTS			.Ability Points: %d
+
+//................................................ARMYPOS...................................................
+
+k_TXT_ARMYPOS_TOSPEND			.%d Army Points to Spend
+k_TXT_ARMYPOS_SPENT			.%d Points Spent on %d Armies
+k_TXT_ARMYPOS_POINTS			.%d / %d pts
+k_TXT_ARMYPOS_PLACE			.You may now place your armies
+
+//................................................BUYPROD....................................................
+
+k_TXT_BUYPROD_TITLE			.Buy Production for %s
+k_TXT_BUYPROD_GOLD			.You have %s
+
+//...............................................CAMP-INT....................................................
+
+k_TXT_CAMPINT_HEROCARRY		.You will be taking %d hero to the next chapter
+					.You will be taking %d heroes to the next chapter
+
+//.........................................CAMPAIGN-BETWEEN............................................
+
+k_TXT_CAMPN_ERROR			.Error
+					.Campaign data not found!
+k_TXT_CAMPN_CHAPTER			.Chapter %d
+k_TXT_CAMPN_VICTORY			.Victory!
+k_TXT_CAMPN_DEFEAT			.Defeat!
+
+//.........................................CUST-ARMY SETUP............................................
+
+k_TXT_CUSTARM_ARMYPOINTS		.%d Army Point
+					.%d Army Points
+
+//.........................................CUST-CITY  SETUP............................................
+
+k_TXT_CUSTCIT_NUMBER  		.%d City
+					.%d Cities
+
+//...........................................COMBAT STUFF..............................................
+
+k_TXT_COMBAT_FLEE  					.No Defenders!
+k_TXT_COMBAT_VICTORY    	               	.Victory!
+k_TXT_COMBAT_DEFEAT  					.Defeat!
+k_TXT_COMBAT_LOOT  					.%s looted!
+
+k_TXT_COMBAT_WONBATTLE					.%s, you have won the Battle of %s!
+k_TXT_COMBAT_QUEST					.Your Quest!
+k_TXT_COMBAT_RAZED					.Razed!
+k_TXT_COMBAT_INRUINS					.%s is in ruins!
+k_TXT_COMBAT_ALREADYINRUINS				.This city is already in ruins!
+
+
+//...........................................BANKRUPTCY STUFF..............................................
+
+k_TXT_BANKRUPT  		                                     .Your treasuries are empty!
+k_TXT_BANKRUPT_DESERT    	                .%d troops desert your cause
+                                                                    	                .Only 1 unit deserts your cause
+
+//...........................................RAZING STUFF..............................................
+
+k_TXT_RAZE0  		                                     .Are you sure you want to raze
+k_TXT_RAZE1    	               		                .%s?
+k_TXT_RAZE2    	               		                .You will not be popular
+                                                                    	                
+
+//..........................................SPELL STUFF..............................................
+
+k_TXT_MANA  		                                     .%d mana
+k_TXT_KNOWSPELL    	              	                .%s knows %d spell
+ 	              	 		                .%s knows %d spells
+k_TXT_SPELLSINPLAY		                .You have %d spell in play
+				                .You have %d spells in play
+k_TXT_MANAEACHTURN		                .%d mana is produced each turn
+k_TXT_TOTALSPELLS		                .Only %d spell is in play
+                                                                    	                 .%d spells are currently in play
+k_TXT_POWERSFROMSPELL		                 .Powers from this spell are:
+
+k_TXT_PM_MANACOLOR			.None
+					.White
+					.Grey
+					.Black
+k_TXT_PM_MANAINCOME			.Mana: None
+					.Mana: %d (%s)
+
+//.........................................STANDARD REPORTS..........................................
+
+k_TXT_RPTGOLD  		                     .You currently have %s
+k_TXT_HISTGOLD    	              	               	.On turn %d you had %s
+k_TXT_RPTWIN  		                     .You are coming %s
+k_TXT_HISTWIN    	              	               	.On turn %d you were coming %s
+k_TXT_RPTCITY  		                     .You own %d city
+				.You own %d cities
+k_TXT_HISTCITY    	              	               	.On turn %d you owned %d city
+				.On turn %d you owned %d cities
+k_TXT_RPTARMY  		                     .You have %d army
+				.You have %d armies
+k_TXT_POSITION			.first
+				.second
+				.third
+				.fourth
+				.fifth
+				.sixth
+				.seventh
+				.last
+
+k_TXT_EXPLORED			.Already Explored
+k_TXT_UNEXPLORED		.Unexplored
+k_TXT_SITESTATUS		.Razed
+				.Operational (can be razed)
+				.Operational (can't be razed)
+
+k_TXT_RPTPROD 			.You produced %d army this turn
+				.You produced %d armies this turn
+k_TXT_RPTPRODTYPE		.%s
+				.%s (arrived from %s)
+				.%s (sent to %s)
+				.%s (vectored)
+k_TXT_RPTMANACRYSTALS		.You have %d Mana Crystal
+				.You have %d Mana Crystals
+
+k_TXT_PM_CITY			.No cities to be seen!
+				.Nearest City is %s
+k_TXT_PM_RUIN			.No ruins to be seen!
+				.Nearest Ruin is %s
+k_TXT_PM_SITE			.No sites to be seen!
+				.Nearest Site is %s
+k_TXT_PM_MOVECOST		.Move Cost: %s (%d)
+				.Move Cost: Road (1)
+				.Move Cost: Ships (1) & Fliers (2) Only
+				.Move Cost: Illegal Square
+				.Move Cost: Fliers Only (2)
+				.Move Cost: %s & Forest (%d)
+
+k_TXT_PM_CITYOWNER		.Owner: %s
+k_TXT_PM_CITYLEVEL		.Level: %s
+				.Level: %s (+%d)
+k_TXT_PM_CITYINCOME		.Income: %s
+				.Income: %s (+%s)
+
+
+
+//.........................................EVENT  REPORTS..........................................
+
+k_TXT_EVENTMESSAGE	                     .Events for turn %d
+k_TXT_EVTNONE	                     		.Nothing unusual happens
+k_TXT_EVTWONBATTLE	                     .The enemy are vanquished in %s
+				.A victory for %s in %s
+k_TXT_EVTWONCITY	                     .The Battle of %s is won
+				.%s captures %s
+k_TXT_EVTGOTQUEST	                     .%s receives a quest in %s
+k_TXT_EVTDONEQUEST	                     .%s completes a quest!
+k_TXT_EVTFINDMANA	                     .%s finds %d mana crystal
+			                      .%s finds %d  mana crystals
+k_TXT_EVTFINDGOLD	                     .%s discovers %s
+k_TXT_EVTFINDSAGE	                     .%s meets a sage
+k_TXT_EVTFINDALLIES	                     .%s enlists %d ally
+					                     .%s enlists %d allies
+k_TXT_EVTFINDITEM	                     .%s uncovers the %s
+k_TXT_EVTHEROLEVEL	                     .%s rises to level %d
+k_TXT_EVTPEACE		                     .Peace negotiated with %s
+k_TXT_EVTWAR		                     .War declared with %s
+k_TXT_EVTALLY		                     .Alliance formed with %s
+k_TXT_EVTNEWHERO	                     .A hero, %s, emerges
+				.%s emerges in %s
+k_TXT_EVTDEADHERO	                     .%s is slain!
+										 .%s is slain!
+k_TXT_EVTDISBANDHERO	                     .%s is disbanded!
+k_TXT_EVTDEFEAT	                     .Utter defeat for %s
+k_TXT_EVTVICTORY	                     .%s for %s!
+
+//...........................................KILLS  REPORT..........................................
+
+k_TXT_KILLS_SIDE	                    		.Kills inflicted by you upon %s
+				.Kills inflicted upon you (%s)
+k_TXT_KILLS_ARMY	                    		.%d unit was surrounded and slain
+				.%d units were surrounded and slain
+				.%d unit was cruelly ambushed
+				.%d units were cruelly ambushed
+k_TXT_KILLS_ALLY	                    		.%d ally was dispatched with ease
+				.%d allies were dispatched with ease
+				.%d ally was mercilessly slain
+				.%d allies were mercilessly slain
+k_TXT_KILLS_HERO	                    		.%d hero was gloriously defeated
+				.%d heroes were gloriously defeated
+				.%d hero was tricked and murdered
+				.%d heroes were tricked and murdered
+k_TXT_KILLS_SHIP	                    		.%d navy was sunk without trace
+				.%d navies were sunk without trace
+				.%d navy was lost at sea
+				.%d navies were lost at sea
+k_TXT_KILLS_VICTORY             		.You have %d victory 
+				.You have %d victories 
+				.A total of %d victory 
+				.A total of %d victories 
+k_TXT_KILLS_DEFEAT             		.and %d defeat
+				.and %d defeats
+				.and %d defeat
+				.and %d defeats
+
+//................................................MERCHANT....................................................
+
+k_TXT_MERCHANT			.A merchant approaches
+				.%s
+				. and offers the %s
+				.for %s
+k_TXT_MERCHANT_GOLD		.You have %s
+
+
+
+//...........................................EMAIL MESSAGES...............................................
+
+k_TXT_EMAIL			.EMail Instructions
+				.This turn is complete
+				.the next turn should be forwarded to
+				.It can be found in the file
+k_TXT_EMAIL_TURN		.Turn %d of this game
+k_TXT_EMAIL_COMPUTER        	.Computer
+k_TXT_EMAIL_NOTUSED		.Not Used
+				
+//...........................................END OF GAME MESSAGES...............................................
+
+k_TXT_EOG			.Thy time is at an end!
+				.Thou art vanquished!
+				.Thou hast been conquered!
+k_TXT_EOG_VICTORY		.Victory!
+				.An allied victory!
+				.Total victory!
+k_TXT_EOG_DEFEAT		.Defeat!
+				.You have been defeated in battle!
+k_TXT_EOG_ELAPSED		.Game Over!
+				.%d minutes have elapsed!
+				.%d turn has passed!
+				.%d turns have passed!
+k_TXT_EOG_EMAIL			.A copy of the results can be found in
+k_TXT_EOG_EMAILFILE		.EMail_Results.Txt
+k_TXT_EOG_HEADING		.SIDE
+				.VPs
+				.CITIES
+				.GOLD
+k_TXT_EOG_EMAILHDR		.These are the results for your latest
+				.EMail Game
+				.Please EMail them to the following people:
+				.  %-16s  < %s >
+k_TXT_EOG_EMAILDATA		.%d. %-16s %-16s     VPs: %-3d     Cities: %-3d     Gold: %ld
+				.   %-16s %-16s     VPs: %-3d     Cities: %-3d     Gold: %ld
+k_TXT_EOG_EMAILDATACOMP	.Computer
+
+k_TXT_EVERYBODYGONE	.Everybody's Gone!
+k_TXT_VICTORY		.Total Victory
+				.Allied Victory
+
+
+
+//...........................................DISK ACCESS MESSAGES...............................................
+
+k_TXT_SAVED			.Your game has been saved
+k_TXT_LOADING			.Loading Game
+				.Loading Campaign Info
+				.Loading Current Data
+				.Loading Complete!
+				.Loading Armies
+				.Loading Cities
+				.Loading Ruins
+				.Loading Sites
+				.Loading Flags
+				.Loading Shields
+				.Initializing Displays
+				.Loading Options
+				.Loading Terrain
+				.Loading Scenario Data
+				.Loading Map
+				.Initializing Cities
+				.Initializing Ruins
+				.Initializing Sites
+				.Initializing Map
+				.Initializing Armies
+				.Initializing Heroes
+				.Initializing Items
+				.Loading Complete
+k_TXT_NETLOAD_ERROR		.Not all players have this saved game
+				.Please try another one...
+k_TXT_NETLOAD_TYPE		.Free
+				.Me
+				.Remote
+				.Computer
+
+
+//..........................................DIPLOMATIC STANDINGS...............................................
+
+k_TXT_DIPLOMACY			.Trust
+				.Friendship
+				.Uncertainty
+				.Dislike
+				.Disgust
+				.Anger
+				.Hatred
+				.Rage
+				.Frenzy
+k_TXT_OFFER_NONE		.No Offer
+k_TXT_OFFER_WAR		.Declare War
+k_TXT_OFFER_PEACE		.Offer Peace
+k_TXT_OFFER_ALLY		.Offer Alliance
+k_TXT_STANDING			.Ally
+				.Peace
+				.War
+
+//..........................................DIPLOMATIC STANDINGS...............................................
+
+k_TXT_BRIBE			.Bribe %s with %s
+				.You have %s
+k_TXT_BRIBEREPORT		.Ambassadors arrive bearing gifts!
+				.From:  %s
+				.Value:  %s
+
+//.........................................................ABOUT GAME..........................................................
+
+k_TXT_VERSION			.Version %s  (English)
+k_TXT_MEM			.Using %ld Mb of %ld Mb
+k_TXT_COPYRIGHT			.Warlords III: Reign of Heroes
+				.is a trademark of Broderbund Software
+				.(c) 1997 All Rights Reserved
+
+//..............................................................MEDALS...............................................................
+
+k_TXT_MEDAL0			.For extreme bravery,
+				.For their incredible valor,
+				.For their fierce fighting,
+k_TXT_MEDAL1			.your unit of %s
+						.your unit of %s
+k_TXT_MEDAL2			.has been awarded a medal!
+
+//............................................................FIGHT REPORT.......................................................
+
+k_TXT_FRPT_NONE		.No battles to report!
+k_TXT_FRPT_BATTLE0		.A Battle in the Wilderness
+k_TXT_FRPT_BATTLE		.The Battle of %s
+k_TXT_FRPT_PAGE			.Combat %d of %d
+k_TXT_FRPT			.%s attacked you in %s
+				.and you were defeated!
+				.but you were victorious!
+k_TXT_FRPT_ARMIES		.%d of your armies was killed
+				.%d of your armies were killed
+k_TXT_FRPT_HEROES		.and %d hero
+				.and %d heroes
+k_TXT_FRPT_POISON		.%d was poisoned
+				.%d were poisoned
+k_TXT_FRPT_DISEASE		.%d was diseased
+				.%d were diseased
+
+
+//.................................................................FIGHTING............................................................
+
+k_TXT_FIGHTERROR_MOVE		.You have run out of movement!
+				.Try again next turn
+k_TXT_FIGHTERROR_LOCK		.That location is locked!
+				.Try again in a moment
+
+//...........................................................DISBAND GROUP.......................................................
+
+k_TXT_DISBAND			.Disband
+ 				.Are you sure you want to
+ 				.disband this group of
+				.%d army?
+				.%d armies?
+ 				.It contains a hero!
+k_TXT_DISBAND_MSG		.%d army has been disbanded
+ 				.%d armies have been disbanded
+
+//.............................................................ARMY STATS..........................................................
+
+k_TXT_NOBONUS_SHORT			.-
+k_TXT_NOBONUS_LONG			.No Terrain Bonus
+k_TXT_CITYBONUS_SHORT			.+%d cty
+k_TXT_CITYBONUS_LONG			.+%d vs Cities
+k_TXT_FIELDBONUS_SHORT			.+%d fld
+k_TXT_FIELDBONUS_LONG			.+%d in Field
+k_TXT_GENERALBONUS_SHORT		.+%d %s
+k_TXT_GENERALBONUS_LONG		.+%d in %s
+
+//..............................................................RANDOM MAPS.........................................................
+
+k_TXT_RMAP_AUTHOR			.The Computer
+k_TXT_RMAP_DESCRIPTION		.A Random Map.
+					.Seed
+					.Islands
+					.Cities
+					.Ruins
+					.Sites
+k_TXT_RMAP_SITETYPE		.Port %s
+					.%s Mine
+					.%s Field
+					.%s Cross
+					.%s Smith
+					.%s Stable
+					.Sir %s
+					.%s Altar
+k_TXT_RMAP_RUINTYPE		.Tower
+					.Stone
+					.Ruins
+					.Cave
+					.Crypt
+					.Tomb
+					.henge
+
+k_TXT_RMAP_MNTNS	.Mountains: %s
+k_TXT_RMAP_FOREST	.Forest: %s
+k_TXT_RMAP_RIVERS	.Rivers: %s
+k_TXT_RMAP_FREQUENCY .Very Low
+					 .Low
+					 .Average
+					 .High
+					 .Very High
+k_TXT_RMAP_GAMETYPE	.Game Type: %s
+k_TXT_RMAP_TYPE		.Standard
+					.Utopia
+					.Against the Horde
+					.Battle of the Titans
+					.Heirs to an Ancient Power
+					.North vs South
+					.Crusade
+					.Instant Chaos
+					.Two Against the World
+					.Hammer and Anvil
+k_TXT_RMAP_SIDES	.Not Used
+					.The Horde:
+					.North 1:
+					.North 2:
+					.North 3:
+					.North 4:
+					.Crusaders:
+					.Side 1:
+					.Side 2:
+					.Hammer:
+					.Anvil:
+
+//.........................................................HERO INFO AND LEVELS........................................................
+
+k_TXT_MAXLEVEL				.Maximum Level
+k_TXT_XPNEEDS				.%d xp (needs %d)
+k_TXT_LEVELANDTITLE			.Level %d (%s)
+k_TXT_HEROCOUNT			.You have %d hero
+					.You have %d heroes
+					.%d hero is in play
+					.%d heroes are in play
+
+//..........................................................MANA AND GOLD POPUPS.......................................................
+
+k_TXT_MANACOLOR			.No Mana
+					.White Mana
+					.Gray Mana
+					.Black Mana
+k_TXT_MANAINCOME			.Income: %d
+k_TXT_MANAUPKEEP			.Upkeep: %d
+k_TXT_MANATOTAL			.Total: %d of %d
+k_TXT_GOLDINCOME			.Income: %s
+k_TXT_GOLDUPKEEP			.Upkeep: %s
+k_TXT_GOLDTOTAL			.Total: %s
+
+k_TXT_CREATEITEM_FAIL	.No items can be made at this time
+k_TXT_CREATEITEM		.You have created %s
+
+//..........................................................MANA AND GOLD POPUPS.......................................................
+
+k_TXT_RESIGNOFFER			.Your opponents offer to surrender...
+k_TXT_RESIGNDECLINE			.I will not accept surrender!  We fight to the death...
+k_TXT_RESIGNTITLE			.Resign
+k_TXT_RESIGN 				.Are you sure that you
+					.want to resign from this
+					.game?
+
+
+//.........................................................................TREACHERY.................................................................
+
+k_TXT_TREACHERY			.Treachery
+k_TXT_TREACHERY_ALLY			.Attacking an ally is the lowest
+					.trick you could perform...
+					.Are you sure?
+k_TXT_TREACHERY_FRIEND			.Attacking a friend would be
+					.viewed most unfavorably...
+					.Are you sure?
+
+//..................................................................SCENARIO REPORTS..........................................................
+
+k_TXT_SCENITEM				.There is%d item in this scenario
+ 					.There are %d items in this scenario
+k_TXT_SCENARMY				.Regular Troops
+					.Mercenaries
+					.Allies
+					.Ship
+k_TXT_SCENARMY_LIST			.Army List for %s
+
+
+//.........................................MESSAGES FOR MAIN SCREEN..........................................
+
+k_TXT_AMWONBATTLE	                     .Enemy defeated in %s
+				.Victory for %s in %s
+k_TXT_AMWONCITY	                     .Battle of %s is won
+				.%s captures %s
+k_TXT_AMGOTQUEST	                     .%s gets quest in %s
+k_TXT_AMDONEQUEST	                     .%s completes a quest!
+k_TXT_AMFINDMANA	                     .%s finds %d mana crystal
+				.%s finds %d mana crystals
+k_TXT_AMFINDGOLD	                     .%s discovers %s
+k_TXT_AMFINDSAGE	                     .%s meets a sage
+k_TXT_AMFINDALLIES	                     .%s enlists %d ally
+			                     .%s enlists %d allies
+k_TXT_AMFINDITEM	                     .%s finds %s
+k_TXT_AMHEROLEVEL	                     .%s makes level %d
+k_TXT_AMPEACE		                     .Peace with %s
+k_TXT_AMWAR		                     .War with %s
+k_TXT_AMALLY		                     .Alliance with %s
+k_TXT_AMNEWHERO	                     .A hero, %s, emerges
+				.%s emerges in %s
+k_TXT_AMDEADHERO	                     .%s is slain!
+										 .%s is slain!
+k_TXT_AMDISBANDHERO	                     .%s is disbanded!
+k_TXT_AMDEFEAT	                    		.Utter defeat for %s
+k_TXT_AMVICTORY	                    		.%s for %s!
+k_TXT_AMTREACHERY	                    	.Treachery upon %s!
+k_TXT_AMRAZECITY                   		.%s razed by %s
+k_TXT_AMRAZESITE                   		.%s razed by %s
+k_TXT_AMPILLAGE	                    		.%s pillaged by %s
+k_TXT_AMSACK                    		.%s sacked by %s
+k_TXT_AMRESIGN               		.Resignation from %s...
+k_TXT_AMDROWNED               		.%d army drowns!
+				.%d armies drown!
+k_TXT_AMSETASIDE               		.%s sets aside a quest!
+k_TXT_AMREBUILD               		.%s rebuilt by %s
+
+//..................................................................TUTORIAL TEXT..........................................................
+
+k_TXT_TUTE				.End Turn
+ 					.Abilities
+					.A Hero!
+ 					.New Level
+					.Production
+ 					.Neutrals
+					.Tutorial
+ 					.Vectoring
+					.Victory!
+ 					.Searching
+					.Combat
+ 					.Groupings
+					.Movement
+					.Select Army
+ 					.Turn 1
+					.Turn 2
+
+//..................................................................TURN & GAME STUFF..........................................................
+
+k_TXT_ENDTURN				.Your turn has ended
+ 					.Waiting for others...
+k_TXT_QUIT				.Quit
+ 					.Are you sure that you
+ 					.want to quit from
+ 					.Warlords |?
+k_TXT_NEWGAME				.New Game
+ 					.Are you sure that you
+ 					.want to start a new game of
+ 					.Warlords |?
+k_TXT_NEWGAME_NETERROR		.Only player 1 can start a new game
+k_TXT_PLAYERLEFT			. Player %d just left the game
+k_TXT_IAMHOST				. I am now the host (Player 1)
+k_TXT_COMMSLOST			.Communications have been lost entirely
+ 					.Warlords | will now exit!
+
+//................................................................NEW HERO STUFF..........................................................
+
+k_TXT_NEWHERO_FREE			.A %s emerges
+ 					.in %s
+					.A %s emerges
+k_TXT_NEWHERO 				.A %s emerges
+ 					.in %s
+ 					.offering to join you
+ 					.for %s
+ 					.You have %s
+					.A %s emerges
+
+//................................................................NEW LEVEL STUFF..........................................................
+
+k_TXT_NEWLVL_SEX			.He
+ 					.She
+k_TXT_NEWLVL_TEXT			.%s the %s
+ 					.has gained a level!
+ 					.%s is now level %d (%s)
+ 					.and needs %d more XP
+ 					.for level %d
+					.and can progress
+ 					.no further!
+					.%s the %s
+k_TXT_NEWLVL_AP				.%s has %d Ability Point to spend
+ 					.%s has %d Ability Points to spend
+
+//...............................................................MERCENARY STUFF..........................................................
+
+k_TXT_NEWMERC_FREE			.Impressed by your
+ 					.leadership, %d %s
+ 					.in %s
+					.rally to your cause!
+					.leadership, %d %s
+k_TXT_NEWMERC_COST			.%d %s in
+ 					.offer to join you
+ 					.for %s
+					.%d %s in
+k_TXT_NEWMERC_GOLD			.You have %s!
+
+
+//...............................................................NEW SCENARIO STUFF..........................................................
+
+k_TXT_NEWSCEN_PLAYERS			.Players:
+k_TXT_NEWSCEN_CITIES			.Cities:
+k_TXT_NEWSCEN_RUINS			.Ruins:
+k_TXT_NEWSCEN_MAPSIZE			.Map Size
+
+
+//....................................................................OPTIONS STUFF...............................................................
+
+k_TXT_OPTIONS_CITIES			.%d City
+					.%d Cities
+					.Complex Setup
+k_TXT_OPTIONS_ARMIES			.%d Army Point
+					.%d Army Points
+					.Complex Setup
+
+k_TXT_OPTIONS_RAZE		.Never
+					.On Capture
+					.Any Time
+
+k_TXT_OPTIONS_NEUTSTR		.Active, 
+					.Weak
+					.Strong
+
+//....................................................................TIMELIMIT STUFF...............................................................
+
+k_TXT_TIMELIMIT_TEXT			.It is now turn %d of your game
+					.You may change your time limit...
+k_TXT_TIMELIMIT				.No Limit
+					.30 sec's
+					.1 min
+					.%d min's
+					.%d.5 min's
+
+//....................................................................DATA SYNC STUFF...............................................................
+
+k_TXT_DATASYNC				.Data Resync: Player 
+					.Data Resync: Players 
+					.%d
+					.%d (me)
+					.%d,  
+					.%d (me),  
+k_TXT_DATASYNC_ACTION			.Sending Data...
+					.Receiving Data...
+					.Waiting...
+
+//....................................................................ARMY MENU POPUP...............................................................
+
+k_TXT_POPARMY				.Move All
+					.Centre on Group
+					.Fight Order
+					.Disband
+					.Cancel Path
+					.Group All
+					.Stack Dialog
+					.Raze
+					.Ungroup All
+					.Vector Group
+					.Undo Movement
+
+//...................................................................GAME MENU POPUP...............................................................
+
+k_TXT_POPGAME				.Help
+					.Chat Mode
+					.View Game Options
+					.Set Preferences
+					.Resign
+					.About Game
+					.Save Game As
+					.Load Game
+					.New Game
+					.Quit
+					.EMail Statistics
+					.Minimize
+
+//..................................................................HERO MENU POPUP...............................................................
+
+k_TXT_POPHERO				.Search
+					.Get Quest
+					.Cast Spell
+					.Get Items
+					.Hero Deeds
+					.Hero Levels
+					.Show Quest
+					.Hero Report
+					.View Spells
+					.Sell Items
+					.Ability Points
+
+//.................................................................REPORT MENU POPUP...............................................................
+
+k_TXT_POPRPT				.Army Report
+					.City Report
+					.Diplomatic Report
+					.Events Report
+					.Gold Report
+					.Kills Report
+					.Mana Report
+					.Production Report
+					.Ruin Report
+					.Sites Report
+					.Spells Report
+					.Winners Report
+
+//...........................................................SCENARIO MENU POPUP...............................................................
+
+k_TXT_POPSCN				.About Scenario
+					.Army Lists
+					.Hero Lists
+					.Item Lists
+					.Campaign Briefing
+					.Introduction
+					.Campaign Introduction
+					.Side Lists
+
+//...........................................................STRUCTURE MENU POPUP...............................................................
+
+k_TXT_POPSTRUC				.Production
+					.Vectoring
+					.Build City/Site
+					.Raze
+					.City Report
+					.Ruin Report
+					.Sites Report
+					.Go To Capitol
+
+
+//........................................................POWER DECRIPTIONS (LONG)...............................................................
+
+				
+k_TXT_POWER_LEADERSHIP		.Leadership +%d
+					.ldr +%d
+					.Leadership
+					.This is the organizational bonus granted to all 
+					.units stacked with a hero.  It adds points to the strength of 
+					.each unit.  It is the opposite of Chaos.
+
+k_TXT_POWER_CHAOS			.Chaos +%d
+					.chaos +%d
+					.Chaos
+					.This is ability to sow discord amongst the enemy. 
+					.It subtracts from an opponent's Leadership, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_MORALE		.Morale +%d
+					.mrl +%d
+					.Morale
+					.This represents a stack whose spirits are high.  It adds points to 
+					.the strength of all units in a stack.  It is the opposite of 
+					.Fear.
+
+k_TXT_POWER_FEAR			.Fear +%d
+					.fear +%d
+					.Fear
+					.Fear can make even the most power opponents fight poorly. 
+					.It subtracts from an opponent's Morale, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_FORTIFY		.Fortify +%d
+					.fort +%d
+					.Fortify
+					.This represents the defences given by a city or 
+					.hastily constructed fortification. It adds strength to all 
+					.units, whether defending or attacking. It is the opposite of Siege.
+
+k_TXT_POWER_SIEGE			.Siege +%d
+					.siege +%d
+					.Siege
+					.Siege is the ability to bypass or tear down defences. 
+					.It subtracts from an opponent's Fortification, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_SPEED			.Speed
+					.speed
+					.Speed
+					.Speed affects all armies in a stack. They will 
+					.have their movement allowance doubled while 
+					.Speed is in effect.
+
+k_TXT_POWER_FLY			.Flight
+					.fly
+					.Flight
+					.Allows all units in a stack to fly. 
+					.Flying armies can pass over most terrain 
+					.for only two movement points.
+
+k_TXT_POWER_HITS			.Hits +%d
+					.hits +%d
+					.Hit Points
+					.Increases Hit Points. 
+					.This is the number of wounds you may take in 
+					.a combat before being killed.
+
+k_TXT_POWER_INCOME		.Income +%d / city
+					.inc +%d
+					.Income
+					.Extra gold is generated in each city you 
+					.own: the more cities... the 
+					.more gold!
+
+k_TXT_POWER_STRENGTH		.Strength +%d
+					.str +%d
+					.Strength
+					.Increases Strength. 
+					.Strength indicates how well you will 
+					.do in combat.
+
+k_TXT_POWER_MOVEMENT		.Move +%d
+					.mv +%d
+					.Movement
+					.Increases Movement Points. 
+					.The more movement points a unit has got, 
+					.the further it can move each turn.
+
+k_TXT_POWER_GOLD			.Gold +%d
+					.gld +%d
+					.Gold
+					.x
+					.x
+					.x
+
+k_TXT_POWER_VIEW			.View +%d
+					.view +%d
+					.View Range
+					.Increases Viewing Range. 
+					.This determines how far a unit can see, 
+					.in a hidden map game.
+
+k_TXT_POWER_VIEWGRP		.View +%d (group)
+					.grp vw +%d
+					.View Range (group)
+					.x
+					.x
+					.x
+
+k_TXT_POWER_SPELL			.'%s'
+					.'%s'
+					.%s
+					.  ( Cost: %d mana )
+					.  You have %d mana, an income of %d, and an upkeep of %d
+					.x
+
+k_TXT_POWER_REVEALMAP		.Reveal Map (%d x %d)
+					.rev map
+					.Reveal Map
+					.x
+					.x
+					.x
+
+k_TXT_POWER_FIRSTSTRIKE		.Missiles +%d
+					.msl +%d
+					.Missile Fire
+					.Before a unit engages in combat, it can fire 
+					.a number of missiles.  If any hit, (determined by Strength) 
+					.the opponent is automatically killed!
+
+k_TXT_POWER_ENGINEER		.Engineer +%d
+					.eng +%d
+					.Engineer
+					.Each point of engineering skill allows you 
+					.to build cities and armies for a 10% discount 
+					.in price.
+
+k_TXT_POWER_MOVEBONUS		.Move Bonus
+					.mv bonus
+					.Move Bonus
+					.Allows all armies in a stack to move through 
+					.difficult terrain as if they had a movement 
+					.bonus.
+
+k_TXT_POWER_PORT			.Port (+2 gold)
+					.port
+					.Port
+					.x
+					.x
+					.x
+
+k_TXT_POWER_INVISIBLE		.Invisible
+					.invis
+					.Invisibility
+					.Invisible armies cannot be seen by enemies. 
+					.They will become momentarily visible after 
+					.they attack.
+
+k_TXT_POWER_MOVEGRP		.Move +%d (group)
+					.grp mv +%d
+					.Group Movement
+					.x
+					.x
+					.x
+
+k_TXT_POWER_HITSGRP		.Hits +%d (group)
+					.grp hit +%d
+					.Group Hits
+					.x
+					.x
+					.x
+
+k_TXT_POWER_SUMMON		.Summon \'%s\'
+					.sum \'%s\'
+					.Summoning
+					.x
+					.x
+					.x
+
+k_TXT_POWER_PRODUCTION		.Production -%d
+					.prd -%d
+					.Production
+					.x
+					.x
+					.x
+
+k_TXT_POWER_BLESS			.Bless
+					.bless
+					.Blessings
+					.x
+					.x
+					.x
+
+k_TXT_POWER_POISON		.Poison +%d
+					.pois +%d
+					.Poison
+					.Each point of poison gives you a 4% chance of 
+					.poisoning any enemies you come into contact with, 
+					.dropping their Strength by 1.
+
+k_TXT_POWER_DISEASE		.Disease +%d
+					.dis +%d
+					.Disease
+					.Each point of disease gives you a 4% chance of 
+					.poisoning any enemies you come into contact with, 
+					.dropping their Hits by 1.
+
+k_TXT_POWER_ASSASSIN		.Assassin +%d
+					.ass +%d
+					.Assassination
+					.Each point of assassination gives you a 10% chance of 
+					.of killing an army outright in combat. 
+					.This is a good way for weak units to kill Dragons.
+
+k_TXT_POWER_MEDALS		.Medals +%d
+					.mdl +%d
+					.Medals
+					.x
+					.x
+					.x
+
+k_TXT_POWER_TRAMPLE			.Trample +%d
+					.trmp +%d
+					.Trampling
+					.Trampling does extra damage when you score a 
+					.hit in combat.  Instead of just 1 point of damage, you 
+					.can do 2, 3 or even 4!
+
+k_TXT_POWER_ENERGYDRAIN		.Curse +%d
+					.crs +%d
+					.Curse
+					.Each point of Curse gives you a 10% chance 
+					.of permanently removing a medal & blessing from 
+					.an opponent you are in combat with.
+
+k_TXT_POWER_GIANTSLAYER		.Giantslayer +%d
+					.gs +%d
+					.Giantslayer
+					.Each point of Giantslayer skill adds +1 to your strength 
+					.when you are fighting an opponent stronger 
+					.than yourself.
+
+k_TXT_POWER_BANDING		.Banding +%d
+					.bnd +%d
+					.Banding
+					.Each point of Banding allows an army to add 1 to its 
+					.strength for each unit of the same type in its 
+					.stack.
+
+k_TXT_POWER_ACID		.Acid +%d
+					.acid +%d
+					.Acid
+					.Each point of Acid skill gives you a 10% chance of 
+					.halving the strength of an enemy before you fight  
+					.(round down).
+
+k_TXT_POWER_LIGHTNING		.Lightning +%d
+					.ltng +%d
+					.Lightning
+					.Each point of Lightning skill gives you a 10% chance of 
+					.halving the hit points of an enemy before you fight 
+					.(round down).
+
+k_TXT_POWER_PARALYSIS		.Paralysis +%d
+					.prl +%d
+					.Paralysis
+					.Each point of paralysis gives you a 4% chance of 
+					.paralyzing any enemies you come into contact with, 
+					.dropping their Movement by 3.
+
+
+//........................................................PILLAGING / SACKING...............................................................
+
+k_TXT_PS_PILLAGE			.Pillage
+					.%s has been pillaged
+k_TXT_PS_SACK			.Sack
+					.%s has been sacked
+k_TXT_PS_GOLD			.for %s!
+k_TXT_PS_DAMAGE			.Ability to produce 1 unit has been lost
+					.Ability to produce %d units has been lost
+					.and only 1 unit remains
+					.and now %d units remain
+
+//........................................................SCENARIO HERO STUFF...............................................................
+
+k_TXT_SH_HEADINGS			.Lvl
+					.Title
+					.XP
+					.AP
+
+//........................................................SEARCHING STUFF...............................................................
+
+k_TXT_SEARCHES			.%s searches...
+
+k_TXT_SEARCH_ENCOUNTER		.%s encounters
+					.nothing!
+					.a %s
+					.an %s
+					. ...and is victorious!
+					. ...and is slain by it!
+					. ...and is victorious!
+					. ...and is slain by it!
+
+k_TXT_SEARCH_EMPTY		.But there are no prizes
+					.to take!
+k_TXT_SEARCH_GOLD			.%s finds
+					.%s!
+k_TXT_SEARCH_MANA			.%s finds
+					.%d mana crystal
+					.%d mana crystals
+k_TXT_SEARCH_ITEM			.%s finds
+					.%s
+k_TXT_SEARCH_ALLIES		.%d unit of
+					.%d units of
+					.%s offer to
+					.join %s
+					.%s offer to
+k_TXT_SEARCH_SPECIAL		.%s finds something
+					.unusual!
+k_TXT_SEARCH_SAGE			.%s finds a Sage!
+
+
+k_TXT_SAGE_GEM			.A gem worth %s
+					.A Gem
+					.This gem will add %s directly to your treasury
+					.x
+
+k_TXT_SAGE_GOLD			.A Hoard of Treasure
+					.Gold
+					.There are mountains of gold to be found, if you know where to look
+					.Seek your fortune in %s
+
+k_TXT_SAGE_MANA			.Mana Crystals
+					.Mana
+					.Mana Crystals will add to your Mana Income
+					.Seek magic in %s
+
+k_TXT_SAGE_ITEM			.x
+					.x
+					.x
+					.Seek %s in %s
+
+k_TXT_SAGE_ALLIES			.Some Allies
+					.Allies
+					.Powerful creatures are waiting for an offer to join your army
+					.Seek allies in %s
+
+k_TXT_SAGE_SPECIAL		.Something Unusual
+					.A Secret
+					.Only the Sage knows what is here, and he's not telling!
+					.Seek your destiny in %s
+
+k_TXT_SAGE_MAPS			.Maps
+					.Uncover hidden and foggy areas of your map
+k_TXT_SAGE_REGION			.Central Region
+					.Topmost Region
+					.Top Right Region
+					.Righthand Region
+					.Lower Right Region
+					.Lower Region
+					.Lower Left Region
+					.Lefthand Region
+					.Top Left Region
+
+
+
+//........................................................SETUP STUFF...............................................................
+
+k_TXT_SETUP_RENAME		.Rename Side
+					.Type in a new name for
+					.this side
+k_TXT_SETUP_VIEWOPT		.View Options
+k_TXT_SETUP_RMAP			.Random Map
+k_TXT_SETUP_NOTUSED		.Not Used
+k_TXT_SETUP_READY			.* Ready to Play *
+k_TXT_SETUP_LEVEL			.Human
+					.Remote Human
+					.Knight (Lvl 1)
+					.Lord (Lvl 2)
+					.Warlord (Lvl 3)
+					.Off
+k_TXT_SETUP_VICTORY	.Last Warlord Standing
+					.Most Cities
+					.Most Victory Points
+					.Most Money
+					.King of the Hill
+					.Capture the Flag
+					.Fortress
+k_TXT_SETUP_DURATION		.Unlimited
+					.%d min's
+					.1 turn
+					.%d turns
+k_TXT_SETUP_TIMELIMIT		.None
+					.30 sec
+					.1 min
+					.%d.5 min's
+					.%d min's
+k_TXT_SETUP_WAITING		.Waiting for others...
+k_TXT_SETUP_NEWSIDE		.New Side
+					.Type in a name for
+					.this new side
+k_TXT_SETUP_PENALTY		.%d. *Penalty* (%d)
+
+k_TXT_SIDEDIT		.Save Side
+					.You are about to overwrite the side
+					.with the following name...
+
+//........................................................STARTUP STUFF...............................................................
+
+k_TXT_STARTUP			.New Campaign
+					.New Scenario
+					.Random Map
+					.Load Game
+					.Tutorial
+					.Credits
+					.Quit
+
+k_TXT_STARTUP_NC	.No Campaigns are allowed in
+					.Multiplayer Mode
+k_TXT_STARTUP_NT	.No Tutorials are allowed in
+					.Multiplayer Mode
+k_TXT_STARTUP_NI	.No Credits can be shown in
+					.Multiplayer Mode
+k_TXT_STARTUP_P1	.Only player 1 (the host) may
+					.select this option
+k_TXT_STARTUP_RM	.Only player 1 (the host) may
+					.select a Random Map
+k_TXT_STARTUP_SYNC	.Synchronizing Communications
+
+
+
+//........................................................VECTORING STUFF...............................................................
+
+k_TXT_VECTOR_OK			.Your group has been sent...
+k_TXT_VECTOR_ERROR		.Error sending group...
+k_TXT_VECTOR_ORIGIN		.You cannot vector armies
+					.to their city of origin!
+k_TXT_VECTOR_DEST	.%s (%d turn)
+					.%s (%d turns)
+					.Origin City (%s)
+
+//........................................................VERIFYING STUFF...............................................................
+
+k_TXT_VERIFY_PLAYER		.Player %d
+					.Player %d (me)
+					.%d. %s
+					.%d. %s (me)
+k_TXT_VERIFY_STATUS		.Waiting...
+					.Verified!
+					.Insufficient CDs
+					.Incompatible Versions!
+k_TXT_VERIFY_KICK			.Kick Player
+					.Are you sure you want
+					.to kick this player
+					.out of the game?
+k_TXT_VERIFY_SCENARIO		.Scenario: %s
+k_TXT_VERIFY_WARNING		.Warning!
+							.Some players have an older version (1.00)
+
+//........................................................NETWORK DIALOG...............................................................
+
+k_TXT_NETSTAT_PLAYER		.%d. %s
+k_TXT_NETSTAT_RESPONSE		.Excellent %ldms
+							.Good %ldms
+							.Average %ldms
+							.Poor %ldms
+k_TXT_NETSTAT_RELIABILITY	.Excellent  %2.2f %%
+							.Good  %2.2f %%
+							.Average  %2.2f %%
+							.Poor  %2.2f %%
+
+
+
+
+
+
+
+
+

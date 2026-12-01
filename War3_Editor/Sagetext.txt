@@ -1,0 +1,451 @@
+// Strings for War3 Editor
+
+k_TXT_WARLORDS3			.Warlords |
+k_TXT_NEUTRALS				.Neutrals
+k_TXT_NOTUSED				.Not Used
+k_TXT_MISCELLANEOUS			.Miscellaneous
+k_TXT_RANDOM				.Random
+k_TXT_RANDOMDEFNAME			.Random
+k_TXT_RANDOMMAPS			.Random Maps
+k_TXT_PAGE				.Page %d of %d
+k_TXT_AREA0				.Wilderness
+k_TXT_NOMOVEBONUS			.No Move Bonus
+k_TXT_FLYING				.Flying
+k_TXT_NOCOMBATBONUS			.No Terrain Bonus
+k_TXT_NOSPECIALABILITIES	.No Special Abilities
+k_TXT_HELP					.Help
+k_TXT_PLEASEWAIT			.Please wait...
+k_TXT_BLANK					.Blank
+k_TXT_ADDTURNS				.,    %d turn
+							.,    %d turns
+k_TXT_ADDUPKEEP				.,    Upkeep %s
+k_TXT_GP					.%dgp
+k_TXT_NOTAVAILABLE			.Not Available
+k_TXT_OVERLAYFOREST			.Overlay Forest
+k_TXT_OVERLAYROAD			.Overlay Road
+k_TXT_TERRAIN				.Terrain
+k_TXT_CAPITOL				.Capitol
+k_TXT_ERROR					.Error
+k_TXT_FILENOTFOUND			.Cannot open file
+k_TXT_ERRORPICTURE			.Error loading picture!
+k_TXT_ILLEGALCOLOR			.Illegal color (%d) at (%d,%d)
+k_TXT_ERRORSCENARIO			.Error loading scenario
+k_TXT_SCENARIOEXISTS		.That scenario already exists!
+k_TXT_GENERIC				.Generic
+k_TXT_CSR					.Cities:%d  Sites:%d  Ruins:%d
+
+//........................................................POWER DECRIPTIONS (LONG)...............................................................
+
+				
+k_TXT_POWER_LEADERSHIP		.Leadership +%d
+					.ldr +%d
+					.Leadership
+					.This is the organizational bonus granted to all 
+					.units stacked with a hero.  It adds points to the strength of 
+					.each unit.  It is the opposite of Chaos.
+
+k_TXT_POWER_CHAOS			.Chaos +%d
+					.chaos +%d
+					.Chaos
+					.This is ability to sow discord amongst the enemy. 
+					.It subtracts from an opponent's Leadership, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_MORALE		.Morale +%d
+					.mrl +%d
+					.Morale
+					.This represents a stack whose spirits are high.  It adds points to 
+					.the strength of all units in a stack.  It is the opposite of 
+					.Fear.
+
+k_TXT_POWER_FEAR			.Fear +%d
+					.fear +%d
+					.Fear
+					.Fear can make even the most power opponents fight poorly. 
+					.It subtracts from an opponent's Morale, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_FORTIFY		.Fortify +%d
+					.fort +%d
+					.Fortify
+					.This represents the defences given by a city or 
+					.hastily constructed fortification. It adds strength to all 
+					.units, whether defending or attacking. It is the opposite of Siege.
+
+k_TXT_POWER_SIEGE			.Siege +%d
+					.siege +%d
+					.Siege
+					.Siege is the ability to bypass or tear down defences. 
+					.It subtracts from an opponent's Fortification, but 
+					.can never have more effect than -1.
+
+k_TXT_POWER_SPEED			.Speed
+					.speed
+					.Speed
+					.Speed affects all armies in a stack. They will 
+					.have their movement allowance doubled while 
+					.Speed is in effect.
+
+k_TXT_POWER_FLY			.Flight
+					.fly
+					.Flight
+					.Allows all units in a stack to fly. 
+					.Flying armies can pass over most terrain 
+					.for only two movement points.
+
+k_TXT_POWER_HITS			.Hits +%d
+					.hits +%d
+					.Hit Points
+					.Increases Hit Points. 
+					.This is the number of wounds you may take in 
+					.a combat before being killed.
+
+k_TXT_POWER_INCOME		.Income +%d / city
+					.inc +%d
+					.Income
+					.Extra gold is generated in each city you 
+					.own: the more cities... the 
+					.more gold!
+
+k_TXT_POWER_STRENGTH		.Strength +%d
+					.str +%d
+					.Strength
+					.Increases Strength. 
+					.Strength indicates how well you will 
+					.do in combat.
+
+k_TXT_POWER_MOVEMENT		.Move +%d
+					.mv +%d
+					.Movement
+					.Increases Movement Points. 
+					.The more movement points a unit has got, 
+					.the further it can move each turn.
+
+k_TXT_POWER_GOLD			.Gold +%d
+					.gld +%d
+					.Gold
+					.x
+					.x
+					.x
+
+k_TXT_POWER_VIEW			.View +%d
+					.view +%d
+					.View Range
+					.Increases Viewing Range. 
+					.This determines how far a unit can see, 
+					.in a hidden map game.
+
+k_TXT_POWER_VIEWGRP		.View +%d (group)
+					.grp vw +%d
+					.View Range (group)
+					.x
+					.x
+					.x
+
+k_TXT_POWER_SPELL			.Spell: %s
+					.Spell: %s
+					.%s
+					.   ( Cost: %d mana )
+					.  You have %d mana, an income of %d, and an upkeep of %d
+					.x
+
+k_TXT_POWER_REVEALMAP		.Reveal Map (%d x %d)
+					.rev map
+					.Reveal Map
+					.x
+					.x
+					.x
+
+k_TXT_POWER_FIRSTSTRIKE		.Missiles +%d
+					.msl +%d
+					.Missile Fire
+					.Before a unit engages in combat, it can fire 
+					.a number of missiles.  If any hit, (determined by Strength) 
+					.the opponent is automatically killed!
+
+k_TXT_POWER_ENGINEER		.Engineer +%d
+					.eng +%d
+					.Engineer
+					.Each point of engineering skill allows you 
+					.to build cities and ruins for 10% discount 
+					.in price.
+
+k_TXT_POWER_MOVEBONUS		.Move Bonus
+					.mv bonus
+					.Move Bonus
+					.Allows all armies in a stack to move through 
+					.difficult terrain as if they had a movement 
+					.bonus.
+
+k_TXT_POWER_PORT			.Port (+2 gold)
+					.port
+					.Port
+					.x
+					.x
+					.x
+
+k_TXT_POWER_INVISIBLE		.Invisible
+					.invis
+					.Invisibility
+					.Invisible armies cannot be seen by enemies. 
+					.They will become momentarily visible after 
+					.they attack.
+
+k_TXT_POWER_MOVEGRP		.Move +%d (group)
+					.grp mv +%d
+					.Group Movement
+					.x
+					.x
+					.x
+
+k_TXT_POWER_HITSGRP		.Hits +%d (group)
+					.grp hit +%d
+					.Group Hits
+					.x
+					.x
+					.x
+
+k_TXT_POWER_SUMMON		.Summon \'%s\'
+					.sum \'%s\'
+					.Summoning
+					.x
+					.x
+					.x
+
+k_TXT_POWER_PRODUCTION		.Production -%d
+					.prd -%d
+					.Production
+					.x
+					.x
+					.x
+
+k_TXT_POWER_BLESS			.Bless
+					.bless
+					.Blessings
+					.x
+					.x
+					.x
+
+k_TXT_POWER_POISON		.Poison +%d
+					.pois +%d
+					.Poison
+					.Each point of poison gives you a 4% chance of 
+					.poisoning any enemies you come into contact with, 
+					.dropping their Strength by 1.
+
+k_TXT_POWER_DISEASE		.Disease +%d
+					.dis +%d
+					.Disease
+					.Each point of disease gives you a 4% chance of 
+					.poisoning any enemies you come into contact with, 
+					.dropping their Hits by 1.
+
+k_TXT_POWER_ASSASSIN		.Assassin +%d
+					.ass +%d
+					.Assassination
+					.Each point of assassination gives you a 10% chance of 
+					.of killing an army outright in combat. 
+					.This is a good way for weak units to kill Dragons.
+
+k_TXT_POWER_MEDALS		.Medals +%d
+					.mdl +%d
+					.Medals
+					.x
+					.x
+					.x
+
+k_TXT_POWER_TRAMPLE			.Trample +%d
+					.trmp +%d
+					.Trampling
+					.Trampling does extra damage when you score a 
+					.hit in combat.  Instead of just 1 point of damage, you 
+					.can do 2, 3 or even 4!
+
+k_TXT_POWER_ENERGYDRAIN		.Curse +%d
+					.crs +%d
+					.Curse
+					.Each point of Curse gives you a 10% chance 
+					.of permanently removing a medal & blessing from 
+					.an opponent you are in combat with.
+
+k_TXT_POWER_GIANTSLAYER		.Giantslayer +%d
+					.gs +%d
+					.Giantslayer
+					.Each point of Giantslayer skill adds +1 to your strength 
+					.when you are fighting an opponent stronger 
+					.than yourself.
+
+k_TXT_POWER_BANDING		.Banding +%d
+					.bnd +%d
+					.Banding
+					.Each point of Banding allows an army to add 1 to its 
+					.strength for each unit of the same type in its 
+					.stack.
+
+k_TXT_POWER_ACID		.Acid +%d
+					.acid +%d
+					.Acid
+					.Each point of Acid skill gives you a 10% chance of 
+					.halving the strength of an enemy before you fight  
+					.(round down).
+
+k_TXT_POWER_LIGHTNING		.Lightning +%d
+					.ltng +%d
+					.Lightning
+					.Each point of Lightning skill gives you a 10% chance of 
+					.halving the hit points of an enemy before you fight 
+					.(round down).
+
+k_TXT_POWER_PARALYSIS		.Paralysis +%d
+					.prl +%d
+					.Paralysis
+					.Each point of paralysis gives you a 4% chance of 
+					.paralyzing any enemies you come into contact with, 
+					.dropping their Movement by 3.
+
+
+//........................................................SCENARIO DIPLOMACY...............................................................
+
+				
+k_TXT_DIPSTAND				.Standing: Allied
+					.Standing: Peace
+					.Standing: Hostile
+					.Standing: War
+k_TXT_DIPBIAS				.Bias: Like Strongly
+					.Bias: Like
+					.Bias: Neutral
+					.Bias: Dislike
+					.Bias: Strong dislike
+					.Bias: Hatred
+					.Bias: To the Death !
+
+//........................................................SCENARIO LOADING...............................................................
+
+k_TXT_LOADING			.Loading Scenario
+				.Loading Campaign Info
+				.Loading Current Data
+				.Loading Complete!
+				.Loading Armies
+				.Loading Cities
+				.Loading Ruins
+				.Loading Sites
+				.Loading Flags
+				.Loading Shields
+				.Initializing Displays
+				.Loading Options
+				.Loading Terrain
+				.Loading Scenario Data
+				.Loading Map
+				.Initializing Cities
+				.Initializing Ruins
+				.Initializing Sites
+				.Initializing Map
+				.Initializing Armies
+				.Initializing Heroes
+				.Initializing Items
+				.Loading Complete
+
+//.............................................................ARMY STATS..........................................................
+
+k_TXT_NOBONUS_SHORT			.-
+k_TXT_NOBONUS_LONG			.No Terrain Bonus
+k_TXT_CITYBONUS_SHORT			.+%d cty
+k_TXT_CITYBONUS_LONG			.+%d vs Cities
+k_TXT_FIELDBONUS_SHORT			.+%d fld
+k_TXT_FIELDBONUS_LONG			.+%d in Field
+k_TXT_GENERALBONUS_SHORT		.+%d %s
+k_TXT_GENERALBONUS_LONG		.+%d in %s
+
+//.............................................................ITEM EDITOR..........................................................
+k_TXT_SAVEITEM				.Save Item
+							.Would you like to
+							.save this item before
+							.leaving?
+k_TXT_SAVEITEMAS			.Save Item As
+							.Enter a unique 8-letter
+							.identifier for this item
+							.
+k_TXT_NEWITEM				.New Item
+							.Enter a unique 8-letter
+							.identifier for this item
+							.
+k_TXT_SAVEITEMLOAD			.Save Item
+							.Would you like to
+							.save this item before
+							.loading another?
+k_TXT_SAVEITEMNEW			.Save Item
+							.Would you like to
+							.save this item before
+							.creating another?
+k_TXT_NOITEMLOADED			.No Item Loaded
+k_TXT_ITEMEXISTS			.That item already exists
+
+//.............................................................MISC TEXT..........................................................
+k_TXT_UNNAMED				.Unnamed
+k_TXT_MAX_CITIES			.Maximum number of cities reached!
+k_TXT_MAX_RUINS 			.Maximum number of ruins reached!
+k_TXT_MAX_SITES				.Maximum number of sites reached!
+
+k_TXT_TERR_3x3				.%s (3x3)
+k_TXT_TERR_ANIM				.%s (animated)
+k_TXT_TERR_NOMONSTER		.No Monster
+k_TXT_TERR_RANDMONSTER		.Random Monster
+
+k_TXT_MODE					.New Terrain
+							.Erase Features
+							.Edit Data
+							.Place Armies
+							.Place Heroes
+							.Place Items
+							.Place Cities
+							.Place Ruins
+							.Place Sites
+
+k_TXT_RUINLIST				.Ruin List
+k_TXT_SITELIST				.Site List
+k_TXT_CITYLIST				.City List
+
+k_TXT_SUCCESS				.Success
+k_TXT_SCENPACKED			.Scenario packed to %s
+k_TXT_SCENUNPACKED			.The scenario has been unpacked
+k_TXT_ERRORPACKING			.Error packing file
+k_TXT_CORRUPTFILE			.Corrupt or incorrect file type
+k_TXT_SCENOVERWRITE			.Overwrite?
+							.A scenario with the name
+							.already exists.
+							.Overwrite it?
+k_TXT_ITEMOVERWRITE			.Overwrite?
+							.An item with the file
+							.already exists.
+							.Overwrite it?
+k_TXT_ARMYOVERWRITE			.Overwrite?
+							.An army with the file
+							.already exists.
+							.Overwrite it?
+k_TXT_HEROOVERWRITE			.Overwrite?
+							.An army with the file
+							.already exists.
+							.Overwrite it?
+
+k_TXT_MENU					.Smooth Screen
+							.Smooth All
+							.Smooth Roads
+							.Randomize
+							.Import Map
+							.Edit Whole Map
+							.Clear Map
+							.Save and Exit
+							.Exit Without Saving
+
+k_TXT_EXITNOSAVE			.Exit?
+							.Are you sure you want
+							.to exit without
+							.saving?
+
+k_TXT_RANDOMIZED			.Done
+							.You data has been randomized
+
+
+
+
+

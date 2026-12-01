@@ -1,0 +1,14 @@
+Demo
+%s could not start for the following reason: %s
+Couldn't alloocate mutual exclusive memory.
+Couldn't open the main window.
+Couldn't get the main window.
+Couldn't create the animated cursor.
+Couldn't load the palette.
+Couldn't initialise the timer.
+Couldn't initialise the resources.
+Couldn't initialise the fonts.
+Couldn't initialise the timer.
+Couldn't initialise the bitmaps.
+Couldn't initialise the multimedia resources.
+Couldn't initialise the images.

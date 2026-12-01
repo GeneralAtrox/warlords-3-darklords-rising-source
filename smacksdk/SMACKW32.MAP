@@ -1,0 +1,521 @@
+WATCOM Linker Version 10.6
+Copyright by WATCOM International Corp. 1985, 1996. All rights reserved.
+Created on:       97/05/15 16:36:42
+Executable Image: smackw32.dll
+creating a Windows NT dynamic link library
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          0002:00000000        00004a80
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+BEGTEXT                CODE                          0001:00000000   00000007
+_TEXT                  CODE                          0001:00000010   00009b25
+_UNSTEXT               CODE                          0001:00009c00   00006100
+TRANSFER CODE          CODE                          0001:0000fd00   0000025e
+_NULL                  BEGDATA        DGROUP         0002:00000000   00000004
+_AFTERNULL             BEGDATA        DGROUP         0002:00000004   00000000
+CONST                  DATA           DGROUP         0002:00000004   00000884
+CONST2                 DATA           DGROUP         0002:00000888   00000104
+_DATA                  DATA           DGROUP         0002:00000a00   00000bf4
+TIB                    DATA           DGROUP         0002:000015f4   00000000
+TI                     DATA           DGROUP         0002:000015f4   00000000
+TIE                    DATA           DGROUP         0002:000015f4   00000000
+XIB                    DATA           DGROUP         0002:000015f4   00000000
+XI                     DATA           DGROUP         0002:000015f4   00000006
+XIE                    DATA           DGROUP         0002:000015fa   00000000
+YIB                    DATA           DGROUP         0002:000015fa   00000000
+YI                     DATA           DGROUP         0002:000015fa   00000006
+YIE                    DATA           DGROUP         0002:00001600   00000000
+DATA                   DATA           DGROUP         0002:00001600   00000000
+_BSS                   BSS            DGROUP         0002:00002010   00000a70
+STACK                  STACK          DGROUP         0002:00002a80   00002000
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: smackw32.obj(D:\DEVEL\PROJECTS\SMACK\smackw32.c)
+0002:00002438+ _sbf
+0002:00002440* _junkBMInfo
+0002:00002464* _junkNumStatic
+0002:00002466* _junkMaxPalColors
+0002:00000a04* _junkwinglib
+0002:00000a0c+ _ddshow
+0002:00000a10+ _ddzero
+0002:00000a14+ _ddparams
+0001:000020b0  RADMALLOC
+0001:00002090  RADFREE
+0001:00002060+ CopyData_
+0001:00001cf0+ _SmackBufferString@8
+0001:00001c90+ _ParentProc@16
+0001:00001b60+ _DispDIBProc@16
+0001:00001218+ _SmackBufferOpen@24
+0001:00000d80+ _SmackBufferBlit@32
+0001:00000d40+ _SmackBufferFocused@4
+0001:00000a50+ _SmackBufferNewPalette@12
+0001:00000954+ _SmackBufferClose@4
+0001:000008a0+ _SmackBufferSetPalette@4
+0001:00000830+ _SmackBufferClear@8
+0001:00000720+ _SmackSetSystemRes@4
+0001:00000630+ _SmackBufferToBuffer@32
+0001:00000540+ _SmackBufferToBufferTrans@36
+0001:00000270+ _SmackBufferFromScreen@16
+0001:00000170+ _SmackBufferCopyPalette@12
+0002:0000246e* _junkOrigNumStatic
+0001:00000010  _LibMain@12
+Module: smackinl.obj(D:\DEVEL\PROJECTS\SMACK\smackinp.c)
+0002:00000a50  _LowSoundOpenAddr
+0002:00000a54  _LowSoundOffAddr
+0002:00000a58  _LowSoundOnAddr
+0002:00000a5c  _LowSoundVolPanAddr
+0002:00000a60* _SmackerVersionString
+0001:00004220+ _SmackOpen@12
+0001:00004210+ _SmackSimulate@4
+0001:000041e0+ _SmackFrameRate@4
+0001:00003fb0+ _SmackSoundOnOff@8
+0001:00003e70+ _SmackClose@4
+0001:00003820+ _SmackDoFrame@4
+0001:000035e0+ _SmackSummary@8
+0001:00003510+ _SmackNextFrame@4
+0001:00002e30+ _SmackToScreen@28
+0001:00002af0+ _SmackToBuffer@28
+0001:00002aa0+ _SmackColorTrans@8
+0001:00002800+ _SmackColorRemap@16
+0001:000026d0+ _SmackGetTrackData@12
+0001:00002690+ _SmackGoto@8
+0001:000023e0+ _SmackToBufferRect@8
+0001:00002370+ _SmackSoundInTrack@8
+0001:000022d0+ _SmackVolumePan@16
+0001:000022b0+ _SmackSoundCheck@0
+0001:00002170+ _SmackWait@4
+0002:00002470  _LowSoundPurgeAddr
+0002:00002474  _LowSoundCheckAddr
+0002:00002478  _LowSoundPlayedAddr
+0002:0000247c  _LowSoundCloseAddr
+0001:000020f0  SMACKWRAPCOPY
+Module: sndmssw.obj(D:\DEVEL\PROJECTS\SMACK\sndmssw.c)
+0001:00005770+ _SmackSoundUseMSS@4
+0001:00005750  DONEMSS
+Module: snddw.obj(D:\DEVEL\PROJECTS\SMACK\snddw.c)
+0001:00005f20+ _SmackSoundUseDW@12
+0001:00005f00  DONEDW
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nmalloc)
+0001:00006586  _nmalloc_
+0001:00006586  malloc_
+0002:00000ae0  ___nheapbeg
+0002:00000ae4  ___MiniHeapRover
+0002:00000ae8  ___LargestSizeB4MiniHeapRover
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nfree)
+0001:00006675  _nfree_
+0001:00006675  free_
+0002:000024fc  ___MiniHeapFreeRover
+Module: smackl32.lib(blitw32.ASM)
+0001:00006710  _RADCopyRect
+0001:0000674f  _RADCopyRectTrans
+0001:0000678e* _RADCopyRectMask
+0001:000067f0  _RADRemap
+Module: smackl32.lib(D:\DEVEL\PROJECTS\SMACK\sndds.c)
+0002:00002504* _junkTimerID
+0002:00000b05* _junkdidwecreatelpds
+0002:00000b08  _DSAILlockhand
+0002:00000b0c  _DSAILunlockhand
+0002:00000b18* _junkdslib
+0001:000075d0+ _donemarker@20
+0001:000073b0+ _TimerFunc@20
+0001:00007390+ _SetDirectSoundHWND@4
+0001:000070a0+ dswaveOutOpen_
+0001:00006fa0+ dswaveOutWrite_
+0001:00006f10+ dswaveOutReset_
+0001:00006e40+ dswaveOutClose_
+0001:00006e20  DONEDS
+0001:00006820  _SmackSoundUseDirectSound@4
+Module: smackl32.lib(D:\DEVEL\PROJECTS\SMACK\sndwin.c)
+0001:000075f0  _SmackSoundUseWin@0
+Module: smackl32.lib(unsmack.ASM)
+0002:00001250  _adjfor16
+0001:0000faa0  _SmackGetRect
+0001:0000ed80  _Unsmack
+0001:0000f250  _SmackDoPCM
+0001:0000fbc0  _SmackRemapTables
+0001:0000a0a0  _SmackDoTables
+0001:0000a090  _SmackGetSizeTables
+0001:0000fa80  _SmackGetSizeDeltas
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(dstrt386)
+0001:00007bc2  __DLLstart_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(set386)
+0001:00007c40  memset_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(mainwnt)
+0002:00001450  ___TlsIndex
+0002:00001454  ___GetThreadPtr
+0002:00001458  __AccessFileH
+0002:0000145c  __ReleaseFileH
+0002:00001460  __InitAccessH
+0002:00001464  __FiniAccessH
+0002:00001468  __AccessIOB
+0002:0000146c  __ReleaseIOB
+0002:00001470  __AccessNHeap
+0002:00001474  __AccessFHeap
+0002:00001478  __ReleaseNHeap
+0001:00007c58* __threadid_
+0001:00007c74  __NTInit_
+0001:00007d9b* __NTMainInit_
+0001:00007de1  __exit_
+0002:0000147c  __ReleaseFHeap
+0002:00001480  __AccessTDList
+0002:00001484  __ReleaseTDList
+0002:00001488  __AccessFList
+0002:0000148c  __ReleaseFList
+0002:00001490  __ThreadExitRtn
+0002:00001494  ___sig_init_rtn
+0002:00001498  ___sig_fini_rtn
+0002:00002510  ___Is_DLL
+0002:00002514  ___FirstThreadData
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(memalloc)
+0001:00007e00  __MemAllocator
+0001:00007ea8  __MemFree
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(grownear)
+0001:000080b7  __ExpandDGROUP_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nmemneed)
+0001:00008112  __nmemneed_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(heapmod)
+0002:00002518  ___nheap_clean
+0002:00002519  ___fheap_clean
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(dmainwnt)
+0001:00008125  __LibMain
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(segdefns)
+0001:00000003  ___begtext
+0002:00000000* __nullarea
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(__stos)
+0001:00008280  __STOSB
+0001:000082b7* __STOSD
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(signlwnt)
+0002:0000149c+ _SignalTable
+0001:0000841e+ __sigabort_
+0001:00008423+ raise_
+0001:0000845c+ __sigfpe_handler_
+0001:000084a3* signal_
+0001:00008588  __SigInit_
+0001:000085b5  __SigFini_
+0001:000085d3+ ___ExceptionFilter
+0001:00008986  __NewExceptionHandler_
+0001:000089c4  __DoneExceptionHandler_
+0002:00002520+ ___ExceptionHandled
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nthdl)
+0001:00008a13* __NTAtMaxFiles_
+0001:00008a58  __NTAddFileHandle_
+0001:00008ad1* __NTAddSpecificFileHandle_
+0001:00008b6d  __NTRemoveFileHandle_
+0001:00008b99  __NTInitFileHandles_
+0001:00008bd0* __NTGetFakeHandle_
+0002:00002528  ___FileHandleIDs
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(mthread)
+0001:00008be3+ __CloseSemaphore_
+0001:00008c0f+ __AccessIOB_
+0001:00008c19+ __ReleaseIOB_
+0001:00008c23+ __AccessFileH_
+0001:00008c30+ __ReleaseFileH_
+0001:00008c40+ __InitAccessH_
+0001:00008c45+ __FiniAccessH_
+0001:00008c61+ __AccessNHeap_
+0001:00008c68+ __ReleaseNHeap_
+0001:00008c72+ __AccessFHeap_
+0001:00008c79+ __ReleaseFHeap_
+0001:00008c83+ __AccessTDList_
+0001:00008c8a+ __ReleaseTDList_
+0001:00008c91+ __AccessFList_
+0001:00008c96+ __AccessSemaphore_
+0001:00008cf3+ __ReleaseFList_
+0001:00008cf8+ __ReleaseSemaphore_
+0001:00008d1d+ __MultipleThread_
+0001:00008d3d  __InitThreadData_
+0001:00008d7c  __NTThreadInit_
+0001:00008dc8  __NTAddThread_
+0001:00008e15  __NTRemoveThread_
+0001:00008e6c+ __NTThreadFini_
+0001:00008e8c  __InitMultipleThread_
+0002:0000150c+ ___AccessSema4
+0002:00001510+ ___ReleaseSema4
+0002:00001514+ ___CloseSema4
+0002:000015fa* ___AccessSema4Fini
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(crwd386)
+0002:0000152c* __psp
+0002:00001557  __osmajor
+0002:00001558  __osminor
+0002:00001559  __osbuild
+0002:0000154e* __Extender
+0002:0000154f* __ExtenderSubtype
+0002:00001550* __X32VM
+0002:00001530* __x386_stacklow
+0002:00001520  __LpCmdLine
+0002:00001524  __LpPgmName
+0002:00001528  __LpDllName
+0002:00001518* __dynend
+0002:0000151c  __curbrk
+0002:00001530* __STACKLOW
+0002:00001534* __STACKTOP
+0002:00001538* __ASTACKSIZ
+0002:0000153c* __ASTACKPTR
+0002:00001540* __cbyte
+0002:00001544* __cbyte2
+0002:00001548* __child
+0002:00001551  __Envptr
+0002:00001555* __Envseg
+0002:0000154c  __no87
+0002:0000155b* __FPE_handler
+0002:0000155b* ___FPE_handler
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(strdup)
+0001:00009011  strdup_
+0001:00009011* _strdup_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(istable)
+0002:00000888  __IsTable
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(inirt386)
+0001:00009056  __InitRtns
+0001:000090a1  __FiniRtns
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(heapen)
+0002:00001560  ___heap_enabled
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nheapmin)
+0001:000090f0  _nheapshrink_
+0001:000090f0* _nheapmin_
+0001:000090f0* _heapmin_
+0001:000090f0* _heapshrink_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(amblksiz)
+0002:00001564  __amblksiz
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(stdcllmn)
+0001:000091b5  _LibMain
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(ddgrpwnt)
+0001:000091ce  __disallow_single_dgroup_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(rdllmwnt)
+0002:00001568  __pRawDllMain
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(cinit)
+0001:0000929e  __CommonInit_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(seg386)
+0000:00001234  __DOSseg__
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(seterrno)
+0001:000092a9* __set_EDOM_
+0001:000092ae  __set_errno_
+0001:000092bc* __set_ERANGE_
+0001:000092c3* __set_EINVAL_
+0001:000092d3* __set_doserrno_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(abort)
+0001:000092e1* abort_
+0001:000092e7  __terminate_
+0002:0000156c  ___abort
+Module: D:\DEVEL\WC\lib386\math387r.lib(cntrl87)
+0001:000092f9  _control87_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(chk8087)
+0001:00009355+ __init_8087_
+0001:00009386  _fpreset_
+0001:00009390  __chk8087_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(conutwnt)
+0001:000093da* __NTRealKey_
+0001:0000946f* __NTConsoleInput_
+0001:0000947a  __NTConsoleOutput_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(iomode)
+0002:00001578  ___NFiles
+0002:0000157c+ ___init_mode
+0002:000015cc+ __iomode
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nrealloc)
+0001:00009485* _nrealloc_
+0001:00009485  realloc_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(trdlist)
+0001:000094ff  __GetThreadData_
+0001:00009536  __AddThreadData_
+0001:00009597  __RemoveThreadData_
+0001:000095e1  __FreeThreadDataList_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(regdata)
+0002:000015d0  ___ThreadDataSize
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(calloc)
+0001:0000960a  calloc_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(trdalloc)
+0001:00009622  __FiniThreadProcessing_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(xmsgwnt)
+0001:00009627+ __exit_with_msg_
+0001:0000965e  __fatal_runtime_error_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(_8087386)
+0002:000015d4  __8087
+0002:000015d5  __real87
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(save8087)
+0002:000015d8  ___Save8087
+0002:000015dc  ___Rest8087
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(8087cw)
+0002:000015e0  __8087cw
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(ini87386)
+0001:0000967c  __init_80x87
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nmsize)
+0001:000096a3  _nmsize_
+0001:000096a3* _msize_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(nexpand)
+0001:000096ac  _nexpand_
+0001:000096ac* _expand_
+0001:000096e6+ __HeapManager_expand_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(register)
+0001:00009887* _beginthread_
+0001:0000988e  _endthread_
+0001:00009895  __initthread_
+0001:0000989c* __RegisterThreadData_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(enterdb)
+0001:000098db  __EnterWVIDEO_
+0002:000015f0+ ___WD_Present
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(thredwnt)
+0001:000099ad  __CBeginThread_
+0001:00009a81  __CEndThread_
+Module: D:\DEVEL\WC\lib386\nt\clib3r.lib(itoa)
+0001:00009ad0+ utoa_
+0001:00009b1a  itoa_
+0001:00009b1a* _itoa_
+
+
+                        +----------------------+
+                        |   Imported Symbols   |
+                        +----------------------+
+
+Symbol                              Module
+======                              ======
+
+_ExitProcess                        KERNEL32.DLL
+_GetEnvironmentStrings              KERNEL32.DLL
+_GetModuleFileNameA                 KERNEL32.DLL
+_GetCommandLineA                    KERNEL32.DLL
+_GetVersion                         KERNEL32.DLL
+_GetModuleHandleA                   KERNEL32.DLL
+_VirtualAlloc                       KERNEL32.DLL
+_SetConsoleCtrlHandler              KERNEL32.DLL
+_wsprintfA                          USER32.DLL
+_GetActiveWindow                    USER32.DLL
+_LoadLibraryA                       KERNEL32.DLL
+_GetProcAddress                     KERNEL32.DLL
+_WriteFile                          KERNEL32.DLL
+_SetStdHandle                       KERNEL32.DLL
+_GetStdHandle                       KERNEL32.DLL
+_CloseHandle                        KERNEL32.DLL
+_GetCurrentThreadId                 KERNEL32.DLL
+_CreateMutexA                       KERNEL32.DLL
+_WaitForSingleObject                KERNEL32.DLL
+_ReleaseMutex                       KERNEL32.DLL
+_TlsGetValue                        KERNEL32.DLL
+_TlsAlloc                           KERNEL32.DLL
+_TlsSetValue                        KERNEL32.DLL
+_TlsFree                            KERNEL32.DLL
+_VirtualFree                        KERNEL32.DLL
+_MessageBoxA                        USER32.DLL
+_CreateFileA                        KERNEL32.DLL
+_GetFileType                        KERNEL32.DLL
+_SetEvent                           KERNEL32.DLL
+_GetCurrentThread                   KERNEL32.DLL
+_CreateEventA                       KERNEL32.DLL
+_CreateThread                       KERNEL32.DLL
+_ExitThread                         KERNEL32.DLL
+_SendMessageA@16                    USER32.dll
+_SetErrorMode@4                     KERNEL32.dll
+_GetVersion@0                       KERNEL32.dll
+_GetModuleHandleA@4                 KERNEL32.dll
+_GetProcAddress@8                   KERNEL32.dll
+_LoadLibraryA@4                     KERNEL32.dll
+_LoadModule@8                       KERNEL32.dll
+_GetClassInfoA@12                   USER32.dll
+_CreatePalette@4                    GDI32.dll
+_SetFocus@4                         USER32.dll
+_CallWindowProcA@20                 USER32.dll
+_GetDC@4                            USER32.dll
+_GetDeviceCaps@8                    GDI32.dll
+_SelectPalette@12                   GDI32.dll
+_RealizePalette@4                   GDI32.dll
+_DeleteObject@4                     GDI32.dll
+_ReleaseDC@8                        USER32.dll
+_GetSystemPaletteUse@4              GDI32.dll
+_CreateCompatibleDC@4               GDI32.dll
+_DeleteDC@4                         GDI32.dll
+_SelectObject@8                     GDI32.dll
+_GetSystemPaletteEntries@16         GDI32.dll
+_GetWindowLongA@8                   USER32.dll
+_CreateWindowExA@48                 USER32.dll
+_SetWindowLongA@12                  USER32.dll
+_ShowWindow@8                       USER32.dll
+_GetSystemMetrics@4                 USER32.dll
+_SetWindowPos@28                    USER32.dll
+_SetStretchBltMode@8                GDI32.dll
+_StretchDIBits@52                   GDI32.dll
+_BitBlt@36                          GDI32.dll
+_StretchBlt@44                      GDI32.dll
+_GetFocus@0                         USER32.dll
+_InvalidateRect@12                  USER32.dll
+_FreeLibrary@4                      KERNEL32.dll
+_IsWindow@4                         USER32.dll
+_ClientToScreen@8                   USER32.dll
+_CreateCompatibleBitmap@12          GDI32.dll
+_GetDIBits@28                       GDI32.dll
+_GetNearestPaletteIndex@8           GDI32.dll
+_GetModuleFileNameA@12              KERNEL32.dll
+_GetWindowsDirectoryA@8             KERNEL32.dll
+_MessageBoxA@16                     USER32.dll
+_GetSystemDirectoryA@8              KERNEL32.dll
+_timeGetTime@0                      WINMM.dll
+_ReadFile@20                        KERNEL32.dll
+_SetFilePointer@16                  KERNEL32.dll
+_CreateFileA@28                     KERNEL32.dll
+_CloseHandle@4                      KERNEL32.dll
+_LoadStringA@16                     USER32.dll
+_lstrcpyA@8                         KERNEL32.dll
+_timeKillEvent@4                    WINMM.dll
+_timeSetEvent@20                    WINMM.dll
+_GetTopWindow@4                     USER32.dll
+_GetCurrentProcessId@0              KERNEL32.dll
+_GetWindowThreadProcessId@8         USER32.dll
+_GetWindow@8                        USER32.dll
+_GetActiveWindow@0                  USER32.dll
+_timeBeginPeriod@4                  WINMM.dll
+_timeEndPeriod@4                    WINMM.dll
+_waveOutReset@4                     WINMM.dll
+_waveOutUnprepareHeader@12          WINMM.dll
+_waveOutClose@4                     WINMM.dll
+_waveOutOpen@24                     WINMM.dll
+_waveOutPrepareHeader@12            WINMM.dll
+_waveOutWrite@12                    WINMM.dll
+_waveOutGetID@8                     WINMM.dll
+_waveOutSetVolume@8                 WINMM.dll
+
+
+                        +--------------------+
+                        |   Libraries Used   |
+                        +--------------------+
+
+smackl32.lib
+D:\DEVEL\WC\lib386\nt\clib3r.lib
+D:\DEVEL\WC\lib386\math387r.lib
+D:\DEVEL\WC\lib386\nt\nt.lib
+D:\DEVEL\WC\lib386\nt\kernel32.lib
+D:\DEVEL\WC\lib386\nt\user32.lib
+D:\DEVEL\WC\lib386\nt\gdi32.lib
+D:\DEVEL\WC\lib386\nt\winmm.lib
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  2000 (8192.)
+Memory size:  000149de (84446.)
+Entry point address: 0001:00007bc2
+Link time: 00:02.64

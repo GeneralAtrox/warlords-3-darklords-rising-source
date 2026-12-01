@@ -1,0 +1,124 @@
+
+~F~<3>
+Default key shortcuts for Warlords | are as follows:
+~H~
+~P~
+
+~F~<1>
+TAB			- Next Group
+~P~
+ENTER		- Leave & Select Next
+~P~
+ESCAPE		- Defend Group
+~P~
+END			- Move this Group
+~P~
+SPACE		- Group / Ungroup All
+~P~
+HOME		- Centre on Capitol
+~P~
+LEFT		- Scroll Map Left
+~P~
+RIGHT		- Scroll Map Right
+~P~
+UP			- Scroll Map Up
+~P~
+DOWN		- Scroll Map Down
+~P~
+BACKSPACE	- Disband Group
+~P~
+DELETE		- Cancel Move Path
+~P~
+0 (Zero)	- Centre on Group
+~P~
+a			- Move All Groups
+~P~
+b			- Build City / Site
+~P~
+h			- Hero Report
+~P~
+p			- Production
+~P~
+q			- Show Quest
+~P~
+r			- Raze City / Site
+~P~
+s			- Stack Dialog
+~P~
+v			- Vectoring
+~P~
+z			- Search Ruin
+~P~
+A			- Army Report
+~P~
+C			- City Report
+~P~
+D			- Diplomacy Report
+~P~
+E			- Event Report
+~P~
+G			- Gold Report
+~P~
+H			- Hero Deeds
+~P~
+I			- Sell Items
+~P~
+K			- Kills Report
+~P~
+L			- Hero Levels
+~P~
+M			- Mana Report
+~P~
+P			- Production Report
+~P~
+Q			- Get Quest
+~P~
+R			- Ruins Report
+~P~
+S			- Spells Report
+~P~
+V			- Vector Group
+~P~
+W			- Winners Report
+~P~
+Z			- Sites Report
+~P~
+/			- About Scenario
+~P~
+?			- About Warlords III
+~P~
+F1			- Help
+~P~
+F2			- Fast Save
+~P~
+F3			- Chat Mode
+~P~
+F4			- View Options
+~P~
+F5			- Set Preferences
+~P~
+F8			- Quick Chat
+~P~
+CTRL+E		- End Turn
+~P~
+CTRL+L		- Load Game
+~P~
+CTRL+N		- New Game
+~P~
+CTRL+O		- Side Lists
+~P~
+CTRL+P		- Ability Points
+~P~
+CTRL+Q		- Quit		
+~P~
+CTRL+R		- Resign
+~P~
+CTRL+U		- Undo Movement
+~P~
+CTRL+V		- Quick Vector Army Group
+~P~
+CTRL+X		- Minimize Warlords III
+~H~
+~P~
+
+These shortcuts may be edited in the file "keys.w3".

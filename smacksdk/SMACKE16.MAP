@@ -1,0 +1,320 @@
+WATCOM Linker Version 10.6
+Copyright by WATCOM International Corp. 1985, 1996. All rights reserved.
+Created on:       97/05/15 16:36:56
+Executable Image: smacke16.rex
+creating a Windows 32-bit executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          0000c400             000036b0
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+BEGTEXT                CODE                          00000000        00000006
+_TEXT                  CODE                          00000010        00006278
+_UNSTEXT               CODE                          00006300        00006100
+CONST                  DATA           DGROUP         0000c400        000002bc
+CONST2                 DATA           DGROUP         0000c6bc        00000000
+_DATA                  DATA           DGROUP         0000c700        00000b10
+XIB                    DATA           DGROUP         0000d210        00000000
+XI                     DATA           DGROUP         0000d210        00000000
+XIE                    DATA           DGROUP         0000d210        00000000
+YIB                    DATA           DGROUP         0000d210        00000000
+YI                     DATA           DGROUP         0000d210        00000000
+YIE                    DATA           DGROUP         0000d210        00000000
+DATA                   DATA           DGROUP         0000d210        00000000
+_BSS                   BSS            DGROUP         0000d210        00000894
+STACK                  STACK          DGROUP         0000dab0        00002000
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: smacke16.obj(D:\DEVEL\PROJECTS\SMACK\smacke16.c)
+00000340       RADMALLOC
+00000310       RADFREE
+00000300+      SMACKGETDS
+00000030       WINMAIN
+00000010       WEP
+Module: smackiw6.obj(D:\DEVEL\PROJECTS\SMACK\smackinp.c)
+0000c710       _LowSoundOpenAddr
+0000c714       _LowSoundOffAddr
+0000c718       _LowSoundOnAddr
+0000c71c       _LowSoundVolPanAddr
+0000c720*      _SmackerVersionString
+00002470       SMACKOPEN
+00002460       SMACKSIMULATE
+00002430       SMACKFRAMERATE
+000021d0       SMACKSOUNDONOFF
+00002060       SMACKCLOSE
+000019f0       SMACKDOFRAME
+000017c0       SMACKSUMMARY
+000016f0       SMACKNEXTFRAME
+00001050       SMACKTOSCREEN
+00000cf0       SMACKTOBUFFER
+00000ca0       SMACKCOLORTRANS
+00000ae0       SMACKCOLORREMAP
+00000990       SMACKGETTRACKDATA
+00000950       SMACKGOTO
+000006b0       SMACKTOBUFFERRECT
+00000640       SMACKSOUNDINTRACK
+000005a0       SMACKVOLUMEPAN
+00000580       SMACKSOUNDCHECK
+00000440       SMACKWAIT
+0000d210       _LowSoundPurgeAddr
+0000d214       _LowSoundCheckAddr
+0000d218       _LowSoundPlayedAddr
+0000d21c       _LowSoundCloseAddr
+000003c0       SMACKWRAPCOPY
+Module: rfilew6.obj(rfile.ASM)
+00003a46       _radopen
+00003a90*      _radcreate
+00003aba       _radread
+00003b39*      _radwrite
+00003bd8       _radseekbegin
+00003bfc       _radseekcur
+00003c02*      _radseekend
+00003c08       _radclose
+00003c1b*      _IsRemote
+00003c39*      _radgetfiletime
+00003c54*      _radsetfiletime
+00003a71*      _raderase
+000039cc*      _radfiledone
+00003bb8       _radreadopen
+00003bc8       _radreadclose
+Module: unsmack.obj(unsmack.ASM)
+0000ce50       _adjfor16
+0000c1a0       _SmackGetRect
+0000b480       _Unsmack
+0000b950       _SmackDoPCM
+0000c2c0       _SmackRemapTables
+000067a0       _SmackDoTables
+00006790       _SmackGetSizeTables
+0000c180       _SmackGetSizeDeltas
+Module: sndwin6.obj(D:\DEVEL\PROJECTS\SMACK\sndwin.c)
+00003c80       SMACKSOUNDUSEWIN
+Module: sndmssw6.obj(D:\DEVEL\PROJECTS\SMACK\sndmssw.c)
+00004370       SMACKSOUNDUSEMSS
+00004340       DONEMSS
+Module: snddw6.obj(D:\DEVEL\PROJECTS\SMACK\snddw.c)
+00004c70       SMACKSOUNDUSEDW
+00004c40       DONEDW
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win311)
+000053f0       GLOBALALLOC
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1322)
+00005416       GLOBALFIX
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win321)
+00005436       GLOBALLOCK
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win261)
+00005456       GETSELECTORBASE
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win328)
+00005476       GLOBALUNFIX
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win329)
+00005498       GLOBALUNLOCK
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win318)
+000054ba       GLOBALFREE
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(libent)
+000054dc       DefineDLLEntry_
+0000d29c+      ___DLLEntries
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(cstrtw32)
+00000002*      ___begtext
+0000d074       _LocalPtr
+0000d082*      ___A000
+0000d084*      ___B000
+0000d086*      ___B800
+0000d088*      ___C000
+0000d08a*      ___D000
+0000d08c*      ___E000
+0000d08e*      ___F000
+0000d090*      __CodeSelectorBaseAddr
+0000d096*      __DataSelectorBaseAddr
+0000d09c*      __32BitCallBackAddr
+0000d0a2+      __DLLEntryAddr
+0000d0a8*      __WEPAddr
+0000d0ae*      __16BitCallBackAddr
+0000d0b2*      Invoke16BitFunctionAddr
+0000d0b8*      __INT21ADDR
+0000d0be       __WIN16THUNK1ADDR
+0000d0c4       __WIN16THUNK2ADDR
+0000d0ca*      __WIN16THUNK3ADDR
+0000d0d0*      __WIN16THUNK4ADDR
+0000d0d6*      __WIN16THUNK5ADDR
+0000d0dc*      __WIN16THUNK6ADDR
+0000d0e2       __Call16Addr
+0000d10c*      __pid
+0000d10e*      __wincmdptr
+0000d0e8*      __LpCmdLine
+0000d0ec*      __LpPgmName
+0000d0f0*      __STACKLOW
+0000d0f4*      __STACKTOP
+0000d0f8*      __ASTACKSIZ
+0000d0fc*      __ASTACKPTR
+0000d100       __curbrk
+0000d104*      __cbyte
+0000d108*      __osmajor
+0000d109*      __osminor
+0000d10a*      __Extender
+0000d080*      __no87
+0000d1a5*      __FPE_handler
+0000d1a5*      ___FPE_handler
+0000d10b*      __init_387_emulator
+000055ac*      _cstart_
+000055ac*      _wstart_
+000055ac       _wstart2_
+000055ac*      __DLLstart_
+00005745       __exit_
+00005790*      __GETDS
+00005799*      __Int21
+00005799*      __Int21_
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1083)
+000057aa       TIMEGETTIME
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win503)
+000057d0       SETSELECTORBASE
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win504)
+000057f6       SETSELECTORLIMIT
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win6)
+0000581c       ALLOCSELECTOR
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win152)
+0000583e       FREESELECTOR
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win184)
+00005860       GETCURRENTPDB
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1114)
+0000587c       WAVEOUTRESET
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1178)
+000058ac       _16WAVEOUTUNPREPAREHEADER
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1101)
+000058ee       WAVEOUTCLOSE
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1111)
+0000591e       WAVEOUTOPEN
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1177)
+0000594c       _16WAVEOUTPREPAREHEADER
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1179)
+0000598c       _16WAVEOUTWRITE
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1104)
+000059c4       WAVEOUTGETID
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1118)
+000059f2       WAVEOUTSETVOLUME
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(_call16.asm)
+00005a2a*      _Call16
+00005a2a       _Call16_
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win485)
+00005a4a       SETERRORMODE
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win370)
+00005a6c       LOADLIBRARY
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win375)
+00005a98       LOADSTRING
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win399)
+00005ab8       MESSAGEBOX
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win252)
+00005ad8       GETPROCADDRESS
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win1313)
+00005af6       FREELIBRARY
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(set386)
+00005b20       memset_
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(nmalloc)
+00005b38*      _nmalloc_
+00005b38       malloc_
+0000d1ac       ___nheapbeg
+0000d1b0       ___MiniHeapRover
+0000d1b4       ___LargestSizeB4MiniHeapRover
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(nfree)
+00005c19       _nfree_
+00005c19       free_
+0000da9c       ___MiniHeapFreeRover
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(seg386)
+00001234       __DOSseg__
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win232)
+00005c9a       GETMODULEFILENAME
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(inirt386)
+00005cba       __InitRtns
+00005d05       __FiniRtns
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(exit)
+00005d55       exit_
+00005d67+      _exit_
+0000d1b8+      ___atexit
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(fldenv.asm)
+0000d1bc       __FLDENV
+0000d1c0       __FSTENV
+00005d80*      _FLOATINGPOINT
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(__stos)
+00005de0       __STOSB
+00005e17*      __STOSD
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(memalloc)
+00005e84       __MemAllocator
+00005f2c       __MemFree
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(grownear)
+00006133       __ExpandDGROUP_
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(nmemneed)
+0000618e       __nmemneed_
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(heapmod)
+0000daa0       ___nheap_clean
+0000daa1*      ___fheap_clean
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(winrtns)
+0000d1c4*      __WindowsIsWindowedHandle
+0000d1c8*      __WindowsRemoveWindowedHandle
+0000d1cc*      __WindowsNewWindow
+0000d1d0*      __WindowsCloseWindow
+0000d1d4*      __WindowsSetAbout
+0000d1d8*      __WindowsSetAppTitle
+0000d1dc*      __WindowsSetConTitle
+0000d1e0*      __WindowsDestroyOnClose
+0000d1e4*      __WindowsYieldControl
+0000d1e8*      __WindowsShutDown
+0000d1ec*      __WindowsStdin
+0000d1f0*      __WindowsStdout
+0000d1f4*      __WindowsKbhit
+0000d1f8*      __WindowsGetch
+0000d1fc*      __WindowsGetche
+0000d200*      __WindowsPutch
+0000d204       __WindowExitRtn
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(heapen)
+0000d208       ___heap_enabled
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win811)
+00006192       DPMIALLOC
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(nheapmin)
+000061b1       _nheapshrink_
+000061b1*      _nheapmin_
+000061b1*      _heapmin_
+000061b1*      _heapshrink_
+Module: D:\DEVEL\WC\lib386\win\clib3r.lib(amblksiz)
+0000d20c       __amblksiz
+Module: D:\DEVEL\WC\lib386\win\WIN386.lib(win812)
+00006266       DPMIFREE
+
+
+                        +--------------------+
+                        |   Libraries Used   |
+                        +--------------------+
+
+D:\DEVEL\WC\lib386\win\WIN386.lib
+D:\DEVEL\WC\lib386\win\clib3r.lib
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  2000 (8192.)
+Memory size:  fab0 (64176.)
+Entry point address: 000055ac
+Link time: 00:00.55

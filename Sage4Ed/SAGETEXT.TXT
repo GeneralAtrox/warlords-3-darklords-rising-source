@@ -1,0 +1,14 @@
+// A test file for
+// the SAGE4 text resources
+
+k_TEST_ONE	.First Option
+		.Second Option
+		.Third Option
+
+// Now some more stuff to test
+//
+
+k_TEST_TWO	.Fourth Option
+		.Fifth Option
+
+k_TEST_THREE	.Sixth Option

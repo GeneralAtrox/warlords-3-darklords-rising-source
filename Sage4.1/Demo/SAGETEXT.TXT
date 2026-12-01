@@ -1,0 +1,10 @@
+// Test strings
+
+k_DEMO_ONE	.First String
+		.Second String
+		.Third String
+
+k_DEMO_TWO	.Fourth String
+		.Fifth String
+		.Sixth String
+

@@ -1,0 +1,246 @@
+// PROGRES.CPP
+//
+// Code file for the view: V_PROGRES
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3ed.h"
+#include "extern.h"
+#include "mainmnu.h"
+#include "string.h"
+#include "message.h"
+#include "yesno.h"
+#include "help.h"
+#include "power.h"
+#include "scenmnu.h"
+// End of user include file
+#include "progres.h"
+#include "vprogres.h"
+
+
+// Static function declarations
+static xWORD progresEvent(xcEvent *p_e);
+static void progresLegal(void);
+static void progresCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void progresPrePost(xWORD p_nFlag);
+static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_progres(BOOL p_fDrawAll);
+
+static xWORD l_nPercent;
+
+
+/////////////////////////////////////////////////////////
+//
+// openProgres()
+//
+void openProgres(char *p_szTitle)
+{
+	l_nPercent = 0;
+
+    gDisplay.xOpenDialog(DLG_PROGRES, progresEvent, progresLegal, progresCursor, progresPrePost, progresDraw);
+
+	xSetStrv(STRV_TITLE,p_szTitle);
+
+
+    draw_progres(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// progresEvent()
+//
+static xWORD progresEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// progresLegal()
+//
+static void progresLegal(void)
+{
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// progresCursor()
+//
+static void progresCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+    //xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    //if (idButt) SETCURS(IDC_POINTER)
+    //else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// progresPrePost()
+//
+static void progresPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// progresDraw()
+//
+static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+	xWORD nPix;
+
+    switch (p_id) {
+        case IM_PROGRESS:
+
+			nPix = (l_nPercent * 300)/100;
+			if (nPix < 0) nPix = 0;
+			if (nPix > 300) nPix = 300;
+
+			// Completed
+			xTransScr(BM_PROGRESS,0,80,nPix,80, p_iX,p_iY);
+
+			// Uncompleted
+			xTransScr(BM_PROGRESS,nPix,0,300-nPix,80, p_iX+nPix,p_iY);
+
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_progres()
+//
+static void draw_progres(BOOL p_fDrawAll)
+{
+	xSetStrvf(STRV_PERCENT,"%d %%",l_nPercent);
+
+	xMarkIcon(IM_PROGRESS);
+	xRefresh();
+    return;
+}
+
+
+void openProgress(char *p_szTitle)
+{
+	//ANIMCURSOFF;
+	openProgres(p_szTitle);
+}
+
+void updateProgress(char *p_szMessage, xWORD p_nPercent)
+{
+	if (p_nPercent >= 0) {
+		l_nPercent = p_nPercent;
+	}
+	if (p_szMessage) {
+		xSetStrv(STRV_MESSAGE,p_szMessage);
+	}
+
+	draw_progres(FALSE);
+}
+
+void addProgress(xWORD p_nAdd)
+{
+	l_nPercent += p_nAdd;
+	draw_progres(FALSE);
+}
+
+void closeProgress(void)
+{
+	gDisplay.xCloseDialog();
+	//ANIMCURSON;
+}
+
+
+
+
+
+// End of PROGRES.CPP

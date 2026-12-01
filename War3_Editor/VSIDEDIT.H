@@ -1,0 +1,82 @@
+// VSIDEDIT.H  -  SAGE4 View-Resource Header file
+//
+
+
+#define STRC_TITLE  1
+#define BUTT_OKAY  2
+#define BUTT_CANCEL  3
+#define STRV_REG0  4
+#define STRV_REG1  5
+#define STRV_REG2  6
+#define STRV_REG3  7
+#define STRV_REG4  8
+#define STRV_REG5  9
+#define STRV_REG6  10
+#define STRV_REG7  11
+#define STRC_REG  12
+#define STRC_MERC  13
+#define STRV_MERC0  14
+#define STRV_MERC1  15
+#define STRV_MERC2  16
+#define STRC_ALLY  17
+#define STRV_ALLY0  18
+#define STRV_ALLY1  19
+#define STRV_ALLY2  20
+#define STRV_ALLY3  21
+#define STRC_SHIP  22
+#define STRV_SHIP0  23
+#define STRC_HERO  24
+#define STRV_HERO0  25
+#define STRV_HERO1  26
+#define STRV_HERO2  27
+#define STRV_HERO3  28
+#define PRIM_SHADOW  29
+#define STRC_STACK  30
+#define STRV_STACK  31
+#define SBAR_STACK  32
+#define BUTT_MERCENARIES  33
+#define BUTT_SELLITEMS  34
+#define PRIM_SHADOW1  35
+#define STRC_GOLD  36
+#define STRV_GOLD  37
+#define SBAR_GOLD  38
+#define BUTT_MANA0  39
+#define BUTT_MANA1  40
+#define BUTT_MANA2  41
+#define BUTT_MANA3  42
+#define STRC_MAXMANA  43
+#define STRC_MANA  44
+#define STRV_MAXMANA  45
+#define STRV_MANA  46
+#define SBAR_MAXMANA  47
+#define SBAR_MANA  48
+#define BUTT_REG0  49
+#define BUTT_REG1  50
+#define BUTT_REG2  51
+#define BUTT_REG3  52
+#define BUTT_REG4  53
+#define BUTT_REG5  54
+#define BUTT_REG6  55
+#define BUTT_REG7  56
+#define BUTT_MERC0  57
+#define BUTT_MERC1  58
+#define BUTT_MERC2  59
+#define BUTT_ALLY0  60
+#define BUTT_ALLY1  61
+#define BUTT_ALLY2  62
+#define BUTT_ALLY3  63
+#define BUTT_SHIP0  64
+#define BUTT_HERO0  65
+#define BUTT_HERO1  66
+#define BUTT_HERO2  67
+#define BUTT_HERO3  68
+#define STRC_DESC  69
+#define EDIT_DESCRIPTION  70
+#define BUTT_INITHERO  71
+#define BUTT_LEVEL0  72
+#define BUTT_LEVEL1  73
+#define BUTT_LEVEL2  74
+#define BUTT_LEVEL3  75
+
+
+// End of file

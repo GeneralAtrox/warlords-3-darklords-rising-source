@@ -1,0 +1,354 @@
+// GETQST.CPP
+//
+// Code file for the view: V_GETQST
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "getqst.h"
+#include "vgetqst.h"
+
+#include "chsqst.h"
+#include "frame.h"
+#include "history.h"
+#include "msgarea.h"
+#include "showqst.h"
+
+// Static function declarations
+static xWORD getqstEvent(xcEvent *p_e);
+static void getqstLegal(void);
+static void getqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void getqstPrePost(xWORD p_nFlag);
+static void getqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_getqst(BOOL p_fDrawAll);
+
+
+static xWORD l_nArmy;
+
+static xBOOL l_fMissedNotify;
+static xWORD l_nMissedNotifyX;
+static xWORD l_nMissedNotifyY;
+
+/////////////////////////////////////////////////////////
+//
+// openGetqst()
+//
+void openGetqst(xWORD p_nArmy)
+{
+	l_nArmy = p_nArmy;
+
+	l_fMissedNotify = FALSE;
+
+	// Sanity check
+	if (!g.Army[l_nArmy].fUsed || g.Army[l_nArmy].bOwner != g.nThisPlayer)
+		return;
+
+    gDisplay.xOpenDialog(DLG_GETQST, getqstEvent, getqstLegal, getqstCursor, getqstPrePost, getqstDraw);
+
+    draw_getqst(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// getqstEvent()
+//
+static xWORD getqstEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+                case BUTT_DONE:
+                    gDisplay.xCloseDialog();
+                    break;
+                case BUTT_EASY:
+                    gDisplay.xCloseDialog();
+					openChsqst(l_nArmy,0);
+                    break;
+                case BUTT_AVERAGE:
+                    gDisplay.xCloseDialog();
+					openChsqst(l_nArmy,1);
+                    break;
+                case BUTT_HARD:
+                    gDisplay.xCloseDialog();
+					openChsqst(l_nArmy,2);
+                    break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// getqstLegal()
+//
+static void getqstLegal(void)
+{
+	xWORD cit;
+
+	cit = getCityAt(g.Army[l_nArmy].nX,g.Army[l_nArmy].nY);
+
+	if (cit < 0 || g.City[cit].bLevel < 1) 
+		xSetButton(BUTT_EASY,xk_NOTACTIVE);
+	else
+		xSetButton(BUTT_EASY,xk_UP);
+
+	if (cit < 0 || g.City[cit].bLevel < 2) 
+		xSetButton(BUTT_AVERAGE,xk_NOTACTIVE);
+	else
+		xSetButton(BUTT_AVERAGE,xk_UP);
+
+	if (cit < 0 || g.City[cit].bLevel < 3) 
+		xSetButton(BUTT_HARD,xk_NOTACTIVE);
+	else
+		xSetButton(BUTT_HARD,xk_UP);
+
+
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// getqstCursor()
+//
+static void getqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// getqstPrePost()
+//
+static void getqstPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+			if (l_fMissedNotify) {
+				msgNotifyGetqst(l_nMissedNotifyX,l_nMissedNotifyY);
+			}
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// getqstDraw()
+//
+static void getqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+    switch (p_id) {
+        case IM_ICON0:
+			drawFrame128(IMD_GETQUEST0,p_iX,p_iY);
+            break;
+        case IM_ICON1:
+			drawFrame128(IMD_GETQUEST1,p_iX,p_iY);
+            break;
+        case IM_ICON2:
+			drawFrame128(IMD_GETQUEST2,p_iX,p_iY);
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_getqst()
+//
+static void draw_getqst(BOOL p_fDrawAll)
+{
+	xWORD cit;
+	char str[80];
+	xBOOL fSame = FALSE;
+
+	if (stricmp(g.ArmyData.Hero[g.nThisPlayer][g.Hero[g.Army[l_nArmy].bHeroId].bClass].szName[0],
+		        g.ArmyData.Hero[g.nThisPlayer][g.Hero[g.Army[l_nArmy].bHeroId].bClass].szName[1])==0) {
+		fSame = TRUE;
+	}
+
+	cit = getCityAt(g.Army[l_nArmy].nX,g.Army[l_nArmy].nY);
+
+	if (p_fDrawAll) {
+
+		if (fSame || g.Hero[g.Army[l_nArmy].bHeroId].bSex == 0) {
+			sprintf(str,wtTextId(k_TXT_GETQUEST,0),
+				g.Hero[g.Army[l_nArmy].bHeroId].szName,
+				g.ArmyData.Hero[g.nThisPlayer][g.Hero[g.Army[l_nArmy].bHeroId].bClass].szName[0],
+				g.City[cit].szName);
+		} else {
+			sprintf(str,wtTextId(k_TXT_GETQUEST,1),
+				g.Hero[g.Army[l_nArmy].bHeroId].szName,
+				g.ArmyData.Hero[g.nThisPlayer][g.Hero[g.Army[l_nArmy].bHeroId].bClass].szName[1],
+				g.City[cit].szName);
+		}
+		xSetStrv(STRV_TEXT,str);
+
+	}
+
+    return;
+}
+
+void msgSetQuest(xWORD p_nSide, QUEST p_quest)
+{
+	g.Quest[p_nSide] = p_quest;
+	g.Quest[p_nSide].fUsed = TRUE;
+	g.bTurnsSinceQuest[p_nSide] = 0;
+
+	// Add to history
+	xWORD a = p_quest.nHero;
+	addEventRecord(EVT_GOTQUEST,p_nSide,
+		getCityAt(g.Army[a].nX,g.Army[a].nY),
+		g.Hero[g.Army[a].bHeroId].szName,
+		g.Army[a].nX,g.Army[a].nY,g.Hero[g.Army[a].bHeroId].nUniqueId);
+
+	// Add to screen
+	gMessageArea.AddMessage(AM_GOTQUEST,p_nSide,
+		getCityAt(g.Army[a].nX,g.Army[a].nY),
+		g.Hero[g.Army[a].bHeroId].szName,
+		g.Army[a].nX,g.Army[a].nY);
+
+	if (g.Player[p_nSide].nLevel == HUMAN &&
+		p_nSide == g.nThisPlayer) {
+			openShowqst();
+	}
+	return;
+}
+
+void msgCancelQuest(xWORD p_nSide, xWORD p_nSuccess)
+{
+	g.Quest[p_nSide].fUsed = FALSE;
+	g.Quest[p_nSide].fBailOut = FALSE;
+	g.Quest[p_nSide].nHero = 0;
+	g.Quest[p_nSide].nDifficulty = 0;
+	g.Quest[p_nSide].nType = QUEST_NULL;
+	g.Quest[p_nSide].nData = 0;
+	g.Quest[p_nSide].nSide = 0;
+	g.Quest[p_nSide].nAmount = 0;
+	g.Quest[p_nSide].nCount = 0;
+
+}
+
+
+void msgNotifyGetqst(xWORD p_nX, xWORD p_nY)
+{
+	l_fMissedNotify = TRUE;
+	l_nMissedNotifyX = p_nX;
+	l_nMissedNotifyY = p_nY;
+	if (gDisplay.xGetCurrentView() == V_GETQST) {
+		l_fMissedNotify = FALSE;
+		if (g.Army[l_nArmy].nX == p_nX && g.Army[l_nArmy].nY == p_nY) {
+			gDisplay.xCloseDialog();
+			writeScreenMessage(wtTextId(k_TXT_COMBATNOTIFY,0),40);
+			writeScreenMessage(wtTextId(k_TXT_COMBATNOTIFY,1),50);
+		}
+	}
+}
+
+
+// End of GETQST.CPP

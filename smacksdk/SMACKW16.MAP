@@ -1,0 +1,278 @@
+WATCOM Linker Version 10.6
+Copyright by WATCOM International Corp. 1985, 1996. All rights reserved.
+Created on:       97/05/15 16:36:48
+Executable Image: smackw16.dll
+creating a Windows 16-bit dynamic link library
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          0002:0000            00000934
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_TEXT                  CODE                          0001:0000       000002c7
+WEP_TEXT               CODE                          0001:02d0       00000067
+SmackSetSystemRes_TEXT CODE                          0001:0340       00000041
+SmackSoundUseDW_TEXT   CODE                          0001:0390       0000005f
+SmackSoundUseDirectSound_TEXT CODE                   0001:03f0       00000040
+SmackSoundUseMSS_TEXT  CODE                          0001:0430       00000044
+SmackBufferGet_TEXT    CODE                          0001:0480       0000004f
+SmackSimulate_TEXT     CODE                          0001:04d0       00000044
+SmackSummary_TEXT      CODE                          0001:0520       0000007e
+SmackSoundCheck_TEXT   CODE                          0001:05a0       00000036
+SmackSoundOnOff_TEXT   CODE                          0001:05e0       00000061
+SmackVolumePan_TEXT    CODE                          0001:0650       0000007d
+SmackFrameRate_TEXT    CODE                          0001:06d0       00000044
+SmackSoundInTrack_TEXT CODE                          0001:0720       00000061
+SmackGet_TEXT          CODE                          0001:0790       0000004f
+SmackColorRemap_TEXT   CODE                          0001:07e0       0000009c
+SmackColorTrans_TEXT   CODE                          0001:0880       0000007e
+SmackToBufferRect_TEXT CODE                          0001:0900       00000061
+SmackGoto_TEXT         CODE                          0001:0970       00000061
+SmackGetTrackData_TEXT CODE                          0001:09e0       0000008a
+SmackClose_TEXT        CODE                          0001:0a70       00000076
+SmackNextFrame_TEXT    CODE                          0001:0af0       00000057
+SmackDoFrame_TEXT      CODE                          0001:0b50       00000057
+SmackWait_TEXT         CODE                          0001:0bb0       00000057
+SmackToBuffer_TEXT     CODE                          0001:0c10       000000bd
+SmackToScreen_TEXT     CODE                          0001:0cd0       000000a6
+SmackOpen_TEXT         CODE                          0001:0d80       0000014d
+LibMain_TEXT           CODE                          0001:0ed0       00000731
+allocfixed_TEXT        CODE                          0001:1610       00000043
+SmackBufferCopyPalette_TEXT CODE                     0001:1660       0000019f
+SmackBufferFromScreen_TEXT CODE                      0001:1800       00000263
+SmackBufferToBufferTrans_TEXT CODE                   0001:1a70       0000018c
+SmackBufferToBuffer_TEXT CODE                        0001:1c00       00000186
+SmackBufferClear_TEXT  CODE                          0001:1d90       000000b9
+SmackBufferSetPalette_TEXT CODE                      0001:1e50       000000ca
+SmackBufferClose_TEXT  CODE                          0001:1f20       00000157
+SmackBufferNewPalette_TEXT CODE                      0001:2080       000002bf
+SmackBufferFocused_TEXT CODE                         0001:2340       00000057
+SmackBufferBlit_TEXT   CODE                          0001:23a0       00000577
+SmackBufferOpen_TEXT   CODE                          0001:2920       000009f6
+DispDIBProc_TEXT       CODE                          0001:3320       000001bb
+ParentProc_TEXT        CODE                          0001:34e0       00000062
+SmackBufferString_TEXT CODE                          0001:3550       0000004d
+setuppal_TEXT          CODE                          0001:35a0       000000eb
+dodisppal_TEXT         CODE                          0001:3690       000000bd
+TryDIB_TEXT            CODE                          0001:3750       00000053
+TryWinG_TEXT           CODE                          0001:37b0       000000bb
+CopyData_TEXT          CODE                          0001:3870       0000003a
+FAR_DATA               FAR_DATA                      0001:38aa       00000000
+smackw1611_DATA        FAR_DATA                      0001:38aa       00000000
+_NULL                  BEGDATA        DGROUP         0002:0000       00000010
+_DATA                  DATA           DGROUP         0002:0010       0000005a
+DATA                   DATA           DGROUP         0002:006a       00000000
+CONST                  DATA           DGROUP         0002:006a       000003ee
+STRINGS                DATA           DGROUP         0002:0458       00000000
+XIB                    DATA           DGROUP         0002:0458       00000000
+XI                     DATA           DGROUP         0002:0458       00000000
+XIE                    DATA           DGROUP         0002:0458       00000000
+YIB                    DATA           DGROUP         0002:0458       00000000
+YI                     DATA           DGROUP         0002:0458       00000000
+YIE                    DATA           DGROUP         0002:0458       00000000
+CONST2                 DATA           DGROUP         0002:0458       00000000
+_BSS                   BSS            DGROUP         0002:0460       000004d4
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: D:\DEVEL\WC\lib286\win\libentry.obj(libentry)
+0000:0006*     pLocalHeap
+0000:0008*     pAtomTable
+0000:000a*     pStackTop
+0000:000c*     pStackMin
+0000:000e*     pStackBot
+0002:0000*     __nullarea
+0002:0012*     __curbrk
+0002:0014*     __psp
+0002:0016*     __osmajor
+0002:0017*     __osminor
+0002:0018*     __osmode
+0002:000a*     __STACKLOW
+0002:000c*     __STACKTOP
+0002:001a*     __cbyte
+0002:001c*     __child
+0002:001e*     __no87
+0002:0019      __HShift
+0002:0020*     __get_ovl_stack
+0002:0024*     __restore_ovl_stack
+0002:0028*     __FPE_handler
+0002:0028*     ___FPE_handler
+0002:002c*     __LpCmdLine
+0000:0000*     _large_code_
+0001:0000*     LibEntry
+0001:0000*     __DLLstart_
+0001:005a*     __exit_
+0001:0073      __GETDS
+Module: smackw16.obj(D:\DEVEL\PROJECTS\SMACK\smackw16.c)
+0002:08f8*     _junkMainAddr
+0002:0900+     _sbf
+0002:0908*     _junkBMInfo
+0002:0924*     _junkds32
+0002:0928*     _junkNumStatic
+0002:092a*     _junkMaxPalColors
+0002:0042*     _junkwinglib
+0002:0056*     _junklib32
+0001:3870+     CopyData_
+0001:3550+     SMACKBUFFERSTRING
+0001:34e0+     PARENTPROC
+0001:3320+     DISPDIBPROC
+0001:2934+     SMACKBUFFEROPEN
+0001:23a0+     SMACKBUFFERBLIT
+0001:2340+     SMACKBUFFERFOCUSED
+0001:2080+     SMACKBUFFERNEWPALETTE
+0001:1f2c+     SMACKBUFFERCLOSE
+0001:1e50+     SMACKBUFFERSETPALETTE
+0001:1d90+     SMACKBUFFERCLEAR
+0001:1c00+     SMACKBUFFERTOBUFFER
+0001:1a70+     SMACKBUFFERTOBUFFERTRANS
+0001:1800+     SMACKBUFFERFROMSCREEN
+0001:1660+     SMACKBUFFERCOPYPALETTE
+0001:0ed0      LIBMAIN
+0001:0d80+     SMACKOPEN
+0001:0cd0+     SMACKTOSCREEN
+0001:0c10+     SMACKTOBUFFER
+0001:0bb0+     SMACKWAIT
+0001:0b50+     SMACKDOFRAME
+0001:0af0+     SMACKNEXTFRAME
+0001:0a70+     SMACKCLOSE
+0001:09e0+     SMACKGETTRACKDATA
+0001:0970+     SMACKGOTO
+0001:0900+     SMACKTOBUFFERRECT
+0001:0880+     SMACKCOLORTRANS
+0001:07e0+     SMACKCOLORREMAP
+0001:0790+     SMACKGET
+0001:0720+     SMACKSOUNDINTRACK
+0001:06d0+     SMACKFRAMERATE
+0001:0650+     SMACKVOLUMEPAN
+0001:05e0+     SMACKSOUNDONOFF
+0001:05a0+     SMACKSOUNDCHECK
+0001:0520+     SMACKSUMMARY
+0001:04d0+     SMACKSIMULATE
+0001:0480+     SMACKBUFFERGET
+0001:0430+     SMACKSOUNDUSEMSS
+0001:03f0+     SMACKSOUNDUSEDIRECTSOUND
+0001:0390+     SMACKSOUNDUSEDW
+0001:0340+     SMACKSETSYSTEMRES
+0002:0932*     _junkOrigNumStatic
+0001:02d0+     WEP
+Module: blitw16.obj(blitw16.ASM)
+0002:0060*     _PaletteSkipZero
+0001:0080*     _PaletteSet
+0001:00d0      _RADCopyRect
+0001:013f      _RADCopyRectTrans
+0001:01ac      _RADRemap
+Module: D:\DEVEL\WC\lib286\win\clibm.lib(wallflgs)
+0002:0062      ___win_alloc_flags
+0002:0066      ___win_realloc_flags
+Module: D:\DEVEL\WC\lib286\win\clibm.lib(inirt086)
+0001:023e*     __InitRtns
+0001:025c*     __FiniRtns
+0001:0275      __FInitRtns
+0001:027b      __FFiniRtns
+Module: D:\DEVEL\WC\lib286\win\clibm.lib(i4m)
+0001:0290      __I4M
+0001:0290      __U4M
+Module: D:\DEVEL\WC\lib286\win\clibm.lib(pia)
+0001:02b7      __PIA
+0001:02b0*     __PIS
+
+
+                        +----------------------+
+                        |   Imported Symbols   |
+                        +----------------------+
+
+Symbol                              Module
+======                              ======
+
+__AHSHIFT                           KERNEL
+LOCALINIT                           KERNEL
+SENDMESSAGE                         USER
+SETERRORMODE                        KERNEL
+LOADLIBRARY                         KERNEL
+GETPROCADDRESS                      KERNEL
+GETCLASSINFO                        USER
+CREATEPALETTE                       GDI
+SETFOCUS                            USER
+CALLWINDOWPROC                      USER
+GETMODULEHANDLE                     KERNEL
+GETDC                               USER
+GETDEVICECAPS                       GDI
+SELECTPALETTE                       USER
+REALIZEPALETTE                      USER
+DELETEOBJECT                        GDI
+RELEASEDC                           USER
+GETSYSTEMPALETTEUSE                 GDI
+GLOBALALLOC                         KERNEL
+GLOBALLOCK                          KERNEL
+GLOBALHANDLE                        KERNEL
+GLOBALUNLOCK                        KERNEL
+GLOBALFREE                          KERNEL
+DELETEDC                            GDI
+SELECTOBJECT                        GDI
+GETSYSTEMPALETTEENTRIES             GDI
+GETWINDOWWORD                       USER
+CREATEWINDOW                        USER
+SETWINDOWLONG                       USER
+SHOWWINDOW                          USER
+GETSYSTEMMETRICS                    USER
+SETWINDOWPOS                        USER
+SETSTRETCHBLTMODE                   GDI
+STRETCHDIBITS                       GDI
+GETFOCUS                            USER
+INVALIDATERECT                      USER
+FREELIBRARY                         KERNEL
+ISWINDOW                            USER
+CLIENTTOSCREEN                      USER
+CREATECOMPATIBLEDC                  GDI
+CREATECOMPATIBLEBITMAP              GDI
+BITBLT                              GDI
+GETDIBITS                           GDI
+GETNEARESTPALETTEINDEX              GDI
+GLOBALFIX                           KERNEL
+GLOBALUNFIX                         KERNEL
+GETMODULEFILENAME                   KERNEL
+GETWINDOWSDIRECTORY                 KERNEL
+GETSYSTEMDIRECTORY                  KERNEL
+GETWINFLAGS                         KERNEL
+MESSAGEBOX                          USER
+GETSELECTORBASE                     KERNEL
+
+
+                        +--------------------+
+                        |   Libraries Used   |
+                        +--------------------+
+
+D:\DEVEL\WC\lib286\win\windows.lib
+D:\DEVEL\WC\lib286\win\clibm.lib
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  2000 (8192.)
+Memory size:  41de (16862.)
+Link time: 00:00.28

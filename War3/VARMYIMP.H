@@ -1,0 +1,83 @@
+// VARMYIMP.H  -  SAGE4 View-Resource Header file
+//
+
+
+#define STRC_TITLE  1
+#define IM_ARMY0  2
+#define IM_ARMY1  3
+#define IM_ARMY2  4
+#define IM_ARMY3  5
+#define IM_ARMY4  6
+#define IM_ARMY5  7
+#define IM_ARMY6  8
+#define IM_ARMY7  9
+#define IM_STRENGTH  10
+#define IM_MOVE  11
+#define IM_HITS  12
+#define IM_VIEW  13
+#define IM_TIME  14
+#define STRC_POINTS  15
+#define STRC_MESSAGE  16
+#define IM_PTS_STRENGTH  17
+#define IM_PTS_MOVE  18
+#define IM_PTS_HITS  19
+#define IM_PTS_VIEW  20
+#define IM_PTS_TIME  21
+#define STRV_PTS_TIME  22
+#define STRV_PTS_VIEW  23
+#define STRV_PTS_HITS  24
+#define STRV_PTS_MOVE  25
+#define STRV_PTS_STRENGTH  26
+#define STRV_STAT00  27
+#define STRV_STAT01  28
+#define STRV_STAT02  29
+#define STRV_STAT03  30
+#define STRV_STAT04  31
+#define STRV_STAT10  32
+#define STRV_STAT11  33
+#define STRV_STAT12  34
+#define STRV_STAT13  35
+#define STRV_STAT14  36
+#define STRV_STAT20  37
+#define STRV_STAT21  38
+#define STRV_STAT22  39
+#define STRV_STAT23  40
+#define STRV_STAT24  41
+#define STRV_STAT30  42
+#define STRV_STAT31  43
+#define STRV_STAT32  44
+#define STRV_STAT33  45
+#define STRV_STAT34  46
+#define STRV_STAT40  47
+#define STRV_STAT41  48
+#define STRV_STAT42  49
+#define STRV_STAT43  50
+#define STRV_STAT44  51
+#define STRV_STAT50  52
+#define STRV_STAT51  53
+#define STRV_STAT52  54
+#define STRV_STAT53  55
+#define STRV_STAT54  56
+#define STRV_STAT60  57
+#define STRV_STAT61  58
+#define STRV_STAT62  59
+#define STRV_STAT63  60
+#define STRV_STAT64  61
+#define STRV_STAT70  62
+#define STRV_STAT71  63
+#define STRV_STAT72  64
+#define STRV_STAT73  65
+#define STRV_STAT74  66
+#define PAD_IMPROVE  67
+#define BUTT_DONE  68
+#define BUTT_ARMY0  69
+#define BUTT_ARMY1  70
+#define BUTT_ARMY2  71
+#define BUTT_ARMY3  72
+#define BUTT_ARMY4  73
+#define BUTT_ARMY5  74
+#define BUTT_ARMY6  75
+#define BUTT_ARMY7  76
+
+
+// End of file

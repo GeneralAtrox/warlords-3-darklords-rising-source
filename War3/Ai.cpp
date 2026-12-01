@@ -1,0 +1,891 @@
+/*-----------------------[ WARLORDS III ]-----------------------
+AI.CPP	961121
+---------------------------------------------------------------*/
+
+
+#include <stdafx.h> 
+#include <math.h>
+#include <conio.h>
+#include <sage4.h>
+#include "res.h"
+
+#include "war3.h"
+#include <debug.h>
+#include "extern.h"
+#include "mainscr.h"
+#include "comms.h"
+#include "action.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "infodisp.h"
+#include "select.h"
+#include "ds.h"
+#include "army.h"
+#include "move.h"
+#include "war3move.h"
+#include "ai.h"
+#include "aimatrix.h"
+#include "aiprt.h"
+#include "aineut.h"
+#include "aieval.h"
+#include "aisearch.h"
+#include "aimove.h"
+#include "aiutil.h"
+#include "airescue.h"
+#include "aiclean.h"
+#include "aiprod.h"
+#include "aidip.h"
+#include "aistatus.h"
+#include "aiattack.h"
+#include "aivector.h"
+#include "saveas.h"
+#include "turn.h"
+#include "airuin.h"
+#include "expmap.h"
+#include "aiquest.h"
+#include "aigrade.h"
+#include "aigrade1.h"
+#include "aistack.h"
+#include "aifire.h"
+#include "aiexplore.h"
+#include "aiscan.h"
+
+#ifdef WARLORDS_3_DELUXE
+
+short g_line;
+
+short g_currentPlayer = STORM_GIANT;
+short g_aiPrintOut = FALSE;
+AI_Current_Player_Data g_AI_CPD;
+//AI_Player_Data g_AI_PD[MAX_PLAYERS];	// this need going globalO
+AILinkData g_AIMatrix;
+xBOOL g_BailOut;
+
+char tempStr[80];
+
+static void doAiTurn			(void);
+static short allComputerGame	(void);
+
+#define RJK_ALLCOMPUTERSAVE FALSE
+
+// Used numbers
+//  1:  human based complete AI turn
+//  2:  sets the player data for this turn
+//  3:  continues to move (neutral only for the moment) armies
+//  4:	update hidden city status
+// 	5:	neutral (& search phase)
+//  6:  initial rescue routines
+//  7:  clean city phase
+//  8:  calculate the diplomatic index against others
+//  9:	do the map matrix
+// 11:  clear the AI printout
+// 12:  print out city status
+// 
+/*------------------------------------------------------------*/
+/* 	doAI : 961121
+*/
+void doAI(short p_do)
+{
+	short aiNum = p_do ? p_do - xk_K_F1 + 1 : 1;
+
+	g_BailOut = FALSE;
+	g_aiPrintOut = p_do ? TRUE : FALSE;
+	g_currentPlayer = g.nThisPlayer;
+
+	if (gTurn.GetCurrentTurn() == 1 && g.Player[g_currentPlayer].fExposedMap && g.fCampaign) {
+		exposeMap(g_currentPlayer);
+	}
+	// setup this turns armies characteristics
+	setProductionArmies();
+	resetBuild();
+
+	//if (g_currentPlayer == 7)
+	//	exposeMap(g_currentPlayer);
+
+	if (! p_do) {
+		//if (g_currentPlayer != 7) return;
+		//return;
+
+#if RJK_ALLCOMPUTERSAVE
+		//sprintf(tempStr, "Side %d AllComputer %d", g_currentPlayer, allComputerGame());
+		//debugMsg((0, tempStr));
+
+		if (allComputerGame()) {
+			sprintf(gSaveGame.szName, "ComputerAI");
+			g.Player[g_currentPlayer].nLevel = HUMAN;
+			gTurn.NetFix(g_currentPlayer);
+			gTurn.SetLock(FALSE);
+			xLegalButtons();
+			doFastSave();
+			g.Player[g_currentPlayer].nLevel = WARLORD;
+			gTurn.SetLock(TRUE);
+		}
+#endif
+		doAiTurn();
+		//g.nThisPlayer = g_currentPlayer;
+		//g.nViewingPlayer = g_currentPlayer;
+		if (gCurrent[g_currentPlayer].nArmy)
+			ccDeselect(g_currentPlayer);
+		return;
+	}
+	// this is only needed for testing purposes
+	if (p_do) g.Player[g_currentPlayer].nLevel = WARLORD;
+	setNoHiddenEffect(TRUE);
+
+	if (aiNum >= 10) aiNum++;
+
+	if (aiNum == 9) {
+		//sprintf(tempStr, "Player %d Resigned %s", g.nResignSide, g.fResign ? "Yes" : "Nope");
+		//setupPrintMatrix(4, tempStr);
+		//initMapMatrix();
+		//exposeMap(g_currentPlayer);
+		compareFile();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 11) {
+		clearPrintMatrix();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 2) {
+		doCurrentAIEvaluation(TRUE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	} else {
+		doCurrentAIEvaluation(FALSE);
+		assignCityToNullTaskArmies();
+	}
+
+
+	// *******************************************************
+	// after this point the underlying matrices MUST be active
+	if (! g_AIMatrix.matrixActive) {
+		//sprintf(tempStr, "Do matrix calculation");
+		//setupPrintMatrix(0, tempStr);
+		//printWaitOrEvent(2000);
+		initMapMatrix();
+	}
+	setNoHiddenEffect(TRUE);
+
+	if (aiNum == 1) {
+		g_aiPrintOut = FALSE;
+
+		doAiTurn();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 3) {
+		// clear the map
+		//g.Player[g_currentPlayer].nLevel = HUMAN;
+		moveCurrentArmies(FALSE);
+		moveCurrentArmies(TRUE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 4) {
+		//formStacks();
+		//continueStacks();
+		doStacks();
+
+		//exposeMap(g_currentPlayer);
+		//buildACityPhase();
+		//isAGradePossible();
+		//doAIVectoring();
+		//setPlayerDiplomacy();
+		//decrementAndCheckAttacks();
+		//doAIVectoring();
+		//currentAttackStatus();
+		
+		//updateCityStatus();
+		//updateHiddenStatus();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 5) {
+		showStackDetails();
+		//chooseAGradeTask(NULL, NULL);
+		//testCityLink();
+
+		//doExplorePhase();
+		//tryToFormAnGradeStack();
+		//scanForRuins();
+		//carryOutHardQuest();
+		//currentAttackStatus();
+		//neutralCityScan();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 6) {
+		showStackEvents();
+		//doAGradePhase();
+		//doInitialRescue();
+		//attackPhase();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 7) {
+		//doStackEvents();
+		//evaluateAGradeTask();
+		//cleanUpCityPhase();
+		//doProduction();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 8) {
+		//chooseAGradeTask(NULL, NULL);
+#if 1
+		calculateHateIndex(g_currentPlayer, TRUE);
+		//setPlayerDiplomacy();
+		// and print the results out
+		sprintf(tempStr, "%2d * %2d * %2d * %2d * %2d * %2d * %2d * %2d : Diplomacy Values",
+			g.Diplomacy[g_currentPlayer].nHateIndex[0], g.Diplomacy[g_currentPlayer].nHateIndex[1],
+			g.Diplomacy[g_currentPlayer].nHateIndex[2], g.Diplomacy[g_currentPlayer].nHateIndex[3],
+			g.Diplomacy[g_currentPlayer].nHateIndex[4], g.Diplomacy[g_currentPlayer].nHateIndex[5],
+			g.Diplomacy[g_currentPlayer].nHateIndex[6], g.Diplomacy[g_currentPlayer].nHateIndex[7]);
+		setupPrintMatrix(0, tempStr);
+#endif
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 12) {
+		printCityStatus();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+
+	sprintf(tempStr, "In AI Routines keystroke %d", aiNum);
+	setupPrintMatrix(0, tempStr);
+	setupPrintMatrix(1, "Test Line 1");
+	setupPrintMatrix(2, "Test Line 2");
+	setupPrintMatrix(3, "Test Line 3");
+	setupPrintMatrix(4, "Test Line 4");
+	setupPrintMatrix(5, "Test Line 5");
+	setupPrintMatrix(6, "Test Line 6");
+	setupPrintMatrix(7, "Test Line 7");
+	setupPrintMatrix(8, "Test Line 8");
+	setupPrintMatrix(9, "Test Line 9");
+	setupPrintMatrix(10, "Test Line 10");
+	if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+	setNoHiddenEffect(FALSE);
+}
+
+/*------------------------------------------------------------*/
+/* 	 doAiTurn : 970129
+*/
+static void doAiTurn(void)
+{
+
+	short waitOn = FALSE;
+
+	ccSetPercent(0);
+
+	if (! g_AIMatrix.matrixActive) {
+		initMapMatrix();
+	}
+	sprintf(tempStr, "Real AI Player this %d view %d", g.nThisPlayer, g.nViewingPlayer);
+	setupPrintMatrix(0, tempStr);
+	printWaitOrEvent(2000);
+	g_currentPlayer = g.nThisPlayer;
+
+	// if the human player has said that he will crush the world then the others listen
+	if (g.fResign || ! g.Options.fDiplomacy) {
+		setResignDiplomacy();
+	}
+
+	//doExplorePhase();
+	checkOutScenarioCities();
+	arsonistPhase();
+#if 0	// oldHero
+	scanForRuins();
+#endif	// oldHero
+	////formStacks();
+#if 0	// temperary out for new design
+	//if (! g_currentPlayer) {
+		tryToFormAnGradeStack();
+		doAGradePhase();
+	//}
+#endif
+	// this is the old hero stuff
+	//doHeroQuest();
+	// this is the new 'A' grade stack stuff
+	doStacks();
+	doExplorePhase();
+
+	//carryOutHardQuest();
+
+	// makes sure that all cities have their correct status
+	//ccSetPercent(10);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(1);
+	recalcMap();
+	determineCityStatus(TRUE);
+	// calculates current armies/heros/cities and that sort of thing
+	//ccSetPercent(20);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	doCurrentAIEvaluation(FALSE);
+	bugCatch(2);
+	// all armies MUST have an aiCity value so that they can be 'tied' down
+	//ccSetPercent(25);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(3);
+	assignCityToNullTaskArmies();
+	// move any armies which are currently moving to targets
+	//ccSetPercent(30);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(4);
+	moveCurrentArmies(FALSE);
+	moveCurrentArmies(TRUE);
+	// pick up the cities in the open and shift them - or leave them waiting
+	//ccSetPercent(40);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(5);
+	doInitialRescue();
+	// look at the status of all cities
+	//ccSetPercent(50);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(6);
+	updateCityStatus();
+	// redo the cities
+	//ccSetPercent(55);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(7);
+	cleanUpCityPhase();
+	// now the attack city phase
+	//ccSetPercent(60);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(8);
+	currentAttackStatus();
+	//ccSetPercent(65);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(9);
+	attackPhase();
+	//ccSetPercent(70);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(10);
+	decrementAndCheckAttacks();
+	//ccSetPercent(75);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(11);
+	doAIVectoring();
+
+	// do the neutral city scan
+	//ccSetPercent(80);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(12);
+	neutralCityScan();
+	// set the production of all current cities
+	//ccSetPercent(90);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(13);
+	doProduction();
+	// and finally let players know what you think of them
+	bugCatch(14);
+	setPlayerDiplomacy();
+	buildACityPhase();
+	bugCatch(15);
+	//ccSetPercent(95);
+
+	ccSetPercent(99);
+}
+
+/*------------------------------------------------------------*/
+/* 	 aiPrintRoutine : 970102
+*/
+void aiPrintRoutine(void)
+{
+	//if (! tempStr[0]) return;
+
+	printMatrixOnMap();
+
+	//setupPrintMatrix(0, tempStr);
+	//xSetFont(FO_SMALL, kWhite, 0, 0, xk_FONTTOPSHADOW);
+	//xStringLBM(BM_OSBM, 100, 100, tempStr);
+}
+
+/*------------------------------------------------------------*/
+/* 	allComputerGame : 970222
+*/
+static short allComputerGame(void)
+{
+	short pl, human = FALSE, computer = FALSE;
+
+	for (pl=0; pl<MAX_PLAYERS; pl++) {
+		if (! g.Player[pl].fAlive) continue;
+		if (g.Player[pl].nLevel == HUMAN) human = TRUE;
+		else computer = TRUE;
+	}
+	return (computer && ! human);
+}
+
+/*------------------------------------------------------------*/
+/* 	recalculateAIMatrix : 970301
+*/
+void recalculateAIMatrix(short p_andInit, short p_newGame)
+{
+	short k;
+
+	if (p_newGame) 
+		for (k=0; k<MAX_PLAYERS; k++) 
+			g.AI_PD[k].initialised = FALSE;
+
+	g_AIMatrix.matrixActive = NULL;
+	if (p_andInit)
+		initMapMatrix();
+	//sprintf(tempStr, "Set AI Initialise andInit %d newGame %d\n", p_andInit, p_newGame);
+	//debugMsg((0, tempStr));
+}
+
+/*------------------------------------------------------------*/
+/* 	bugCatch : 970301
+*/
+void bugCatch(short p_num)
+{
+	//if (p_num != 15) {
+	//	sprintf(tempStr, "%d-", p_num);
+	//} else {
+	//	sprintf(tempStr, "%d:\n", p_num);
+	//}
+	//short cy = 28;
+	//sprintf(tempStr, "%d City %d %s is %d\n", p_num, cy, g.City[cy].szName,
+	//	g.AI_PD[g_currentPlayer].cityStatus[cy]);
+	//debugMsg((0, tempStr));
+	return;
+
+	// no current bugs to catch
+	short ar;
+
+	for (ar=1; ar<g.nMaxArmies; ar++) {
+		if (g.Army[ar].fUsed && g.Army[ar].bOwner == g_currentPlayer && g.Army[ar].nX < 0) {
+			if (g.Army[ar].bOrderTo == -1) {
+				sprintf(tempStr, "AI Illegal (Hero %d) Side %d Number %d Turn %d\n", 
+					g.Army[ar].bType == AT_HERO, g_currentPlayer, p_num, gTurn.GetCurrentTurn());
+				debugMsg((0, tempStr));
+			}
+		}
+	}
+
+}
+
+#else
+
+short g_currentPlayer = STORM_GIANT;
+short g_aiPrintOut = FALSE;
+AI_Current_Player_Data g_AI_CPD;
+//AI_Player_Data g_AI_PD[MAX_PLAYERS];	// this need going globalO
+AILinkData g_AIMatrix;
+xBOOL g_BailOut;
+
+char tempStr[80];
+
+static void doAiTurn			(void);
+static short allComputerGame	(void);
+
+#define RJK_ALLCOMPUTERSAVE FALSE
+
+// Used numbers
+//  1:  human based complete AI turn
+//  2:  sets the player data for this turn
+//  3:  continues to move (neutral only for the moment) armies
+//  4:	update hidden city status
+// 	5:	neutral (& search phase)
+//  6:  initial rescue routines
+//  7:  clean city phase
+//  8:  calculate the diplomatic index against others
+//  9:	do the map matrix
+// 11:  clear the AI printout
+// 12:  print out city status
+// 
+/*------------------------------------------------------------*/
+/* 	doAI : 961121
+*/
+void doAI(short p_do)
+{
+	short aiNum = p_do ? p_do - xk_K_F1 + 1 : 1;
+
+	g_BailOut = FALSE;
+	g_aiPrintOut = p_do ? TRUE : FALSE;
+	g_currentPlayer = g.nThisPlayer;
+
+	if (gTurn.GetCurrentTurn() == 1 && g.Player[g_currentPlayer].fExposedMap && g.fCampaign) {
+		exposeMap(g_currentPlayer);
+	}
+	// setup this turns armies characteristics
+	setProductionArmies();
+	resetBuild();
+
+	//if (g_currentPlayer == 7)
+	//	exposeMap(g_currentPlayer);
+
+	if (! p_do) {
+		//if (g_currentPlayer != 1) return;
+		//return;
+
+#if RJK_ALLCOMPUTERSAVE
+		//sprintf(tempStr, "Side %d AllComputer %d", g_currentPlayer, allComputerGame());
+		//debugMsg((0, tempStr));
+
+		if (allComputerGame()) {
+			sprintf(gSaveGame.szName, "ComputerAI");
+			g.Player[g_currentPlayer].nLevel = HUMAN;
+			gTurn.NetFix(g_currentPlayer);
+			gTurn.SetLock(FALSE);
+			xLegalButtons();
+			doFastSave();
+			g.Player[g_currentPlayer].nLevel = WARLORD;
+			gTurn.SetLock(TRUE);
+		}
+#endif
+		doAiTurn();
+		//g.nThisPlayer = g_currentPlayer;
+		//g.nViewingPlayer = g_currentPlayer;
+		if (gCurrent[g_currentPlayer].nArmy)
+			ccDeselect(g_currentPlayer);
+		return;
+	}
+	// this is only needed for testing purposes
+	if (p_do) g.Player[g_currentPlayer].nLevel = WARLORD;
+	setNoHiddenEffect(TRUE);
+
+	if (aiNum >= 10) aiNum++;
+
+	if (aiNum == 9) {
+		//sprintf(tempStr, "Player %d Resigned %s", g.nResignSide, g.fResign ? "Yes" : "Nope");
+		//setupPrintMatrix(4, tempStr);
+		//initMapMatrix();
+		compareFile();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 11) {
+		clearPrintMatrix();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 2) {
+		doCurrentAIEvaluation(TRUE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	} else {
+		doCurrentAIEvaluation(FALSE);
+		assignCityToNullTaskArmies();
+	}
+
+
+	// *******************************************************
+	// after this point the underlying matrices MUST be active
+	if (! g_AIMatrix.matrixActive) {
+		//sprintf(tempStr, "Do matrix calculation");
+		//setupPrintMatrix(0, tempStr);
+		//printWaitOrEvent(2000);
+		initMapMatrix();
+	}
+	setNoHiddenEffect(TRUE);
+
+	if (aiNum == 1) {
+		g_aiPrintOut = FALSE;
+
+		doAiTurn();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 3) {
+		// clear the map
+		//g.Player[g_currentPlayer].nLevel = HUMAN;
+		moveCurrentArmies(FALSE);
+		moveCurrentArmies(TRUE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 4) {
+		exposeMap(g_currentPlayer);
+		//buildACityPhase();
+		//isAGradePossible();
+		//doHeroQuest();
+		//doAIVectoring();
+		//setPlayerDiplomacy();
+		//decrementAndCheckAttacks();
+		//doAIVectoring();
+		//currentAttackStatus();
+		
+		//updateCityStatus();
+		//updateHiddenStatus();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 5) {
+		//testCityLink();
+
+		doExplorePhase();
+		//tryToFormAnGradeStack();
+		//scanForRuins();
+		//carryOutHardQuest();
+		//currentAttackStatus();
+		//neutralCityScan();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 6) {
+		//doAGradePhase();
+		doInitialRescue();
+		//attackPhase();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 7) {
+		evaluateAGradeTask();
+		//cleanUpCityPhase();
+		//doProduction();
+		setNoHiddenEffect(FALSE);
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		return;
+	}
+	if (aiNum == 8) {
+		//chooseAGradeTask(NULL, NULL);
+#if 1
+		calculateHateIndex(g_currentPlayer, TRUE);
+		//setPlayerDiplomacy();
+		// and print the results out
+		sprintf(tempStr, "%2d * %2d * %2d * %2d * %2d * %2d * %2d * %2d : Diplomacy Values",
+			g.Diplomacy[g_currentPlayer].nHateIndex[0], g.Diplomacy[g_currentPlayer].nHateIndex[1],
+			g.Diplomacy[g_currentPlayer].nHateIndex[2], g.Diplomacy[g_currentPlayer].nHateIndex[3],
+			g.Diplomacy[g_currentPlayer].nHateIndex[4], g.Diplomacy[g_currentPlayer].nHateIndex[5],
+			g.Diplomacy[g_currentPlayer].nHateIndex[6], g.Diplomacy[g_currentPlayer].nHateIndex[7]);
+		setupPrintMatrix(0, tempStr);
+#endif
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+	if (aiNum == 12) {
+		printCityStatus();
+		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+		setNoHiddenEffect(FALSE);
+		return;
+	}
+
+	sprintf(tempStr, "In AI Routines keystroke %d", aiNum);
+	setupPrintMatrix(0, tempStr);
+	setupPrintMatrix(1, "Test Line 1");
+	setupPrintMatrix(2, "Test Line 2");
+	setupPrintMatrix(3, "Test Line 3");
+	setupPrintMatrix(4, "Test Line 4");
+	setupPrintMatrix(5, "Test Line 5");
+	setupPrintMatrix(6, "Test Line 6");
+	setupPrintMatrix(7, "Test Line 7");
+	setupPrintMatrix(8, "Test Line 8");
+	setupPrintMatrix(9, "Test Line 9");
+	setupPrintMatrix(10, "Test Line 10");
+	if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
+	setNoHiddenEffect(FALSE);
+}
+
+/*------------------------------------------------------------*/
+/* 	 doAiTurn : 970129
+*/
+static void doAiTurn(void)
+{
+
+	short waitOn = FALSE;
+
+	ccSetPercent(0);
+
+	if (! g_AIMatrix.matrixActive) {
+		initMapMatrix();
+	}
+	sprintf(tempStr, "Real AI Player this %d view %d", g.nThisPlayer, g.nViewingPlayer);
+	setupPrintMatrix(0, tempStr);
+	printWaitOrEvent(2000);
+	g_currentPlayer = g.nThisPlayer;
+
+	// if the human player has said that he will crush the world then the others listen
+	if (g.fResign || ! g.Options.fDiplomacy) {
+		setResignDiplomacy();
+	}
+
+	doExplorePhase();
+	checkOutScenarioCities();
+	arsonistPhase();
+	scanForRuins();
+	//if (! g_currentPlayer) {
+		tryToFormAnGradeStack();
+		doAGradePhase();
+	//}
+	doHeroQuest();
+	carryOutHardQuest();
+
+	// makes sure that all cities have their correct status
+	//ccSetPercent(10);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(1);
+	recalcMap();
+	determineCityStatus(TRUE);
+	// calculates current armies/heros/cities and that sort of thing
+	//ccSetPercent(20);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	doCurrentAIEvaluation(FALSE);
+	bugCatch(2);
+	// all armies MUST have an aiCity value so that they can be 'tied' down
+	//ccSetPercent(25);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(3);
+	assignCityToNullTaskArmies();
+	// move any armies which are currently moving to targets
+	//ccSetPercent(30);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(4);
+	moveCurrentArmies(FALSE);
+	moveCurrentArmies(TRUE);
+	// pick up the cities in the open and shift them - or leave them waiting
+	//ccSetPercent(40);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(5);
+	doInitialRescue();
+	// look at the status of all cities
+	//ccSetPercent(50);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(6);
+	updateCityStatus();
+	// redo the cities
+	//ccSetPercent(55);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(7);
+	cleanUpCityPhase();
+	// now the attack city phase
+	//ccSetPercent(60);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(8);
+	currentAttackStatus();
+	//ccSetPercent(65);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(9);
+	attackPhase();
+	//ccSetPercent(70);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(10);
+	decrementAndCheckAttacks();
+	//ccSetPercent(75);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(11);
+	doAIVectoring();
+
+	// do the neutral city scan
+	//ccSetPercent(80);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(12);
+	neutralCityScan();
+	// set the production of all current cities
+	//ccSetPercent(90);
+	if (waitOn) gTimer.xWaitOrEvent(2000);
+	bugCatch(13);
+	doProduction();
+	// and finally let players know what you think of them
+	bugCatch(14);
+	setPlayerDiplomacy();
+	buildACityPhase();
+	bugCatch(15);
+	//ccSetPercent(95);
+
+	ccSetPercent(99);
+}
+
+/*------------------------------------------------------------*/
+/* 	 aiPrintRoutine : 970102
+*/
+void aiPrintRoutine(void)
+{
+	//if (! tempStr[0]) return;
+
+	printMatrixOnMap();
+
+	//setupPrintMatrix(0, tempStr);
+	//xSetFont(FO_SMALL, kWhite, 0, 0, xk_FONTTOPSHADOW);
+	//xStringLBM(BM_OSBM, 100, 100, tempStr);
+}
+
+/*------------------------------------------------------------*/
+/* 	allComputerGame : 970222
+*/
+static short allComputerGame(void)
+{
+	short pl, human = FALSE, computer = FALSE;
+
+	for (pl=0; pl<MAX_PLAYERS; pl++) {
+		if (! g.Player[pl].fAlive) continue;
+		if (g.Player[pl].nLevel == HUMAN) human = TRUE;
+		else computer = TRUE;
+	}
+	return (computer && ! human);
+}
+
+/*------------------------------------------------------------*/
+/* 	recalculateAIMatrix : 970301
+*/
+void recalculateAIMatrix(short p_andInit, short p_newGame)
+{
+	short k;
+
+	if (p_newGame) 
+		for (k=0; k<MAX_PLAYERS; k++) 
+			g.AI_PD[k].initialised = FALSE;
+
+	g_AIMatrix.matrixActive = NULL;
+	if (p_andInit)
+		initMapMatrix();
+	//sprintf(tempStr, "Set AI Initialise andInit %d newGame %d\n", p_andInit, p_newGame);
+	//debugMsg((0, tempStr));
+}
+
+/*------------------------------------------------------------*/
+/* 	bugCatch : 970301
+*/
+void bugCatch(short p_num)
+{
+	//if (p_num != 15) {
+	//	sprintf(tempStr, "%d-", p_num);
+	//} else {
+	//	sprintf(tempStr, "%d:\n", p_num);
+	//}
+	//short cy = 28;
+	//sprintf(tempStr, "%d City %d %s is %d\n", p_num, cy, g.City[cy].szName,
+	//	g.AI_PD[g_currentPlayer].cityStatus[cy]);
+	//debugMsg((0, tempStr));
+	return;
+
+	// no current bugs to catch
+	short ar;
+
+	for (ar=1; ar<g.nMaxArmies; ar++) {
+		if (g.Army[ar].fUsed && g.Army[ar].bOwner == g_currentPlayer && g.Army[ar].nX < 0) {
+			if (g.Army[ar].bOrderTo == -1) {
+				sprintf(tempStr, "AI Illegal (Hero %d) Side %d Number %d Turn %d\n", 
+					g.Army[ar].bType == AT_HERO, g_currentPlayer, p_num, gTurn.GetCurrentTurn());
+				debugMsg((0, tempStr));
+			}
+		}
+	}
+
+}
+
+#endif
+
+// end of AI.CPP

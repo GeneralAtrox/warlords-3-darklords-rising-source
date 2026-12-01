@@ -1,0 +1,16 @@
+[RULES]
+50  [SYL1] [SYL3]
+100 [SYL1] [SYL2] [SYL3]
+
+[SYL1]
+Gor
+Gil
+El
+
+[SYL2]
+an
+dan
+
+[SYL3]
+falas
+dor
