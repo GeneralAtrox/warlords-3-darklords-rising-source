@@ -208,7 +208,7 @@ static xWORD prefsEvent(xcEvent *p_e)
 static void prefsLegal(void)
 {
 	// Music
-	if (gHasCD) {
+	if (hasMusic()) {
 		xSetButton(BUTT_MUSICHI,xk_UP);
 		xSetButton(BUTT_MUSICBG,xk_UP);
 		xEnableScrollbar(SBAR_MUSIC);

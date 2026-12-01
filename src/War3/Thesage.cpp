@@ -460,7 +460,7 @@ static void doSageInfo(xWORD p_nItem)
 	char str[256],head[80];
 
 	POINT pt;
-	GetCursorPos(&pt);  // Oh no - A Gratuitous Windows call!!!
+	gpDirectDraw->CursorPosition(&pt);  // Oh no - A Gratuitous Windows call!!!
 	x = (xWORD) pt.x;
 	y = (xWORD) pt.y;
 

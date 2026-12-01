@@ -241,6 +241,7 @@ short xcSage::xOneLoop(BOOL p_fActOnMessages)
 void xcSage::xSystemTask(void)
 {
 	//debugMsg((9, "xcSage::xSystemTask:\n"));
+	if (gpDirectDraw) gpDirectDraw->Present();
 	gMultimediaList.xHousekeep();
 	gComm.xUpdate();
 //	if (gAnimCursor)

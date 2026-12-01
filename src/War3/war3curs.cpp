@@ -4,6 +4,7 @@
 
 #include <stdafx.h>
 #include <sage4.h>
+#include "resource.h"
 #include "res.h"
 
 #include "war3.h"
@@ -18,9 +19,22 @@ xBOOL initCursors(void)
 {
 	xWORD i;
 
+	// All animated cursors use this sheet. The alternate Windows cursors
+	// are embedded in the executable.
+	if (!gfWindowsCursors) {
+		xcBmap *sheet = GETBM(BM_CURSORS);
+		if (!sheet) return -1;
+		xWORD error = sheet->xLoad();
+		if (error == xk_ERROR_FILENOTFOUND)
+			gfWindowsCursors = TRUE;
+		else if (error != xk_NO_ERROR)
+			return -1;
+	}
+
 	if (gfWindowsCursors) {
 		delete gAnimCursor;
 		gAnimCursor = NULL;
+		gCursor.xSet(IDC_MYARROW);
 		return xk_NO_ERROR;
 	}
 

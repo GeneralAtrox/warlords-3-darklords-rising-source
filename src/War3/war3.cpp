@@ -97,7 +97,7 @@ short SageMain(void)
 	// This code is called after DirectX starts up
 
 	// Open Sage
-	gpDirectDraw->FlipSurfaces();
+	gpDirectDraw->Present(true);
 #ifdef MPLAYER_VERSION
 	gResource.xSetFile("DATA\\MPWAR3.RES");		
 #else

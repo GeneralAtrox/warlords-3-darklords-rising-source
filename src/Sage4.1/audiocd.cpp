@@ -10,6 +10,34 @@
 #define SHOW_ERROR 0
 //#define SHOW_ERROR 1
 
+static void setLocalTrackVolume(xDWORD volume)
+{
+	char command[80];
+	sprintf(command, "setaudio WarlordsMusic volume to %ld", volume * 1000L / 65535L);
+	mciSendString(command, NULL, 0, NULL);
+}
+
+static HANDLE playLocalTrack(HWND window, UINT track)
+{
+	char filename[32];
+	sprintf(filename, "MUSIC\\%02u.wav", track);
+	MCI_OPEN_PARMS open = {};
+	open.lpstrDeviceType = "mpegvideo";
+	open.lpstrElementName = filename;
+	open.lpstrAlias = "WarlordsMusic";
+	if (mciSendCommand(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT | MCI_OPEN_ALIAS | MCI_WAIT,
+	                   (DWORD_PTR)&open)) return NULL;
+
+	setLocalTrackVolume(gMultimediaList.xGetCDVolume());
+	MCI_PLAY_PARMS play = {};
+	play.dwCallback = (DWORD_PTR)window;
+	if (mciSendCommand(open.wDeviceID, MCI_PLAY, MCI_NOTIFY, (DWORD_PTR)&play)) {
+		mciSendCommand(open.wDeviceID, MCI_CLOSE, MCI_WAIT, 0);
+		return NULL;
+	}
+	return (HANDLE)(UINT_PTR)open.wDeviceID;
+}
+
 xcAudioCD::xcAudioCD(void)
 		:xcMultimedia()
 {
@@ -35,7 +63,9 @@ void  xcAudioCD::xPlay(void)
 	xLoad();
 
 	// Play it
-	gMultimediaList.m_hCDDevice = PlayCDTrack(gSage.xGetHMainWnd(), m_nTrack);
+	gMultimediaList.m_hCDDevice = xFileExists("MUSIC\\02.wav")
+		? playLocalTrack(gSage.xGetHMainWnd(), m_nTrack)
+		: PlayCDTrack(gSage.xGetHMainWnd(), m_nTrack);
 	if (gMultimediaList.m_hCDDevice) {
 		gMultimediaList.m_idCurrCD = xGetID();
 		gMultimediaList.m_fCDHasEnded = FALSE;
@@ -69,6 +99,7 @@ void  xcAudioCD::xStop(void)
 
 	// Fix data
 	gMultimediaList.m_idCurrCD = 0;
+	gMultimediaList.m_hCDDevice = NULL;
 	xSetPlaying(FALSE);
  	xSetPaused(FALSE);
 
@@ -218,5 +249,6 @@ HANDLE xcAudioCD::PlayCDTrack (HWND hwndNotify, UINT track)
 
 void  xcAudioCD::xSetVolume(xDWORD p_lVolume)
 {
+	if (mciGetDeviceID("WarlordsMusic")) setLocalTrackVolume(p_lVolume);
 }
 

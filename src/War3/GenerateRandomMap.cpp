@@ -58,29 +58,45 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 	xWORD i,nWidth=0,nHeight=0;
 	char aboutStrings[6][64];
 
-	// Ensure directories are set up
-	strcpy(gScenario,p_rm->szName);
-	sprintf(szPath,"RandScen\\%s",p_rm->szName);
-	xFileMakeDir("RandScen");
-	xFileMakeDir(szPath);
-	g.fRandomMap = TRUE;
-
-	// Copy necessary files from the data set
-	SCENARIO_INFO si;
-	//sprintf(szFile[0],"Random\\%s\\SCENARIO.DAT",p_szDataSet);
-	sprintf(szFile[1],"%s\\SCENARIO.DAT",szPath);
-	si.szWorldId[0] = 0;
-	si.szWorldName[0] = 0;
-	strcpy(si.szScenarioId,p_rm->szName);
-	strcpy(si.szScenarioName,p_rm->szName);
-	strcpy(si.szAuthor,wtText(k_TXT_RMAP_AUTHOR));
-
 	// Seed dice on all machines
 	lSeed = p_rm->nSeed;
 	lSeed <<= 16;
 	lSeed |= p_rm->nSeed;
 	xSeedDice(lSeed);
 	//xSeedDice(p_rm->nSeed);
+
+	// Validate the selected templates before replacing files in an existing map.
+	const char *sideFile = l_szSideFiles[xDice(1,l_nSideFiles,-1)];
+	struct TemplateFile { const char *source, *dest; unsigned size; };
+	const TemplateFile required[] = {
+		{sideFile, "SIDES.DAT", (MAX_PLAYERS+1)*sizeof(SCENARIO_SIDE)},
+		{"ITEM.DAT", "ITEM.DAT", sizeof(SCENARIO_ITEMS)},
+		{"MISC.DAT", "MISC.DAT", sizeof(SCENARIO_MISC)},
+		{"TERRAIN.DAT", "TERRAIN.DAT", sizeof(SCENARIO_TERRAIN)},
+		{"TERRCOL.DAT", "TERRCOL.DAT", sizeof(TERRAIN_COLOR)},
+		{"STRAT_L.BMP", "STRAT_L.BMP", 0}, {"STRAT_S.BMP", "STRAT_S.BMP", 0}
+	};
+	for (const auto &file : required) {
+		sprintf(szFile[0],"Random\\%s\\%s",p_szDataSet,file.source);
+		if (!f.xOpen(szFile[0],xk_MODE_READ) || !f.xLength() ||
+			(file.size && f.xLength() != file.size)) return FALSE;
+		f.xClose();
+	}
+	strcpy(gScenario,p_rm->szName);
+	sprintf(szPath,"RandScen\\%s",p_rm->szName);
+	xFileMakeDir("RandScen");
+	xFileMakeDir(szPath);
+	g.fRandomMap = TRUE;
+	for (const auto &file : required) {
+		sprintf(szFile[0],"Random\\%s\\%s",p_szDataSet,file.source);
+		sprintf(szFile[1],"%s\\%s",szPath,file.dest);
+		if (!CopyFile(szFile[0],szFile[1],FALSE)) return FALSE;
+	}
+
+	SCENARIO_INFO si = {};
+	strcpy(si.szScenarioId,p_rm->szName);
+	strcpy(si.szScenarioName,p_rm->szName);
+	strcpy(si.szAuthor,wtText(k_TXT_RMAP_AUTHOR));
 
 	switch (p_rm->nSize) {
 	case 0:
@@ -126,43 +142,12 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 		nHeight
 		);
 	strcpy(si.szDescription,szTemp);
-	if (f.xOpen(szFile[1],xk_MODE_WRITE)) {
-		f.xWrite(&si,sizeof(si));
-		f.xClose();
+	// If either name file is absent, heroes use the defaults in their class record.
+	for (const char *name : {"HeroNmM.Dat", "HeroNmF.Dat"}) {
+		sprintf(szFile[0],"Random\\%s\\%s",p_szDataSet,name);
+		sprintf(szFile[1],"%s\\%s",szPath,name);
+		CopyFile(szFile[0],szFile[1],FALSE);
 	}
-
-	sprintf(szFile[0],"Random\\%s\\ITEM.DAT",p_szDataSet);
-	sprintf(szFile[1],"%s\\ITEM.DAT",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\MISC.DAT",p_szDataSet);
-	sprintf(szFile[1],"%s\\MISC.DAT",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\TERRAIN.DAT",p_szDataSet);
-	sprintf(szFile[1],"%s\\TERRAIN.DAT",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\TERRCOL.DAT",p_szDataSet);
-	sprintf(szFile[1],"%s\\TERRCOL.DAT",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\STRAT_L.BMP",p_szDataSet);
-	sprintf(szFile[1],"%s\\STRAT_L.BMP",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\STRAT_S.BMP",p_szDataSet);
-	sprintf(szFile[1],"%s\\STRAT_S.BMP",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\HeroNmM.Dat",p_szDataSet);
-	sprintf(szFile[1],"%s\\HeroNmM.Dat",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
-	sprintf(szFile[0],"Random\\%s\\HeroNmF.Dat",p_szDataSet);
-	sprintf(szFile[1],"%s\\HeroNmF.Dat",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
-
 	for (i=0;i<MAX_PLAYERS;i++) {
 		sprintf(szFile[0],"Random\\%s\\HeroNmM%d.Dat",p_szDataSet,i);
 		sprintf(szFile[1],"%s\\HeroNmM%d.Dat",szPath,i);
@@ -172,13 +157,6 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 		sprintf(szFile[1],"%s\\HeroNmF%d.Dat",szPath,i);
 		CopyFile(szFile[0],szFile[1],FALSE);
 	}
-
-	char sideFileName[40];
-	xWORD nSideFile = xDice(1,l_nSideFiles,-1);
-	strcpy(sideFileName,l_szSideFiles[nSideFile]);
-	sprintf(szFile[0],"Random\\%s\\%s",p_szDataSet,sideFileName);
-	sprintf(szFile[1],"%s\\SIDES.DAT",szPath);
-	CopyFile(szFile[0],szFile[1],FALSE);
 
 	// Delete things we may not need
 	sprintf(szFile[0],"%s\\DIPLOM.INI",szPath);
@@ -327,6 +305,11 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 	if (p_rm->nGameType != RMT_STANDARD) generateSpecialMap(p_rm,szPath);
 	ccRandomProgress(95);
 	doRemap(p_rm,TRUE);
+	// The scenario browser discovers newly generated maps by this file.
+	sprintf(szFile[1],"%s\\SCENARIO.DAT",szPath);
+	if (!f.xOpen(szFile[1],xk_MODE_WRITE) || f.xWrite(&si,sizeof(si)) != sizeof(si))
+		return FALSE;
+	f.xClose();
 	ccRandomProgress(100);
 
 	return TRUE;

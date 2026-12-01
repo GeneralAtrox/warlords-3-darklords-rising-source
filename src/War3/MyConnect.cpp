@@ -258,7 +258,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 	wc.hInstance = l_hInstance;
 	wc.hIcon = LoadIcon(l_hInstance,MAKEINTRESOURCE(IDI_WAR3));
 	wc.hCursor = LoadCursor(NULL,IDC_ARROW);
-	wc.hbrBackground = (HBRUSH) /*GetStockObject(BLACK_BRUSH)*/NULL;
+	wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
 	wc.lpszMenuName = NULL;
 	wc.lpszClassName = CONNECTCLASS;
 	if (!RegisterClass(&wc)) return xk_ERROR_COMMABORT;
@@ -677,6 +677,7 @@ static void OnPaint(HWND hWnd)
 		SelectObject(memDC,hBmap);
 		BitBlt(hdc,0,0,600,400, memDC,0,0,SRCCOPY);
 		DeleteDC(memDC);
+		DeleteObject(hBmap);
 	}
 
 	// Heading text

@@ -172,7 +172,7 @@ static void xHLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xWORD p_nCol
 		gDisplay.xModifyForOffset(&p_iX, &p_iY);
 		rect.left = p_iX;
 		rect.top = p_iY;
-		rect.right = p_iX+p_iW-1;
+		rect.right = p_iX+p_iW;
 		rect.bottom = p_iY+1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
@@ -198,7 +198,7 @@ static void xHLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xWORD p_nCol
 		// Offscreen
 		rect.left = p_iX;
 		rect.top = p_iY;
-		rect.right = p_iX+p_iW-1;
+		rect.right = p_iX+p_iW;
 		rect.bottom = p_iY+1;
 		pbm = GETBM(p_idBmap);
 		if (!pbm) return;
@@ -231,7 +231,7 @@ static void xVLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iH, xWORD p_nCol
 		rect.left = p_iX;
 		rect.top = p_iY;
 		rect.right = p_iX+1;
-		rect.bottom = p_iY+p_iH-1;
+		rect.bottom = p_iY+p_iH;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
 			gAnimCursor->startUpd(p_iX, p_iY, 1, p_iH);
@@ -258,7 +258,7 @@ static void xVLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iH, xWORD p_nCol
 		rect.left = p_iX;
 		rect.top = p_iY;
 		rect.right = p_iX+1;
-		rect.bottom = p_iY+p_iH-1;
+		rect.bottom = p_iY+p_iH;
 		pbm = GETBM(p_idBmap);
 		if (!pbm) return;
 		pbm->xLoad();
@@ -293,11 +293,11 @@ static void xDLineBM(xID p_idBmap, xINT p_iX, xINT p_iY,  xINT p_iX2, xINT p_iY2
 		gDisplay.xModifyForOffset(&p_iX2, &p_iY2);
 		rect.left = p_iX;
 		rect.top = min(p_iY,p_iY2);
-		rect.right = p_iX2;
-		rect.bottom = max(p_iY,p_iY2);
+		rect.right = p_iX2+1;
+		rect.bottom = max(p_iY,p_iY2)+1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(rect.left, rect.top, rect.right-rect.left+1, rect.bottom-rect.top+1);
+			gAnimCursor->startUpd(rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
@@ -365,8 +365,8 @@ static void xDLineBM(xID p_idBmap, xINT p_iX, xINT p_iY,  xINT p_iX2, xINT p_iY2
 		// Offscreen
 		rect.left = p_iX;
 		rect.top = min(p_iY,p_iY2);
-		rect.right = p_iX2;
-		rect.bottom = max(p_iY,p_iY2);
+		rect.right = p_iX2+1;
+		rect.bottom = max(p_iY,p_iY2)+1;
 		pbm = GETBM(p_idBmap);
 		if (!pbm) return;
 		pbm->xLoad();
@@ -545,8 +545,8 @@ void xFillRectBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xWORD
 		gDisplay.xModifyForOffset(&p_iX, &p_iY);
 		rect.left = p_iX;
 		rect.top = p_iY;
-		rect.right = p_iX+p_iW-1;
-		rect.bottom = p_iY+p_iH-1;
+		rect.right = p_iX+p_iW;
+		rect.bottom = p_iY+p_iH;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
 			gAnimCursor->startUpd(p_iX, p_iY, p_iW, p_iH);
@@ -576,8 +576,8 @@ void xFillRectBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xWORD
 		// Offscreen
 		rect.left = p_iX;
 		rect.top = p_iY;
-		rect.right = p_iX+p_iW-1;
-		rect.bottom = p_iY+p_iH-1;
+		rect.right = p_iX+p_iW;
+		rect.bottom = p_iY+p_iH;
 		pbm = GETBM(p_idBmap);
 		if (!pbm) return;
 		pbm->xLoad();

@@ -35,6 +35,7 @@
 #include "startup.h"
 #include "GenerateRandomMap.h"
 #include "gtsetup.h"
+#include "message.h"
 
 
 static RANDOMTYPE l_randomType[] = 
@@ -411,7 +412,7 @@ static xWORD randmapEvent(xcEvent *p_e)
 				break;
 			case EDIT_SEED:
 				nTemp = 0;
-				sscanf(str,"%d",&nTemp);
+				sscanf(str,"%hd",&nTemp);
 				ccRandomSeed(nTemp);
 				xLegalButtons();
 				xRefresh();
@@ -762,11 +763,21 @@ void msgRandomStart(void)
 		l_rm.nIslands = 0;
 
 	// Generate the map
-	GenerateRandomMap(&l_rm,
+	xBOOL generated = GenerateRandomMap(&l_rm,
 		l_randomType[l_rm.nType].nMethod,
 		l_randomType[l_rm.nType].szDataSet);
 
 	l_fGenerating = FALSE;
+
+	if (!generated) {
+		l_nPercent = 0;
+		ARROWCURS;
+		draw_randmap(TRUE);
+		xLegalButtons();
+		xRefresh();
+		openMessage("Could not generate the random map.", "Check the Random/Grass files and map folder.");
+		return;
+	}
 
 	// Begin the Scenario 
 	openSetup();

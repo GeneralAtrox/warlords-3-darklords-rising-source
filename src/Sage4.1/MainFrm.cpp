@@ -60,10 +60,17 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 
 	gsWndClass  = pstr;
 
-	//cs.style = WS_VISIBLE | WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
-	cs.style = /*WS_VISIBLE |*/ WS_POPUP | /*WS_SYSMENU |*/ WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
-	cs.hMenu = NULL;
-	cs.dwExStyle = WS_EX_TOPMOST;
+    cs.style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    cs.dwExStyle = 0;
+    cs.hMenu = NULL;
+    RECT size = {0, 0, gResolutionX, gResolutionY};
+    AdjustWindowRectEx(&size, cs.style, FALSE, cs.dwExStyle);
+    cs.cx = size.right - size.left;
+    cs.cy = size.bottom - size.top;
+    RECT work;
+    SystemParametersInfo(SPI_GETWORKAREA, 0, &work, 0);
+    cs.x = work.left + max(0L, (work.right - work.left - cs.cx) / 2);
+    cs.y = work.top + max(0L, (work.bottom - work.top - cs.cy) / 2);
 	cs.lpszClass = pstr;
 	cs.hInstance = AfxGetInstanceHandle( );
   
@@ -207,25 +214,5 @@ void CMainFrame::OnShowWindow(BOOL bShow, UINT nStatus)
 
 void CMainFrame::OnPaint() 
 {
-	CPaintDC dc(this); // device context for painting
-	
-	// TODO: Add your message handler code here
-	
-	//debugMsg((DL+1,"CMainFrame::OnPaint: active=%d\n",(xWORD)g_fApplicationActive));
-	
-	if (!g_fApplicationActive) return;
-	if (!gpDirectDraw) return;
-
-	//debugMsg((DL+1,"CMainFrame::OnPaint: doin' it\n"));
-
-	xINT x=0,y=0;
-	gSage.xModifyForBaseOffsetNeg(&x, &y);
-	gDisplay.xModifyForOffsetNeg(&x, &y);
-	xFillRect(x,y,gResolutionX,gResolutionY,0);
-	gDisplay.xRedrawBackdrop();
-	gDisplay.xRedraw();
-	gDisplay.xPrePostFn(xk_REDRAW);
-	//debugMsg((DL+1,"CMainFrame::OnPaint: exit\n"));
-	
-	// Do not call CFrameWnd::OnPaint() for painting messages
+	CPaintDC dc(this);
 }

@@ -123,7 +123,13 @@ void openSetup(void)
 	l_fAllowedToChangeLevels = TRUE;
 	//debugMsg((DL+0, "openSetup: done setup flags\n"));
 
-	load_sides();
+	if (!load_sides()) {
+		xBOOL randomMap = g.fRandomMap;
+		openStartup();
+		openMessage("Could not read the scenario factions.",
+			randomMap ? "Generate the map again from Random Map." : "Check the scenario SIDES.DAT file.");
+		return;
+	}
 	//debugMsg((DL+0, "openSetup: loaded sides\n"));
 
 	// This is not a campaign game!
@@ -1177,10 +1183,10 @@ void msgSetupBegin(xWORD p_id)
 #endif
 		} else if (!loadScenario()) {
 
-			//openMessage("Error loading the scenario");
 			l_doneSetup = FALSE;
 			xLegalButtons();
 			xRefresh();
+			openMessage("Could not load the scenario data.", "Check the installed map and army files.");
 		}
 	}
 		

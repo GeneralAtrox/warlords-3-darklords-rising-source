@@ -195,7 +195,7 @@ void  xcTimer::xSetTimerCallbackFn(xWORD p_nId, void (*p_pfnCallback)(void), xWO
 void  xcTimer::xHandleTimerEvents(void)
 {
 	POINT pt;
-	GetCursorPos(&pt);
+	gpDirectDraw->CursorPosition(&pt);
 
 	// Timer message to event loop
 	xcEvent evt;

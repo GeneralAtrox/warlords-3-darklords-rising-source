@@ -52,7 +52,7 @@ void openVectmap(xWORD x, xWORD y)
 	if (l_nCity < 0) return;
 
 	POINT pt;
-	GetCursorPos(&pt);  // Look Out It's a WIN95 System Call AAARRGGGHHH
+	gpDirectDraw->CursorPosition(&pt);  // Look Out It's a WIN95 System Call AAARRGGGHHH
 	x = (xWORD) pt.x;
 	y = (xWORD) pt.y;
 

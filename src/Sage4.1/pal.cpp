@@ -5,22 +5,22 @@
 
 
 #define DL	4
-#define DD  (m_pDD->GetDD())
-#define DDS (m_pDD->GetDDPrimarySurface())
-
-
+// The original 8-bit display reserved ten system colors at each end.
+static void systemColors(PALETTEENTRY* entries)
+{
+    HPALETTE stock = static_cast<HPALETTE>(GetStockObject(DEFAULT_PALETTE));
+    GetPaletteEntries(stock, 0, 10, entries);
+    GetPaletteEntries(stock, 10, 10, entries + 246);
+}
 
 xcPalette::xcPalette(void)
 {
 	xWORD i;
-	HDC hdc;
-	PALETTEENTRY ape[xk_MAX_PAL];
+	PALETTEENTRY ape[xk_MAX_PAL] = {};
 
 	m_pDD = NULL;
 
-	hdc = GetDC(NULL);
-    GetSystemPaletteEntries(hdc, 0, xk_MAX_PAL, ape);
-	ReleaseDC(NULL,hdc);
+	systemColors(ape);
 
 	// Fill it all with black
 	for (i=0;i<xk_MAX_PAL;i++) {
@@ -42,42 +42,18 @@ xcPalette::~xcPalette(void)
 
 xWORD xcPalette::xInit(CDirDraw *p_pDD)
 {
-	PALETTEENTRY ape[xk_MAX_PAL];
-	HDC hdc;
-	HRESULT hr;
+	PALETTEENTRY ape[xk_MAX_PAL] = {};
 
 	m_pDD = p_pDD;
 
-	hdc = GetDC(NULL);
-    GetSystemPaletteEntries(hdc, 0, xk_MAX_PAL, ape);
-	ReleaseDC(NULL,hdc);
+	systemColors(ape);
 
 	// Trans color
 	ape[xk_PAL_TRANS].peRed   = xk_PAL_TRANS_R;
 	ape[xk_PAL_TRANS].peGreen = xk_PAL_TRANS_G;
 	ape[xk_PAL_TRANS].peBlue  = xk_PAL_TRANS_B;
 
-	// Create it
-	DD->CreatePalette(DDPCAPS_8BIT, ape, &m_ddpal, NULL);
-	if (!m_ddpal)
-		return xk_ERROR_CREATEPALETTE;
-
-	// Attach it to primary surface
-	while (1) {
-		hr = DDS->SetPalette(m_ddpal);
-		if (hr == DDERR_SURFACELOST) {
-			if (DDS->Restore() != DD_OK) return xk_ERROR_DDSURFACEERROR;
-			//if (!xRestore()) return xk_ERROR_DDSURFACEERROR;			
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			return xk_ERROR_DDSURFACEERROR;
-		}
-		break;
-	}
+	m_pDD->SetColors(0, 256, ape);
 
 	return xk_NO_ERROR;
 
@@ -92,9 +68,9 @@ void xcPalette::xReset(void)
 void xcPalette::xSetEntries(xWORD p_nStart, xWORD p_nNumber, xBYTE *p_rgb)
 {
 	xWORD i,n;
-	PALETTEENTRY ape[xk_MAX_PAL];
+	PALETTEENTRY ape[xk_MAX_PAL] = {};
 
-	if (!m_ddpal) return;
+	if (!m_pDD) return;
 
 	for (i=0;i<p_nNumber;i++) {
 		
@@ -117,7 +93,7 @@ void xcPalette::xSetEntries(xWORD p_nStart, xWORD p_nNumber, xBYTE *p_rgb)
 		}
 		ape[i].peFlags = PC_RESERVED;
 	}
-	m_ddpal->SetEntries(0,p_nStart,p_nNumber,ape);
+	m_pDD->SetColors(p_nStart,p_nNumber,ape);
 
 	// Set the shading table
 	//for (i=p_nStart;i<p_nStart+p_nNumber;i++) {
@@ -135,9 +111,9 @@ void xcPalette::xSetEntries8(xWORD p_nStart, xWORD p_nNumber, xBYTE *p_rgb8)
 {
 	int i;
 	xBYTE *p, *q;
-	PALETTEENTRY ape[xk_MAX_PAL];
+	PALETTEENTRY ape[xk_MAX_PAL] = {};
 
-	if (!m_ddpal)
+	if (!m_pDD)
 		return;
 
 	for (p=p_rgb8, q=&m_abRGB[p_nStart * 3], i=0;  i<p_nNumber;  i++) {
@@ -157,23 +133,23 @@ void xcPalette::xSetEntries8(xWORD p_nStart, xWORD p_nNumber, xBYTE *p_rgb8)
 		}
 		ape[i].peFlags = PC_RESERVED;
 	}
-	m_ddpal->SetEntries(0,p_nStart,p_nNumber,ape);
+	m_pDD->SetColors(p_nStart,p_nNumber,ape);
 }
 
 
 void xcPalette::xGetEntries(xWORD p_nStart, xWORD p_nNumber, xBYTE *p_rgb)
 {
 	xWORD i;
-	PALETTEENTRY ape[xk_MAX_PAL];
+	PALETTEENTRY ape[xk_MAX_PAL] = {};
 
-	if (!m_ddpal) {
+	if (!m_pDD) {
 		for (i=0;i<p_nNumber*3;i++) {
 			p_rgb[i] = 0;
 		}
 		return;
 	}
 
-	m_ddpal->GetEntries(0,p_nStart,p_nNumber,ape);
+	m_pDD->GetColors(p_nStart,p_nNumber,ape);
 
 	for (i=0;i<p_nNumber;i++) {
 		p_rgb[i*3]   = ape[i].peRed   >> 2;
@@ -522,7 +498,7 @@ void xcPalette::xCycle(int p_nFirstIdx, int p_nNumEntries)
 		pe->peBlue  = *p++ << 2;
 		pe->peFlags = PC_RESERVED;
 	}
-	m_ddpal->SetEntries(0, p_nFirstIdx, p_nNumEntries, ape);
+	m_pDD->SetColors( p_nFirstIdx, p_nNumEntries, ape);
 }
 
 

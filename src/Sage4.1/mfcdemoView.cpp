@@ -70,7 +70,7 @@ CMfcdemoView::CMfcdemoView()
 	// TODO: add construction code here
 	m_setupOK = FALSE;
 	m_fSageMainDone = FALSE;
-	//m_pDirDraw = NULL;
+	m_pDirDraw = nullptr;
 
 }
 
@@ -83,20 +83,9 @@ CMfcdemoView::~CMfcdemoView()
 
 BOOL CMfcdemoView::PreCreateWindow(CREATESTRUCT& cs)
 {
-	// TODO: Modify the Window class or styles here by modifying
-	//  the CREATESTRUCT cs
-/*
-	HBRUSH hbr = NULL;
-	hbr = CreateSolidBrush(RGB(0,0,0));
-    LPCTSTR pstr = AfxRegisterWndClass( CS_HREDRAW | CS_VREDRAW, NULL, hbr );
-*/
-	//cs.style = WS_VISIBLE | WS_POPUP | WS_SYSMENU| WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
-	/*cs.hMenu = NULL;
-	cs.dwExStyle = WS_EX_TOPMOST;
-	cs.lpszClass = pstr;
-	cs.hInstance = AfxGetInstanceHandle( );
-*/
-	return CView::PreCreateWindow(cs);
+	if (!CView::PreCreateWindow(cs)) return FALSE;
+	cs.dwExStyle &= ~WS_EX_CLIENTEDGE;
+	return TRUE;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -140,14 +129,21 @@ void CMfcdemoView::OnInitialUpdate()
 	
 	// TODO: Add your specialized code here and/or call the base class
 
-	// Create the DirectDraw object
-	HWND hWnd = AfxGetMainWnd()->m_hWnd;
-	m_pDirDraw = new CDirDraw(hWnd);
-	if (!m_pDirDraw->DirectDrawOK()) {
-		WDEBUG0("Error initializing DirectDraw");
-		PostQuitMessage(0);
-		return;
-	}
+    // The MFC frame also reserves a border around its view. Size the actual
+    // drawing area exactly so a game pixel and a mouse coordinate coincide.
+    CFrameWnd* frame = GetParentFrame();
+    frame->RecalcLayout();
+    CRect client, outer;
+    GetClientRect(&client);
+    frame->GetWindowRect(&outer);
+    frame->SetWindowPos(nullptr, 0, 0, outer.Width() + gResolutionX - client.Width(),
+        outer.Height() + gResolutionY - client.Height(), SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    m_pDirDraw = new CDirDraw(m_hWnd);
+    if (!m_pDirDraw->Ready()) {
+        WDEBUG0("Could not initialize the native Direct3D 11 display");
+        PostQuitMessage(1);
+        return;
+    }
 	gpDirectDraw = m_pDirDraw;
 
 	// Set up a timerto help init SAGE4
@@ -159,6 +155,7 @@ void CMfcdemoView::OnInitialUpdate()
 
 void CMfcdemoView::OnNcLButtonDown(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnLButtonDown(nFlags,point);
 }
 
@@ -197,78 +194,40 @@ void CMfcdemoView::OnLButtonDown(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnTimer(UINT nIDEvent) 
 {
-
-	//static xBOOL l_fInABadWay = FALSE;
-	extern xBOOL g_fApplicationActive;
-
-	//if (l_fInABadWay && g_fApplicationActive) {
-	//	// FIX IT UP!!!
-	//	l_fInABadWay = FALSE;
-	//	debugMsg((DL+0,"CMfcdemoView::OnTimer: max detected\n"));
-	//}
-
-	if (g_fApplicationActive) {
-		// TODO: Add your message handler code here and/or call default
-		if (nIDEvent == SAGEMAINTIMER && !m_fSageMainDone) {
-
-			// User initialization
-			m_fSageMainDone = TRUE;
-			//KillTimer(SAGEMAINTIMER);
-			extern short SageMain(void);
-			short sageErr = SageMain();
-			if (sageErr) {
-				char appname[100], format[100], message[100];
-				xcTextFile textFile("data\\initerrs.txt");
-				textFile.xOpen();
-				textFile.xReadLineNL(appname);
-				textFile.xReadLineNL(format);
-
-				for (short i = 0; i < sageErr; ++i)
-					textFile.xReadLineNL(message);
-
-				SAGEINITERROR(format, appname, message);
-
-				PostQuitMessage(0);
-				return;
+	if (nIDEvent == SAGEMAINTIMER && !m_fSageMainDone) {
+		m_fSageMainDone = TRUE;
+		extern short SageMain(void);
+		short sageErr = SageMain();
+		if (sageErr) {
+			CString title, message, line;
+			GetParentFrame()->GetWindowText(title);
+			if (title.IsEmpty()) title = AfxGetAppName();
+			message.Format("Startup failed (error %d).", sageErr);
+			CStdioFile errors;
+			if (errors.Open("data\\initerrs.txt", CFile::modeRead | CFile::typeText)) {
+				// The first two lines contain the old demo title and message format.
+				for (int i = 0; i < sageErr + 1 && errors.ReadString(line); ++i) {}
+				if (errors.ReadString(line) && !line.IsEmpty()) message = line;
 			}
-
-		} else {
-
-			if (gTimer.xGetID() == (xWORD) nIDEvent)	 {
-
-				// Cursor check
-				POINT pt;
-				GetCursorPos(&pt);
-				l_iMouseX = pt.x;
-				l_iMouseY = pt.y;
-
-				xINT iX=l_iMouseX;
-				xINT iY=l_iMouseY;
-				xWORD nFlags = gButtonSys.xConvertFlags(l_uiKeyFlags);
-
-				gDisplay.xModifyForOffsetNeg(&iX, &iY);
-				gDisplay.xCursorFn(iX, iY, nFlags);
-
-				if (xIsScrollbarTime()) return;
-				gButtonSys.xHandleTime(l_uiKeyFlags);
-				gTimer.xHandleTimerEvents();
-			}
+			MessageBox(message, title, MB_OK | MB_ICONERROR);
+			PostQuitMessage(1);
+			return;
 		}
-	} else {
-		if (nIDEvent == SAGEMAINTIMER && !m_fSageMainDone) {
+	} else if (g_fApplicationActive && gTimer.xGetID() == (xWORD)nIDEvent) {
+		POINT pt;
+		gpDirectDraw->CursorPosition(&pt);
+		l_iMouseX = pt.x;
+		l_iMouseY = pt.y;
 
-			// User initialization
-			m_fSageMainDone = TRUE;
-			//KillTimer(SAGEMAINTIMER);
-			extern short SageMain(void);
-			short sageErr = SageMain();
-			if (sageErr) {
-				WDEBUG0("Error initializing SAGE");
-				PostQuitMessage(0);
-				return;
-			}
+		xINT iX = l_iMouseX;
+		xINT iY = l_iMouseY;
+		xWORD nFlags = gButtonSys.xConvertFlags(l_uiKeyFlags);
+		gDisplay.xModifyForOffsetNeg(&iX, &iY);
+		gDisplay.xCursorFn(iX, iY, nFlags);
 
-		}
+		if (xIsScrollbarTime()) return;
+		gButtonSys.xHandleTime(l_uiKeyFlags);
+		gTimer.xHandleTimerEvents();
 	}
 	
 	CView::OnTimer(nIDEvent);
@@ -276,6 +235,7 @@ void CMfcdemoView::OnTimer(UINT nIDEvent)
 
 void CMfcdemoView::OnNcRButtonUp(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnRButtonUp(nFlags,point);
 }
 void CMfcdemoView::OnRButtonUp(UINT nFlags, CPoint point) 
@@ -300,6 +260,7 @@ void CMfcdemoView::OnRButtonUp(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnNcRButtonDown(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnRButtonDown(nFlags,point);
 }
 void CMfcdemoView::OnRButtonDown(UINT nFlags, CPoint point) 
@@ -324,6 +285,7 @@ void CMfcdemoView::OnRButtonDown(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnNcRButtonDblClk(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnRButtonDblClk(nFlags,point);
 }
 void CMfcdemoView::OnRButtonDblClk(UINT nFlags, CPoint point) 
@@ -335,47 +297,13 @@ void CMfcdemoView::OnRButtonDblClk(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnPaint() 
 {
-	CPaintDC dc(this); // device context for painting
-	
-	// TODO: Add your message handler code here
-
-	//gDisplay.xRedrawBackdrop(&(dc.m_ps.rcPaint));
-	//gDisplay.xRedraw(&(dc.m_ps.rcPaint));
-
-	//debugMsg((DL+1,"CMfcdemoView::OnPaint: active=%d\n",(xWORD)g_fApplicationActive));
-	
-	if (!g_fApplicationActive) return;
-	if (!gpDirectDraw) return;
-
-	//debugMsg((DL+1,"CMfcdemoView::OnPaint: doin' it\n"));
-	// Black out the background
-	xINT x=0,y=0;
-	gSage.xModifyForBaseOffsetNeg(&x, &y);
-	gDisplay.xModifyForOffsetNeg(&x, &y);
-	xFillRect(x,y,gResolutionX,gResolutionY,0);
-
-	// We need to redraw all lower layers of the screen
-	// here, starting with the screen then all dialogs except 
-	// the most recent one
-	xWORD dlglvl = gDisplay.xGetDialogLevel();
-	xWORD i;
-	for (i=0;i<dlglvl;i++) {
-		gDisplay.xRedrawLevel(i);
-	}
-
-
-	// Redraw the top level
-	gDisplay.xRedrawBackdrop();
-	gDisplay.xRedraw();
-	gDisplay.xPrePostFn(xk_REDRAW);
-
-	//debugMsg((DL+1,"CMfcdemoView::OnPaint: exit\n"));
-	
-	// Do not call CView::OnPaint() for painting messages
+	CPaintDC dc(this);
+	if (gpDirectDraw) gpDirectDraw->Present(true);
 }
 
 void CMfcdemoView::OnNcMouseMove(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnMouseMove(nFlags,point);
 }
 void CMfcdemoView::OnMouseMove(UINT nFlags, CPoint point) 
@@ -398,6 +326,7 @@ void CMfcdemoView::OnMouseMove(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnNcLButtonUp(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnLButtonUp(nFlags,point);
 }
 void CMfcdemoView::OnLButtonUp(UINT nFlags, CPoint point) 
@@ -423,6 +352,7 @@ void CMfcdemoView::OnLButtonUp(UINT nFlags, CPoint point)
 
 void CMfcdemoView::OnNcLButtonDblClk(UINT nFlags, CPoint point) 
 {
+	ScreenToClient(&point);
 	OnLButtonDblClk(nFlags,point);
 }
 void CMfcdemoView::OnLButtonDblClk(UINT nFlags, CPoint point) 
@@ -543,10 +473,14 @@ void CMfcdemoView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 void CMfcdemoView::OnDestroy() 
 {
-	CView::OnDestroy();
-	
-	// TODO: Add your message handler code here
-	
+    // Open dialogs restore pixels and reactivate their parent while closing.
+    if (gDisplay.xGetView()) gDisplay.xCloseScreen();
+    delete gAnimCursor;
+    gAnimCursor = nullptr;
+    gpDirectDraw = nullptr;
+    delete m_pDirDraw;
+    m_pDirDraw = nullptr;
+    CView::OnDestroy();
 }
 
 void CMfcdemoView::OnChar(UINT nChar, UINT nRepCnt, UINT nFlags) 

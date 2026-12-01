@@ -54,13 +54,11 @@ class xcPalette
 
 		void xCycle(int p_nFirstIdx, int p_nNumEntries);
 
-		IDirectDrawPalette *xGetDDPal() {return m_ddpal;}
 
 	private:
 		xBYTE m_abRGB[xk_MAX_PAL*3];
 		xBYTE m_abShade[xk_MAX_PAL];
 		xBYTE m_abLight[xk_MAX_PAL];
-		IDirectDrawPalette *m_ddpal;
 
 		CDirDraw *m_pDD;
 

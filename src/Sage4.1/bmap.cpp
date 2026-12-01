@@ -4,10 +4,6 @@
 #include "debug.h"
 
 #define DL	9
-#define DD  (GETDD->GetDD())
-#define DDS (GETDD->GetDDPrimarySurface())
-
-
 static void CreateIdentityPalette (LPRGBQUAD aRGB, int nColors, xBYTE *anPalIndex);
 
 xcBmapList gBmapList;
@@ -20,20 +16,14 @@ xcBmap::xcBmap(void)
 	m_fTrans = FALSE;
 	m_szFile[0] = 0;		
 	m_idPath = 0;
-	m_lpDDS = NULL;
+	m_surface = NULL;
 	m_iWidth = 0;
 	m_iHeight = 0;
 	m_lMutex = 0;
-	m_pLock = NULL;
 }
 
 xcBmap::~xcBmap(void)
 {
-	//if (m_lpDDS) {
-	//	m_lpDDS->Release();
-	//	m_lpDDS = NULL;
-	//}
-
 	if (m_fLoaded)
 		xUnload();
 }
@@ -145,7 +135,8 @@ void xcBmap::xUnload(void)
 		m_iWidth = 0;
 		m_iHeight = 0;
 	}
-	m_lpDDS->Release(); 
+	delete m_surface;
+	m_surface = nullptr;
 
 	m_fLoaded = FALSE;
 
@@ -163,52 +154,12 @@ xBOOL xcBmap::xRestore(void)
 
 HDC xcBmap::xGetDC(void)
 {
-	HDC hdc;
-	HRESULT hr;
-
-	if (!m_lpDDS)
-		return 0;
-	
-	while (1) {
-		hr = m_lpDDS->GetDC(&hdc);
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) return 0;
-			if (!xRestore()) return 0;
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			return 0;
-		}
-		break;
-	}
-	return hdc;
+	return m_surface ? m_surface->AcquireDC(gpDirectDraw->Colors()) : nullptr;
 }
 
 void xcBmap::xReleaseDC(HDC p_hdc)
 {
-	HRESULT hr;
-
-	if (!m_lpDDS) return;
-	
-	while (1) {
-		hr = m_lpDDS->ReleaseDC(p_hdc);
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) return;
-			if (!xRestore()) return;
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			return;
-		}
-		break;
-	}
-	return;
+	if (p_hdc) m_surface->ReleaseDC(p_hdc);
 }
 
 void xcBmap::xBlitScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
@@ -220,95 +171,17 @@ void xcBmap::xBlitScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, 
 
 void xcBmap::xBlitScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
 {
-	debugMsg((DL+0, "xBlitScrAbs: (%d,%d,%d,%d)=>(%d,%d)\n", p_iSX,p_iSY,p_iW,p_iH,p_iDX,p_iDY));
-
-	RECT rct;
-	HRESULT hr;
-
-	if (!m_fLoaded)
-		xLoad();
-
-	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
-
+	if (!m_fLoaded && xLoad()) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
-
-	// reject if completely off the scrn
-	if (p_iDX >= gResolutionX || p_iDX + p_iW <= 0 ||
-		p_iDY >= gResolutionY || p_iDY + p_iH <= 0
-	) {
-		debugMsg((DL+0, "xBlitScrAbs: completely offscreen"));
-		return;
-	}
-
-	rct.left  = p_iSX;
-	rct.top   = p_iSY;
-	rct.right = p_iSX + p_iW/* - 1*/;
-	rct.bottom= p_iSY + p_iH/* - 1*/;
-
-	// clip all coordinates to the screen
-
-	if (p_iDX < 0) {					// left edge (leading)
-		rct.left += -p_iDX;
-		p_iDX = 0;
-	}
-	if (p_iDY < 0) {					// top edge (leading)
-		rct.top += -p_iDY;
-		p_iDX = 0;
-	}
-	if (p_iDX + p_iW > gResolutionX)	// right edge (trailing)
-		rct.right -= (p_iDX + p_iW)  - gResolutionX;
-	if (p_iDY + p_iH > gResolutionY)	// bottom edge (trailing)
-		rct.bottom -= (p_iDY + p_iH)  - gResolutionY;
-
+	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor)
-		gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
-
-	while (1) {
-		debugMsg((DL+1, "xBlitScrAbs: About to try a blit\n"));
-		hr = DDS->BltFast(p_iDX, p_iDY,
-						  m_lpDDS, &rct, DDBLTFAST_NOCOLORKEY);
-
-		if (hr == DDERR_SURFACELOST) {
-			debugMsg((DL+1, "xBlitScrAbs: Surface Lost\n"));
-			if (DDS->Restore() != DD_OK) {
-				debugMsg((DL+1, "xBlitScrAbs: Restore error\n"));
-				if (gAnimCursor)
-					gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				debugMsg((DL+1, "xBlitScrAbs: bmap restore error\n"));
-				if (gAnimCursor)
-					gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			debugMsg((DL+1, "xBlitScrAbs: bmap restored okay\n"));
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			debugMsg((DL+1, "xBlitScrAbs: Busy... Try Again\n"));
-			continue;
-		}
-		if (hr != DD_OK) {
-			debugMsg((DL+1, "xBlitScrAbs: Unspecified error\n"));
-			if (gAnimCursor)
-				gAnimCursor->endUpd();
-			ReleaseMutex(ghScreenMutex);
-			return;
-		}
-		debugMsg((DL+1, "xBlitScrAbs: Success\n"));
-		break;
-	}
-
-
-	if (gAnimCursor)
-		gAnimCursor->endUpd();
+	if (gAnimCursor) gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
+	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
+	gpDirectDraw->Screen()->Blit(p_iDX, p_iDY, m_surface, area, false);
+	gpDirectDraw->Changed();
+	if (gAnimCursor) gAnimCursor->endUpd();
 	ReleaseMutex(ghScreenMutex);
-	return;
 }
 
 
@@ -321,212 +194,38 @@ void xcBmap::xTransScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX,
 
 void xcBmap::xTransScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
 {
-	debugMsg((DL+0, "xTransScrAbs: (%d,%d,%d,%d)=>(%d,%d)\n", p_iSX,p_iSY,p_iW,p_iH,p_iDX,p_iDY));
-
-	RECT rct;
-	HRESULT hr;
-
-	if (!m_fLoaded)
-		xLoad();
-
-	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
-
+	if (!m_fLoaded && xLoad()) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
-
-	rct.left  = p_iSX;
-	rct.top   = p_iSY;
-	rct.right = p_iSX + p_iW/* - 1 */;
-	rct.bottom= p_iSY + p_iH/* - 1 */;
-
-	// clip all coordinates to the screen
-
-	if (p_iDX < 0) {					// left edge (leading)
-		rct.left += -p_iDX;
-		p_iDX = 0;
-	}
-	if (p_iDY < 0) {					// top edge (leading)
-		rct.top += -p_iDY;
-		p_iDX = 0;
-	}
-	if (p_iDX + p_iW > gResolutionX)	// right edge (trailing)
-		rct.right -= (p_iDX + p_iW)  - gResolutionX;
-	if (p_iDY + p_iH > gResolutionY)	// bottom edge (trailing)
-		rct.bottom -= (p_iDY + p_iH)  - gResolutionY;
-
+	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor)
-		gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
-
-	debugMsg((DL+0, "xTransScrAbs: after clipping (%d,%d,%d,%d)=>(%d,%d)\n",
-		rct.left, rct.top, rct.right, rct.bottom, p_iDX,p_iDY));
-
-	while (1) {
-		debugMsg((DL+1, "xTransScrAbs: About to try a blit\n"));
-		hr = DDS->BltFast(p_iDX, p_iDY, m_lpDDS, &rct, DDBLTFAST_SRCCOLORKEY);
-		if (hr == DDERR_SURFACELOST) {
-			debugMsg((DL+1, "xTransScrAbs: Surface Lost\n"));
-			if (DDS->Restore() != DD_OK) {
-				if (gAnimCursor)
-					gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				if (gAnimCursor)
-					gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			if (gAnimCursor)
-				gAnimCursor->endUpd();
-			ReleaseMutex(ghScreenMutex);
-			return;
-		}
-		break;
-	}
-
-	debugMsg((DL+0, "xTransScrAbs: end\n"));
-
-	if (gAnimCursor)
-		gAnimCursor->endUpd();
+	if (gAnimCursor) gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
+	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
+	gpDirectDraw->Screen()->Blit(p_iDX, p_iDY, m_surface, area, true);
+	gpDirectDraw->Changed();
+	if (gAnimCursor) gAnimCursor->endUpd();
 	ReleaseMutex(ghScreenMutex);
-	return;
 }
 
 void xcBmap::xBlit(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY)
 {
-	debugMsg((DL+0, "xBlit: (%d,%d,%d,%d)=>(%d,%d)\n", p_iSX,p_iSY,p_iW,p_iH,p_iDX,p_iDY));
-	RECT rct;
-	HRESULT hr;
-
-	if (!m_fLoaded)
-		xLoad();
-
+	if (!m_fLoaded && xLoad()) return;
+	if (!p_pbm || (!p_pbm->m_fLoaded && p_pbm->xLoad())) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
-
-	rct.left  = p_iSX;
-	rct.top   = p_iSY;
-	rct.right = p_iSX + p_iW/* - 1*/;
-	rct.bottom= p_iSY + p_iH/* - 1*/;
-
-	//WaitForSingleObject(ghScreenMutex, INFINITE);
-
-	while (1) {
-		hr = p_pbm->m_lpDDS->BltFast(p_iDX, p_iDY,
-							m_lpDDS, &rct, DDBLTFAST_NOCOLORKEY);
-
-		if (hr == DDERR_SURFACELOST) {
-			if (p_pbm->m_lpDDS->Restore() != DD_OK) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			//ReleaseMutex(ghScreenMutex);
-			return;
-		}
-		break;
-	}
-	//ReleaseMutex(ghScreenMutex);
+	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
+	p_pbm->m_surface->Blit(p_iDX, p_iDY, m_surface, area, false);
 }
 
 
 void xcBmap::xTrans(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY)
 {
-	RECT rct;
-	HRESULT hr;
-
-	if (!m_fLoaded)
-		xLoad();
-
-	//WaitForSingleObject(ghScreenMutex, INFINITE);
-
-#if 0
-	/* lock the entire surface to get the address of the bits
-	 */
-	DDSURFACEDESC ddsd;
-
-	ZeroMemory(&ddsd,sizeof(ddsd));
-	ddsd.dwSize = sizeof(ddsd);
-	for (;;) {
-		HRESULT hr = m_lpDDS->Lock(NULL, &ddsd, DDLOCK_SURFACEMEMORYPTR|DDLOCK_WAIT, NULL);
-
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			continue;
-		}
-		else if (hr == DDERR_WASSTILLDRAWING)
-			continue;
-		else if (hr != DD_OK) {
-			//ReleaseMutex(ghScreenMutex);
-			return;
-		} else
-			break;
-	}
-	char buf[256], *p;
-	p = (char *)ddsd.lpSurface;	/* get ptr to data */
-	sprintf(buf, "%s: %d %d %d %d", m_szFile, p[0], p[1], p[2], p[3]);
-	if (strstr(buf, "arrow") != 0)
-		MessageBox(GetActiveWindow(), buf, "Trans:", MB_OK);
-	m_lpDDS->Unlock(NULL);
-#endif
-
+	if (!m_fLoaded && xLoad()) return;
+	if (!p_pbm || (!p_pbm->m_fLoaded && p_pbm->xLoad())) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
-
-	rct.left  = p_iSX;
-	rct.top   = p_iSY;
-	rct.right = p_iSX + p_iW;
-	rct.bottom= p_iSY + p_iH;
-
-
-	while (1) {
-		hr = p_pbm->m_lpDDS->BltFast(p_iDX, p_iDY,
-										m_lpDDS, &rct, DDBLTFAST_SRCCOLORKEY);
-		if (hr == DDERR_SURFACELOST) {
-			if (p_pbm->m_lpDDS->Restore() != DD_OK) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				//ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			//ReleaseMutex(ghScreenMutex);
-			return;
-		}
-		break;
-	}
-	//ReleaseMutex(ghScreenMutex);
+	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
+	p_pbm->m_surface->Blit(p_iDX, p_iDY, m_surface, area, true);
 }
 
 void xcBmap::xBlitFromScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
@@ -537,69 +236,14 @@ void xcBmap::xBlitFromScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_i
 
 void xcBmap::xBlitFromScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
 {
-	RECT rct;
-	HRESULT hr;
-
-	gSage.xModifyForBaseOffset(&p_iSX, &p_iSY);
-
-	if (!m_fLoaded)
-		xLoad();
-
+	if (!m_fLoaded && xLoad()) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
-
-	rct.left  = p_iSX;
-	rct.top   = p_iSY;
-	rct.right = p_iSX + p_iW/* - 1*/;
-	rct.bottom= p_iSY + p_iH/* - 1*/;
-
-	// clip all coordinates to the screen
-
-	if (p_iSX < 0) {					// left edge (leading)
-		rct.left += -p_iSX;
-		p_iDX += -p_iSX;
-		p_iSX = 0;
-	}
-	if (p_iSY < 0) {					// top edge (leading)
-		rct.top += -p_iSY;
-		p_iDY += -p_iSY;
-		p_iSY = 0;
-	}
-	if (p_iSX + p_iW > gResolutionX)	// right edge (trailing)
-		rct.right -= (p_iSX + p_iW)  - gResolutionX;
-	if (p_iSY + p_iH > gResolutionY)	// bottom edge (trailing)
-		rct.bottom -= (p_iSY + p_iH)  - gResolutionY;
-
-
+	gSage.xModifyForBaseOffset(&p_iSX, &p_iSY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
 	if (gAnimCursor) gAnimCursor->startUpd(p_iSX, p_iSY, p_iW, p_iH);
-
-	while (1) {
-		hr = m_lpDDS->BltFast(p_iDX, p_iDY,
-							DDS, &rct, DDBLTFAST_NOCOLORKEY);
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) {
-				if (gAnimCursor) gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			if (!xRestore()) {
-				if (gAnimCursor) gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			if (gAnimCursor) gAnimCursor->endUpd();
-			ReleaseMutex(ghScreenMutex);
-			return;
-		}
-		break;
-	}
+	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
+	m_surface->Blit(p_iDX, p_iDY, gpDirectDraw->Screen(), area, false);
 	if (gAnimCursor) gAnimCursor->endUpd();
 	ReleaseMutex(ghScreenMutex);
 }
@@ -607,25 +251,8 @@ void xcBmap::xBlitFromScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT 
 
 xWORD xcBmap::xCreateDD(xWORD p_nFlags)
 {
-	DDSURFACEDESC ddsd;
-	IDirectDrawSurface *pdds;
-
-	ZeroMemory(&ddsd,sizeof(ddsd));
-	ddsd.dwSize = sizeof(ddsd);
-	ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-	if (p_nFlags & xk_BM_VIDEOMEM)
-		ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-	else
-		ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-	ddsd.dwWidth = m_iWidth;
-	ddsd.dwHeight = m_iHeight;
-
-	if (DD->CreateSurface(&ddsd,&pdds,NULL) != DD_OK)
-		return xk_ERROR_CREATESURFACE;
-
-	m_lpDDS = pdds;
-
-	return xk_NO_ERROR;
+	m_surface = IndexedSurface::Create(m_iWidth, m_iHeight);
+	return m_surface ? xk_NO_ERROR : xk_ERROR_CREATESURFACE;
 }
 
 
@@ -633,7 +260,7 @@ xWORD xcBmap::xCreateDD(xWORD p_nFlags)
 
 xWORD xcBmap::xLoadPCX(xcFile *p_pFile, xWORD p_nFlags)
 {
-	if (!(m_lpDDS = xDDReadPcx(p_pFile->xGetName(), p_nFlags, m_iWidth, m_iHeight)))
+	if (!(m_surface = ReadIndexedPcx(p_pFile->xGetName(), p_nFlags, m_iWidth, m_iHeight)))
 		return xk_ERROR_BADPICTURE;
 
 	return xk_NO_ERROR;
@@ -784,7 +411,7 @@ xWORD xcBmap::xLoadBMP(xcFile *p_pFile, xWORD p_nFlags)
 	//	2. Read in BITMAPFILEHEADER and verify that this is a bitmap file
 	//
 	rc = p_pFile->xRead((LPSTR)&bfHdr, sizeof(BITMAPFILEHEADER));
-	if (rc != sizeof(BITMAPFILEHEADER) && bfHdr.bfType != ('B' + ('M' << 8)))
+	if (rc != sizeof(BITMAPFILEHEADER) || bfHdr.bfType != ('B' + ('M' << 8)))
 		return xk_ERROR_BADPICTURE;
 			
 	//
@@ -799,6 +426,7 @@ xWORD xcBmap::xLoadBMP(xcFile *p_pFile, xWORD p_nFlags)
 	//
 	//	3. Allocate storage for packed DIB
 	//
+	if (lSize < sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER)) return xk_ERROR_BADPICTURE;
 	size = bfHdr.bfSize - sizeof(BITMAPFILEHEADER);
 	pdata = (char *) xAllocMem(size);
 	if (!pdata)
@@ -829,15 +457,20 @@ xWORD xcBmap::xLoadBMP(xcFile *p_pFile, xWORD p_nFlags)
 	// 5. Post processing - Make sure that colors match our palette & that
 	//						bpp format is the same
 	//
-	pDIB = (PDIB) pdata;
+    if (rc != 0 || bfHdr.bfOffBits < sizeof(BITMAPFILEHEADER) || bfHdr.bfOffBits > lSize) {
+        xFreeMem(pdata);
+        return xk_ERROR_BADPICTURE;
+    }
+    pDIB = (PDIB) pdata;
 	pBMI = (LPBITMAPINFO) pdata;
-	pBits= (xBYTE *)(DIB_PBITS(pDIB));
+	pBits = reinterpret_cast<BYTE*>(pdata) + (bfHdr.bfOffBits - sizeof(BITMAPFILEHEADER));
 
 
 	// 
 	// 5a. Ensure width & height are set up...
 	//
-	m_iHeight = DIB_HEIGHT(pDIB);
+    if (DIB_HEIGHT(pDIB) == LONG_MIN) { xFreeMem(pdata); return xk_ERROR_BADPICTURE; }
+    m_iHeight = abs(DIB_HEIGHT(pDIB));
 	m_iWidth  = DIB_WIDTH(pDIB);
 
 	//
@@ -851,6 +484,22 @@ xWORD xcBmap::xLoadBMP(xcFile *p_pFile, xWORD p_nFlags)
 
 
 	// 
+    // Game bitmaps store palette indices. Preserve them even during a fade to black.
+    if (pBMI->bmiHeader.biBitCount == 8 && pBMI->bmiHeader.biCompression == BI_RGB) {
+        size_t stride = m_surface->Pitch();
+        if (stride * m_iHeight > lSize - bfHdr.bfOffBits) {
+            delete m_surface;
+            m_surface = nullptr;
+            xFreeMem(pdata);
+            return xk_ERROR_BADPICTURE;
+        }
+        for (int y = 0; y < m_iHeight; ++y) {
+            int srcY = DIB_HEIGHT(pDIB) > 0 ? m_iHeight - 1 - y : y;
+            memcpy(m_surface->Pixels() + stride * y, pBits + stride * srcY, m_iWidth);
+        }
+        xFreeMem(pdata);
+        return xk_NO_ERROR;
+    }
 	// 7. Remap colors
 	// 
 //	xBYTE anPalIndex[xk_MAX_PAL];    
@@ -930,72 +579,15 @@ static void CreateIdentityPalette(LPRGBQUAD aRGB, int nColors, xBYTE *anPalIndex
 
 xBYTE *xcBmap::xLockForDirectAccess(xDWORD *p_plPitch, BOOL *p_pfNeedOffset, RECT *p_pRect)
 {
-	DDSURFACEDESC ddsd;
-	HRESULT hr;
-
-	ZeroMemory(&ddsd, sizeof(ddsd));
-	ddsd.dwSize = sizeof(DDSURFACEDESC);
-
-	m_pLock = NULL;
-
-	while (1) {
-		hr = m_lpDDS->Lock(p_pRect,&ddsd,DDLOCK_SURFACEMEMORYPTR|DDLOCK_WAIT,0);
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) return NULL;
-			if (!xRestore()) {
-				return NULL;
-			}
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			return NULL;
-		}
-		break;
-	}
-	m_pLock = (LPVOID) ddsd.lpSurface;
-
-	if (p_plPitch)
-		*p_plPitch = ddsd.lPitch;
-
-	if (p_pfNeedOffset) {
-		if (ddsd.ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY) {
-			// Seemed to only be needed in early DirectX versions???
-			//*p_pfNeedOffset = TRUE;
-			*p_pfNeedOffset = FALSE;
-		} else {
-			//*p_pfNeedOffset = TRUE;
-			*p_pfNeedOffset = FALSE;
-		}
-	}
-
-	return (xBYTE *) ddsd.lpSurface;
+	if (!m_surface) return nullptr;
+	if (p_plPitch) *p_plPitch = m_surface->Pitch();
+	if (p_pfNeedOffset) *p_pfNeedOffset = FALSE;
+	return m_surface->Pixels(p_pRect);
 }
 
 void   xcBmap::xFreeForDirectAccess(void)
 {
-	HRESULT hr;
-
-	if (m_pLock) {
-		while (1) {
-			hr = m_lpDDS->Unlock(m_pLock);
-			if (hr == DDERR_SURFACELOST) {
-				if (m_lpDDS->Restore() != DD_OK) break;
-				if (!xRestore()) break;
-				continue;
-			}
-			if (hr == DDERR_WASSTILLDRAWING) {
-				continue;
-			}
-			if (hr != DD_OK) {
-				break;
-			}
-			break;
-		}
-		m_pLock = NULL;
-	}
+	// DIB pixels remain addressable for the lifetime of the bitmap.
 }
 
 
@@ -1279,31 +871,10 @@ void  xcBmapList::xNotifyOfDirectDraw(CDirDraw *p_pDirDraw)
 
 xWORD xcBmap::xCreateTransparency(xWORD p_nColor)
 {
-	xWORD nRet = xk_NO_ERROR;
-
-	DDCOLORKEY ddck;
-	ddck.dwColorSpaceLowValue = p_nColor;
-	ddck.dwColorSpaceHighValue = p_nColor;
-	while (1) {
-		HRESULT hr;
-		hr = m_lpDDS->SetColorKey(DDCKEY_SRCBLT,&ddck);
-		if (hr == DDERR_SURFACELOST) {
-			if (m_lpDDS->Restore() != DD_OK) return xk_ERROR_DDSURFACEERROR;
-			if (!xRestore()) return xk_ERROR_DDSURFACEERROR;
-			continue;
-		}
-		if (hr == DDERR_WASSTILLDRAWING) {
-			continue;
-		}
-		if (hr != DD_OK) {
-			return xk_ERROR_DDSURFACEERROR;
-		}
-		break;
-	}
-
+	if (!m_surface) return xk_ERROR_CREATESURFACE;
+	m_surface->colorKey = static_cast<BYTE>(p_nColor);
 	m_fTrans = TRUE;
-
-	return nRet;
+	return xk_NO_ERROR;
 }
 
 

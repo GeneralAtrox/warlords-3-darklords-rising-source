@@ -8,7 +8,6 @@ Couldn't load the palette.
 Couldn't initialise the timer.
 Couldn't initialise the resources.
 Couldn't initialise the fonts.
-Couldn't initialise the timer.
 Couldn't initialise the bitmaps.
 Couldn't initialise the multimedia resources.
 Couldn't initialise the images.

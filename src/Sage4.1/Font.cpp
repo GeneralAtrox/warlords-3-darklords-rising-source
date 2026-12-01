@@ -192,10 +192,10 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 	HFONT oldfont;   
 	SIZE size; 
 	xBYTE br[3],bg[3],bb[3];
-	LPDIRECTDRAWSURFACE lpdds = gpDirectDraw->GetDDPrimarySurface();
+	IndexedSurface* screen = gpDirectDraw->Screen();
 	HRESULT hr;
 
-	if (!lpdds) return;
+	if (!screen) return;
 	                
 	if (!p_hdc)
 		gDisplay.xModifyForOffset(&iX, &iY);
@@ -238,28 +238,11 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 	if (p_hdc) {  
 		hdc = p_hdc;
 	} else {       
-		//hdc = gSage.xGetHMainDC();
-		while (1) {
-			hr = lpdds->GetDC(&hdc);
-			if (hr == DDERR_SURFACELOST) {
-				if (lpdds->Restore() != DD_OK) {
-					if (gAnimCursor)
-						gAnimCursor->endUpd();
-					ReleaseMutex(ghScreenMutex);
-					return;
-				}
-				continue;
-			}
-			if (hr == DDERR_WASSTILLDRAWING) {
-				continue;
-			}
-			if (hr != DD_OK) {
-				if (gAnimCursor)
-					gAnimCursor->endUpd();
-				ReleaseMutex(ghScreenMutex);
-				return;
-			}
-			break;
+		hdc = screen->AcquireDC(gpDirectDraw->Colors());
+		if (!hdc) {
+			if (gAnimCursor) gAnimCursor->endUpd();
+			ReleaseMutex(ghScreenMutex);
+			return;
 		}
 	}
 
@@ -302,7 +285,8 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 
 	if (!p_hdc) {
 		//gMainWindow.xReleaseDC(hdc);
-		lpdds->ReleaseDC(hdc);
+		screen->ReleaseDC(hdc);
+		gpDirectDraw->Changed();
 	}
 	
 	if (gAnimCursor)

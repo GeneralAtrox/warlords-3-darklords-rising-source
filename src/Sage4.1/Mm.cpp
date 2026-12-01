@@ -316,6 +316,10 @@ void   xcMultimediaList::xSetCDVolume(xDWORD p_lCDVolume)
 {
 	if (gfTurnSoundOff) return;
 	m_lCDVolume = p_lCDVolume;
+	if (m_idCurrCD) {
+		xcMultimedia *music = GETMM(m_idCurrCD);
+		if (music) music->xSetVolume(p_lCDVolume);
+	}
 
 	xDWORD lVol = gMultimediaList.xGetCDVolume();
 	xDWORD lStereoVolume = (lVol << 16) | (lVol);
@@ -390,7 +394,8 @@ void MCINotify(UINT message, UINT deviceID)
 {
 	if (gfTurnSoundOff) return;
 	gMultimediaList.xNotifyMidiHasEnded((HANDLE) deviceID);
-	gMultimediaList.xNotifyCDHasEnded((HANDLE) deviceID);
+	if (message == MCI_NOTIFY_SUCCESSFUL)
+		gMultimediaList.xNotifyCDHasEnded((HANDLE) deviceID);
 	gMultimediaList.xNotifyAviHasEnded((HANDLE) deviceID);
 }
 

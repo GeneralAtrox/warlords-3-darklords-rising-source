@@ -29,7 +29,7 @@ xcAnimCursor::xcAnimCursor(int p_maxCursors)
 	saveBm.xInit(MAX_WIDTH, MAX_HEIGHT);
 	tmpBm.xInit(MAX_WIDTH, MAX_HEIGHT);
 
-	x = y = 100;
+	x = y = -MAX_WIDTH;
 	typeStackPtr = typeStack;	
 
 	isHidden = 0;
@@ -37,7 +37,12 @@ xcAnimCursor::xcAnimCursor(int p_maxCursors)
 	curFrameNum = 0;
 	curCursor = NULL;
 	suspended = FALSE;
+	savedUnder = FALSE;
+	isInUpd = FALSE;
+	occluded = FALSE;
+	lastService = GetTickCount();
 
+	terminateThread = FALSE;
 	DWORD dwThread;
 	hThread = CreateThread(
 		NULL,									// LPSECURITY_ATTRIBUTES
@@ -57,13 +62,14 @@ xcAnimCursor::~xcAnimCursor()
 	int i;
 	CursorRec *cr;
 
-	if (!cursorTab)
-		return;
-
 	/* kill the background drawing of cursor thread
 	 */
 	terminateThread = TRUE;
-	WaitForSingleObject(hThread, INFINITE);
+	if (hThread) {
+		WaitForSingleObject(hThread, INFINITE);
+		CloseHandle(hThread);
+	}
+	if (!cursorTab) return;
 
 	for (cr=cursorTab, i=0; i<maxCursors; i++, cr++) {
 		if (cr->type)
@@ -288,7 +294,7 @@ void xcAnimCursor::xService(void)
 		return;			// no active cursor yet
 
 	POINT pt;
-	if (GetCursorPos(&pt))
+	if (gpDirectDraw->CursorPosition(&pt))
 		setLocation(pt.x, pt.y);
 
 	unsigned long t;

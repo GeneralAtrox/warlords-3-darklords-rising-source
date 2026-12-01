@@ -68,10 +68,9 @@ class xcBmap
 		xID   m_idPath;
 		xINT  m_iWidth;
 		xINT  m_iHeight;
-		LPDIRECTDRAWSURFACE     m_lpDDS;
+		IndexedSurface* m_surface;
 		xDWORD m_lMutex;
 
-		LPVOID m_pLock;
 
 		xWORD xCreateDD(xWORD p_nFlags);
 		xWORD xLoadPCX(xcFile *p_pFile, xWORD p_nFlags);

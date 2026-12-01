@@ -18,6 +18,7 @@ extern void playMusic(xWORD p_nType, xWORD p_nSubtype=-1, xBOOL p_fForce=FALSE);
 extern void stopMusic(void);
 
 extern void detectCD(void);
+extern xBOOL hasMusic(void);
 
 #define SAILSOUND 5
 #define SOARSOUND 9

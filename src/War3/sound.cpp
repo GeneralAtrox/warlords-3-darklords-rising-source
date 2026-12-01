@@ -45,6 +45,11 @@ void detectCD(void)
 	gHasCD = isCDInDrive(&gCDDrive);
 }
 
+xBOOL hasMusic(void)
+{
+	return gHasCD || xFileExists("MUSIC\\02.wav");
+}
+
 static xID l_idHuman[] = {MM_CDPLAYER1, MM_CDPLAYER2, MM_CDPLAYER3,
 						  MM_CDPLAYER5, MM_CDPLAYER7, MM_CDPLAYER8,
 						  MM_CDPLAYER9, MM_CDPLAYER11,MM_CDPLAYER10};
@@ -58,8 +63,6 @@ static xID l_idMoveSound=0;
 
 void stopMusic(void)
 {
-	if (!gHasCD) return;
-
 	if (l_theID) {
 		xcMultimedia *mmid = GETMM(l_theID);
 		if (mmid && mmid->xIsPlaying()) {
@@ -75,7 +78,7 @@ void playMusic(xWORD p_nType, xWORD p_nSubtype, xBOOL p_fForce)
 	xID theID;
 	static xWORD nOldType=-1;
 
-	if (!gHasCD) return;
+	if (!hasMusic()) return;
 	if (FORCE_MUSIC_OFF) return;
 
 	if (l_theID && nOldType == p_nType && !p_fForce) return;
@@ -150,8 +153,8 @@ void playMusic(xWORD p_nType, xWORD p_nSubtype, xBOOL p_fForce)
 	// Start the music
 	xcMultimedia *mmid = GETMM(theID);
 	if (mmid) {
-    		mmid->xPlay();
-			l_theID = theID;
+		mmid->xPlay();
+		l_theID = mmid->xIsPlaying() ? theID : 0;
 	}
 
 }

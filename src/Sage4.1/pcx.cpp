@@ -404,157 +404,38 @@ read_exit:
 
 
 
-/* 4k seems to be the best size, i tried up to 32k with no extra speed increase
- */
-#define BUF_SIZE        4096
-
-static BYTE tmpBuff[BUF_SIZE];
-
-/*
-** LPDIRECTDRAWSURFACE xDDReadPcx(char *filename);      
-**     name of file to load
-**
-**  Read a image in from a ZSoft PCX file, creating a DD Surface
-**      and returning its handle to the caller.
-**
-** Modification History:
-** 26/11/96  sjh  created from xReadPCX()
-*/
-LPDIRECTDRAWSURFACE xDDReadPcx(char *filename, xWORD p_nFlags, int &p_nWidth, int &p_nHeight)
+IndexedSurface* ReadIndexedPcx(char* filename, xWORD, int& width, int& height)
 {
-        HFILE                           fileHandle;
-        PCXHDR                          pcxHeader;
-        OFSTRUCT                        ofs;
-        IDirectDrawSurface      *pdds;
-        DDSURFACEDESC           ddsd;
-
-           
-        /*
-        **      Open the file
-        */
-        fileHandle = OpenFile(filename, (LPOFSTRUCT)&ofs, OF_READ);
-        if (fileHandle == -1)
-                return NULL;
-
-        /* Read in the header information, and verify it
-         */
-//      _llseek(fileHandle, 0L, SEEK_SET);
-        if (sizeof(pcxHeader) != _lread(fileHandle, (LPSTR)&pcxHeader, sizeof(pcxHeader))) {
-                _lclose(fileHandle);
-                return NULL;
-        }
-
-        if (pcxHeader.manufacturer != 10 || pcxHeader.bitsPerPixel != 8 || pcxHeader.planes != 1) {
-                _lclose(fileHandle);
-                return NULL;
-        }
-
-        /* create the surface
-         */
-        ZeroMemory(&ddsd,sizeof(ddsd));
-        ddsd.dwSize = sizeof(ddsd);
-        ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-        if (p_nFlags & xk_BM_VIDEOMEM)
-                ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN;
-        else
-                ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-        ddsd.dwWidth = 1 + pcxHeader.maxX - pcxHeader.minX;
-        ddsd.dwHeight = 1 + pcxHeader.maxY - pcxHeader.minY;
-        p_nWidth = ddsd.dwWidth;
-        p_nHeight = ddsd.dwHeight;
-
-        if ((GETDD->GetDD())->CreateSurface(&ddsd, &pdds, NULL) != DD_OK)
-                return NULL;
-        pdds->SetPalette(gPalette.xGetDDPal());
-
-
-
-        /* lock the entire surface
-         */
-        for (;;) {
-
-                HRESULT hr = pdds->Lock(NULL, &ddsd, DDLOCK_SURFACEMEMORYPTR|DDLOCK_WAIT, NULL);
-
-                if (hr == DDERR_SURFACELOST) {
-                        if (pdds->Restore() != DD_OK)
-                                return NULL;
-						//if (!xRestore()) return NULL;			
-                        continue;
+    FILE* file = fopen(filename, "rb");
+    if (!file) return nullptr;
+    PCXHDR header = {};
+    if (fread(&header, sizeof(header), 1, file) != 1 || header.manufacturer != 10 ||
+        header.bitsPerPixel != 8 || header.planes != 1 || header.encode != 1) {
+        fclose(file);
+        return nullptr;
+    }
+    width = 1 + header.maxX - header.minX;
+    height = 1 + header.maxY - header.minY;
+    IndexedSurface* surface = nullptr;
+    if (width > 0 && header.bytesPerLine >= width) surface = IndexedSurface::Create(width, height);
+    if (!surface) { fclose(file); return nullptr; }
+    int remaining = 0, value = 0;
+    for (int y = 0; y < height; ++y) {
+        BYTE* row = surface->Pixels() + y * surface->Pitch();
+        for (int x = 0; x < header.bytesPerLine; ++x) {
+            if (!remaining) {
+                value = fgetc(file);
+                remaining = 1;
+                if (value != EOF && (value & 0xc0) == 0xc0) {
+                    remaining = value & 63;
+                    value = fgetc(file);
                 }
-                else if (hr == DDERR_WASSTILLDRAWING)
-                        continue;
-                else if (hr != DD_OK)
-                        return NULL;
-                else
-                        break;
+                if (value == EOF || !remaining) { delete surface; fclose(file); return nullptr; }
+            }
+            if (x < width) row[x] = static_cast<BYTE>(value);
+            --remaining;
         }
-
-
-
-        /*      Now to do the actual image reading
-         */
-        long i;
-        unsigned char chr;
-        int count;
-        unsigned char *dst = (unsigned char *)ddsd.lpSurface;   /* get ptr to data */
-        long bytesPerScanLine = (long)pcxHeader.bytesPerLine * pcxHeader.planes;
-        int strideAdj = ddsd.lPitch - bytesPerScanLine;
-        int bytesLeftOnRow = bytesPerScanLine;
-
-        _llseek(fileHandle, (long)sizeof(pcxHeader), SEEK_SET);
-        int bytesRead = _lread(fileHandle, tmpBuff, BUF_SIZE);
-        unsigned char *bufPtr = tmpBuff;
-        if (bytesRead <= 0)
-                goto read_exit;
-
-        for (i = bytesPerScanLine * ddsd.dwHeight ; i>0; ) {
-
-                chr = *bufPtr++;
-                if (!--bytesRead) {
-                        if ((bytesRead = _lread(fileHandle, bufPtr = tmpBuff, BUF_SIZE)) <= 0)
-                                goto read_exit;
-                }
-                
-                /* Check for a repeat count, indicated by the two high bits being set
-                 */
-                if ((chr & 0xC0) == 0xC0) {
-                        count = chr & 0x3f;
-                        chr = *bufPtr++;
-                        if (!--bytesRead) {
-                                if ((bytesRead = _lread(fileHandle, bufPtr = tmpBuff, BUF_SIZE)) <= 0)
-                                        goto read_exit;
-                        }
-                                        /* writing repeated pixels */
-                        memset(dst, chr, count);
-                        dst += count;
-                        i -= count;
-                        if ((bytesLeftOnRow -= count) <= 0) {
-                                dst += strideAdj;
-                                bytesLeftOnRow = bytesPerScanLine;
-                        }
-                }
-                else {          /* writing single pixel */
-                        *dst++ = chr;
-                        i--;
-                        if ((--bytesLeftOnRow) <= 0) {
-                                dst += strideAdj;
-                                bytesLeftOnRow = bytesPerScanLine;
-                        }
-                }       
-        }
-
-
-   _lclose(fileHandle);
-
-        pdds->Unlock(NULL);
-        return pdds;
-
-
-read_exit:
-        pdds->Unlock(NULL);
-        _lclose(fileHandle);
-        return NULL;
+    }
+    fclose(file);
+    return surface;
 }
-
-
-/*end:pcx.cpp*/

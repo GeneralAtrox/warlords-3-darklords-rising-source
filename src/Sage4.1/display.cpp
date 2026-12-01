@@ -465,7 +465,7 @@ void xcDisplay::xRedrawBackdrop(RECT *p_pRect)
 		pbm = GETBM(idBmap);
 	else
 		pbm = NULL;
-	if (idBmap && pbm) {
+	if (pbm && pbm->xLoad() == xk_NO_ERROR) {
 		//debugMsg((DL+0, "xRedrawBackdrop: about to blit\n"));
 		if (!fTrans) {
 			pbm->xBlitScr(rect.left,rect.top,iw,ih, dest.x,dest.y);

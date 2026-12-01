@@ -115,6 +115,17 @@ BOOL CMfcdemoApp::InitApplication()
 {
 	// TODO: Add your specialized code here and/or call the base class
 
+	SetProcessDPIAware();
+
+	// Resolve relative game resources from the executable, regardless of the launcher's working directory.
+	wchar_t executable[32768];
+	DWORD length = GetModuleFileNameW(nullptr, executable, _countof(executable));
+	if (!length || length >= _countof(executable)) return FALSE;
+	wchar_t* filename = wcsrchr(executable, L'\\');
+	if (!filename) return FALSE;
+	filename[1] = 0;
+	if (!SetCurrentDirectoryW(executable)) return FALSE;
+
 	// Find the resolution
 	xInitResolution();
 

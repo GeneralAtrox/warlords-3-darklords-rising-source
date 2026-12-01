@@ -6,6 +6,7 @@
 #include <sage4.h>
 #include <debug.h>
 #include "video.h"
+#include "res.h"
 
 
 #include "smack.h"
@@ -43,8 +44,21 @@ xBOOL playVideo(char *p_szFile, xID p_idPath/*=0*/, xWORD p_nFlags/*=0x00*/,
 
 	// Get the filename
 	xcFile f(myFile,xk_MODE_READ,p_idPath);
-	if (!f.xExists()) return FALSE;
-	strcpy(szFile,f.xGetName());
+#ifdef WARLORDS_3_DELUXE
+	// The Steam Deluxe release names the full-quality opening movie DLINTRO.SMK.
+	if (p_idPath == kPathVideo && !_stricmp(myFile, "INTRO.SMK") && !f.xExists())
+		f.xSetName("DLINTRO.SMK");
+#endif
+	if (f.xExists()) {
+		strcpy(szFile,f.xGetName());
+	} else if (p_idPath == kPathCampaign) {
+		// The installed campaigns share their chapter movies in VIDEO.
+		xcFile sharedMovie(myFile,xk_MODE_READ,kPathVideo);
+		if (!sharedMovie.xExists()) return FALSE;
+		strcpy(szFile,sharedMovie.xGetName());
+	} else {
+		return FALSE;
+	}
 
 	// Get width & height
 	SmackGetInfo(szFile,&l_si);
@@ -86,11 +100,6 @@ xBOOL playVideo(char *p_szFile, xID p_idPath/*=0*/, xWORD p_nFlags/*=0x00*/,
 #define ZOOM 1           // change this constant to zoom the playback
 
 static Smack* smk=0;
-static LPDIRECTDRAW lpDD=0;
-static LPDIRECTDRAWSURFACE lpDDS=0;
-static LPDIRECTDRAWSURFACE lpDDSP=0;
-static DDSURFACEDESC DDSdesc;
-static LPDIRECTDRAWPALETTE lpDDP=0;
 static PALETTEENTRY pal[256];
 static POINT cp={0,0};
 static u32 windx,windy;
@@ -102,16 +111,7 @@ static RECT rectArea;
 
 static void InitPal(HWND wh)
 {
-  int i;
-  HDC dc=GetDC(wh);
-  GetSystemPaletteEntries(dc,0,256,pal);
-  for(i=0;i<10;i++)
-    pal[i].peFlags=0;
-  for(;i<246;i++)
-    pal[i].peFlags=PC_NOCOLLAPSE;
-  for(;i<256;i++)
-    pal[i].peFlags=0;
-  ReleaseDC(wh,dc);
+    gpDirectDraw->GetColors(0, 256, pal);
 }
 
 static void dopal(void)
@@ -125,7 +125,7 @@ static void dopal(void)
     pal[i].peGreen=*c++;
     pal[i].peBlue=*c++;
   }
-  lpDDP->SetEntries(0,0,256,pal);
+  gpDirectDraw->SetColors(0, 256, pal);
 }
 
 static xBYTE l_savepal[256*3];
@@ -150,38 +150,19 @@ static xBOOL DoAdvance( HWND win_handle )
 		//debugMsg((DL+5,"doAdvance: done new palette\n"));
 	}
 
-	ZeroMemory(&DDSdesc, sizeof(DDSdesc));
-	DDSdesc.dwSize = sizeof(DDSURFACEDESC);
-again:
-    switch (lpDDSP->Lock(NULL,&DDSdesc,DDLOCK_WAIT,0)) {
-    case DD_OK:
-
-		//debugMsg((DL+5,"doAdvance: locked main screen\n"));
-        SmackToBuffer(smk,nX,nY,DDSdesc.lPitch,DDSdesc.dwHeight,DDSdesc.lpSurface,0);
-		//debugMsg((DL+5,"doAdvance: set up buffer\n"));
-        SmackDoFrame(smk);
-		//debugMsg((DL+5,"doAdvance: SMACKED IT!\n"));
-        lpDDSP->Unlock(DDSdesc.lpSurface);
-		//debugMsg((DL+5,"doAdvance: unlocked\n"));
-        if (SmackToBufferRect(smk,SMACKSURFACESLOW)) {
-			if ((smk->LastRectx==0) && (smk->LastRecty==0) && (smk->LastRectw==smk->Width) &&(smk->LastRecth==smk->Height))
-				lastkey=smk->FrameNum+1;
-        }
-		//debugMsg((DL+5,"doAdvance: post processed\n"));
-        break;
-
-     case DDERR_SURFACELOST:
-		//debugMsg((DL+5,"doAdvance: lost surface\n"));
-        if (lpDDSP->Restore()==DD_OK)
-			goto again;
-		break;
-
-	 case DDERR_WASSTILLDRAWING:
-		//debugMsg((DL+5,"doAdvance: still drawing\n"));
-		goto again;
-
-
-    }
+    long pitch;
+    if (nX < 0 || nY < 0 || nX + smk->Width > gResolutionX || nY + smk->Height > gResolutionY)
+        return FALSE;
+    WaitForSingleObject(ghScreenMutex, INFINITE);
+    BYTE* pixels = gpDirectDraw->xLockScreenForDirectAccess(&pitch, nullptr, nullptr);
+    SmackToBuffer(smk, nX, nY, pitch, gResolutionY, pixels, 0);
+    SmackDoFrame(smk);
+    gpDirectDraw->xFreeScreenForDirectAccess();
+    ReleaseMutex(ghScreenMutex);
+    gpDirectDraw->Present();
+    if (SmackToBufferRect(smk, SMACKSURFACESLOW) && !smk->LastRectx && !smk->LastRecty &&
+        smk->LastRectw == smk->Width && smk->LastRecth == smk->Height)
+        lastkey = smk->FrameNum + 1;
 
     if ((smk->FrameNum==(smk->Frames-1))) {// goto the next if not on the last
 		//debugMsg((DL+5,"doAdvance: end of anim! bye!\n"));
@@ -260,11 +241,6 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 	nFlags = p_nFlags;
 	nX = p_nX;
 	nY = p_nY;
-
-	// Set up local pointers to DirectDraw
-	lpDD = gpDirectDraw->GetDD();
-	lpDDSP = gpDirectDraw->GetDDPrimarySurface();
-	lpDDP = gPalette.xGetDDPal();
 
 	// Inform Smacker of DirectSound
 	SmackSoundUseDirectSound(gDigiSystem.xGetDirectSound());

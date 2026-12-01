@@ -28,6 +28,13 @@ project_sources(engine_sources "${engine}" sage4)
 project_sources(game_sources "${game}" war3)
 add_library(sage4 STATIC ${engine_sources})
 add_executable(war3 WIN32 ${game_sources} "${game}/DirectPlayGuids.cpp")
+# The original launcher bitmaps are optional in the donated source tree.
+if(NOT EXISTS "${game}/Winga2.bmp")
+  target_compile_definitions(war3 PRIVATE "$<$<COMPILE_LANGUAGE:RC>:WAR3_OMIT_CONNBG2>")
+endif()
+if(NOT EXISTS "${game}/bitmap1.bmp")
+  target_compile_definitions(war3 PRIVATE "$<$<COMPILE_LANGUAGE:RC>:WAR3_OMIT_CONNECT>")
+endif()
 foreach(target sage4 war3)
   target_include_directories(${target} PRIVATE "${engine}" "${smack}" "${CMAKE_CURRENT_BINARY_DIR}/directplay")
   target_compile_definitions(${target} PRIVATE _AFXDLL _MBCS _CRT_SECURE_NO_WARNINGS)
@@ -37,9 +44,14 @@ option(WARLORDS_3_DELUXE "Enable the archived Darklords Rising development code"
 if(WARLORDS_3_DELUXE)
   target_compile_definitions(war3 PRIVATE WARLORDS_3_DELUXE)
 endif()
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_target(war3_runtime
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/prepare_runtime.py" "$<TARGET_FILE_DIR:war3>"
+  VERBATIM)
+add_dependencies(war3 war3_runtime)
 add_custom_command(TARGET war3 POST_BUILD
   COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${smack}/SMACKW32.DLL" "$<TARGET_FILE_DIR:war3>"
   VERBATIM)
 target_include_directories(war3 BEFORE PRIVATE "${game}")
-target_link_libraries(war3 PRIVATE sage4 "${smack}/SMKW32MS.LIB" "${game}/BIC.lib" "${DPLAY_LIBRARY}" ddraw dsound winmm)
+target_link_libraries(war3 PRIVATE sage4 "${smack}/SMKW32MS.LIB" "${game}/BIC.lib" "${DPLAY_LIBRARY}" d3d11 dsound winmm)
 target_link_options(war3 PRIVATE /NODEFAULTLIB:LIBCD)
