@@ -839,7 +839,15 @@ void  getPowerDescription(POWER *p_pow, char *p_head, char *p_str)
 		case POWER_SPEED:
 			strcpy(p_head,wtTextId(k_TXT_POWER_SPEED,2));
 			strcpy(p_str,wtTextId(k_TXT_POWER_SPEED,3));
-			strcat(p_str,wtTextId(k_TXT_POWER_SPEED,4));
+			{
+				const char *line = wtTextId(k_TXT_POWER_SPEED,4);
+#ifdef WARLORDS_3_DELUXE
+				// The English table still describes the original double-movement rule.
+				if (strcmp(line, "have their movement allowance doubled while ") == 0)
+					line = "gain half their base movement again while ";
+#endif
+				strcat(p_str,line);
+			}
 			strcat(p_str,wtTextId(k_TXT_POWER_SPEED,5));
 			break;
 

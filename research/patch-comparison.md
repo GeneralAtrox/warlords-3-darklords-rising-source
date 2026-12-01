@@ -57,7 +57,15 @@ The 1.01 notes say that Speed reduces the group's movement allowance from double
 
 Both functions reset movement at the start of the turn, visit the two item power slots, check spell power IDs 15/7/17, check the hero ability, and enforce the 99-point cap in the same order. The archived code adds the unit's full base movement in all four Speed paths. In the 1.02 binary all four add half the base movement, rounded down. Each applies the cap to the sum. For example, at spell address `0x00423087` the instructions mask the seven-bit base movement with `0x7E`, shift it right once, then add it to the current allowance. This uses the base value even when the unit carries spare movement from its previous turn. Both the archived and patched `Sagetext.tex` still describe Speed as doubling movement.
 
-For a source port, exercise both item slots, an active spell, and a learned ability. With one Speed effect and no spare movement, 20 should become 30 and 21 should become 31. With 21 base points and two spare points, the result should be 33. A total above 99 should stop at 99. An unaffected group provides a control. These are expected results derived from the binary. The playable baseline has been tested separately for scenario and campaign loading.
+The Deluxe port applies the rule in all four paths. The comparison runs the actual movement routine and its group, spell and ability lookups from each Win32 executable on the same synthetic armies. All 16 combinations of the two item slots, an active spell and a learned ability agreed across nine units, including odd movement, carryover, stacking, the cap and units outside the group. All 144 results also agreed with an independent calculation. The pre-port Deluxe executable and the rebuilt Reign of Heroes configuration gave the original full bonus in the same cases.
+
+In a running Deluxe game, a test copy of The Borderlands gave Duke Nirndorf a base movement of 21. On turn one he had 23 points with two carried over, and 33 with the Speed ability and the same carryover. The Deluxe help display corrects the original English line under its existing text ID. The global text files retain their archived checksums.
+
+To repeat the binary comparison, build the Deluxe target with an MSVC linker map (add `-DCMAKE_EXE_LINKER_FLAGS=/MAP` to the Release CMake configuration). The test uses Python packages `pefile` and `unicorn` and the local US 1.02 executable.
+
+```powershell
+python tests/compare_speed.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
+```
 
 ## Reference inventory
 

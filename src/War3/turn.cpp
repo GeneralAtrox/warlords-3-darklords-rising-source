@@ -1410,6 +1410,20 @@ static void resetMovement(xWORD p_side)
 	return;
 }
 
+static void applyGroupSpeed(xWORD hero)
+{
+	xWORD group[MAXGROUP];
+	xWORD count = countArmy(g.Army[hero].nX, g.Army[hero].nY, group);
+	for (xWORD i = 0; i < count; i++) {
+		ARMY &army = g.Army[group[i]];
+		xWORD bonus = army.bMoveMax;
+#ifdef WARLORDS_3_DELUXE
+		bonus /= 2;
+#endif
+		army.bMoveLeft = min(army.bMoveLeft + bonus, MAX_MODMOVE);
+	}
+}
+
 void msgResetMovement(xWORD p_side)
 {
 	xWORD a,extra,i,hid,id,arr[MAXGROUP],anum,nPower;
@@ -1456,18 +1470,10 @@ void msgResetMovement(xWORD p_side)
 
 			// POWER_SPEED
 			if (g.Item[i].Power[0].nType == POWER_SPEED) {
-				// All group
-				anum = countArmy(g.Army[id].nX,g.Army[id].nY,arr);
-				for (a=0;a<anum;a++) {
-					g.Army[arr[a]].bMoveLeft = min(g.Army[arr[a]].bMoveLeft+g.Army[arr[a]].bMoveMax,MAX_MODMOVE);
-				}
+				applyGroupSpeed(id);
 			}
 			if (g.Item[i].Power[1].nType == POWER_SPEED) {
-				// All group
-				anum = countArmy(g.Army[id].nX,g.Army[id].nY,arr);
-				for (a=0;a<anum;a++) {
-					g.Army[arr[a]].bMoveLeft = min(g.Army[arr[a]].bMoveLeft+g.Army[arr[a]].bMoveMax,MAX_MODMOVE);
-				}
+				applyGroupSpeed(id);
 			}
 
 			// POWER_MOVEMENT
@@ -1506,11 +1512,7 @@ void msgResetMovement(xWORD p_side)
 		if (g.Army[a].bType != AT_HERO) continue;
 
 		if (isSpellActive(a,POWER_SPEED)) {
-			// All group
-			anum = countArmy(g.Army[a].nX,g.Army[a].nY,arr);
-			for (i=0;i<anum;i++) {
-				g.Army[arr[i]].bMoveLeft = min(g.Army[arr[i]].bMoveLeft+g.Army[arr[i]].bMoveMax,MAX_MODMOVE);
-			}
+			applyGroupSpeed(a);
 		}
 
 		nPower = getSpellPower(a,POWER_MOVEMENT);
@@ -1537,11 +1539,7 @@ void msgResetMovement(xWORD p_side)
 		if (g.Army[a].bType != AT_HERO) continue;
 
 		if (getHeroPower(a,POWER_SPEED,&pwr)) {
-			// All group
-			anum = countArmy(g.Army[a].nX,g.Army[a].nY,arr);
-			for (i=0;i<anum;i++) {
-				g.Army[arr[i]].bMoveLeft = min(g.Army[arr[i]].bMoveLeft+g.Army[arr[i]].bMoveMax,MAX_MODMOVE);
-			}
+			applyGroupSpeed(a);
 		}
 	}
 
