@@ -1,10 +1,10 @@
 Darklords Rising 1.00
 Executable SHA-256: 98360374aef42ce6542c824f9f8d9f2a9a0d30784d5f2cfe99085bf3f90189bb
-Identified internal functions: 3283
-Decompiler outputs: 3283
+Identified internal functions: 3453
+Decompiler outputs: 3453
 Failed functions: 0
 Outputs with warnings: 167
-Thunks included: 85
+Thunks included: 88
 Executable mapped bytes: 969728
 Recognized instruction bytes: 905499
-Instruction bytes in function bodies: 884778
+Instruction bytes in function bodies: 898075

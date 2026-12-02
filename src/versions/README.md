@@ -8,13 +8,13 @@
 | [US retail 1.02](1.02/) | C recovered from the US patch executable, indexed by address. |
 | [Playable US 1.02 reconstruction](../patches/darklords-1.02/) | The latest historical target for the maintained C++ build. The build command produces `build/deluxe-102/war3.exe`. |
 
-The two retail listings have one C file per 64 KiB of entry addresses. For example, the turn-start routine is in `00420000.c` in both editions. Look up `msgResetMovement` in each edition's `functions.tsv` to go straight to its line. The [symbol table](../../tools/ghidra/retail-symbols.tsv) records which names were matched to the donation or to tested game behavior. Other labels such as `FUN_00401000` and `DAT_...` come from the decompiler. The compilers discarded most original names, types and source-file boundaries.
+The two retail listings have one C file per 64 KiB of entry addresses. For example, look up `msgResetMovement` in each edition's `functions.tsv` to jump to the turn-start routine in `00420000.c`. At `00401000` both listings now open with `openEmlstat`, the email status dialog. Its resource number and callback arguments identify it in both releases. Addresses labeled `FUN_...` still lack a supported function name. The [symbol table](../../tools/ghidra/retail-symbols.tsv) gives the evidence per name, and the [naming research](../../research/retail-function-names.md) identifies the checked source-build PDB, the original libraries and the retail matching methods.
 
 Each index records the address ranges belonging to a function, the SHA-256 of those bytes in ascending address order, and the corresponding C listing and line. Both exports include short forwarding functions. Ghidra produced C for every function it identified. Other decoded instructions are in each edition's `unassigned.asm`. The coverage totals in `summary.txt` distinguish these instructions from the rest of the executable sections, which can also contain padding, tables and unidentified code. The listings are for reading and comparison. The maintained C++ tree supplies the build.
 
 ## Verify against local retail copies
 
-From the repository root, run the verifier with Python and `pefile` installed. It checks the identity of both original executables, all indexed function hashes and listing positions, and the bytes of the separately listed instructions.
+From the repository root, run the verifier with Python and `pefile` installed. It checks the identity of both original executables, every assigned name in the index and C declarations, all indexed function hashes and listing positions, and the bytes of the separately listed instructions.
 
 ```powershell
 python tools/verify_retail_decompilation.py build/patch-research/retail-cd-prog/Darklord.exe ResearchFiles/w3d102us/Darklord.exe

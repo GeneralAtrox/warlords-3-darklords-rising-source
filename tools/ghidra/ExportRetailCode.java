@@ -67,7 +67,12 @@ public class ExportRetailCode extends GhidraScript {
                 matched = createFunction(entry, null);
             }
             if (matched == null) throw new IOException("Expected a function entry at " + entry);
+            // A local forwarding routine can inherit the namespace of the DLL it calls.
+            // Give the local procedure its source name while keeping the import intact.
             matched.setName(cells[2], SourceType.USER_DEFINED);
+            if (!matched.getParentNamespace().isGlobal()) {
+                matched.setParentNamespace(currentProgram.getGlobalNamespace());
+            }
         }
         var decompiler = new DecompInterface();
         int functions = 0, recovered = 0, warnings = 0, thunks = 0;
