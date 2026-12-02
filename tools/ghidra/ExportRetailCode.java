@@ -13,10 +13,19 @@ import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Map;
 
 public class ExportRetailCode extends GhidraScript {
     private static final String RETAIL_100 = "98360374aef42ce6542c824f9f8d9f2a9a0d30784d5f2cfe99085bf3f90189bb";
     private static final String RETAIL_102 = "5b22563b90fdaf539f8889e4b7a02dd1c221ae746e7addba7780baedd3446824";
+
+    // These are the eight Smacker ordinal imports in Darklord.exe. The names are
+    // exported by src/smacksdk/SMACKW32.DLL in the original donation.
+    private static final Map<String,String> SMACK_IMPORTS = Map.of(
+        "Ordinal_14", "_SmackOpen@12", "Ordinal_18", "_SmackClose@4",
+        "Ordinal_19", "_SmackDoFrame@4", "Ordinal_21", "_SmackNextFrame@4",
+        "Ordinal_23", "_SmackToBuffer@28", "Ordinal_28", "_SmackToBufferRect@8",
+        "Ordinal_32", "_SmackWait@4", "Ordinal_38", "_SmackSoundUseDirectSound@4");
 
     private static String field(String value) {
         return value == null ? "" : value.replaceAll("[\\t\\r\\n]+", " ").trim();
@@ -34,6 +43,16 @@ public class ExportRetailCode extends GhidraScript {
         Files.createDirectories(output);
         if (Files.exists(output.resolve("functions.tsv"))) {
             throw new IOException("Use an empty output directory: " + output);
+        }
+        var externals = currentProgram.getExternalManager();
+        for (String library : externals.getExternalLibraryNames()) {
+            if (!library.equalsIgnoreCase("SMACKW32.DLL")) continue;
+            var locations = externals.getExternalLocations(library);
+            while (locations.hasNext()) {
+                var location = locations.next();
+                String name = SMACK_IMPORTS.get(location.getLabel());
+                if (name != null) location.getSymbol().setName(name, SourceType.IMPORTED);
+            }
         }
         // Each address here has been independently matched against the donated C++
         // or named in the retail behavior tests. All other names come from analysis.

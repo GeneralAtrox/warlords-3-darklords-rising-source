@@ -20,11 +20,11 @@ From the repository root, run the verifier with Python and `pefile` installed. I
 python tools/verify_retail_decompilation.py build/patch-research/retail-cd-prog/Darklord.exe ResearchFiles/w3d102us/Darklord.exe
 ```
 
-Exactly 270 function bodies have the same byte hash and occur once in each executable. A changed address embedded in an instruction changes its hash even when the rule it implements stays the same. For behavioral comparisons, see the [donated source and retail findings](../../research/source-lineage.md#what-the-retail-functions-show).
+Fresh analysis projects reproduced all 19 generated files for 1.00 and all 20 for US 1.02 byte for byte. Exactly 270 function bodies have the same byte hash and occur once in each executable. A changed address embedded in an instruction changes its hash even when the rule it implements stays the same. For behavioral comparisons, see the [donated source and retail findings](../../research/source-lineage.md#what-the-retail-functions-show).
 
 ## Reproduce the listings
 
-The exports used Ghidra 12.1.2, its default analysis for 32-bit Windows x86, and the two scripts under `tools/ghidra`. The example assumes `analyzeHeadless.bat` is on the path. It analyzes each original in a fresh local project. A second, read-only pass recognizes additional functions, applies the documented names and writes listings under `build`.
+The exports used Ghidra 12.1.2, its default analysis for 32-bit Windows x86, and the two scripts under `tools/ghidra`. The example assumes `analyzeHeadless.bat` is on the path. It analyzes each original in a fresh local project. A second, read-only pass recognizes additional functions, applies the documented names and writes listings under `build`. The eight Smacker video calls use names verified in the donated SDK's `SMACKW32.DLL` export table (SHA-256 `ab21e93c78f8ffdd88585b5bcf71d846eb11ca72f274e17beac240bcc3334438`). The exporter supplies those names when Ghidra shows only their import numbers.
 
 ```powershell
 $work = (New-Item -ItemType Directory -Path build/retail-repro -Force).FullName
