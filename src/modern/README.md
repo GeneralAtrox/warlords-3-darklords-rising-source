@@ -8,7 +8,7 @@ The [root CMake project](../../CMakeLists.txt) builds the game from this directo
 | [engine/sage](engine/sage/) | SAGE graphics, UI, audio, media, networking, resources and platform code |
 | [patches](patches/) | The reconstructed changes selected by each Deluxe build |
 
-The [file map](../../research/refactor-file-map.tsv) connects each maintained path to its predecessor and to its donated counterpart where one exists. The [symbol map](../../research/refactor-symbol-map.tsv) records original names, evidence and proposed aliases. Original resources and third-party libraries are shared at their historical paths. Build and game-data setup commands are in the [project README](../../README.md).
+The [file map](../../research/refactor-file-map.tsv) connects each maintained path to its predecessor and to its donated counterpart where one exists. The [symbol map](../../research/refactor-symbol-map.tsv) records original names, evidence and proposed aliases. Original resources and third-party libraries are shared at their historical paths. Build and game-data setup commands are in the [build guide](../../BUILD.md).
 
 Use the [function call graphs](../../research/callgraph/README.md) to trace gameplay and engine dependencies. The [refactor plan](../../research/refactor-plan.md) documents the naming pilot and how to verify each change.
 

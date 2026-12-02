@@ -52,7 +52,7 @@ One workload already has measured *call counts*. In the existing 16 turn-start S
 
 ## Reproduce the layout checks
 
-From the repository root, use the build instructions in the [project README](../README.md). For this historical layout comparison, use the baseline commit for the original side and `b641636` for the reorganized side. Later loop changes intentionally produce different executable bytes. Supply the matching pair of executable paths for each configuration to the last command. The executable comparison uses Python's `pefile` package.
+From the repository root, use the [build instructions](../BUILD.md). For this historical layout comparison, use the baseline commit for the original side and `b641636` for the reorganized side. Later loop changes intentionally produce different executable bytes. Supply the matching pair of executable paths for each configuration to the last command. The executable comparison uses Python's `pefile` package.
 
 ```powershell
 python tools/verify_refactor_map.py --layout-only
