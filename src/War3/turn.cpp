@@ -7,6 +7,9 @@
 #include <stdafx.h> 
 #include <sage4.h>
 #include "war3.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/rules.h"
+#endif
 #include "extern.h"
 #include "res.h"
 #include "comms.h"
@@ -1416,9 +1419,10 @@ static void applyGroupSpeed(xWORD hero)
 	xWORD count = countArmy(g.Army[hero].nX, g.Army[hero].nY, group);
 	for (xWORD i = 0; i < count; i++) {
 		ARMY &army = g.Army[group[i]];
-		xWORD bonus = army.bMoveMax;
 #ifdef WARLORDS_3_DELUXE
-		bonus /= 2;
+		const int bonus = darklords101::speedBonus(army.bMoveMax);
+#else
+		const int bonus = army.bMoveMax;
 #endif
 		army.bMoveLeft = min(army.bMoveLeft + bonus, MAX_MODMOVE);
 	}

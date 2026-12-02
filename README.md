@@ -23,6 +23,7 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 | Location | Contents |
 | --- | --- |
 | `src/War3` | Game code and resources |
+| [src/patches/darklords-1.01](src/patches/darklords-1.01/) | Reconstructed Darklords Rising 1.01 rules used by the Deluxe build |
 | `src/Sage4.1` | SAGE engine, examples and original project |
 | `src/War3_Editor` and `src/Sage4Ed` | Original editor projects, outside the game build |
 | `src/smacksdk` | Supplied Smacker SDK |

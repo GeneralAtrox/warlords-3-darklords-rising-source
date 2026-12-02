@@ -5,6 +5,9 @@
 #include <sage4.h>
 #include "res.h"
 #include "war3.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/rules.h"
+#endif
 #include "extern.h"
 #include "mainscr.h"
 #include "comms.h"
@@ -274,8 +277,8 @@ static xBOOL missileHit(const FIGHTSTATS &archer, const FIGHTSTATS &target,
 {
 #ifdef WARLORDS_3_DELUXE
 	// A missile has its own strength roll, even against a ground unit.
-	archerRoll = DICEROLL <= archer.bStrength + (target.fFly ? 3 : 0);
-	return archerRoll && !targetRoll && (target.fFly || target.bHits < 4);
+	return darklords101::missileHits(DICEROLL, archer.bStrength,
+		target.fFly != FALSE, target.bHits, targetRoll != FALSE);
 #else
 	return archerRoll && !targetRoll && target.bHits < 4;
 #endif
@@ -487,8 +490,7 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 		// ............Combat result for this round...............
 
 #ifdef WARLORDS_3_DELUXE
-		// A missed assassination or missile continues with the same two combatants.
-		fResetNew = TRUE;
+		fResetNew = darklords101::resetOpeningEffectsAfterSpecialAttack;
 #endif
 
 		if (nAttAssassin) {

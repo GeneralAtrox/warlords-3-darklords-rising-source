@@ -4,6 +4,9 @@
 #include <sage4.h>
 #include "res.h"
 #include "war3.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/rules.h"
+#endif
 #include "extern.h"
 #include "comms.h"
 #include "power.h"
@@ -842,9 +845,7 @@ void  getPowerDescription(POWER *p_pow, char *p_head, char *p_str)
 			{
 				const char *line = wtTextId(k_TXT_POWER_SPEED,4);
 #ifdef WARLORDS_3_DELUXE
-				// The English table still describes the original double-movement rule.
-				if (strcmp(line, "have their movement allowance doubled while ") == 0)
-					line = "gain half their base movement again while ";
+				line = darklords101::speedDescription(line);
 #endif
 				strcat(p_str,line);
 			}
