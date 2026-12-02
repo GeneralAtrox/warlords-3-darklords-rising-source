@@ -4,12 +4,27 @@ The archive contains the game, SAGE engine and two editor projects. The donated 
 
 ## Build the game
 
-Use an **x86 Native Tools Command Prompt for Visual Studio 2022** with x86 MFC, Windows SDK, Python 3, CMake, Ninja and a legacy DirectX SDK containing DirectPlay. This build was tested with MSVC 14.44 and DirectX 7. If the default compiler lacks MFC, select the installed matching toolset with the Visual Studio environment script, for example `vcvars32.bat -vcvars_ver=14.44`.
+On Windows, install **Visual Studio 2022 or its Build Tools** with **Desktop development with C++**, the v143 x86 tools, the matching **C++ MFC** component, a Windows SDK, and **C++ CMake tools for Windows** (includes Ninja). Install Python **3.9 or newer** with the standard library and pip. [Visual Studio Build Tools components](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022)
 
-From the project root, set the SDK path to your local copy. The following commands use the location on this machine.
+Clone the repository, then run the batch file from a regular command prompt. If you downloaded the repository as a ZIP, extract it and open `Build.bat` in the extracted folder.
 
 ```bat
-set "DXSDK_ROOT=C:\Projects\bw1-decomp\orig\directx7.0"
+git clone https://github.com/GeneralAtrox/warlords-3-darklords-rising-source.git
+cd warlords-3-darklords-rising-source
+Build.bat
+```
+
+This builds the maintained **Darklords Rising US 1.02** game at `build\deluxe-102\war3.exe`. After the build, paste the folder containing your installed Steam copy of *Warlords III: Darklords Rising*, or press **Enter** to skip importing assets. Steam’s **Manage → Browse local files** opens the right folder. You can run `Build.bat` again to supply the path later. To run just the asset step, use `python tools\import_game_assets.py` from the repository root.
+
+The first build uses an installed legacy DirectPlay SDK if available. Otherwise it downloads two headers and the x86 import library into `build\dependencies\directplay` and verifies their SHA-256 hashes. For an offline build, set `DXSDK_ROOT` to a local SDK containing those files before running the batch file. [DirectPlay archive used by the build](https://github.com/Olde-Skuul/directplay/tree/28047498012b1985e27102378b359c08a7ba4717)
+
+The asset step imports the media, Random Map data, scenarios and campaigns through the same converters documented below. It keeps the source’s global text and interface. Converting the music uses PyAV. If Python lacks PyAV, the importer installs it in a local environment under `build` when you choose to import assets.
+
+### Manual build for other configurations
+
+From an x86 Native Tools Command Prompt for Visual Studio 2022, the following example builds the earlier Deluxe configuration into a separate directory. Set `DXSDK_ROOT` to your DirectPlay SDK folder containing `include\dplay.h`, `include\dplobby.h`, and the x86 `dplayx.lib` in `lib` or `lib\x86`.
+
+```bat
 cmake -S . -B build/deluxe -G Ninja -DCMAKE_BUILD_TYPE=Release "-DDXSDK_ROOT=%DXSDK_ROOT%" -DWARLORDS_3_DELUXE=ON
 cmake --build build/deluxe
 ```
