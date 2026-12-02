@@ -1574,13 +1574,13 @@ void compiler_cleanup_theApp(void)
   puStack_c = &LAB_004528a1;
   local_8 = 0xffffffff;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004528ab();
+  compiler_cleanup_theApp_call_mfc_destructor();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004528ab | FUN_004528ab | decompiled */
-void FUN_004528ab(void)
+/* 004528ab | compiler_cleanup_theApp_call_mfc_destructor | decompiled */
+void compiler_cleanup_theApp_call_mfc_destructor(void)
 
 {
   Ordinal_721();
@@ -2362,375 +2362,443 @@ void loadGameRulesFromFile(undefined4 param_1)
   iVar2 = xcFile_xOpen_char_Ptr_short_long(param_1,1,0);
   if (iVar2 == 0) {
     local_8 = 0xffffffff;
-    FUN_00454ee9();
+    compiler_loadGameRulesFromFile_destroy_local_xcTextFile();
     *unaff_FS_OFFSET = local_10;
     return;
   }
   DAT_005694d0._0_1_ = 1;
-  cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_FirstHeroCost_004fbddc,4,0x5694d2);
+  cVar1 = readTypedGameRuleValue(local_124,s_HEROES_004fbdd4,s_FirstHeroCost_004fbddc,4,0x5694d2);
   if (cVar1 != '\0') {
-    cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_NextHeroCost_004fbdc4,4,&DAT_005694d8);
+    cVar1 = readTypedGameRuleValue
+                      (local_124,s_HEROES_004fbdd4,s_NextHeroCost_004fbdc4,4,&DAT_005694d8);
     if (cVar1 != '\0') {
-      cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_FirstHeroChance_004fbdb4,0,&DAT_005694de);
+      cVar1 = readTypedGameRuleValue
+                        (local_124,s_HEROES_004fbdd4,s_FirstHeroChance_004fbdb4,0,&DAT_005694de);
       if (cVar1 != '\0') {
-        cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_FirstHeroMultiplayerChance_004fbd98,0,
-                             &DAT_005694e0);
+        cVar1 = readTypedGameRuleValue
+                          (local_124,s_HEROES_004fbdd4,s_FirstHeroMultiplayerChance_004fbd98,0,
+                           &DAT_005694e0);
         if (cVar1 != '\0') {
-          cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_NextHeroChance_004fbd88,0,&DAT_005694e2
-                              );
+          cVar1 = readTypedGameRuleValue
+                            (local_124,s_HEROES_004fbdd4,s_NextHeroChance_004fbd88,0,&DAT_005694e2);
           if (cVar1 != '\0') {
-            cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_NextHeroMultiplayerChance_004fbd6c,0,
-                                 &DAT_005694e4);
+            cVar1 = readTypedGameRuleValue
+                              (local_124,s_HEROES_004fbdd4,s_NextHeroMultiplayerChance_004fbd6c,0,
+                               &DAT_005694e4);
             if (cVar1 != '\0') {
-              cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_BonusHeroesIfNone_004fbd58,1,
-                                   &DAT_005694e6);
+              cVar1 = readTypedGameRuleValue
+                                (local_124,s_HEROES_004fbdd4,s_BonusHeroesIfNone_004fbd58,1,
+                                 &DAT_005694e6);
               if (cVar1 != '\0') {
-                cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_BonusHeroesIfNoneTurn_004fbd40,0,
-                                     &DAT_005694e8);
+                cVar1 = readTypedGameRuleValue
+                                  (local_124,s_HEROES_004fbdd4,s_BonusHeroesIfNoneTurn_004fbd40,0,
+                                   &DAT_005694e8);
                 if (cVar1 != '\0') {
-                  cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                       s_ExtraBonusHeroesIfNoneMultiplaye_004fbd1c,1,&DAT_005694ea);
+                  cVar1 = readTypedGameRuleValue
+                                    (local_124,s_HEROES_004fbdd4,
+                                     s_ExtraBonusHeroesIfNoneMultiplaye_004fbd1c,1,&DAT_005694ea);
                   if (cVar1 != '\0') {
-                    cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_InitialHeroes_004fbd0c,1,
-                                         &DAT_005694eb);
+                    cVar1 = readTypedGameRuleValue
+                                      (local_124,s_HEROES_004fbdd4,s_InitialHeroes_004fbd0c,1,
+                                       &DAT_005694eb);
                     if (cVar1 != '\0') {
-                      cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_InitialType1Heroes_004fbcf8
-                                           ,1,&DAT_005694ec);
+                      cVar1 = readTypedGameRuleValue
+                                        (local_124,s_HEROES_004fbdd4,s_InitialType1Heroes_004fbcf8,1
+                                         ,&DAT_005694ec);
                       if (cVar1 != '\0') {
-                        cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,s_SubsequentHeroes_004fbce4
-                                             ,1,&DAT_005694ed);
+                        cVar1 = readTypedGameRuleValue
+                                          (local_124,s_HEROES_004fbdd4,s_SubsequentHeroes_004fbce4,1
+                                           ,&DAT_005694ed);
                         if (cVar1 != '\0') {
-                          cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                               s_MaxHeroesPerSide_004fbcd0,0,&DAT_005694ee);
+                          cVar1 = readTypedGameRuleValue
+                                            (local_124,s_HEROES_004fbdd4,s_MaxHeroesPerSide_004fbcd0
+                                             ,0,&DAT_005694ee);
                           if (cVar1 != '\0') {
-                            cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                 s_XPForBlessing_004fbcc0,0,&DAT_005694f0);
+                            cVar1 = readTypedGameRuleValue
+                                              (local_124,s_HEROES_004fbdd4,s_XPForBlessing_004fbcc0,
+                                               0,&DAT_005694f0);
                             if (cVar1 != '\0') {
-                              cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                   s_XPForEasyQuest_004fbcb0,0,&DAT_005694f2);
+                              cVar1 = readTypedGameRuleValue
+                                                (local_124,s_HEROES_004fbdd4,
+                                                 s_XPForEasyQuest_004fbcb0,0,&DAT_005694f2);
                               if (cVar1 != '\0') {
-                                cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                     s_XPForAverageQuest_004fbc9c,0,&DAT_005694f4);
+                                cVar1 = readTypedGameRuleValue
+                                                  (local_124,s_HEROES_004fbdd4,
+                                                   s_XPForAverageQuest_004fbc9c,0,&DAT_005694f4);
                                 if (cVar1 != '\0') {
-                                  cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                       s_XPForHardQuest_004fbc8c,0,&DAT_005694f6);
+                                  cVar1 = readTypedGameRuleValue
+                                                    (local_124,s_HEROES_004fbdd4,
+                                                     s_XPForHardQuest_004fbc8c,0,&DAT_005694f6);
                                   if (cVar1 != '\0') {
-                                    cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                         s_XPForVictoryInCity_004fbc78,0,
-                                                         &DAT_005694f8);
+                                    cVar1 = readTypedGameRuleValue
+                                                      (local_124,s_HEROES_004fbdd4,
+                                                       s_XPForVictoryInCity_004fbc78,0,&DAT_005694f8
+                                                      );
                                     if (cVar1 != '\0') {
-                                      cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                           s_XPForVictoryInOpen_004fbc64,0,
-                                                           &DAT_005694fa);
+                                      cVar1 = readTypedGameRuleValue
+                                                        (local_124,s_HEROES_004fbdd4,
+                                                         s_XPForVictoryInOpen_004fbc64,0,
+                                                         &DAT_005694fa);
                                       if (cVar1 != '\0') {
-                                        cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                             s_XPForDefence_004fbc54,0,&DAT_005694fc
-                                                            );
+                                        cVar1 = readTypedGameRuleValue
+                                                          (local_124,s_HEROES_004fbdd4,
+                                                           s_XPForDefence_004fbc54,0,&DAT_005694fc);
                                         if (cVar1 != '\0') {
-                                          cVar1 = FUN_00454f00(local_124,s_HEROES_004fbdd4,
-                                                               s_XPForSearching_004fbc44,0,
-                                                               &DAT_005694fe);
+                                          cVar1 = readTypedGameRuleValue
+                                                            (local_124,s_HEROES_004fbdd4,
+                                                             s_XPForSearching_004fbc44,0,
+                                                             &DAT_005694fe);
                                           if (cVar1 != '\0') {
-                                            cVar1 = FUN_00454f00(local_124,s_ALLIES_004fbc2c,
-                                                                 s_NewHeroAllies_004fbc34,1,
-                                                                 &DAT_00569500);
+                                            cVar1 = readTypedGameRuleValue
+                                                              (local_124,s_ALLIES_004fbc2c,
+                                                               s_NewHeroAllies_004fbc34,1,
+                                                               &DAT_00569500);
                                             if (cVar1 != '\0') {
-                                              cVar1 = FUN_00454f00(local_124,s_ALLIES_004fbc2c,
-                                                                   s_HeroAllyNumbers_004fbc1c,3,
-                                                                   &DAT_00569502);
+                                              cVar1 = readTypedGameRuleValue
+                                                                (local_124,s_ALLIES_004fbc2c,
+                                                                 s_HeroAllyNumbers_004fbc1c,3,
+                                                                 &DAT_00569502);
                                               if (cVar1 != '\0') {
-                                                cVar1 = FUN_00454f00(local_124,s_ALLIES_004fbc2c,
-                                                                     s_HeroAllyQuality_004fbc0c,3,
-                                                                     &DAT_00569504);
+                                                cVar1 = readTypedGameRuleValue
+                                                                  (local_124,s_ALLIES_004fbc2c,
+                                                                   s_HeroAllyQuality_004fbc0c,3,
+                                                                   &DAT_00569504);
                                                 if (cVar1 != '\0') {
-                                                  cVar1 = FUN_00454f00(local_124,s_ALLIES_004fbc2c,
-                                                                       s_FirstHeroAllies_004fbbfc,1,
-                                                                       &DAT_00569506);
+                                                  cVar1 = readTypedGameRuleValue
+                                                                    (local_124,s_ALLIES_004fbc2c,
+                                                                     s_FirstHeroAllies_004fbbfc,1,
+                                                                     &DAT_00569506);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_QUESTS_004fbbe8
-                                                                         ,s_EasyQuests_004fbbf0,1,
-                                                                         &DAT_00569507);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_QUESTS_004fbbe8,
+                                                                       s_EasyQuests_004fbbf0,1,
+                                                                       &DAT_00569507);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_QUESTS_004fbbe8,
-                                                                           s_AverageQuests_004fbbd8,
-                                                                           1,&DAT_00569508);
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_QUESTS_004fbbe8
+                                                                         ,s_AverageQuests_004fbbd8,1
+                                                                         ,&DAT_00569508);
                                                       if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
-                                                                             s_QUESTS_004fbbe8,
-                                                                             s_HardQuests_004fbbcc,1
-                                                                             ,&DAT_00569509);
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
+                                                                           s_QUESTS_004fbbe8,
+                                                                           s_HardQuests_004fbbcc,1,
+                                                                           &DAT_00569509);
                                                         if (cVar1 != '\0') {
-                                                          cVar1 = FUN_00454f00(local_124,
-                                                                               s_QUESTS_004fbbe8,
-                                                                                                                                                              
+                                                          cVar1 = readTypedGameRuleValue
+                                                                            (local_124,
+                                                                             s_QUESTS_004fbbe8,
+                                                                                                                                                          
                                                   s_QuestDifficulty_004fbbbc,3,&DAT_0056950a);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_QUESTS_004fbbe8
-                                                                         ,s_QuestGenerosity_004fbbac
-                                                                         ,3,&DAT_0056950c);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_QUESTS_004fbbe8,
+                                                                       s_QuestGenerosity_004fbbac,3,
+                                                                       &DAT_0056950c);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_BUILDING_004fbb94,
-                                                                           s_BuildCity_004fbba0,0,
-                                                                           &DAT_0056950e);
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
+                                                                         s_BUILDING_004fbb94,
+                                                                         s_BuildCity_004fbba0,0,
+                                                                         &DAT_0056950e);
                                                       if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
-                                                                             s_BUILDING_004fbb94,
-                                                                             s_BuildSite_004fbb88,0,
-                                                                             &DAT_00569510);
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
+                                                                           s_BUILDING_004fbb94,
+                                                                           s_BuildSite_004fbb88,0,
+                                                                           &DAT_00569510);
                                                         if (cVar1 != '\0') {
-                                                          cVar1 = FUN_00454f00(local_124,
+                                                          cVar1 = readTypedGameRuleValue
+                                                                            (local_124,
+                                                                             s_BUILDING_004fbb94,
+                                                                             s_BuildLevel2_004fbb7c,
+                                                                             0,&DAT_00569512);
+                                                          if (cVar1 != '\0') {
+                                                            cVar1 = readTypedGameRuleValue
+                                                                              (local_124,
                                                                                s_BUILDING_004fbb94,
                                                                                                                                                               
-                                                  s_BuildLevel2_004fbb7c,0,&DAT_00569512);
+                                                  s_BuildLevel3_004fbb70,0,&DAT_00569514);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_BUILDING_004fbb94,
-                                                                         s_BuildLevel3_004fbb70,0,
-                                                                         &DAT_00569514);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_ARMYSETS_004fbb54
+                                                                       ,s_ArmySetPoints_004fbb60,0,
+                                                                       &DAT_00569516);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_ARMYSETS_004fbb54,
-                                                                           s_ArmySetPoints_004fbb60,
-                                                                           0,&DAT_00569516);
-                                                      if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
-                                                                             s_ARMYSETS_004fbb54,
-                                                                                                                                                          
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
+                                                                         s_ARMYSETS_004fbb54,
+                                                                                                                                                  
                                                   s_ArmySetSlotLimits_004fbb40,1,&DAT_00569518);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,s_FinalBonusLimit_004fbb30
-                                                                         ,2,&DAT_0056951a);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_FinalBonusLimit_004fbb30,2,
+                                                                       &DAT_0056951a);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
+                                                                         ,s_MoraleFearLimit_004fbb18
+                                                                         ,2,&DAT_0056951e);
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_COMBAT_004fbb28,
                                                                                                                                                       
-                                                  s_MoraleFearLimit_004fbb18,2,&DAT_0056951e);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,
                                                   s_LeadershipChaosLimit_004fbb00,2,&DAT_00569522);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,
-                                                  s_FortifySiegeLimit_004fbaec,2,&DAT_00569526);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_FortifySiegeLimit_004fbaec,
+                                                                       2,&DAT_00569526);
+                                                    if (cVar1 != '\0') {
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
                                                                          ,
                                                   s_BaseDiseaseChance_004fbad8,0,&DAT_0056952a);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,
-                                                  s_BasePoisonChance_004fbac4,0,&DAT_0056952c);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_BasePoisonChance_004fbac4,0
+                                                                       ,&DAT_0056952c);
+                                                    if (cVar1 != '\0') {
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
                                                                          ,
                                                   s_BaseParalyzationChance_004fbaac,0,&DAT_0056952e)
                                                   ;
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,s_BaseCurseChance_004fba9c
-                                                                         ,0,&DAT_00569530);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_BaseCurseChance_004fba9c,0,
+                                                                       &DAT_00569530);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_COMBAT_004fbb28,
-                                                                                                                                                      
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
+                                                                         ,
                                                   s_BaseAssassinationChance_004fba84,0,&DAT_00569532
                                                   );
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                                                                                              
                                                   s_BaseLightningChance_004fba70,0,&DAT_00569534);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,s_BaseAcidChance_004fba60,
-                                                                         0,&DAT_00569536);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_BaseAcidChance_004fba60,0,
+                                                                       &DAT_00569536);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
+                                                                         ,s_BaseMedalChance_004fba50
+                                                                         ,0,&DAT_00569538);
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_COMBAT_004fbb28,
                                                                                                                                                       
-                                                  s_BaseMedalChance_004fba50,0,&DAT_00569538);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,
                                                   s_MedalsForRegulars_004fba3c,1,&DAT_0056953a);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,s_MedalsForMercs_004fba2c,
-                                                                         1,&DAT_0056953b);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,s_COMBAT_004fbb28,
+                                                                       s_MedalsForMercs_004fba2c,1,
+                                                                       &DAT_0056953b);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_COMBAT_004fbb28,
-                                                                                                                                                      
-                                                  s_MedalsForAllies_004fba1c,1,&DAT_0056953c);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,s_COMBAT_004fbb28
-                                                                         ,s_MedalDice1_004fba10,0,
-                                                                         &DAT_0056953e);
-                                                    if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_COMBAT_004fbb28,
-                                                                           s_MedalDice2_004fba04,0,
-                                                                           &DAT_00569540);
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,s_COMBAT_004fbb28
+                                                                         ,s_MedalsForAllies_004fba1c
+                                                                         ,1,&DAT_0056953c);
                                                       if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
-                                                                             s_COMBAT_004fbb28,
-                                                                             s_MedalDice3_004fb9f8,0
-                                                                             ,&DAT_00569542);
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
+                                                                           s_COMBAT_004fbb28,
+                                                                           s_MedalDice1_004fba10,0,
+                                                                           &DAT_0056953e);
                                                         if (cVar1 != '\0') {
-                                                          cVar1 = FUN_00454f00(local_124,
-                                                                               s_COMBAT_004fbb28,
-                                                                               s_MedalDice4_004fb9ec
-                                                                               ,0,&DAT_00569544);
+                                                          cVar1 = readTypedGameRuleValue
+                                                                            (local_124,
+                                                                             s_COMBAT_004fbb28,
+                                                                             s_MedalDice2_004fba04,0
+                                                                             ,&DAT_00569540);
                                                           if (cVar1 != '\0') {
-                                                            cVar1 = FUN_00454f00(local_124,
+                                                            cVar1 = readTypedGameRuleValue
+                                                                              (local_124,
+                                                                               s_COMBAT_004fbb28,
+                                                                               s_MedalDice3_004fb9f8
+                                                                               ,0,&DAT_00569542);
+                                                            if (cVar1 != '\0') {
+                                                              cVar1 = readTypedGameRuleValue
+                                                                                (local_124,
+                                                                                 s_COMBAT_004fbb28,
                                                                                                                                                                   
-                                                  s_SEARCHING_004fb9cc,s_GuardianDifficulty_004fb9d8
-                                                  ,3,&DAT_00569546);
+                                                  s_MedalDice4_004fb9ec,0,&DAT_00569544);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_SEARCHING_004fb9cc,
+                                                                       s_GuardianDifficulty_004fb9d8
+                                                                       ,3,&DAT_00569546);
+                                                    if (cVar1 != '\0') {
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
                                                                          s_SEARCHING_004fb9cc,
                                                                                                                                                   
                                                   s_EarlyBaseSuccessChance_004fb9b4,0,&DAT_00569548)
                                                   ;
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_SEARCHING_004fb9cc,
-                                                                                                                                                  
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_SEARCHING_004fb9cc,
+                                                                                                                                              
                                                   s_EarlyBaseSuccessTurn_004fb99c,0,&DAT_0056954a);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_SEARCHING_004fb9cc,
-                                                                                                                                                  
-                                                  s_BaseSuccessChance_004fb988,0,&DAT_0056954c);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_SEARCHING_004fb9cc,
+                                                                       s_BaseSuccessChance_004fb988,
+                                                                       0,&DAT_0056954c);
+                                                    if (cVar1 != '\0') {
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
                                                                          s_SEARCHING_004fb9cc,
                                                                          s_RuinGoldNormal_004fb978,4
                                                                          ,&DAT_0056954e);
-                                                    if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_SEARCHING_004fb9cc,
                                                                            s_RuinGoldAGrade_004fb968
                                                                            ,4,&DAT_00569554);
-                                                      if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
+                                                        if (cVar1 != '\0') {
+                                                          cVar1 = readTypedGameRuleValue
+                                                                            (local_124,
                                                                              s_SEARCHING_004fb9cc,
                                                                                                                                                           
                                                   s_RuinManaNormal_004fb958,4,&DAT_0056955a);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_SEARCHING_004fb9cc,
-                                                                         s_RuinManaAGrade_004fb948,4
-                                                                         ,&DAT_00569560);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_SEARCHING_004fb9cc,
+                                                                       s_RuinManaAGrade_004fb948,4,
+                                                                       &DAT_00569560);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
+                                                                         s_SEARCHING_004fb9cc,
+                                                                         s_RuinAlliesNormal_004fb934
+                                                                         ,4,&DAT_00569566);
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_SEARCHING_004fb9cc,
                                                                                                                                                       
-                                                  s_RuinAlliesNormal_004fb934,4,&DAT_00569566);
+                                                  s_RuinAlliesAGrade_004fb920,4,&DAT_0056956c);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_SEARCHING_004fb9cc,
-                                                                         s_RuinAlliesAGrade_004fb920
-                                                                         ,4,&DAT_0056956c);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_SEARCHING_004fb9cc,
+                                                                       s_RuinSageGemValue_004fb90c,4
+                                                                       ,&DAT_00569572);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
-                                                                           s_SEARCHING_004fb9cc,
-                                                                                                                                                      
-                                                  s_RuinSageGemValue_004fb90c,4,&DAT_00569572);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
                                                                          s_SEARCHING_004fb9cc,
                                                                          s_RuinSageMapSize_004fb8fc,
                                                                          3,&DAT_00569578);
-                                                    if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_MERCENARIES_004fb8e0,
                                                                            s_BaseMercChance_004fb8ec
                                                                            ,0,&DAT_0056957a);
-                                                      if (cVar1 != '\0') {
-                                                        cVar1 = FUN_00454f00(local_124,
+                                                        if (cVar1 != '\0') {
+                                                          cVar1 = readTypedGameRuleValue
+                                                                            (local_124,
                                                                              s_MERCENARIES_004fb8e0,
                                                                                                                                                           
                                                   s_FreeMercChance_004fb8d0,0,&DAT_0056957c);
                                                   if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_MERCENARIES_004fb8e0,
-                                                                         s_BaseMercNumber_004fb8c0,4
-                                                                         ,&DAT_0056957e);
+                                                    cVar1 = readTypedGameRuleValue
+                                                                      (local_124,
+                                                                       s_MERCENARIES_004fb8e0,
+                                                                       s_BaseMercNumber_004fb8c0,4,
+                                                                       &DAT_0056957e);
                                                     if (cVar1 != '\0') {
-                                                      cVar1 = FUN_00454f00(local_124,
+                                                      cVar1 = readTypedGameRuleValue
+                                                                        (local_124,
+                                                                         s_MERCENARIES_004fb8e0,
+                                                                         s_BaseMercQuality_004fb8b0,
+                                                                         3,&DAT_00569584);
+                                                      if (cVar1 != '\0') {
+                                                        cVar1 = readTypedGameRuleValue
+                                                                          (local_124,
                                                                            s_MERCENARIES_004fb8e0,
-                                                                                                                                                      
-                                                  s_BaseMercQuality_004fb8b0,3,&DAT_00569584);
-                                                  if (cVar1 != '\0') {
-                                                    cVar1 = FUN_00454f00(local_124,
-                                                                         s_MERCENARIES_004fb8e0,
-                                                                         s_BaseMercPrice_004fb8a0,3,
-                                                                         &DAT_00569586);
-                                                    if (cVar1 != '\0') {
-                                                      if (4 < DAT_005694ee) {
-                                                        DAT_005694ee = 5;
-                                                      }
-                                                      if (DAT_005694ee < 1) {
-                                                        DAT_005694ee = 0;
-                                                      }
-                                                      if (-1 < DAT_0056951a) {
-                                                        DAT_0056951a = 0;
-                                                      }
-                                                      if (DAT_0056951a < -9) {
-                                                        DAT_0056951a = -10;
-                                                      }
-                                                      if (9 < DAT_0056951c) {
-                                                        DAT_0056951c = 10;
-                                                      }
-                                                      if (DAT_0056951c < 1) {
-                                                        DAT_0056951c = 0;
-                                                      }
-                                                      if (-1 < DAT_00569522) {
-                                                        DAT_00569522 = 0;
-                                                      }
-                                                      if (DAT_00569522 < -9) {
-                                                        DAT_00569522 = -10;
-                                                      }
-                                                      if (9 < DAT_00569524) {
-                                                        DAT_00569524 = 10;
-                                                      }
-                                                      if (DAT_00569524 < 1) {
-                                                        DAT_00569524 = 0;
-                                                      }
-                                                      if (-1 < DAT_0056951e) {
-                                                        DAT_0056951e = 0;
-                                                      }
-                                                      if (DAT_0056951e < -9) {
-                                                        DAT_0056951e = -10;
-                                                      }
-                                                      if (9 < DAT_00569520) {
-                                                        DAT_00569520 = 10;
-                                                      }
-                                                      if (DAT_00569520 < 1) {
-                                                        DAT_00569520 = 0;
-                                                      }
-                                                      if (-1 < DAT_00569526) {
-                                                        DAT_00569526 = 0;
-                                                      }
-                                                      if (DAT_00569526 < -9) {
-                                                        DAT_00569526 = -10;
-                                                      }
-                                                      if (9 < DAT_00569528) {
-                                                        DAT_00569528 = 10;
-                                                      }
-                                                      if (DAT_00569528 < 1) {
-                                                        DAT_00569528 = 0;
-                                                      }
-                                                      xcFile_xClose();
-                                                      local_8 = 0xffffffff;
-                                                      FUN_00454ee9();
-                                                      *unaff_FS_OFFSET = local_10;
-                                                      return;
-                                                    }
+                                                                           s_BaseMercPrice_004fb8a0,
+                                                                           3,&DAT_00569586);
+                                                        if (cVar1 != '\0') {
+                                                          if (4 < DAT_005694ee) {
+                                                            DAT_005694ee = 5;
+                                                          }
+                                                          if (DAT_005694ee < 1) {
+                                                            DAT_005694ee = 0;
+                                                          }
+                                                          if (-1 < DAT_0056951a) {
+                                                            DAT_0056951a = 0;
+                                                          }
+                                                          if (DAT_0056951a < -9) {
+                                                            DAT_0056951a = -10;
+                                                          }
+                                                          if (9 < DAT_0056951c) {
+                                                            DAT_0056951c = 10;
+                                                          }
+                                                          if (DAT_0056951c < 1) {
+                                                            DAT_0056951c = 0;
+                                                          }
+                                                          if (-1 < DAT_00569522) {
+                                                            DAT_00569522 = 0;
+                                                          }
+                                                          if (DAT_00569522 < -9) {
+                                                            DAT_00569522 = -10;
+                                                          }
+                                                          if (9 < DAT_00569524) {
+                                                            DAT_00569524 = 10;
+                                                          }
+                                                          if (DAT_00569524 < 1) {
+                                                            DAT_00569524 = 0;
+                                                          }
+                                                          if (-1 < DAT_0056951e) {
+                                                            DAT_0056951e = 0;
+                                                          }
+                                                          if (DAT_0056951e < -9) {
+                                                            DAT_0056951e = -10;
+                                                          }
+                                                          if (9 < DAT_00569520) {
+                                                            DAT_00569520 = 10;
+                                                          }
+                                                          if (DAT_00569520 < 1) {
+                                                            DAT_00569520 = 0;
+                                                          }
+                                                          if (-1 < DAT_00569526) {
+                                                            DAT_00569526 = 0;
+                                                          }
+                                                          if (DAT_00569526 < -9) {
+                                                            DAT_00569526 = -10;
+                                                          }
+                                                          if (9 < DAT_00569528) {
+                                                            DAT_00569528 = 10;
+                                                          }
+                                                          if (DAT_00569528 < 1) {
+                                                            DAT_00569528 = 0;
+                                                          }
+                                                          xcFile_xClose();
+                                                          local_8 = 0xffffffff;
+                                                                                                                    
+                                                  compiler_loadGameRulesFromFile_destroy_local_xcTextFile
+                                                            ();
+                                                  *unaff_FS_OFFSET = local_10;
+                                                  return;
+                                                  }
                                                   }
                                                   }
                                                   }
@@ -2805,22 +2873,23 @@ void loadGameRulesFromFile(undefined4 param_1)
   xcFile_xClose();
   initializeGameRuleDefaults(0);
   local_8 = 0xffffffff;
-  FUN_00454ee9();
+  compiler_loadGameRulesFromFile_destroy_local_xcTextFile();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 00454ee9 | FUN_00454ee9 | decompiled */
-void FUN_00454ee9(void)
+/* 00454ee9 | compiler_loadGameRulesFromFile_destroy_local_xcTextFile | decompiled */
+void compiler_loadGameRulesFromFile_destroy_local_xcTextFile(void)
 
 {
   xcTextFile_dtor();
   return;
 }
 
-/* 00454f00 | FUN_00454f00 | decompiled */
+/* 00454f00 | readTypedGameRuleValue | decompiled */
 undefined4
-FUN_00454f00(undefined4 param_1,char *param_2,char *param_3,undefined2 param_4,undefined2 *param_5)
+readTypedGameRuleValue
+          (undefined4 param_1,char *param_2,char *param_3,undefined2 param_4,undefined2 *param_5)
 
 {
   char cVar1;
@@ -3561,7 +3630,7 @@ void handleChatCheatPhrase(char *param_1)
                                                                  0x278]),1,0,1,0);
                                       }
                                       local_8 = 0xffffffff;
-                                      FUN_0045615b();
+                                      compiler_handleChatCheatPhrase_destroy_local_xcFile();
                                     }
                                     else {
                                       iVar5 = _stricmp(param_1,s_Not_easy_being_green_004fbe70);
@@ -3757,8 +3826,8 @@ void handleChatCheatPhrase(char *param_1)
   return;
 }
 
-/* 0045615b | FUN_0045615b | decompiled */
-void FUN_0045615b(void)
+/* 0045615b | compiler_handleChatCheatPhrase_destroy_local_xcFile | decompiled */
+void compiler_handleChatCheatPhrase_destroy_local_xcFile(void)
 
 {
   xcFile_dtor();
@@ -5925,13 +5994,15 @@ LAB_00459b2b:
               uVar15 = extraout_var_02;
             }
             if ((char)puVar11[0xb] != '\0') {
-              FUN_0045c0e0(0x27,CONCAT22(sStack_a,local_c),CONCAT22(sStack_a,sStack_a),1,
-                           (int)puVar11 + 0x17);
+              cMapDisplay_DrawRuinSquare
+                        (0x27,CONCAT22(sStack_a,local_c),CONCAT22(sStack_a,sStack_a),1,
+                         (int)puVar11 + 0x17);
               uVar15 = extraout_var_03;
             }
             if ((char)puVar11[8] != '\0') {
-              FUN_0045aa80(0x27,CONCAT22(sStack_a,local_c),CONCAT22(sStack_a,sStack_a),1,puVar11 + 9
-                           ,CONCAT22(uVar15,puVar11[0xc]));
+              cMapDisplay_DrawCitySquare
+                        (0x27,CONCAT22(sStack_a,local_c),CONCAT22(sStack_a,sStack_a),1,puVar11 + 9,
+                         CONCAT22(uVar15,puVar11[0xc]));
             }
           }
           local_10 = local_10 + 1;
@@ -6063,11 +6134,12 @@ LAB_00459f15:
             if (*(char *)(iVar12 + 0x16) != '\0') {
               if (((&DAT_0055ac6d)[(uint)(*(byte *)(iVar12 + 0x17) >> 5) * 10] == '\0') ||
                  ((*(byte *)(iVar12 + 0x17) & 0x10) == 0)) {
-                FUN_0045c0e0(0x27,uVar14,uVar3,2,iVar12 + 0x17);
+                cMapDisplay_DrawRuinSquare(0x27,uVar14,uVar3,2,iVar12 + 0x17);
               }
             }
             if (*(char *)(iVar12 + 0x10) != '\0') {
-              FUN_0045aa80(0x27,uVar14,uVar3,2,iVar12 + 0x12,*(undefined2 *)(iVar12 + 0x18));
+              cMapDisplay_DrawCitySquare
+                        (0x27,uVar14,uVar3,2,iVar12 + 0x12,*(undefined2 *)(iVar12 + 0x18));
             }
           }
           uVar14 = CONCAT22((short)(uVar14 >> 0x10),(short)uVar14 + 0x30);
@@ -6364,9 +6436,9 @@ LAB_0045a91d:
           if ((((*(char *)(param_1 + 0x1a5) != '\0') || ((*(byte *)(iVar12 + 6) & 0x20) != 0)) &&
               (uVar7 = *(ushort *)(iVar12 + 8), ((byte)(uVar7 >> 8) & 0xfe) != 0xe)) &&
              ((uVar7 & 1) != 0)) {
-            FUN_004eddf0(0x48,((short)((uVar7 & 0xe) << 8) >> 9) * 0x31,
-                         (int)(short)((((short)(uVar7 << 8) >> 0xc) + 2) * 0x31),0x30,0x30,0x27,
-                         (int)sVar8,(int)sStack_a);
+            xMaskDarken(0x48,((short)((uVar7 & 0xe) << 8) >> 9) * 0x31,
+                        (int)(short)((((short)(uVar7 << 8) >> 0xc) + 2) * 0x31),0x30,0x30,0x27,
+                        (int)sVar8,(int)sStack_a);
           }
           if (((*(char *)(param_1 + 0x1a5) != '\0') || ((*(byte *)(iVar12 + 6) & 0x20) != 0)) &&
              ((*(byte *)(iVar12 + 9) & 1) != 0)) {
@@ -6386,10 +6458,11 @@ LAB_0045a91d:
   return;
 }
 
-/* 0045aa80 | FUN_0045aa80 | decompiled */
+/* 0045aa80 | cMapDisplay_DrawCitySquare | decompiled */
 void __thiscall
-FUN_0045aa80(uint param_1,undefined4 param_2,uint param_3,undefined2 param_4,short param_5,
-            ushort *param_6,undefined2 param_7)
+cMapDisplay_DrawCitySquare
+          (uint param_1,undefined4 param_2,uint param_3,undefined2 param_4,short param_5,
+          ushort *param_6,undefined2 param_7)
 
 {
   ushort uVar1;
@@ -6464,361 +6537,424 @@ FUN_0045aa80(uint param_1,undefined4 param_2,uint param_3,undefined2 param_4,sho
   switch(uVar1 & 0xf) {
   case 0:
     if ((cVar5 != '\0') && (bVar10)) {
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,1,0,0,0x17,0x10,0x19,0x20,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,1,0,0,0x17,0x10,0x19,0x20,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if (bVar2) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,1,0,0,0x17,0x10,0x19,0x20,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,1,0,0,0x17,0x10,0x19,0x20,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_21,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,6,0,0,0x1d,0x16,0x13,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,6,0,0,0x1d,0x16,0x13,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       uVar6 = CONCAT22(extraout_var_22,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,5,0,0,0x17,0x10,0x19,0x20,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,5,0,0,0x17,0x10,0x19,0x20,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(uVar8,(ushort)uVar6 >> 8));
       return;
     }
     break;
   case 1:
     if ((cVar5 != '\0') && (bVar10)) {
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,1,0x19,0,0,0x10,0x30,0x20,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,1,0x19,0,0,0x10,0x30,0x20,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if (bVar2) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,1,0x19,0,0,0x10,0x30,0x20,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,1,0x19,0,0,0x10,0x30,0x20,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_23,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,6,0xe,0,0,0x16,1,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,6,0xe,0,0,0x16,1,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       uVar6 = CONCAT22(extraout_var_24,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_00,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,5,0x19,0,0,0x10,0x30,0x20,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,5,0x19,0,0,0x10,0x30,0x20,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(uVar8,(ushort)uVar6 >> 8));
       return;
     }
     break;
   case 2:
     if ((cVar5 != '\0') && (bVar10)) {
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,1,0x49,0,0,0x10,0x30,0x20,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,1,0x49,0,0,0x10,0x30,0x20,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if (bVar2) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,1,0x49,0,0,0x10,0x30,0x20,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,1,0x49,0,0,0x10,0x30,0x20,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_25,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,7,0,0,0x2b,0x16,5,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,7,0,0,0x2b,0x16,5,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       uVar6 = CONCAT22(extraout_var_26,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_01,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,5,0x49,0,0,0x10,0x30,0x20,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,5,0x49,0,0,0x10,0x30,0x20,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(uVar8,(ushort)uVar6 >> 8));
       return;
     }
     break;
   case 3:
     if ((cVar5 != '\0') && (bVar10)) {
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,1,0x79,0,0,0x10,0x23,0x20,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,1,0x79,0,0,0x10,0x23,0x20,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if (bVar2) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,1,0x79,0,0,0x10,0x23,0x20,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,1,0x79,0,0,0x10,0x23,0x20,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_27,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,7,5,0,0,0x16,0xf,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,7,5,0,0,0x16,0xf,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       uVar6 = CONCAT22(extraout_var_28,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_02,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,5,0x79,0,0,0x10,0x23,0x20,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,5,0x79,0,0,0x10,0x23,0x20,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(uVar8,(ushort)uVar6 >> 8));
       return;
     }
     break;
   case 4:
     if (cVar5 != '\0') {
       uVar9 = param_3 & 0xffff;
-      FUN_0045ba50(param_2,uVar9,param_4,1,0,0x20,0x17,0,0x19,0x18,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,1,0,0x20,0x17,0,0x19,0x18,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar6 = CONCAT22(extraout_var_29,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_03,*param_6) & 0xffff00f0;
-      uVar4 = FUN_0045ba50(param_2,uVar9,param_4,5,0,0x20,0x17,0,0x19,0x18,
-                           CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                           CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar9,param_4,5,0,0x20,0x17,0,0x19,0x18,
+                         CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                         CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                         CONCAT22(uVar8,(ushort)uVar6 >> 8));
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar9,param_4,2,0,0,0x17,0,0x19,0x30,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar9,param_4,2,0,0,0x17,0,0x19,0x30,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,2,0,0,0x17,0,0x19,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,2,0,0,0x17,0,0x19,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       return;
     }
     break;
   case 5:
     if (cVar5 != '\0') {
       uVar9 = param_3 & 0xffff;
-      FUN_0045ba50(param_2,uVar9,param_4,0,0,0,0,0,0x30,0x30,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,0,0,0,0,0,0x30,0x30,CONCAT22(uVar7,(ushort)(byte)param_6[1]),
+                 CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_04,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,uVar9,param_4,1,0x19,0x20,0,0,0x30,0x18,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,1,0x19,0x20,0,0,0x30,0x18,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar6 = CONCAT22(extraout_var_30,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_05,*param_6) & 0xffff00f0;
-      uVar4 = FUN_0045ba50(param_2,uVar9,param_4,5,0x19,0x20,0,0,0x30,0x18,
-                           CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                           CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar9,param_4,5,0x19,0x20,0,0,0x30,0x18,
+                         CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                         CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                         CONCAT22(uVar8,(ushort)uVar6 >> 8));
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar9,param_4,2,0x19,0,0,0,0xb,0x30,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar9,param_4,2,0x19,0,0,0,0xb,0x30,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,2,0x19,0,0,0,0xb,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,2,0x19,0,0,0,0xb,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       return;
     }
     break;
   case 6:
     if (cVar5 != '\0') {
       uVar9 = param_3 & 0xffff;
-      FUN_0045ba50(param_2,uVar9,param_4,0,0x30,0,0,0,0x30,0x30,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,0,0x30,0,0,0,0x30,0x30,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_06,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,uVar9,param_4,1,0x49,0x20,0,0,0x30,0x18,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,1,0x49,0x20,0,0,0x30,0x18,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar6 = CONCAT22(extraout_var_31,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_07,*param_6) & 0xffff00f0;
-      uVar4 = FUN_0045ba50(param_2,uVar9,param_4,5,0x49,0x20,0,0,0x30,0x18,
-                           CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                           CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar9,param_4,5,0x49,0x20,0,0,0x30,0x18,
+                         CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                         CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                         CONCAT22(uVar8,(ushort)uVar6 >> 8));
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar9,param_4,3,0,0,0x29,0,7,0x30,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar9,param_4,3,0,0,0x29,0,7,0x30,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,3,0,0,0x29,0,7,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,3,0,0,0x29,0,7,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       return;
     }
     break;
   case 7:
     if (cVar5 != '\0') {
       uVar9 = param_3 & 0xffff;
-      FUN_0045ba50(param_2,uVar9,param_4,1,0x79,0x20,0,0,0x23,0x18,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,uVar9,param_4,1,0x79,0x20,0,0,0x23,0x18,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar6 = CONCAT22(extraout_var_32,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar6 >> 0x10);
       uVar4 = CONCAT22(extraout_var_08,*param_6) & 0xffff00f0;
-      uVar4 = FUN_0045ba50(param_2,uVar9,param_4,5,0x79,0x20,0,0,0x23,0x18,
-                           CONCAT22(uVar8,(ushort)(byte)param_6[1]),
-                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                           CONCAT22(uVar8,(ushort)uVar6 >> 8));
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar9,param_4,5,0x79,0x20,0,0,0x23,0x18,
+                         CONCAT22(uVar8,(ushort)(byte)param_6[1]),
+                         CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                         CONCAT22(uVar8,(ushort)uVar6 >> 8));
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar9,param_4,3,7,0,0,0,0x23,0x30,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar9,param_4,3,7,0,0,0,0x23,0x30,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,3,7,0,0,0,0x23,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,3,7,0,0,0,0x23,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       return;
     }
     break;
   case 8:
     if ((cVar5 != '\0') && (bVar10)) {
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,2,0,0x30,0x17,0,0x19,0x30,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,2,0,0x30,0x17,0,0x19,0x30,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_09,*param_6) & 0xffff0300;
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,4,0,0,0x17,0x16,0x19,0x1a,
-                           (char)param_6[1],CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,4,0,0,0x17,0x16,0x19,0x1a,(char)param_6[1]
+                         ,CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,2,0,0x30,0x17,0,0x19,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,2,0,0x30,0x17,0,0x19,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_10,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,4,0,0,0x17,0x16,0x19,0x1a,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0,0,0x17,0x16,0x19,0x1a,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_11,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,9,0,0,0x24,0x18,0xc,0x18,
-                   CONCAT22(extraout_var_33,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(extraout_var_33,param_7));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,9,0,0,0x24,0x18,0xc,0x18,
+                 CONCAT22(extraout_var_33,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(extraout_var_33,param_7));
       return;
     }
     break;
   case 9:
     if (cVar5 != '\0') {
       uVar6 = param_3 & 0xffff;
-      uVar4 = FUN_0045ba50(param_2,uVar6,param_4,0,0,0x30,0,0,0x30,0x30,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar6,param_4,0,0,0x30,0,0,0x30,0x30,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        FUN_0045ba50(param_2,uVar6,param_4,2,0x19,0x30,0,0,0xb,0x30,(char)param_6[1],
-                     CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        cMapDisplay_DrawCityElement
+                  (param_2,uVar6,param_4,2,0x19,0x30,0,0,0xb,0x30,(char)param_6[1],
+                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
         uVar4 = CONCAT22(extraout_var_12,*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar6,param_4,4,0x19,0,0,0x16,0x30,0x1a,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar6,param_4,4,0x19,0,0,0x16,0x30,0x1a,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     param_3 = param_3 & 0xffff;
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,2,0x19,0x30,0,0,0xb,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,2,0x19,0x30,0,0,0xb,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_13,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,4,0x19,0,0,0x16,0x30,0x1a,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0x19,0,0,0x16,0x30,0x1a,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_14,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3,param_4,9,0xc,0,0,0x18,0x1c,0x18,
-                   CONCAT22(extraout_var_34,(ushort)(byte)param_6[1]),
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(extraout_var_34,param_7));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,9,0xc,0,0,0x18,0x1c,0x18,
+                 CONCAT22(extraout_var_34,(ushort)(byte)param_6[1]),
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(extraout_var_34,param_7));
       return;
     }
     break;
   case 10:
     if (cVar5 != '\0') {
       uVar6 = param_3 & 0xffff;
-      uVar4 = FUN_0045ba50(param_2,uVar6,param_4,0,0x30,0x30,0,0,0x30,0x30,
-                           CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,uVar6,param_4,0,0x30,0x30,0,0,0x30,0x30,
+                         CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       if (bVar10) {
         uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-        FUN_0045ba50(param_2,uVar6,param_4,3,0,0x30,0x29,0,7,0x30,(char)param_6[1],
-                     CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        cMapDisplay_DrawCityElement
+                  (param_2,uVar6,param_4,3,0,0x30,0x29,0,7,0x30,(char)param_6[1],
+                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
         uVar4 = CONCAT22(extraout_var_15,*param_6) & 0xffff0300;
-        uVar4 = FUN_0045ba50(param_2,uVar6,param_4,4,0x49,0,0,0x16,0x30,0x1a,(char)param_6[1],
-                             CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+        uVar4 = cMapDisplay_DrawCityElement
+                          (param_2,uVar6,param_4,4,0x49,0,0,0x16,0x30,0x1a,(char)param_6[1],
+                           CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       }
     }
     param_3 = param_3 & 0xffff;
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,3,0,0x30,0x29,0,7,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,3,0,0x30,0x29,0,7,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_16,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,4,0x49,0,0,0x16,0x30,0x1a,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0x49,0,0,0x16,0x30,0x1a,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_35,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,8,0,0,0x2b,0x1c,5,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,8,0,0,0x2b,0x1c,5,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       return;
     }
     break;
   case 0xb:
     if ((cVar5 != '\0') && (bVar10)) {
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,3,7,0x30,0,0,0x23,0x30,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,3,7,0x30,0,0,0x23,0x30,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_17,*param_6) & 0xffff0300;
-      uVar4 = FUN_0045ba50(param_2,param_3 & 0xffff,param_4,4,0x79,0,0,0x16,0x23,0x1a,
-                           (char)param_6[1],CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      uVar4 = cMapDisplay_DrawCityElement
+                        (param_2,param_3 & 0xffff,param_4,4,0x79,0,0,0x16,0x23,0x1a,(char)param_6[1]
+                         ,CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
     }
     param_3 = param_3 & 0xffff;
     if ((bVar2) && (!bVar10)) {
       uVar4 = CONCAT22((short)(uVar4 >> 0x10),*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,3,7,0x30,0,0,0x23,0x30,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,3,7,0x30,0,0,0x23,0x30,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_18,*param_6) & 0xffff0300;
-      FUN_0045ba50(param_2,param_3,param_4,4,0x79,0,0,0x16,0x23,0x1a,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0x79,0,0,0x16,0x23,0x1a,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 8),0);
       uVar4 = CONCAT22(extraout_var_36,*param_6) & 0xffff0300;
       uVar8 = (undefined2)(uVar4 >> 0x10);
-      FUN_0045ba50(param_2,param_3,param_4,8,5,0,0,0x1c,0xf,0x14,
-                   CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
-                   CONCAT22(uVar8,(ushort)uVar4 >> 8));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,8,5,0,0,0x1c,0xf,0x14,
+                 CONCAT22(uVar8,(ushort)(byte)param_6[1]),*param_6 >> 10,
+                 CONCAT22(uVar8,(ushort)uVar4 >> 8));
       return;
     }
     break;
   case 0xc:
     if (cVar5 != '\0') {
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,4,0,0x1a,0x17,0,0x19,0x1e,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,4,0,0x1a,0x17,0,0x19,0x1e,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_19,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,9,0,0x18,0x24,0,0xc,6,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(extraout_var_19,param_7));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,9,0,0x18,0x24,0,0xc,6,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(extraout_var_19,param_7));
       return;
     }
     break;
   case 0xd:
     if (cVar5 != '\0') {
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,4,0x19,0x1a,0,0,0x30,0x1e,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,4,0x19,0x1a,0,0,0x30,0x1e,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       uVar4 = CONCAT22(extraout_var_20,*param_6) & 0xffff00f0;
-      FUN_0045ba50(param_2,param_3 & 0xffff,param_4,9,0xc,0x18,0,0,0x1c,6,(char)param_6[1],
-                   CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
-                   CONCAT22(extraout_var_20,param_7));
+      cMapDisplay_DrawCityElement
+                (param_2,param_3 & 0xffff,param_4,9,0xc,0x18,0,0,0x1c,6,(char)param_6[1],
+                 CONCAT22((short)(uVar4 >> 0x10),(ushort)uVar4 >> 4),
+                 CONCAT22(extraout_var_20,param_7));
       return;
     }
     break;
   case 0xe:
     if (cVar5 != '\0') {
-      FUN_0045ba50(param_2,param_3,param_4,4,0x49,0x1a,0,0,0x30,0x1e,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0x49,0x1a,0,0,0x30,0x1e,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
       return;
     }
     break;
   case 0xf:
     if (cVar5 != '\0') {
-      FUN_0045ba50(param_2,param_3,param_4,4,0x79,0x1a,0,0,0x23,0x1e,
-                   CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
+      cMapDisplay_DrawCityElement
+                (param_2,param_3,param_4,4,0x79,0x1a,0,0,0x23,0x1e,
+                 CONCAT22(uVar7,(ushort)(byte)param_6[1]),CONCAT22(uVar8,uVar3 >> 8),0);
     }
   }
   return;
 }
 
-/* 0045ba50 | FUN_0045ba50 | decompiled */
+/* 0045ba50 | cMapDisplay_DrawCityElement | decompiled */
 void __thiscall
-FUN_0045ba50(int param_1,undefined4 param_2,short param_3,short param_4,undefined2 param_5,
-            short param_6,short param_7,short param_8,short param_9,short param_10,short param_11,
-            short param_12,ushort param_13,short param_14)
+cMapDisplay_DrawCityElement
+          (int param_1,undefined4 param_2,short param_3,short param_4,undefined2 param_5,
+          short param_6,short param_7,short param_8,short param_9,short param_10,short param_11,
+          short param_12,ushort param_13,short param_14)
 
 {
   ushort uVar1;
@@ -6963,8 +7099,9 @@ FUN_0045ba50(int param_1,undefined4 param_2,short param_3,short param_4,undefine
   return;
 }
 
-/* 0045c0e0 | FUN_0045c0e0 | decompiled */
-void FUN_0045c0e0(undefined4 param_1,short param_2,short param_3,short param_4,byte *param_5)
+/* 0045c0e0 | cMapDisplay_DrawRuinSquare | decompiled */
+void cMapDisplay_DrawRuinSquare
+               (undefined4 param_1,short param_2,short param_3,short param_4,byte *param_5)
 
 {
   byte bVar1;
@@ -7789,16 +7926,16 @@ void openGameRulesDialog(void)
   }
   initializeGameRuleDefaults(&DAT_00569840);
   xcDisplay_xOpenDialog
-            (0x84,FUN_0045d990,&LAB_0045da60,FUN_0045da80,FUN_0045dba0,FUN_0045dbe0,0xffffffff,
-             0xffffffff,0xffffffff,0);
-  FUN_0045dee0(1);
+            (0x84,gameRulesDialogEvent,&LAB_0045da60,gameRulesDialogCursor,gameRulesDialogPrePost,
+             drawGameRulesListRow,0xffffffff,0xffffffff,0xffffffff,0);
+  populateGameRulesList(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 0045d990 | FUN_0045d990 | decompiled */
-uint FUN_0045d990(short *param_1)
+/* 0045d990 | gameRulesDialogEvent | decompiled */
+uint gameRulesDialogEvent(short *param_1)
 
 {
   uint uVar1;
@@ -7827,8 +7964,8 @@ uint FUN_0045d990(short *param_1)
   return uVar1 & 0xffff0000;
 }
 
-/* 0045da80 | FUN_0045da80 | decompiled */
-void FUN_0045da80(undefined4 param_1,undefined4 param_2)
+/* 0045da80 | gameRulesDialogCursor | decompiled */
+void gameRulesDialogCursor(undefined4 param_1,undefined4 param_2)
 
 {
   char cVar1;
@@ -7870,8 +8007,8 @@ void FUN_0045da80(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/* 0045dba0 | FUN_0045dba0 | decompiled */
-void FUN_0045dba0(short param_1)
+/* 0045dba0 | gameRulesDialogPrePost | decompiled */
+void gameRulesDialogPrePost(short param_1)
 
 {
   if (param_1 == 2) {
@@ -7889,8 +8026,8 @@ void FUN_0045dba0(short param_1)
   return;
 }
 
-/* 0045dbe0 | FUN_0045dbe0 | decompiled */
-void FUN_0045dbe0(int param_1,undefined4 param_2,undefined4 param_3,int param_4)
+/* 0045dbe0 | drawGameRulesListRow | decompiled */
+void drawGameRulesListRow(int param_1,undefined4 param_2,undefined4 param_3,int param_4)
 
 {
   char cVar1;
@@ -7908,10 +8045,10 @@ void FUN_0045dbe0(int param_1,undefined4 param_2,undefined4 param_3,int param_4)
         xStringL(param_2,param_3,(&PTR_s__HEROES__004fc190)[param_4 * 4]);
         return;
       }
-      cVar1 = FUN_0045dcd0(*(undefined4 *)(&DAT_004fc194 + iVar2),
-                           *(undefined4 *)(&DAT_004fc198 + iVar2),
-                           CONCAT22((short)((uint)(&PTR_s__HEROES__004fc190)[param_4 * 4] >> 0x10),
-                                    *(undefined2 *)(&DAT_004fc19c + iVar2)));
+      cVar1 = gameRuleValuesEqual(*(undefined4 *)(&DAT_004fc194 + iVar2),
+                                  *(undefined4 *)(&DAT_004fc198 + iVar2),
+                                  CONCAT22((short)((uint)(&PTR_s__HEROES__004fc190)[param_4 * 4] >>
+                                                  0x10),*(undefined2 *)(&DAT_004fc19c + iVar2)));
       if (cVar1 == '\0') {
         uVar3 = 0x46;
       }
@@ -7920,18 +8057,20 @@ void FUN_0045dbe0(int param_1,undefined4 param_2,undefined4 param_3,int param_4)
       }
       xSetFont(1,uVar3,0,0,0);
       xStringL(param_2,param_3,(&PTR_s__HEROES__004fc190)[param_4 * 4]);
-      FUN_0045dd90(CONCAT22(extraout_var,(short)param_2 + 0xb9),param_3,
-                   *(undefined4 *)(&DAT_004fc194 + iVar2),
-                   CONCAT22(extraout_var,*(undefined2 *)(&DAT_004fc19c + iVar2)));
-      FUN_0045dd90((short)param_2 + 0x136,param_3,*(undefined4 *)(&DAT_004fc198 + iVar2),
-                   CONCAT22(extraout_var_00,*(undefined2 *)(&DAT_004fc19c + iVar2)));
+      drawFormattedGameRuleValue
+                (CONCAT22(extraout_var,(short)param_2 + 0xb9),param_3,
+                 *(undefined4 *)(&DAT_004fc194 + iVar2),
+                 CONCAT22(extraout_var,*(undefined2 *)(&DAT_004fc19c + iVar2)));
+      drawFormattedGameRuleValue
+                ((short)param_2 + 0x136,param_3,*(undefined4 *)(&DAT_004fc198 + iVar2),
+                 CONCAT22(extraout_var_00,*(undefined2 *)(&DAT_004fc19c + iVar2)));
     }
   }
   return;
 }
 
-/* 0045dcd0 | FUN_0045dcd0 | decompiled */
-bool FUN_0045dcd0(short *param_1,short *param_2,undefined2 param_3)
+/* 0045dcd0 | gameRuleValuesEqual | decompiled */
+bool gameRuleValuesEqual(short *param_1,short *param_2,undefined2 param_3)
 
 {
   bool bVar1;
@@ -7958,8 +8097,8 @@ bool FUN_0045dcd0(short *param_1,short *param_2,undefined2 param_3)
   return bVar1;
 }
 
-/* 0045dd90 | FUN_0045dd90 | decompiled */
-void FUN_0045dd90(short param_1,short param_2,short *param_3,ushort param_4)
+/* 0045dd90 | drawFormattedGameRuleValue | decompiled */
+void drawFormattedGameRuleValue(short param_1,short param_2,short *param_3,ushort param_4)
 
 {
   int iVar1;
@@ -8002,8 +8141,8 @@ void FUN_0045dd90(short param_1,short param_2,short *param_3,ushort param_4)
   return;
 }
 
-/* 0045dee0 | FUN_0045dee0 | decompiled */
-void FUN_0045dee0(int param_1)
+/* 0045dee0 | populateGameRulesList | decompiled */
+void populateGameRulesList(int param_1)
 
 {
   int *piVar1;

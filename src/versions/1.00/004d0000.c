@@ -75,8 +75,8 @@ undefined4 __fastcall desc_BNetBIC_get_last_error(int param_1)
   return *(undefined4 *)(param_1 + 0x3a8);
 }
 
-/* 004d01cc | FUN_004d01cc | decompiled */
-bool FUN_004d01cc(char *param_1)
+/* 004d01cc | desc_BNetBIC_get_local_ipv4_string | decompiled */
+bool desc_BNetBIC_get_local_ipv4_string(char *param_1)
 
 {
   int iVar1;
@@ -146,7 +146,7 @@ undefined4 __fastcall desc_BNetBIC_open_udp_endpoint(int param_1)
               strcpy((char *)(*(int *)(param_1 + 0x308) + 0xfc),_Source);
             }
           }
-          FUN_004d01cc(*(int *)(param_1 + 0x308) + 0x6a);
+          desc_BNetBIC_get_local_ipv4_string(*(int *)(param_1 + 0x308) + 0x6a);
           *(undefined4 *)(param_1 + 0x398) = 1;
           goto LAB_004d038c;
         }
@@ -404,7 +404,7 @@ undefined2 * __fastcall xcDisplay_ctor(undefined2 *param_1)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004d0879;
   *unaff_FS_OFFSET = &local_10;
-  _eh_vector_constructor_iterator_(param_1 + 2,0x60,4,xcDialog_ctor,FUN_004e7dd0);
+  _eh_vector_constructor_iterator_(param_1 + 2,0x60,4,xcDialog_ctor,xcDialog_dtor);
   local_8 = 0;
   xcScreen_ctor();
   sVar2 = 0;
@@ -462,7 +462,7 @@ void compiler_xcDisplay_dtor_destroy_dialog_array(void)
 {
   int unaff_EBP;
   
-  _eh_vector_destructor_iterator_((void *)(*(int *)(unaff_EBP + -0x10) + 4),0x60,4,FUN_004e7dd0);
+  _eh_vector_destructor_iterator_((void *)(*(int *)(unaff_EBP + -0x10) + 4),0x60,4,xcDialog_dtor);
   return;
 }
 
@@ -1011,8 +1011,8 @@ void __fastcall xcDisplay_xLegalFn(short *param_1)
   return;
 }
 
-/* 004d13d0 | FUN_004d13d0 | decompiled */
-void __thiscall FUN_004d13d0(short *param_1,undefined4 param_2)
+/* 004d13d0 | xcDisplay_xPrePostFn | decompiled */
+void __thiscall xcDisplay_xPrePostFn(short *param_1,undefined4 param_2)
 
 {
   if (0 < *param_1) {
@@ -1078,8 +1078,8 @@ short * __fastcall xcDisplay_xGetView(short *param_1)
   return param_1 + 0xc2;
 }
 
-/* 004d14f0 | FUN_004d14f0 | decompiled */
-void __thiscall FUN_004d14f0(short *param_1,short param_2)
+/* 004d14f0 | xcDisplay_xRedrawLevel | decompiled */
+void __thiscall xcDisplay_xRedrawLevel(short *param_1,short param_2)
 
 {
   short sVar1;
@@ -1105,7 +1105,7 @@ void __thiscall FUN_004d14f0(short *param_1,short param_2)
   }
   xcDisplay_xRedrawBackdrop_tagRECT_Ptr(0);
   xcDisplay_xRedraw(0);
-  FUN_004d13d0(7);
+  xcDisplay_xPrePostFn(7);
   *param_1 = sVar1;
   *(undefined4 *)(param_1 + 0xec) = uVar2;
   *(undefined4 *)(param_1 + 0xee) = uVar3;
@@ -8474,9 +8474,10 @@ void xFillRect_int_int_int_int_short
   return;
 }
 
-/* 004db580 | FUN_004db580 | decompiled */
-void FUN_004db580(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
-                 undefined4 param_5)
+/* 004db580 | xFillRectBM_long_int_int_int_int | decompiled */
+void xFillRectBM_long_int_int_int_int
+               (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+               undefined4 param_5)
 
 {
   undefined4 uVar1;
@@ -8956,7 +8957,7 @@ void compiler_register_cleanup_gTimer(void)
 void compiler_cleanup_gTimer(void)
 
 {
-  FUN_004dc100();
+  xcTimer_dtor();
   return;
 }
 
@@ -8981,8 +8982,8 @@ undefined4 * __fastcall xcTimer_ctor(undefined4 *param_1)
   return param_1;
 }
 
-/* 004dc100 | FUN_004dc100 | decompiled */
-void __fastcall FUN_004dc100(int *param_1)
+/* 004dc100 | xcTimer_dtor | decompiled */
+void __fastcall xcTimer_dtor(int *param_1)
 
 {
   if (*param_1 != 0) {
@@ -10446,7 +10447,7 @@ void compiler_startup_gFontList(void)
 void compiler_initialize_gFontList(void)
 
 {
-  FUN_004ddf10();
+  xcFontList_ctor();
   return;
 }
 
@@ -10462,7 +10463,7 @@ void compiler_register_cleanup_gFontList(void)
 void compiler_cleanup_gFontList(void)
 
 {
-  FUN_004ddfc0();
+  xcFontList_dtor();
   return;
 }
 
@@ -10547,8 +10548,8 @@ void __fastcall xcFont_xDestroy(int param_1)
   return;
 }
 
-/* 004ddf10 | FUN_004ddf10 | decompiled */
-void * __fastcall FUN_004ddf10(void *param_1)
+/* 004ddf10 | xcFontList_ctor | decompiled */
+void * __fastcall xcFontList_ctor(void *param_1)
 
 {
   short sVar1;
@@ -10578,8 +10579,8 @@ void * __fastcall FUN_004ddf10(void *param_1)
   return param_1;
 }
 
-/* 004ddfc0 | FUN_004ddfc0 | decompiled */
-void __fastcall FUN_004ddfc0(int param_1)
+/* 004ddfc0 | xcFontList_dtor | decompiled */
+void __fastcall xcFontList_dtor(int param_1)
 
 {
   short sVar1;
@@ -10600,13 +10601,13 @@ void __fastcall FUN_004ddfc0(int param_1)
     sVar1 = sVar1 + 1;
   } while (sVar1 < 8);
   local_8 = 0xffffffff;
-  FUN_004de034();
+  compiler_xcFontList_dtor_destroy_font_array();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004de034 | FUN_004de034 | decompiled */
-void FUN_004de034(void)
+/* 004de034 | compiler_xcFontList_dtor_destroy_font_array | decompiled */
+void compiler_xcFontList_dtor_destroy_font_array(void)
 
 {
   int unaff_EBP;
@@ -11339,7 +11340,7 @@ void compiler_startup_gRelCom(void)
 void compiler_initialize_gRelCom(void)
 
 {
-  FUN_004deff0();
+  xcReliableCommunications_ctor();
   return;
 }
 
@@ -11358,8 +11359,8 @@ void compiler_cleanup_gRelCom(void)
   return;
 }
 
-/* 004deff0 | FUN_004deff0 | decompiled */
-void __fastcall FUN_004deff0(int param_1)
+/* 004deff0 | xcReliableCommunications_ctor | decompiled */
+void __fastcall xcReliableCommunications_ctor(int param_1)
 
 {
   short sVar1;

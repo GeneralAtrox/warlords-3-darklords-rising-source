@@ -81,8 +81,8 @@ void draw_campint(void)
   return;
 }
 
-/* 004c02c0 | FUN_004c02c0 | decompiled */
-void FUN_004c02c0(void)
+/* 004c02c0 | calculate_hero_carryover | decompiled */
+void calculate_hero_carryover(void)
 
 {
   int iVar1;
@@ -5688,7 +5688,7 @@ void doNVS(void)
             }
           }
           local_8 = 0xffffffff;
-          FUN_004c740a();
+          compiler_doNVS_destroy_capital_roster_file();
         }
         sVar7 = sVar7 + 1;
       } while (sVar7 < 8);
@@ -5952,7 +5952,7 @@ void doNVS(void)
         xcFile_xClose();
       }
       local_8 = 0xffffffff;
-      FUN_004c7803();
+      compiler_doNVS_destroy_output_file();
     }
   }
 LAB_004c77e9:
@@ -5960,16 +5960,16 @@ LAB_004c77e9:
   return;
 }
 
-/* 004c740a | FUN_004c740a | decompiled */
-void FUN_004c740a(void)
+/* 004c740a | compiler_doNVS_destroy_capital_roster_file | decompiled */
+void compiler_doNVS_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c7803 | FUN_004c7803 | decompiled */
-void FUN_004c7803(void)
+/* 004c7803 | compiler_doNVS_destroy_output_file | decompiled */
+void compiler_doNVS_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -6323,7 +6323,7 @@ LAB_004c79f1:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004c8221();
+      compiler_doC_destroy_capital_roster_file();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 8);
@@ -6443,7 +6443,7 @@ LAB_004c79f1:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004c822c();
+      compiler_doC_destroy_crusade_city_roster_file();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 4);
@@ -6780,29 +6780,29 @@ LAB_004c79f1:
     }
   }
   local_8 = 0xffffffff;
-  FUN_004c8765();
+  compiler_doC_destroy_output_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c8221 | FUN_004c8221 | decompiled */
-void FUN_004c8221(void)
+/* 004c8221 | compiler_doC_destroy_capital_roster_file | decompiled */
+void compiler_doC_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c822c | FUN_004c822c | decompiled */
-void FUN_004c822c(void)
+/* 004c822c | compiler_doC_destroy_crusade_city_roster_file | decompiled */
+void compiler_doC_destroy_crusade_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c8765 | FUN_004c8765 | decompiled */
-void FUN_004c8765(void)
+/* 004c8765 | compiler_doC_destroy_output_file | decompiled */
+void compiler_doC_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -7891,7 +7891,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004ca37e();
+      compiler_doTATW_destroy_capital_roster_file();
     }
     sVar10 = sVar10 + 1;
   } while (sVar10 < 8);
@@ -8022,7 +8022,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004ca389();
+      compiler_doTATW_destroy_first_extra_city_roster_file();
     }
     sVar10 = sVar10 + 1;
   } while (sVar10 < 2);
@@ -8153,7 +8153,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004ca394();
+      compiler_doTATW_destroy_second_extra_city_roster_file();
     }
     sVar10 = sVar10 + 1;
   } while (sVar10 < 4);
@@ -8507,39 +8507,39 @@ void doTATW(void)
         xcFile_xClose();
       }
       local_8 = 0xffffffff;
-      FUN_004ca95e();
+      compiler_doTATW_destroy_output_file();
       *unaff_FS_OFFSET = local_10;
       return;
     }
   } while( true );
 }
 
-/* 004ca37e | FUN_004ca37e | decompiled */
-void FUN_004ca37e(void)
+/* 004ca37e | compiler_doTATW_destroy_capital_roster_file | decompiled */
+void compiler_doTATW_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004ca389 | FUN_004ca389 | decompiled */
-void FUN_004ca389(void)
+/* 004ca389 | compiler_doTATW_destroy_first_extra_city_roster_file | decompiled */
+void compiler_doTATW_destroy_first_extra_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004ca394 | FUN_004ca394 | decompiled */
-void FUN_004ca394(void)
+/* 004ca394 | compiler_doTATW_destroy_second_extra_city_roster_file | decompiled */
+void compiler_doTATW_destroy_second_extra_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004ca95e | FUN_004ca95e | decompiled */
-void FUN_004ca95e(void)
+/* 004ca95e | compiler_doTATW_destroy_output_file | decompiled */
+void compiler_doTATW_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -8935,7 +8935,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4caf96;
-      FUN_004cb5f2();
+      compiler_doHAA_destroy_capital_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 8);
@@ -9085,7 +9085,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4cb1ae;
-      FUN_004cb5fd();
+      compiler_doHAA_destroy_first_city_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 3);
@@ -9235,7 +9235,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4cb3c6;
-      FUN_004cb608();
+      compiler_doHAA_destroy_second_city_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 6);
@@ -9624,39 +9624,39 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4cbbb7;
-      FUN_004cbbd1();
+      compiler_doHAA_destroy_output_file();
       *unaff_FS_OFFSET = local_10;
       return;
     }
   } while( true );
 }
 
-/* 004cb5f2 | FUN_004cb5f2 | decompiled */
-void FUN_004cb5f2(void)
+/* 004cb5f2 | compiler_doHAA_destroy_capital_roster_file | decompiled */
+void compiler_doHAA_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004cb5fd | FUN_004cb5fd | decompiled */
-void FUN_004cb5fd(void)
+/* 004cb5fd | compiler_doHAA_destroy_first_city_roster_file | decompiled */
+void compiler_doHAA_destroy_first_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004cb608 | FUN_004cb608 | decompiled */
-void FUN_004cb608(void)
+/* 004cb608 | compiler_doHAA_destroy_second_city_roster_file | decompiled */
+void compiler_doHAA_destroy_second_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004cbbd1 | FUN_004cbbd1 | decompiled */
-void FUN_004cbbd1(void)
+/* 004cbbd1 | compiler_doHAA_destroy_output_file | decompiled */
+void compiler_doHAA_destroy_output_file(void)
 
 {
   xcFile_dtor();

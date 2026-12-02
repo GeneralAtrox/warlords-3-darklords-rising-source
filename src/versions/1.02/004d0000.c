@@ -1,30 +1,30 @@
 /* Ghidra decompiler listing, Darklords Rising 1.02. Function names and types may be inferred. See functions.tsv. */
-/* 004d062e | FUN_004d062e | decompiled */
-void FUN_004d062e(void)
+/* 004d062e | compiler_doTATW_destroy_capital_roster_file | decompiled */
+void compiler_doTATW_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d0639 | FUN_004d0639 | decompiled */
-void FUN_004d0639(void)
+/* 004d0639 | compiler_doTATW_destroy_first_extra_city_roster_file | decompiled */
+void compiler_doTATW_destroy_first_extra_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d0644 | FUN_004d0644 | decompiled */
-void FUN_004d0644(void)
+/* 004d0644 | compiler_doTATW_destroy_second_extra_city_roster_file | decompiled */
+void compiler_doTATW_destroy_second_extra_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d0c0e | FUN_004d0c0e | decompiled */
-void FUN_004d0c0e(void)
+/* 004d0c0e | compiler_doTATW_destroy_output_file | decompiled */
+void compiler_doTATW_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -420,7 +420,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4d1246;
-      FUN_004d18a2();
+      compiler_doHAA_destroy_capital_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 8);
@@ -570,7 +570,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4d145e;
-      FUN_004d18ad();
+      compiler_doHAA_destroy_first_city_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 3);
@@ -720,7 +720,7 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4d1676;
-      FUN_004d18b8();
+      compiler_doHAA_destroy_second_city_roster_file();
     }
     sVar3 = sVar3 + 1;
   } while (sVar3 < 6);
@@ -1109,39 +1109,39 @@ void doHAA(undefined4 param_1)
       }
       local_8 = 0xffffffff;
       local_20 = 0x4d1e67;
-      FUN_004d1e81();
+      compiler_doHAA_destroy_output_file();
       *unaff_FS_OFFSET = local_10;
       return;
     }
   } while( true );
 }
 
-/* 004d18a2 | FUN_004d18a2 | decompiled */
-void FUN_004d18a2(void)
+/* 004d18a2 | compiler_doHAA_destroy_capital_roster_file | decompiled */
+void compiler_doHAA_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d18ad | FUN_004d18ad | decompiled */
-void FUN_004d18ad(void)
+/* 004d18ad | compiler_doHAA_destroy_first_city_roster_file | decompiled */
+void compiler_doHAA_destroy_first_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d18b8 | FUN_004d18b8 | decompiled */
-void FUN_004d18b8(void)
+/* 004d18b8 | compiler_doHAA_destroy_second_city_roster_file | decompiled */
+void compiler_doHAA_destroy_second_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004d1e81 | FUN_004d1e81 | decompiled */
-void FUN_004d1e81(void)
+/* 004d1e81 | compiler_doHAA_destroy_output_file | decompiled */
+void compiler_doHAA_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -5577,8 +5577,8 @@ undefined4 __fastcall desc_BNetBIC_get_last_error(int param_1)
   return *(undefined4 *)(param_1 + 0x3a8);
 }
 
-/* 004d712c | FUN_004d712c | decompiled */
-bool FUN_004d712c(char *param_1)
+/* 004d712c | desc_BNetBIC_get_local_ipv4_string | decompiled */
+bool desc_BNetBIC_get_local_ipv4_string(char *param_1)
 
 {
   int iVar1;
@@ -5648,7 +5648,7 @@ undefined4 __fastcall desc_BNetBIC_open_udp_endpoint(int param_1)
               strcpy((char *)(*(int *)(param_1 + 0x308) + 0xfc),_Source);
             }
           }
-          FUN_004d712c(*(int *)(param_1 + 0x308) + 0x6a);
+          desc_BNetBIC_get_local_ipv4_string(*(int *)(param_1 + 0x308) + 0x6a);
           *(undefined4 *)(param_1 + 0x398) = 1;
           goto LAB_004d72ec;
         }
@@ -5906,7 +5906,7 @@ undefined2 * __fastcall xcDisplay_ctor(undefined2 *param_1)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004d77d9;
   *unaff_FS_OFFSET = &local_10;
-  _eh_vector_constructor_iterator_(param_1 + 2,0x60,4,xcDialog_ctor,FUN_004eecf0);
+  _eh_vector_constructor_iterator_(param_1 + 2,0x60,4,xcDialog_ctor,xcDialog_dtor);
   local_8 = 0;
   xcScreen_ctor();
   sVar2 = 0;
@@ -5964,7 +5964,7 @@ void compiler_xcDisplay_dtor_destroy_dialog_array(void)
 {
   int unaff_EBP;
   
-  _eh_vector_destructor_iterator_((void *)(*(int *)(unaff_EBP + -0x10) + 4),0x60,4,FUN_004eecf0);
+  _eh_vector_destructor_iterator_((void *)(*(int *)(unaff_EBP + -0x10) + 4),0x60,4,xcDialog_dtor);
   return;
 }
 
@@ -6513,18 +6513,18 @@ void __fastcall xcDisplay_xLegalFn(short *param_1)
   return;
 }
 
-/* 004d82d0 | FUN_004d82d0 | decompiled */
+/* 004d82d0 | xcDisplay_xCursorFn | decompiled */
 void __thiscall
-FUN_004d82d0(short *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+xcDisplay_xCursorFn(short *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
 
 {
   if (DAT_00500bfc != '\0') {
     if (0 < *param_1) {
-      FUN_004ebdf0(param_2,param_3,param_4);
+      xcView_xCursorFn(param_2,param_3,param_4);
       return;
     }
     if (*(int *)(param_1 + 0x128) != 0) {
-      FUN_004ebdf0(param_2,param_3,param_4);
+      xcView_xCursorFn(param_2,param_3,param_4);
     }
   }
   return;
@@ -6649,8 +6649,9 @@ void __fastcall xcButtonSys_xClearEverything(undefined4 *param_1)
   return;
 }
 
-/* 004d8710 | FUN_004d8710 | decompiled */
-undefined4 __thiscall FUN_004d8710(int *param_1,int param_2,int param_3,undefined4 param_4)
+/* 004d8710 | xcButtonSys_xHandleMouseMove | decompiled */
+undefined4 __thiscall
+xcButtonSys_xHandleMouseMove(int *param_1,int param_2,int param_3,undefined4 param_4)
 
 {
   short sVar1;
@@ -6671,23 +6672,23 @@ undefined4 __thiscall FUN_004d8710(int *param_1,int param_2,int param_3,undefine
   puStack_c = &LAB_004d8bc7;
   *unaff_FS_OFFSET = &local_10;
   if (DAT_00500bfc != '\0') {
-    uVar3 = FUN_004d96a0(param_4);
+    uVar3 = xcButtonSys_xConvertFlags(param_4);
     param_1[10] = param_2;
     param_1[0xb] = param_3;
     if (param_1[2] != 0) {
       xcDisplay_xModifyForOffsetNeg_int_Ptr_int_Ptr(&param_2,&param_3);
-      FUN_004d82d0(param_2,param_3,uVar3);
+      xcDisplay_xCursorFn(param_2,param_3,uVar3);
       xcEvent_ctor();
       local_8 = 0;
       xcEvent_xCreate(1,0,(int)(short)uVar3,param_2,param_3,param_2,param_3);
       xcEvent_xAdd();
       local_8 = 0xffffffff;
-      FUN_004d87e0();
+      compiler_xcButtonSys_xHandleMouseMove_destroy_help_mousemove_event();
       uVar4 = 1;
       goto LAB_004d873e;
     }
     xcDisplay_xModifyForOffsetNeg_int_Ptr_int_Ptr(&param_2,&param_3);
-    FUN_004d82d0(param_2,param_3,uVar3);
+    xcDisplay_xCursorFn(param_2,param_3,uVar3);
     if (param_1[3] == 0) {
 LAB_004d8824:
       if (param_1[1] != 0) {
@@ -6728,7 +6729,7 @@ LAB_004d8868:
       local_8 = 0xffffffff;
       param_1[8] = param_2;
       param_1[9] = param_3;
-      FUN_004d88ff();
+      compiler_xcButtonSys_xHandleMouseMove_destroy_padmove_event();
       uVar4 = 1;
       goto LAB_004d873e;
     }
@@ -6738,7 +6739,7 @@ LAB_004d8868:
     xcEvent_xCreate(1,0,iVar5,param_2,param_3,param_2,param_3);
     xcEvent_xAdd();
     local_8 = 0xffffffff;
-    FUN_004d8bd1();
+    compiler_xcButtonSys_xHandleMouseMove_destroy_mousemove_event();
     puVar6 = (undefined4 *)xcButtonSys_xGetButtonAt(param_2,param_3,0);
     puVar2 = (undefined4 *)param_1[1];
     if (puVar6 == (undefined4 *)0x0) {
@@ -6763,7 +6764,7 @@ LAB_004d8868:
           xcEvent_xCreate(0x10,0,iVar5,param_2,param_3,param_2,param_3);
           xcEvent_xAdd();
           local_8 = 0xffffffff;
-          FUN_004d8b94();
+          compiler_xcButtonSys_xHandleMouseMove_destroy_leave_button_event();
         }
         uVar4 = 1;
         goto LAB_004d873e;
@@ -6805,7 +6806,7 @@ LAB_004d89c9:
         xcEvent_xCreate(0x10,0,iVar5,param_2,param_3,param_2,param_3);
         xcEvent_xAdd();
         local_8 = 0xffffffff;
-        FUN_004d8afd();
+        compiler_xcButtonSys_xHandleMouseMove_destroy_previous_highlight_event();
       }
       if (puVar6[10] != 6) {
         xcButton_xSetState(3);
@@ -6827,7 +6828,7 @@ LAB_004d89c9:
       xcEvent_xCreate(0x10,puVar6[1],iVar5,param_2,param_3,param_2 - iVar8,param_3 - iVar7);
       xcEvent_xAdd();
       local_8 = 0xffffffff;
-      FUN_004d8b08();
+      compiler_xcButtonSys_xHandleMouseMove_destroy_new_highlight_event();
       uVar4 = 1;
       goto LAB_004d873e;
     }
@@ -6839,43 +6840,43 @@ LAB_004d873e:
   return uVar4;
 }
 
-/* 004d87e0 | FUN_004d87e0 | decompiled */
-void FUN_004d87e0(void)
+/* 004d87e0 | compiler_xcButtonSys_xHandleMouseMove_destroy_help_mousemove_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_help_mousemove_event(void)
 
 {
   return;
 }
 
-/* 004d88ff | FUN_004d88ff | decompiled */
-void FUN_004d88ff(void)
+/* 004d88ff | compiler_xcButtonSys_xHandleMouseMove_destroy_padmove_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_padmove_event(void)
 
 {
   return;
 }
 
-/* 004d8afd | FUN_004d8afd | decompiled */
-void FUN_004d8afd(void)
+/* 004d8afd | compiler_xcButtonSys_xHandleMouseMove_destroy_previous_highlight_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_previous_highlight_event(void)
 
 {
   return;
 }
 
-/* 004d8b08 | FUN_004d8b08 | decompiled */
-void FUN_004d8b08(void)
+/* 004d8b08 | compiler_xcButtonSys_xHandleMouseMove_destroy_new_highlight_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_new_highlight_event(void)
 
 {
   return;
 }
 
-/* 004d8b94 | FUN_004d8b94 | decompiled */
-void FUN_004d8b94(void)
+/* 004d8b94 | compiler_xcButtonSys_xHandleMouseMove_destroy_leave_button_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_leave_button_event(void)
 
 {
   return;
 }
 
-/* 004d8bd1 | FUN_004d8bd1 | decompiled */
-void FUN_004d8bd1(void)
+/* 004d8bd1 | compiler_xcButtonSys_xHandleMouseMove_destroy_mousemove_event | decompiled */
+void compiler_xcButtonSys_xHandleMouseMove_destroy_mousemove_event(void)
 
 {
   return;
@@ -6923,8 +6924,8 @@ int xcButtonSys_xGetButtonAt(undefined4 param_1,short param_2)
   } while( true );
 }
 
-/* 004d96a0 | FUN_004d96a0 | decompiled */
-ushort FUN_004d96a0(ushort param_1)
+/* 004d96a0 | xcButtonSys_xConvertFlags | decompiled */
+ushort xcButtonSys_xConvertFlags(ushort param_1)
 
 {
   ushort uVar1;

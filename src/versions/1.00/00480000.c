@@ -3954,7 +3954,7 @@ void promptClientsToReceiveScenarioUpdate(void)
   {
     uVar9 = 0;
     uVar8 = 1;
-    pcVar7 = FUN_00486180;
+    pcVar7 = handleScenarioUpdateConsentChoice;
     uVar6 = 0;
     uVar2 = xcText_xGet(0x2e,3);
     uVar3 = xcText_xGet(0x2e,2);
@@ -3965,8 +3965,8 @@ void promptClientsToReceiveScenarioUpdate(void)
   return;
 }
 
-/* 00486180 | FUN_00486180 | decompiled */
-void FUN_00486180(char param_1)
+/* 00486180 | handleScenarioUpdateConsentChoice | decompiled */
+void handleScenarioUpdateConsentChoice(char param_1)
 
 {
   int iVar1;
@@ -3977,7 +3977,7 @@ void FUN_00486180(char param_1)
     return;
   }
   DAT_004f6348 = 1;
-  FUN_004b4ac0();
+  sendScenarioUpdateConsentAccepted();
   iVar1 = xcDisplay_xGetCurrentView();
   if (iVar1 == 0x75) {
     draw_verscen(0);
@@ -4016,7 +4016,7 @@ void acknowledgeScenarioUpdateConsent(short param_1)
       } while (sVar3 < sVar2);
     }
     if (bVar1) {
-      FUN_004862b0();
+      sendScenarioUpdateFiles();
     }
   }
   return;
@@ -4056,8 +4056,8 @@ void cancelScenarioUpdateOnRefusal(void)
   return;
 }
 
-/* 004862b0 | FUN_004862b0 | decompiled */
-void FUN_004862b0(void)
+/* 004862b0 | sendScenarioUpdateFiles | decompiled */
+void sendScenarioUpdateFiles(void)
 
 {
   byte bVar1;
@@ -4132,7 +4132,7 @@ LAB_00486362:
     pbVar2 = (byte *)xFileFindNext();
   }
   xFileFindClose();
-  FUN_004b5530(1,(int)sVar7,0);
+  sendScenarioUpdateBlock(1,(int)sVar7,0);
   xcTimer_xWait(1,0,1);
   if (DAT_004f63b0 != '\0') {
     sprintf(local_60,s_Scenario__s_____004f6400,&DAT_004f4408);
@@ -4205,7 +4205,7 @@ LAB_00486448:
           iVar4 = xcFile_xOpen_char_Ptr_short_long(local_60,1,0);
           if (iVar4 != 0) {
             iVar4 = xcFile_xLength();
-            FUN_004b5530(2,iVar4,pbVar2);
+            sendScenarioUpdateBlock(2,iVar4,pbVar2);
             xcTimer_xWait(1,0,1);
             while( true ) {
               if (DAT_004f63b0 == '\0') goto LAB_004863a6;
@@ -4216,7 +4216,7 @@ LAB_00486448:
               }
               iVar4 = iVar4 - iVar9;
               xcFile_xRead(local_260,iVar9);
-              FUN_004b5530(3,iVar9,local_260);
+              sendScenarioUpdateBlock(3,iVar9,local_260);
               xcTimer_xWait(1,0,1);
             }
             xcFile_xClose();
@@ -4226,18 +4226,18 @@ LAB_00486448:
       pbVar2 = (byte *)xFileFindNext();
     }
     xFileFindClose();
-    FUN_004b5530(0,0,0);
+    sendScenarioUpdateBlock(0,0,0);
     xcTimer_xWait(1,0,1);
   }
 LAB_004863a6:
   local_8 = 0xffffffff;
-  FUN_0048658f();
+  compiler_sendScenarioUpdateFiles_destroy_source_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 0048658f | FUN_0048658f | decompiled */
-void FUN_0048658f(void)
+/* 0048658f | compiler_sendScenarioUpdateFiles_destroy_source_file | decompiled */
+void compiler_sendScenarioUpdateFiles_destroy_source_file(void)
 
 {
   xcFile_dtor();
@@ -4299,7 +4299,7 @@ void receiveScenarioUpdateFileBlock(undefined4 param_1,int param_2,char *param_3
     }
     ccVerscenCRC(iVar2 != 0,uVar5);
     local_8 = 0xffffffff;
-    FUN_004866fb();
+    compiler_receiveScenarioUpdateFileBlock_destroy_verification_file();
     goto switchD_004865f4_default;
   case 1:
     DAT_004f6350 = (undefined2)param_2;
@@ -4369,8 +4369,8 @@ switchD_004865f4_default:
   return;
 }
 
-/* 004866fb | FUN_004866fb | decompiled */
-void FUN_004866fb(void)
+/* 004866fb | compiler_receiveScenarioUpdateFileBlock_destroy_verification_file | decompiled */
+void compiler_receiveScenarioUpdateFileBlock_destroy_verification_file(void)
 
 {
   xcFile_dtor();
@@ -10841,7 +10841,7 @@ void openArmyPositionAfterNetworkSync(short param_1)
     uVar2 = xcText_xGet(0x25,0);
     uVar3 = xcText_xGet(0x1b9,0);
     openMessage(uVar3,uVar2,uVar4,uVar5,uVar6,uVar7);
-    FUN_004b5450();
+    sendArmyPositionSyncReady();
     return;
   }
   openArmypos(DAT_005698b8);
@@ -11885,7 +11885,7 @@ void acknowledgeArmyPositionSync(short param_1)
     } while (sVar3 < sVar2);
   }
   if ((bVar1) && (sVar2 = xCommMyNumber(), sVar2 == 0)) {
-    FUN_004b5470();
+    sendArmyPositionSyncComplete();
   }
   return;
 }

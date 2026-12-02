@@ -7636,16 +7636,16 @@ void openRandomMapSideSetDialog(void)
 
 {
   xcDisplay_xOpenDialog
-            (0x83,FUN_0042b890,&LAB_0042b9e0,FUN_0042ba20,FUN_0042bb30,0,0xffffffff,0xffffffff,
-             0xffffffff,0);
-  FUN_0042bb70(1);
+            (0x83,randomMapSideSetEvent,&LAB_0042b9e0,randomMapSideSetCursor,randomMapSideSetPrePost
+             ,0,0xffffffff,0xffffffff,0xffffffff,0);
+  populateRandomMapSideSetList(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 0042b890 | FUN_0042b890 | decompiled */
-uint FUN_0042b890(short *param_1)
+/* 0042b890 | randomMapSideSetEvent | decompiled */
+uint randomMapSideSetEvent(short *param_1)
 
 {
   short sVar1;
@@ -7660,7 +7660,7 @@ uint FUN_0042b890(short *param_1)
     if (uVar2 == 2) {
       sVar1 = xGetListboxSelection(4);
       xcDisplay_xCloseDialog();
-      uVar2 = FUN_004bb430(sVar1 + -1);
+      uVar2 = sendRandomMapSideSet(sVar1 + -1);
       return uVar2 & 0xffff0000;
     }
     if (uVar2 != 3) {
@@ -7681,7 +7681,7 @@ uint FUN_0042b890(short *param_1)
   case 9:
     sVar1 = xGetListboxSelection(4);
     xcDisplay_xCloseDialog();
-    uVar2 = FUN_004bb430(sVar1 + -1);
+    uVar2 = sendRandomMapSideSet(sVar1 + -1);
     return uVar2 & 0xffff0000;
   case 0xe:
     xcDisplay_xGetViewObj(*(undefined4 *)(param_1 + 2));
@@ -7691,8 +7691,8 @@ uint FUN_0042b890(short *param_1)
   return uVar2 & 0xffff0000;
 }
 
-/* 0042ba20 | FUN_0042ba20 | decompiled */
-void FUN_0042ba20(undefined4 param_1,undefined4 param_2)
+/* 0042ba20 | randomMapSideSetCursor | decompiled */
+void randomMapSideSetCursor(undefined4 param_1,undefined4 param_2)
 
 {
   int iVar1;
@@ -7730,8 +7730,8 @@ void FUN_0042ba20(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/* 0042bb30 | FUN_0042bb30 | decompiled */
-void FUN_0042bb30(short param_1)
+/* 0042bb30 | randomMapSideSetPrePost | decompiled */
+void randomMapSideSetPrePost(short param_1)
 
 {
   if (param_1 == 2) {
@@ -7749,8 +7749,8 @@ void FUN_0042bb30(short param_1)
   return;
 }
 
-/* 0042bb70 | FUN_0042bb70 | decompiled */
-void FUN_0042bb70(int param_1)
+/* 0042bb70 | populateRandomMapSideSetList | decompiled */
+void populateRandomMapSideSetList(int param_1)
 
 {
   undefined4 uVar1;

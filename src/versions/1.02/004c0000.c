@@ -2736,7 +2736,7 @@ LAB_004c44f7:
     case 2:
       cVar1 = readCampaignData(local_2c0);
       if (cVar1 != '\0') {
-        FUN_004c6330();
+        calculate_hero_carryover();
         DAT_00561eda = DAT_00561eda + 1;
         uVar6 = 0xffffffff;
         pcVar3 = local_292 + DAT_00561eda * 9;
@@ -4059,8 +4059,8 @@ void draw_campint(void)
   return;
 }
 
-/* 004c6330 | FUN_004c6330 | decompiled */
-void FUN_004c6330(void)
+/* 004c6330 | calculate_hero_carryover | decompiled */
+void calculate_hero_carryover(void)
 
 {
   int iVar1;
@@ -9898,7 +9898,7 @@ void doNVS(void)
             }
           }
           local_8 = 0xffffffff;
-          FUN_004cd6ba();
+          compiler_doNVS_destroy_capital_roster_file();
         }
         sVar7 = sVar7 + 1;
       } while (sVar7 < 8);
@@ -10162,7 +10162,7 @@ void doNVS(void)
         xcFile_xClose();
       }
       local_8 = 0xffffffff;
-      FUN_004cdab3();
+      compiler_doNVS_destroy_output_file();
     }
   }
 LAB_004cda99:
@@ -10170,16 +10170,16 @@ LAB_004cda99:
   return;
 }
 
-/* 004cd6ba | FUN_004cd6ba | decompiled */
-void FUN_004cd6ba(void)
+/* 004cd6ba | compiler_doNVS_destroy_capital_roster_file | decompiled */
+void compiler_doNVS_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004cdab3 | FUN_004cdab3 | decompiled */
-void FUN_004cdab3(void)
+/* 004cdab3 | compiler_doNVS_destroy_output_file | decompiled */
+void compiler_doNVS_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -10533,7 +10533,7 @@ LAB_004cdca1:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004ce4d1();
+      compiler_doC_destroy_capital_roster_file();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 8);
@@ -10653,7 +10653,7 @@ LAB_004cdca1:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004ce4dc();
+      compiler_doC_destroy_crusade_city_roster_file();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 4);
@@ -10990,29 +10990,29 @@ LAB_004cdca1:
     }
   }
   local_8 = 0xffffffff;
-  FUN_004cea15();
+  compiler_doC_destroy_output_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004ce4d1 | FUN_004ce4d1 | decompiled */
-void FUN_004ce4d1(void)
+/* 004ce4d1 | compiler_doC_destroy_capital_roster_file | decompiled */
+void compiler_doC_destroy_capital_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004ce4dc | FUN_004ce4dc | decompiled */
-void FUN_004ce4dc(void)
+/* 004ce4dc | compiler_doC_destroy_crusade_city_roster_file | decompiled */
+void compiler_doC_destroy_crusade_city_roster_file(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004cea15 | FUN_004cea15 | decompiled */
-void FUN_004cea15(void)
+/* 004cea15 | compiler_doC_destroy_output_file | decompiled */
+void compiler_doC_destroy_output_file(void)
 
 {
   xcFile_dtor();
@@ -12101,7 +12101,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004d062e();
+      compiler_doTATW_destroy_capital_roster_file();
     }
     sVar5 = sVar5 + 1;
   } while (sVar5 < 8);
@@ -12232,7 +12232,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004d0639();
+      compiler_doTATW_destroy_first_extra_city_roster_file();
     }
     sVar5 = sVar5 + 1;
   } while (sVar5 < 2);
@@ -12363,7 +12363,7 @@ void doTATW(void)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004d0644();
+      compiler_doTATW_destroy_second_extra_city_roster_file();
     }
     sVar5 = sVar5 + 1;
   } while (sVar5 < 4);
@@ -12717,7 +12717,7 @@ void doTATW(void)
         xcFile_xClose();
       }
       local_8 = 0xffffffff;
-      FUN_004d0c0e();
+      compiler_doTATW_destroy_output_file();
       *unaff_FS_OFFSET = local_10;
       return;
     }

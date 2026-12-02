@@ -1,6 +1,6 @@
 /* Ghidra decompiler listing, Darklords Rising 1.00. Function names and types may be inferred. See functions.tsv. */
-/* 004a0120 | FUN_004a0120 | decompiled */
-undefined2 FUN_004a0120(short param_1,short param_2)
+/* 004a0120 | gridCompletelyHidden | decompiled */
+undefined2 gridCompletelyHidden(short param_1,short param_2)
 
 {
   int iVar1;
@@ -24,8 +24,8 @@ undefined2 FUN_004a0120(short param_1,short param_2)
   return 0;
 }
 
-/* 004a01c0 | FUN_004a01c0 | decompiled */
-undefined4 FUN_004a01c0(void)
+/* 004a01c0 | generatePath | decompiled */
+undefined4 generatePath(void)
 
 {
   byte bVar1;
@@ -136,8 +136,8 @@ undefined4 FUN_004a01c0(void)
   return 0;
 }
 
-/* 004a04b0 | FUN_004a04b0 | decompiled */
-uint FUN_004a04b0(undefined4 param_1,short param_2,int param_3,int param_4)
+/* 004a04b0 | newGenerateCosting | decompiled */
+uint newGenerateCosting(undefined4 param_1,short param_2,int param_3,int param_4)
 
 {
   byte bVar1;
@@ -225,8 +225,8 @@ uint FUN_004a04b0(undefined4 param_1,short param_2,int param_3,int param_4)
       bVar4 = true;
       cVar12 = '\x01';
     }
-    sVar9 = FUN_004a0760(param_1,CONCAT22(local_8,sStack_a),CONCAT22(sStack_a,local_c),local_12,
-                         uVar7);
+    sVar9 = terrainCost(param_1,CONCAT22(local_8,sStack_a),CONCAT22(sStack_a,local_c),local_12,uVar7
+                       );
     param_2 = param_2 - sVar9;
     if ((local_8 == 0) && (local_6 < 200)) {
       if (param_2 < 0) {
@@ -249,8 +249,8 @@ uint FUN_004a04b0(undefined4 param_1,short param_2,int param_3,int param_4)
   return local_12 >> 0x10;
 }
 
-/* 004a0760 | FUN_004a0760 | decompiled */
-ushort FUN_004a0760(short param_1,short param_2,short param_3,undefined4 param_4,short param_5)
+/* 004a0760 | terrainCost | decompiled */
+ushort terrainCost(short param_1,short param_2,short param_3,undefined4 param_4,short param_5)
 
 {
   byte bVar1;
@@ -358,8 +358,8 @@ void setNoHiddenEffect(undefined2 param_1)
   return;
 }
 
-/* 004a0970 | thunk_FUN_00426f10 | decompiled */
-void thunk_FUN_00426f10(void)
+/* 004a0970 | rjkDisplayRoutine | decompiled */
+void rjkDisplayRoutine(void)
 
 {
   bool bVar1;
@@ -2057,13 +2057,13 @@ void PostProcessRoads(void)
     }
   }
   local_8 = 0xffffffff;
-  FUN_004a3783();
+  compiler_PostProcessRoads_destroy_terrain_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004a3783 | FUN_004a3783 | decompiled */
-void FUN_004a3783(void)
+/* 004a3783 | compiler_PostProcessRoads_destroy_terrain_file | decompiled */
+void compiler_PostProcessRoads_destroy_terrain_file(void)
 
 {
   xcFile_dtor();

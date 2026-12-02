@@ -3513,7 +3513,7 @@ void acknowledgeNetworkChoiceSync(short param_1)
     } while (sVar3 < sVar2);
   }
   if ((bVar1) && (sVar2 = xCommMyNumber(), sVar2 == 0)) {
-    FUN_004b54f0();
+    sendNetworkChoiceSyncComplete();
   }
   return;
 }
@@ -5003,8 +5003,9 @@ short findMovePath(uint param_1,undefined2 *param_2)
     param_2[iVar6 * 2 + 0xc9] = sVar9;
     param_2[iVar6 * 2 + 0xca] = sVar7;
   } while (sVar8 < 200);
-  uVar3 = FUN_004a04b0(param_1,CONCAT22((short)((uint)local_c8 >> 0x10),
-                                        *(undefined2 *)(&DAT_005658d6 + iVar4)),local_190,local_c8);
+  uVar3 = newGenerateCosting(param_1,CONCAT22((short)((uint)local_c8 >> 0x10),
+                                              *(undefined2 *)(&DAT_005658d6 + iVar4)),local_190,
+                             local_c8);
   sVar9 = 0;
   *param_2 = uVar3;
   if (0 < sVar8) {
@@ -5640,7 +5641,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_005482d6)[sVar2 * 0xe] & 0x1f) + iVar8 * 0x10) * 0xfc) !=
               0x1a)) {
             sVar7 = sVar7 + 1;
-            FUN_00433e90(sVar2);
+            applyPoisonToArmy(sVar2);
             bVar3 = true;
           }
           sVar6 = sVar6 + 1;
@@ -5671,7 +5672,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_005482d6)[sVar2 * 0xe] & 0x1f) + iVar8 * 0x10) * 0xfc) !=
               0x1b)) {
             sVar6 = sVar6 + 1;
-            FUN_00433f10(sVar2);
+            applyDiseaseToArmy(sVar2);
             bVar3 = true;
           }
           sVar7 = sVar7 + 1;
@@ -5701,7 +5702,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_005482d6)[sVar2 * 0xe] & 0x1f) + iVar8 * 0x10) * 0xfc) !=
               0x21)) {
             sVar6 = sVar6 + 1;
-            FUN_00433f80(sVar2);
+            applyEnergyDrainToArmy(sVar2);
             bVar3 = true;
           }
           sVar7 = sVar7 + 1;
@@ -5732,7 +5733,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_005482d6)[iVar5 * 0xe] & 0x1f) + iVar8 * 0x10) * 0xfc) !=
               0x28)) {
             sVar6 = sVar6 + 1;
-            FUN_00434020(*(short *)(&DAT_005658c4 + (sVar7 + local_50[0]) * 2));
+            applyParalysisToArmy(*(short *)(&DAT_005658c4 + (sVar7 + local_50[0]) * 2));
             bVar3 = true;
           }
           sVar7 = sVar7 + 1;
@@ -7241,7 +7242,7 @@ void compiler_register_cleanup_gMessageArea(void)
 void compiler_cleanup_gMessageArea(void)
 
 {
-  FUN_0049a4e0();
+  cMessageArea_dtor();
   return;
 }
 
@@ -7266,8 +7267,8 @@ undefined2 * __fastcall cMessageArea_ctor(undefined2 *param_1)
   return param_1;
 }
 
-/* 0049a4e0 | FUN_0049a4e0 | decompiled */
-void __fastcall FUN_0049a4e0(int param_1)
+/* 0049a4e0 | cMessageArea_dtor | decompiled */
+void __fastcall cMessageArea_dtor(int param_1)
 
 {
   *(undefined1 *)(param_1 + 0x22) = 0;
@@ -8285,13 +8286,13 @@ void getRuinInit(short param_1,int param_2)
     }
   }
   local_8 = 0xffffffff;
-  FUN_0049bdf4();
+  compiler_getRuinInit_destroy_ruin_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 0049bdf4 | FUN_0049bdf4 | decompiled */
-void FUN_0049bdf4(void)
+/* 0049bdf4 | compiler_getRuinInit_destroy_ruin_file | decompiled */
+void compiler_getRuinInit_destroy_ruin_file(void)
 
 {
   xcFile_dtor();
@@ -10825,7 +10826,7 @@ undefined4 doStackMovePath(short param_1,short param_2)
      ((*(ushort *)(&DAT_004fc2d0 + iVar1) & 0x3c00) >> 10 != uVar7)) {
     DAT_0057ea2c = 0xffff;
     DAT_0057ea30 = 0xffff;
-    FUN_0049f8c0(uVar8,sVar3,0);
+    War3move_assignTemporaryCityValues(uVar8,sVar3,0);
     bVar4 = true;
   }
   do {
@@ -10844,19 +10845,19 @@ undefined4 doStackMovePath(short param_1,short param_2)
     DAT_0056a254 = DAT_0057ea10;
     generateGrid(1);
     sVar5 = sVar6;
-  } while ((param_2 != 0) || (sVar6 = FUN_004a01c0(), sVar6 != 1));
+  } while ((param_2 != 0) || (sVar6 = generatePath(), sVar6 != 1));
   local_4 = 1;
 LAB_0049f887:
   if (bVar4) {
-    FUN_0049f8c0(uVar8,sVar3,1);
+    War3move_assignTemporaryCityValues(uVar8,sVar3,1);
   }
   DAT_0057ea38 = 0xffff;
   DAT_0057ea34 = 0xffff;
   return CONCAT22(0xffff,local_4);
 }
 
-/* 0049f8c0 | FUN_0049f8c0 | decompiled */
-void FUN_0049f8c0(short param_1,short param_2,short param_3)
+/* 0049f8c0 | War3move_assignTemporaryCityValues | decompiled */
+void War3move_assignTemporaryCityValues(short param_1,short param_2,short param_3)
 
 {
   int iVar1;
@@ -11043,7 +11044,7 @@ ushort doScan(short param_1)
           do {
             sVar10 = (short)iVar11;
             if (*(short *)(DAT_0056a258 + ((int)sVar10 + sVar12 * 0xa0) * 2) < 0) {
-              uVar1 = FUN_0049ff10(iVar13,iVar11);
+              uVar1 = realScan(iVar13,iVar11);
               uVar4 = uVar4 | uVar1;
               if ((sVar12 == DAT_0057ea34) && (sVar10 == DAT_0057ea38)) {
                 DAT_0057ea20 = 1;
@@ -11069,7 +11070,7 @@ ushort doScan(short param_1)
             do {
               sVar10 = (short)iVar11;
               if (*(short *)(DAT_0056a258 + ((int)sVar10 + sVar6 * 0xa0) * 2) < 0) {
-                uVar1 = FUN_0049ff10(uVar8,iVar11);
+                uVar1 = realScan(uVar8,iVar11);
                 uVar4 = uVar4 | uVar1;
                 if ((sVar6 == DAT_0057ea34) && (sVar10 == DAT_0057ea38)) {
                   DAT_0057ea20 = 1;
@@ -11092,7 +11093,7 @@ ushort doScan(short param_1)
             do {
               sVar10 = (short)iVar11;
               if (*(short *)(DAT_0056a258 + ((int)sVar10 + sVar12 * 0xa0) * 2) < 0) {
-                uVar1 = FUN_0049ff10(iVar13,iVar11);
+                uVar1 = realScan(iVar13,iVar11);
                 uVar4 = uVar4 | uVar1;
                 if ((sVar12 == DAT_0057ea34) && (sVar10 == DAT_0057ea38)) {
                   DAT_0057ea20 = 1;
@@ -11116,7 +11117,7 @@ ushort doScan(short param_1)
           do {
             sVar10 = (short)iVar11;
             if (*(short *)(DAT_0056a258 + ((int)sVar10 + sVar6 * 0xa0) * 2) < 0) {
-              uVar1 = FUN_0049ff10(uVar8,iVar11);
+              uVar1 = realScan(uVar8,iVar11);
               uVar4 = uVar4 | uVar1;
               if ((sVar6 == DAT_0057ea34) && (sVar10 == DAT_0057ea38)) {
                 DAT_0057ea20 = 1;
@@ -11133,10 +11134,10 @@ ushort doScan(short param_1)
   return uVar4;
 }
 
-/* 0049ff10 | FUN_0049ff10 | decompiled */
+/* 0049ff10 | realScan | decompiled */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 FUN_0049ff10(short param_1,short param_2)
+undefined4 realScan(short param_1,short param_2)
 
 {
   int iVar1;
@@ -11176,7 +11177,7 @@ undefined4 FUN_0049ff10(short param_1,short param_2)
       if ((DAT_0057ea14 != 0) &&
          ((DAT_0056a250 &
           (byte)(&DAT_004fc2d4)[sVar14 * 10 + (sVar12 * 10 << (DAT_004fc27e & 0x1f))]) == 0)) {
-        sVar6 = FUN_004a0120(sVar14,sVar12);
+        sVar6 = gridCompletelyHidden(sVar14,sVar12);
         if (sVar6 != 0) goto LAB_004a0101;
       }
       iVar7 = sVar14 * 0xa0;

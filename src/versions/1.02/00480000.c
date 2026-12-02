@@ -6003,7 +6003,7 @@ void promptClientsToReceiveScenarioUpdate(void)
   {
     uVar9 = 0;
     uVar8 = 1;
-    pcVar7 = FUN_00489840;
+    pcVar7 = handleScenarioUpdateConsentChoice;
     uVar6 = 0;
     uVar2 = xcText_xGet(0x2e,3);
     uVar3 = xcText_xGet(0x2e,2);
@@ -6014,8 +6014,8 @@ void promptClientsToReceiveScenarioUpdate(void)
   return;
 }
 
-/* 00489840 | FUN_00489840 | decompiled */
-void FUN_00489840(char param_1)
+/* 00489840 | handleScenarioUpdateConsentChoice | decompiled */
+void handleScenarioUpdateConsentChoice(char param_1)
 
 {
   int iVar1;
@@ -6026,7 +6026,7 @@ void FUN_00489840(char param_1)
     return;
   }
   DAT_004fd9a0 = 1;
-  FUN_004bab10();
+  sendScenarioUpdateConsentAccepted();
   iVar1 = xcDisplay_xGetCurrentView();
   if (iVar1 == 0x75) {
     draw_verscen(0);
@@ -6065,7 +6065,7 @@ void acknowledgeScenarioUpdateConsent(short param_1)
       } while (sVar3 < sVar2);
     }
     if (bVar1) {
-      FUN_00489970();
+      sendScenarioUpdateFiles();
     }
   }
   return;
@@ -6105,8 +6105,8 @@ void cancelScenarioUpdateOnRefusal(void)
   return;
 }
 
-/* 00489970 | FUN_00489970 | decompiled */
-void FUN_00489970(void)
+/* 00489970 | sendScenarioUpdateFiles | decompiled */
+void sendScenarioUpdateFiles(void)
 
 {
   byte bVar1;
@@ -6181,7 +6181,7 @@ LAB_00489a22:
     pbVar2 = (byte *)xFileFindNext();
   }
   xFileFindClose();
-  FUN_004bb580(1,(int)sVar7,0);
+  sendScenarioUpdateBlock(1,(int)sVar7,0);
   xcTimer_xWait(1,0,1);
   if (DAT_004fda08 != '\0') {
     sprintf(local_60,s_Scenario__s_____004fda58,&DAT_004fb688);
@@ -6254,7 +6254,7 @@ LAB_00489b08:
           iVar4 = xcFile_xOpen_char_Ptr_short_long(local_60,1,0);
           if (iVar4 != 0) {
             iVar4 = xcFile_xLength();
-            FUN_004bb580(2,iVar4,pbVar2);
+            sendScenarioUpdateBlock(2,iVar4,pbVar2);
             xcTimer_xWait(1,0,1);
             while( true ) {
               if (DAT_004fda08 == '\0') goto LAB_00489a66;
@@ -6265,7 +6265,7 @@ LAB_00489b08:
               }
               iVar4 = iVar4 - iVar9;
               xcFile_xRead(local_260,iVar9);
-              FUN_004bb580(3,iVar9,local_260);
+              sendScenarioUpdateBlock(3,iVar9,local_260);
               xcTimer_xWait(1,0,1);
             }
             xcFile_xClose();
@@ -6275,18 +6275,18 @@ LAB_00489b08:
       pbVar2 = (byte *)xFileFindNext();
     }
     xFileFindClose();
-    FUN_004bb580(0,0,0);
+    sendScenarioUpdateBlock(0,0,0);
     xcTimer_xWait(1,0,1);
   }
 LAB_00489a66:
   local_8 = 0xffffffff;
-  FUN_00489c4f();
+  compiler_sendScenarioUpdateFiles_destroy_source_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 00489c4f | FUN_00489c4f | decompiled */
-void FUN_00489c4f(void)
+/* 00489c4f | compiler_sendScenarioUpdateFiles_destroy_source_file | decompiled */
+void compiler_sendScenarioUpdateFiles_destroy_source_file(void)
 
 {
   xcFile_dtor();
@@ -6348,7 +6348,7 @@ void receiveScenarioUpdateFileBlock(undefined4 param_1,int param_2,char *param_3
     }
     ccVerscenCRC(iVar2 != 0,uVar5);
     local_8 = 0xffffffff;
-    FUN_00489dbb();
+    compiler_receiveScenarioUpdateFileBlock_destroy_verification_file();
     goto switchD_00489cb4_default;
   case 1:
     DAT_004fd9a8 = (undefined2)param_2;
@@ -6418,8 +6418,8 @@ switchD_00489cb4_default:
   return;
 }
 
-/* 00489dbb | FUN_00489dbb | decompiled */
-void FUN_00489dbb(void)
+/* 00489dbb | compiler_receiveScenarioUpdateFileBlock_destroy_verification_file | decompiled */
+void compiler_receiveScenarioUpdateFileBlock_destroy_verification_file(void)
 
 {
   xcFile_dtor();

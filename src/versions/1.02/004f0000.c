@@ -26,10 +26,10 @@ xcVScrollbar_xGetSliderArea
   return;
 }
 
-/* 004f0190 | FUN_004f0190 | decompiled */
+/* 004f0190 | xIsScrollbarMouseMove | decompiled */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 FUN_004f0190(int param_1,int param_2)
+undefined4 xIsScrollbarMouseMove(int param_1,int param_2)
 
 {
   int iVar1;
@@ -186,13 +186,13 @@ void __fastcall xcIcon_dtor(undefined4 *param_1)
   *param_1 = &PTR_xcIcon_xDraw_004f5c78;
   *unaff_FS_OFFSET = &local_10;
   local_8 = 0xffffffff;
-  FUN_004f0747(param_1);
+  compiler_xcIcon_dtor_destroy_base_xcViewObj(param_1);
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004f0747 | FUN_004f0747 | decompiled */
-void FUN_004f0747(void)
+/* 004f0747 | compiler_xcIcon_dtor_destroy_base_xcViewObj | decompiled */
+void compiler_xcIcon_dtor_destroy_base_xcViewObj(void)
 
 {
   xcViewObj_dtor();
@@ -376,13 +376,13 @@ void __fastcall xcStrc_dtor(undefined4 *param_1)
   *param_1 = &PTR_xcStrc_xDraw_004f5c80;
   *unaff_FS_OFFSET = &local_10;
   local_8 = 0xffffffff;
-  FUN_004f0a57(param_1);
+  compiler_xcStrc_dtor_destroy_base_xcViewObj(param_1);
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004f0a57 | FUN_004f0a57 | decompiled */
-void FUN_004f0a57(void)
+/* 004f0a57 | compiler_xcStrc_dtor_destroy_base_xcViewObj | decompiled */
+void compiler_xcStrc_dtor_destroy_base_xcViewObj(void)
 
 {
   xcViewObj_dtor();
@@ -1023,7 +1023,7 @@ void __thiscall xcList_xAddIndex(int param_1,undefined4 *param_2,short param_3,s
       iVar2 = *local_4;
     }
   }
-  piVar3 = (int *)FUN_004f17a0();
+  piVar3 = (int *)xcList_get_free_node();
   if (piVar3 == (int *)0x0) {
     return;
   }
@@ -1245,8 +1245,8 @@ void __thiscall xcList_node_at(int param_1,short param_2)
   return;
 }
 
-/* 004f17a0 | FUN_004f17a0 | decompiled */
-undefined4 * __fastcall FUN_004f17a0(int param_1)
+/* 004f17a0 | xcList_get_free_node | decompiled */
+undefined4 * __fastcall xcList_get_free_node(int param_1)
 
 {
   bool bVar1;
@@ -2285,7 +2285,7 @@ void compiler_startup_xcw(void)
 void compiler_initialize_xcw(void)
 
 {
-  FUN_004f3ae0();
+  xcMciWindow_ctor();
   return;
 }
 
@@ -2301,7 +2301,7 @@ void compiler_register_cleanup_xcw(void)
 void compiler_cleanup_xcw(void)
 
 {
-  FUN_004f3b30();
+  xcMciWindow_dtor();
   return;
 }
 
@@ -3065,8 +3065,8 @@ void SageWindow_OnPaint(HWND param_1)
   return;
 }
 
-/* 004f3ae0 | FUN_004f3ae0 | decompiled */
-undefined4 __fastcall FUN_004f3ae0(undefined4 param_1)
+/* 004f3ae0 | xcMciWindow_ctor | decompiled */
+undefined4 __fastcall xcMciWindow_ctor(undefined4 param_1)
 
 {
   undefined4 *unaff_FS_OFFSET;
@@ -3083,8 +3083,8 @@ undefined4 __fastcall FUN_004f3ae0(undefined4 param_1)
   return param_1;
 }
 
-/* 004f3b30 | FUN_004f3b30 | decompiled */
-void __fastcall FUN_004f3b30(undefined4 param_1)
+/* 004f3b30 | xcMciWindow_dtor | decompiled */
+void __fastcall xcMciWindow_dtor(undefined4 param_1)
 
 {
   undefined4 *unaff_FS_OFFSET;
@@ -4111,9 +4111,9 @@ void entry(void)
   puVar2 = (undefined4 *)__p__commode();
   *puVar2 = DAT_0050166c;
   _DAT_005a81a0 = *(undefined4 *)_adjust_fdiv_exref;
-  FUN_004f4860();
+  _setargv();
   if (DAT_00501668 == 0) {
-    __setusermatherr(FUN_004f4850);
+    __setusermatherr(_matherr);
   }
   __setdefaultprecision();
   initterm(&DAT_004f9088,&DAT_004f908c);
@@ -4284,15 +4284,15 @@ void __setdefaultprecision(void)
   return;
 }
 
-/* 004f4850 | FUN_004f4850 | decompiled */
-undefined4 FUN_004f4850(void)
+/* 004f4850 | _matherr | decompiled */
+undefined4 _matherr(void)
 
 {
   return 0;
 }
 
-/* 004f4860 | FUN_004f4860 | decompiled */
-void FUN_004f4860(void)
+/* 004f4860 | _setargv | decompiled */
+void _setargv(void)
 
 {
   return;
@@ -4499,8 +4499,8 @@ void _WinMain_16(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefi
   return;
 }
 
-/* 004f48e3 | FUN_004f48e3 | decompiled */
-undefined4 FUN_004f48e3(int param_1,undefined4 param_2)
+/* 004f48e3 | AfxInitialize | decompiled */
+undefined4 AfxInitialize(int param_1,undefined4 param_2)
 
 {
   int iVar1;

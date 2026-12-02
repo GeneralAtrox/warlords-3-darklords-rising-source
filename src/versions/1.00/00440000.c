@@ -735,13 +735,13 @@ LAB_00441178:
     xcFile_xClose();
   }
   local_8 = 0xffffffff;
-  FUN_004411ac();
+  compiler_isScenarioInEditorList_destroy_local_xcTextFile();
   *unaff_FS_OFFSET = local_10;
   return local_11;
 }
 
-/* 004411ac | FUN_004411ac | decompiled */
-void FUN_004411ac(void)
+/* 004411ac | compiler_isScenarioInEditorList_destroy_local_xcTextFile | decompiled */
+void compiler_isScenarioInEditorList_destroy_local_xcTextFile(void)
 
 {
   xcTextFile_dtor();
@@ -1397,22 +1397,22 @@ void aiCapitol(short param_1)
     }
     sVar5 = sVar5 + 1;
     if (8 < sVar5) {
-      sVar7 = FUN_00442100(sVar7,0xffffffff);
+      sVar7 = myDice(sVar7,0xffffffff);
       (&DAT_004f3cc8)[param_1] = local_14[sVar7];
       return;
     }
   } while( true );
 }
 
-/* 004420f0 | FUN_004420f0 | decompiled */
-undefined2 * FUN_004420f0(void)
+/* 004420f0 | chosenCapitolsArray | decompiled */
+undefined2 * chosenCapitolsArray(void)
 
 {
   return &DAT_004f3cc8;
 }
 
-/* 00442100 | FUN_00442100 | decompiled */
-undefined4 FUN_00442100(short param_1,short param_2)
+/* 00442100 | myDice | decompiled */
+undefined4 myDice(short param_1,short param_2)
 
 {
   int iVar1;
@@ -1462,7 +1462,7 @@ void recordCapitalSetupReadyPlayer(short param_1)
     } while (sVar3 < sVar2);
   }
   if ((bVar1) && (sVar2 = xCommMyNumber(), sVar2 == 0)) {
-    FUN_004b54b0();
+    sendChooseCapitalsSyncComplete();
   }
   return;
 }
@@ -1501,8 +1501,8 @@ void dropCapitalSetupReadyPlayer(short param_1)
   return;
 }
 
-/* 00442220 | FUN_00442220 | decompiled */
-undefined4 FUN_00442220(short param_1)
+/* 00442220 | isCapitalChoiceDoneForSide | decompiled */
+undefined4 isCapitalChoiceDoneForSide(short param_1)
 
 {
   return CONCAT31((int3)((uint)(param_1 * 0x3f) >> 8),
@@ -4111,8 +4111,8 @@ void doAiTurn(void)
   return;
 }
 
-/* 00445ff0 | thunk_FUN_00426f10 | decompiled */
-void thunk_FUN_00426f10(void)
+/* 00445ff0 | aiPrintRoutine | decompiled */
+void aiPrintRoutine(void)
 
 {
   bool bVar1;
@@ -5394,7 +5394,7 @@ void setupCapitols(int param_1,undefined4 param_2)
         }
       }
       local_8 = 0xffffffff;
-      FUN_004476c7();
+      compiler_setupCapitols_destroy_local_xcFile();
     }
     local_12 = local_12 + 1;
     if (7 < local_12) {
@@ -5404,8 +5404,8 @@ void setupCapitols(int param_1,undefined4 param_2)
   } while( true );
 }
 
-/* 004476c7 | FUN_004476c7 | decompiled */
-void FUN_004476c7(void)
+/* 004476c7 | compiler_setupCapitols_destroy_local_xcFile | decompiled */
+void compiler_setupCapitols_destroy_local_xcFile(void)
 
 {
   xcFile_dtor();

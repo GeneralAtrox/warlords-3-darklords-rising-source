@@ -90,9 +90,9 @@ undefined4 stratType(undefined2 param_1,undefined2 param_2,short param_3,undefin
   undefined2 local_4;
   undefined2 local_2;
   
-  FUN_00411160(CONCAT22((short)((uint)&local_6 >> 0x10),param_1),
-               CONCAT22((short)((uint)&local_4 >> 0x10),param_2),&local_8,&local_6,&local_4,&local_2
-              );
+  cStratDisplay_ConvertXY
+            (CONCAT22((short)((uint)&local_6 >> 0x10),param_1),
+             CONCAT22((short)((uint)&local_4 >> 0x10),param_2),&local_8,&local_6,&local_4,&local_2);
   if (param_3 == 0) {
     *param_4 = local_8;
     param_4[1] = local_6;
@@ -553,16 +553,17 @@ void openSidePersonalitySelection(short param_1)
   DAT_00568388 = (&DAT_0052f068)[param_1 * 0x7e];
   DAT_00568390 = DAT_00568388;
   xcDisplay_xOpenDialog
-            (0x81,FUN_004711d0,&LAB_00471380,FUN_00471400,FUN_00471510,FUN_00471550,0xffffffff,
-             0xffffffff,0xffffffff,0);
-  FUN_004715f0(1);
+            (0x81,sidePersonalitySelectionEvent,&LAB_00471380,sidePersonalitySelectionCursor,
+             sidePersonalitySelectionPrePost,drawSidePersonalityTraitListRow,0xffffffff,0xffffffff,
+             0xffffffff,0);
+  drawSidePersonalitySelection(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 004711d0 | FUN_004711d0 | decompiled */
-uint FUN_004711d0(short *param_1)
+/* 004711d0 | sidePersonalitySelectionEvent | decompiled */
+uint sidePersonalitySelectionEvent(short *param_1)
 
 {
   uint uVar1;
@@ -583,17 +584,17 @@ uint FUN_004711d0(short *param_1)
       xcDisplay_xCloseDialog();
       uVar1 = DAT_00568388;
       if (DAT_00568390 != DAT_00568388) {
-        uVar1 = FUN_004b53b0(CONCAT22(extraout_var,DAT_0056838c),DAT_00568388);
+        uVar1 = sendSidePersonalityTraitMask(CONCAT22(extraout_var,DAT_0056838c),DAT_00568388);
         return uVar1 & 0xffff0000;
       }
       break;
     case 9:
       uVar2 = xGetListboxSelection(5);
-      uVar1 = FUN_00471840(uVar2);
+      uVar1 = selectSidePersonalityTrait(uVar2);
       return uVar1 & 0xffff0000;
     case 10:
       DAT_00568388 = 0;
-      FUN_004715f0(0);
+      drawSidePersonalitySelection(0);
       xcDisplay_xLegalFn();
       uVar1 = xcDisplay_xRefresh();
       return uVar1 & 0xffff0000;
@@ -610,7 +611,7 @@ uint FUN_004711d0(short *param_1)
     uVar1 = xcDisplay_xRefresh();
     return uVar1 & 0xffff0000;
   case 9:
-    uVar1 = FUN_00471840(*(undefined4 *)(param_1 + 4));
+    uVar1 = selectSidePersonalityTrait(*(undefined4 *)(param_1 + 4));
     return uVar1 & 0xffff0000;
   case 0xe:
     xcDisplay_xGetViewObj(*(undefined4 *)(param_1 + 2));
@@ -620,8 +621,8 @@ uint FUN_004711d0(short *param_1)
   return uVar1 & 0xffff0000;
 }
 
-/* 00471400 | FUN_00471400 | decompiled */
-void FUN_00471400(undefined4 param_1,undefined4 param_2)
+/* 00471400 | sidePersonalitySelectionCursor | decompiled */
+void sidePersonalitySelectionCursor(undefined4 param_1,undefined4 param_2)
 
 {
   int iVar1;
@@ -659,8 +660,8 @@ void FUN_00471400(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/* 00471510 | FUN_00471510 | decompiled */
-void FUN_00471510(short param_1)
+/* 00471510 | sidePersonalitySelectionPrePost | decompiled */
+void sidePersonalitySelectionPrePost(short param_1)
 
 {
   if (param_1 == 2) {
@@ -678,8 +679,8 @@ void FUN_00471510(short param_1)
   return;
 }
 
-/* 00471550 | FUN_00471550 | decompiled */
-void FUN_00471550(int param_1,int param_2,undefined4 param_3,int param_4)
+/* 00471550 | drawSidePersonalityTraitListRow | decompiled */
+void drawSidePersonalityTraitListRow(int param_1,int param_2,undefined4 param_3,int param_4)
 
 {
   short sVar1;
@@ -702,8 +703,8 @@ void FUN_00471550(int param_1,int param_2,undefined4 param_3,int param_4)
   return;
 }
 
-/* 004715f0 | FUN_004715f0 | decompiled */
-void FUN_004715f0(int param_1)
+/* 004715f0 | drawSidePersonalitySelection | decompiled */
+void drawSidePersonalitySelection(int param_1)
 
 {
   int iVar1;
@@ -774,7 +775,7 @@ void applySidePersonalityTraitMask(short param_1,undefined4 param_2)
 
 {
   (&DAT_0052f068)[param_1 * 0x7e] = param_2;
-  FUN_0046e5f0(param_1,param_2);
+  refreshOrDeferSetupAfterTraitChange(param_1,param_2);
   return;
 }
 
@@ -829,8 +830,8 @@ undefined4 sumSidePersonalityTraitPoints(uint param_1)
   } while( true );
 }
 
-/* 00471840 | FUN_00471840 | decompiled */
-void FUN_00471840(short param_1)
+/* 00471840 | selectSidePersonalityTrait | decompiled */
+void selectSidePersonalityTrait(short param_1)
 
 {
   if ((param_1 < 0) || (2 < param_1)) {
@@ -872,15 +873,15 @@ void FUN_00471840(short param_1)
     DAT_00568388 = DAT_00568388 & 0xffffff8;
   }
   DAT_00568388 = DAT_00568388 | 1 << ((byte)param_1 & 0x1f);
-  FUN_004715f0(0);
+  drawSidePersonalitySelection(0);
   xSetListboxSelection(5,0xffffffff);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 00471920 | FUN_00471920 | decompiled */
-undefined4 FUN_00471920(undefined2 param_1)
+/* 00471920 | selectPersonalityMaskForPointTotal | decompiled */
+undefined4 selectPersonalityMaskForPointTotal(undefined2 param_1)
 
 {
   short sVar1;
@@ -4084,7 +4085,7 @@ switchD_00475f4d_default:
         uStack_8 = 0xffffffff;
         DAT_004f5d64 = iVar4;
         iVar4 = BNetBIC_StartUp(DAT_004f5d60,0x17,s_Warlords_III__Darklords_Rising_004f5e04,
-                                s_Warlords_III__Darklords_Rising_004f5e04,FUN_004773f0,
+                                s_Warlords_III__Darklords_Rising_004f5e04,BNetSetupDPSession,
                                 s_Warlords_III__Darklords_Rising_004f5e04,1,0,0);
         if (iVar4 != 0) {
           BNetBIC_ShutDown();
@@ -4808,7 +4809,7 @@ uint StartupBNet(void)
   DAT_004f5d64 = iVar2;
   if (iVar2 != 0) {
     uVar3 = BNetBIC_StartUp(1,0x17,s_Warlords_III__Darklords_Rising_004f5e04,
-                            s_Warlords_III__Darklords_Rising_004f5e04,FUN_004773f0,
+                            s_Warlords_III__Darklords_Rising_004f5e04,BNetSetupDPSession,
                             s_Warlords_III__Darklords_Rising_004f5e04,1,0,0);
     if (uVar3 == 0) {
       uVar3 = 1;
@@ -4830,8 +4831,8 @@ LAB_00477367:
   return uVar3;
 }
 
-/* 004773f0 | FUN_004773f0 | decompiled */
-void FUN_004773f0(int param_1)
+/* 004773f0 | BNetSetupDPSession | decompiled */
+void BNetSetupDPSession(int param_1)
 
 {
   undefined4 *puVar1;
@@ -5506,13 +5507,13 @@ void readVideo(void)
     }
   }
   local_8 = 0xffffffff;
-  FUN_00478364();
+  compiler_readVideo_destroy_settings_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 00478364 | FUN_00478364 | decompiled */
-void FUN_00478364(void)
+/* 00478364 | compiler_readVideo_destroy_settings_file | decompiled */
+void compiler_readVideo_destroy_settings_file(void)
 
 {
   Ordinal_704();
@@ -5578,13 +5579,13 @@ void writeVideo(void)
     Ordinal_1733();
   }
   local_8 = 0xffffffff;
-  FUN_00478432();
+  compiler_writeVideo_destroy_settings_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 00478432 | FUN_00478432 | decompiled */
-void FUN_00478432(void)
+/* 00478432 | compiler_writeVideo_destroy_settings_file | decompiled */
+void compiler_writeVideo_destroy_settings_file(void)
 
 {
   Ordinal_704();
@@ -5984,7 +5985,7 @@ undefined4 myString(undefined4 param_1)
   if ((DAT_00568484 & 1) == 0) {
     DAT_00568484 = DAT_00568484 | 1;
     _eh_vector_constructor_iterator_(&DAT_00568840,4,8,Ordinal_486,Ordinal_706);
-    _atexit(FUN_00478a30);
+    _atexit(compiler_myString_destroy_cached_strings);
   }
   iVar2 = Ordinal_3656(param_1);
   if (iVar2 == 0) {
@@ -5997,8 +5998,8 @@ undefined4 myString(undefined4 param_1)
   return *(undefined4 *)(&DAT_00568840 + iVar3 * 4);
 }
 
-/* 00478a30 | FUN_00478a30 | decompiled */
-void FUN_00478a30(void)
+/* 00478a30 | compiler_myString_destroy_cached_strings | decompiled */
+void compiler_myString_destroy_cached_strings(void)
 
 {
   _eh_vector_destructor_iterator_(&DAT_00568840,4,8,Ordinal_706);
@@ -6036,11 +6037,11 @@ void paintConnectionWindowBitmap(HDC param_1)
     }
     else {
       DAT_004f5e00 = 0;
-      pHVar2 = (HPALETTE)FUN_00478bd0(lpbmi->bmiColors,0x100);
+      pHVar2 = (HPALETTE)createConnectionBitmapPalette(lpbmi->bmiColors,0x100);
       if (pHVar2 != (HPALETTE)0x0) {
         DAT_004f5df4 = pHVar2;
-        FUN_00478d60(pHVar2,lpbmi);
-        FUN_00478e10();
+        remapConnectionBitmapToPalette(pHVar2,lpbmi);
+        realizeBlackConnectionPalette();
         pHVar2 = SelectPalette(param_1,pHVar2,0);
         RealizePalette(param_1);
         DVar3 = (lpbmi->bmiHeader).biClrUsed;
@@ -6056,10 +6057,10 @@ void paintConnectionWindowBitmap(HDC param_1)
   return;
 }
 
-/* 00478bd0 | FUN_00478bd0 | decompiled */
+/* 00478bd0 | createConnectionBitmapPalette | decompiled */
 /* WARNING: Type propagation algorithm not settling */
 
-void FUN_00478bd0(int param_1,int param_2)
+void createConnectionBitmapPalette(int param_1,int param_2)
 
 {
   BYTE BVar1;
@@ -6156,8 +6157,8 @@ void FUN_00478bd0(int param_1,int param_2)
   return;
 }
 
-/* 00478d60 | FUN_00478d60 | decompiled */
-void FUN_00478d60(HPALETTE param_1,int param_2)
+/* 00478d60 | remapConnectionBitmapToPalette | decompiled */
+void remapConnectionBitmapToPalette(HPALETTE param_1,int param_2)
 
 {
   byte *pbVar1;
@@ -6200,8 +6201,8 @@ void FUN_00478d60(HPALETTE param_1,int param_2)
   return;
 }
 
-/* 00478e10 | FUN_00478e10 | decompiled */
-void FUN_00478e10(void)
+/* 00478e10 | realizeBlackConnectionPalette | decompiled */
+void realizeBlackConnectionPalette(void)
 
 {
   PALETTEENTRY *pPVar1;

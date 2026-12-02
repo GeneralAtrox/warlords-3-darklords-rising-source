@@ -17,10 +17,10 @@ PDBFinder reports 5,482 function records, 59,741 type records, 739 enums with va
 | Measure | English 1.00 | US 1.02 |
 | --- | ---: | ---: |
 | Indexed functions | 3,453 | 3,480 |
-| Names in the evidence table | 3,195 | 3,214 |
-| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,631 | 2,631 |
-| Names with the `compiler_` prefix | 308 | 312 |
-| Plain `FUN_<address>` labels remaining | 167 | 177 |
+| Names in the evidence table | 3,364 | 3,391 |
+| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,707 | 2,709 |
+| Names with the `compiler_` prefix | 344 | 354 |
+| Plain `FUN_<address>` labels remaining | 0 | 0 |
 
 The other index entries carry labels from the executable analysis, including Windows imports and forwarding routines. The initial naming pass also brought 170 previously unindexed functions into the 1.00 listing and 171 into US 1.02. Each previously indexed function retained the same machine-code ranges and hash.
 
@@ -84,4 +84,35 @@ $patchedGame = 'ResearchFiles/w3d102us/Darklord.exe'
 python tools/verify_retail_caller_audit.py $cdGame $patchedGame
 python tools/verify_retail_decompilation.py $cdGame $patchedGame
 python tests/compare_retail_message_senders.py $cdGame $patchedGame
+```
+
+### The final 167 and 177 address-only functions
+
+Commit `1468313` provides the starting list. Each of the 344 rows in the final audit identifies one retail address, the name applied in the listing, the basis for that name, a SHA-256 fingerprint of the function body and the evidence that distinguishes it. Each version has its own row even when both share a name. [Per-address audit](retail-remaining-audit.tsv)
+
+| Basis for the published name | English 1.00 | US 1.02 |
+| --- | ---: | ---: |
+| Original name matched to source or rebuild PDB | 74 | 78 |
+| Original name matched to library or runtime symbols and code | 13 | 13 |
+| Descriptive name established from behavior | 80 | 86 |
+| Unresolved | 0 | 0 |
+
+Two additional 1.00 forwarding routines had both inherited the label `thunk_FUN_00426f10`. The map renderer calls `rjkDisplayRoutine` with five arguments at `00459009`. That routine jumps to `aiPrintRoutine`, which jumps to `printMatrixOnMap`. The original sources and rebuild PDB preserve all three names. Each forwarding routine is five machine-code bytes. Ghidra can show the destination’s full logic when decompiling a forwarding entry. These two entries sit outside the 167-function count. Each release also retains 45 MFC imports identified by their DLL ordinal. [Map call](../src/versions/0.10b/War3/mapdisp.cpp#L2327) · [Movement wrapper](../src/versions/0.10b/War3/War3move.cpp#L878) · [AI wrapper](../src/versions/0.10b/War3/Ai.cpp#L406)
+
+Source file and line references in the audit point into the archived donation. A reference explicitly marked as a rebuild PDB location points to the source revision used for that build. Methods and overloads use C-compatible spellings in the listings. For example, two files each define a private `assignTemporaryCityValues`. The movement-path caller and its temporary change to city ownership identify the one published as `War3move_assignTemporaryCityValues`. [Archived movement code](../src/versions/0.10b/War3/War3move.cpp#L253)
+
+The `reference_kind` and `reference_at` columns give one independently checkable reference. A call or jump also records the entry of the function containing that instruction. A pointer identifies the location of a relocated 32-bit address, which can be a callback argument, a virtual table slot or an exception-cleanup table entry. An `unassigned-call` lies in decoded instructions outside Ghidra’s indexed function bodies. For example, the campaign switch calls `calculate_hero_carryover` from such an instruction in each release. The sole `body` row is 1.00’s `xcDisplay_xRedrawLevel`. Its sequence of saving the dialog level and offsets, drawing the chosen level, sending the redraw notification and restoring the original state matches the donated method. [Campaign carryover](../src/versions/0.10b/War3/Campint.cpp#L271) · [Display method](../src/versions/0.10b/Sage4.1/display.cpp#L604)
+
+The SAGE and MFC matches use the donated `src/Sage4.1/Release/sage4.lib` (SHA-256 `01c6fd18bf7b2030b1472d1517266c1a5e9daaa097f98a6e879d47d3ea3c8c99`). For three classes, the class table and the fallback symbol in its original object file identify the scalar deleting destructor. Each runtime body matches all 22 fixed bytes, and the two relocated calls lead to that class’s destructor and to `operator delete`. For Microsoft startup functions the additional reference is the Phangrade collection’s Visual C++ 6.0 SP0 SDK under `LEGACY/VC6SP0/VC98`. The SHA-256 hashes of `MFC/SRC/APPMODUL.CPP` and `CRT/SRC/CRTEXE.C` are `4639f3ff30813310cf27fac85c4cfc262c9a7b2769bbfe70f1c590f59dd2d105` and `c7d4730efc8b55eddb7a9cfea533603c6878a13ef2f26888a8d304ab0a2d1e86`, respectively.
+
+For the four site-effect helpers, the power numbers in the separately donated header and the fields modified by the retail instructions establish their meanings. Direct execution covered 108 army records per release, checking all bytes of the selected record and the two surrounding records. The path and packet checks exercised 1,024 terrain costs and 20 multiplayer message serializations per release. The engine tests ran 284 calls in 1.00 and 317 in US 1.02, including sound channel allocation, rectangle containment and MFC message maps. The evidence column gives the source or machine-code reasoning for routines outside these execution tests. [Power definitions](extern-patch.h#L745) · [Army effects](../tests/compare_retail_site_effects.py) · [Path and packet checks](../tests/compare_retail_path_and_packets.py) · [Engine tests](../tests/compare_retail_engine_helpers.py)
+
+The audit verifier reads the original address-only sets from the pinned Git revision, checks the body hashes in the two retail images and verifies the recorded calls, jumps and pointers. The export verifier checks the C declaration and index for each name. Run these commands from the repository root with the two executable paths defined above.
+
+```powershell
+python tools/verify_retail_remaining_audit.py $cdGame $patchedGame
+python tools/verify_retail_decompilation.py $cdGame $patchedGame
+python tests/compare_retail_site_effects.py $cdGame $patchedGame
+python tests/compare_retail_path_and_packets.py $cdGame $patchedGame
+python tests/compare_retail_engine_helpers.py $cdGame $patchedGame
 ```

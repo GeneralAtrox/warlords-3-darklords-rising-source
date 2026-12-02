@@ -4895,8 +4895,8 @@ void setupPrintMatrix(short param_1,char *param_2)
   return;
 }
 
-/* 00426f10 | FUN_00426f10 | decompiled */
-void FUN_00426f10(void)
+/* 00426f10 | printMatrixOnMap | decompiled */
+void printMatrixOnMap(void)
 
 {
   bool bVar1;
@@ -7369,16 +7369,16 @@ void openRandomMapSideSetDialog(void)
 
 {
   xcDisplay_xOpenDialog
-            (0x83,FUN_0042b270,&LAB_0042b3c0,FUN_0042b400,FUN_0042b510,0,0xffffffff,0xffffffff,
-             0xffffffff,0);
-  FUN_0042b550(1);
+            (0x83,randomMapSideSetEvent,&LAB_0042b3c0,randomMapSideSetCursor,randomMapSideSetPrePost
+             ,0,0xffffffff,0xffffffff,0xffffffff,0);
+  populateRandomMapSideSetList(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 0042b270 | FUN_0042b270 | decompiled */
-uint FUN_0042b270(short *param_1)
+/* 0042b270 | randomMapSideSetEvent | decompiled */
+uint randomMapSideSetEvent(short *param_1)
 
 {
   short sVar1;
@@ -7393,7 +7393,7 @@ uint FUN_0042b270(short *param_1)
     if (uVar2 == 2) {
       sVar1 = xGetListboxSelection(4);
       xcDisplay_xCloseDialog();
-      uVar2 = FUN_004b53e0(sVar1 + -1);
+      uVar2 = sendRandomMapSideSet(sVar1 + -1);
       return uVar2 & 0xffff0000;
     }
     if (uVar2 != 3) {
@@ -7414,7 +7414,7 @@ uint FUN_0042b270(short *param_1)
   case 9:
     sVar1 = xGetListboxSelection(4);
     xcDisplay_xCloseDialog();
-    uVar2 = FUN_004b53e0(sVar1 + -1);
+    uVar2 = sendRandomMapSideSet(sVar1 + -1);
     return uVar2 & 0xffff0000;
   case 0xe:
     xcDisplay_xGetViewObj(*(undefined4 *)(param_1 + 2));
@@ -7424,8 +7424,8 @@ uint FUN_0042b270(short *param_1)
   return uVar2 & 0xffff0000;
 }
 
-/* 0042b400 | FUN_0042b400 | decompiled */
-void FUN_0042b400(undefined4 param_1,undefined4 param_2)
+/* 0042b400 | randomMapSideSetCursor | decompiled */
+void randomMapSideSetCursor(undefined4 param_1,undefined4 param_2)
 
 {
   int iVar1;
@@ -7463,8 +7463,8 @@ void FUN_0042b400(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/* 0042b510 | FUN_0042b510 | decompiled */
-void FUN_0042b510(short param_1)
+/* 0042b510 | randomMapSideSetPrePost | decompiled */
+void randomMapSideSetPrePost(short param_1)
 
 {
   if (param_1 == 2) {
@@ -7482,8 +7482,8 @@ void FUN_0042b510(short param_1)
   return;
 }
 
-/* 0042b550 | FUN_0042b550 | decompiled */
-void FUN_0042b550(int param_1)
+/* 0042b550 | populateRandomMapSideSetList | decompiled */
+void populateRandomMapSideSetList(int param_1)
 
 {
   undefined4 uVar1;

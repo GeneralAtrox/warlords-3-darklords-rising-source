@@ -2803,7 +2803,7 @@ void loadCaptureTheFlag(void)
           (&DAT_0055cc25)[iVar9 * 0xd8] = 0;
         }
         local_8 = 0xffffffff;
-        FUN_004340c8();
+        compiler_loadCaptureTheFlag_destroy_local_xcFile();
       }
       if (-1 < local_16) {
         iVar6 = (int)local_16;
@@ -2873,8 +2873,8 @@ void loadCaptureTheFlag(void)
   } while( true );
 }
 
-/* 004340c8 | FUN_004340c8 | decompiled */
-void FUN_004340c8(void)
+/* 004340c8 | compiler_loadCaptureTheFlag_destroy_local_xcFile | decompiled */
+void compiler_loadCaptureTheFlag_destroy_local_xcFile(void)
 
 {
   xcFile_dtor();
@@ -3833,8 +3833,8 @@ void initTurnInvisibility(void)
   return;
 }
 
-/* 00435400 | FUN_00435400 | decompiled */
-void FUN_00435400(short param_1)
+/* 00435400 | applyPoisonToArmy | decompiled */
+void applyPoisonToArmy(short param_1)
 
 {
   ushort uVar1;
@@ -3857,8 +3857,8 @@ void FUN_00435400(short param_1)
   return;
 }
 
-/* 00435480 | FUN_00435480 | decompiled */
-void FUN_00435480(short param_1)
+/* 00435480 | applyDiseaseToArmy | decompiled */
+void applyDiseaseToArmy(short param_1)
 
 {
   ushort uVar1;
@@ -3880,8 +3880,8 @@ void FUN_00435480(short param_1)
   return;
 }
 
-/* 004354f0 | FUN_004354f0 | decompiled */
-void FUN_004354f0(short param_1)
+/* 004354f0 | applyEnergyDrainToArmy | decompiled */
+void applyEnergyDrainToArmy(short param_1)
 
 {
   int iVar1;
@@ -3911,8 +3911,8 @@ void FUN_004354f0(short param_1)
   return;
 }
 
-/* 00435590 | FUN_00435590 | decompiled */
-void FUN_00435590(short param_1)
+/* 00435590 | applyParalysisToArmy | decompiled */
+void applyParalysisToArmy(short param_1)
 
 {
   ushort uVar1;

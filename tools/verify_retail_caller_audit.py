@@ -34,11 +34,11 @@ def parse_table(contents, label, header=None):
     return rows
 
 
-def frozen_table(path):
-    result = subprocess.run(["git", "-C", str(ROOT), "show", f"{BASELINE}:{path}"],
+def frozen_table(path, revision=BASELINE):
+    result = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{path}"],
                             capture_output=True, encoding="utf-8")
     if result.returncode:
-        raise ValueError(f"Cannot read {path} from baseline {BASELINE}: {result.stderr.strip()}")
+        raise ValueError(f"Cannot read {path} from baseline {revision}: {result.stderr.strip()}")
     return parse_table(result.stdout, path)
 
 

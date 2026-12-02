@@ -46,7 +46,7 @@ void compiler_register_cleanup_gMessageArea(void)
 void compiler_cleanup_gMessageArea(void)
 
 {
-  FUN_004a01b0();
+  cMessageArea_dtor();
   return;
 }
 
@@ -71,8 +71,8 @@ undefined2 * __fastcall cMessageArea_ctor(undefined2 *param_1)
   return param_1;
 }
 
-/* 004a01b0 | FUN_004a01b0 | decompiled */
-void __fastcall FUN_004a01b0(int param_1)
+/* 004a01b0 | cMessageArea_dtor | decompiled */
+void __fastcall cMessageArea_dtor(int param_1)
 
 {
   *(undefined1 *)(param_1 + 0x22) = 0;
@@ -1103,13 +1103,13 @@ void getRuinInit(short param_1,int param_2)
     }
   }
   local_8 = 0xffffffff;
-  FUN_004a1b24();
+  compiler_getRuinInit_destroy_ruin_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004a1b24 | FUN_004a1b24 | decompiled */
-void FUN_004a1b24(void)
+/* 004a1b24 | compiler_getRuinInit_destroy_ruin_file | decompiled */
+void compiler_getRuinInit_destroy_ruin_file(void)
 
 {
   xcFile_dtor();
@@ -3647,7 +3647,7 @@ undefined4 doStackMovePath(short param_1,short param_2)
      ((*(ushort *)(&DAT_00503e58 + iVar1) & 0x3c00) >> 10 != uVar7)) {
     DAT_005878cc = 0xffff;
     DAT_005878d0 = 0xffff;
-    FUN_004a55f0(uVar8,sVar3,0);
+    War3move_assignTemporaryCityValues(uVar8,sVar3,0);
     bVar4 = true;
   }
   do {
@@ -3666,19 +3666,19 @@ undefined4 doStackMovePath(short param_1,short param_2)
     DAT_005730f4 = DAT_005878b0;
     generateGrid(1);
     sVar5 = sVar6;
-  } while ((param_2 != 0) || (sVar6 = FUN_004a5ef0(), sVar6 != 1));
+  } while ((param_2 != 0) || (sVar6 = generatePath(), sVar6 != 1));
   local_4 = 1;
 LAB_004a55b7:
   if (bVar4) {
-    FUN_004a55f0(uVar8,sVar3,1);
+    War3move_assignTemporaryCityValues(uVar8,sVar3,1);
   }
   DAT_005878d8 = 0xffff;
   DAT_005878d4 = 0xffff;
   return CONCAT22(0xffff,local_4);
 }
 
-/* 004a55f0 | FUN_004a55f0 | decompiled */
-void FUN_004a55f0(short param_1,short param_2,short param_3)
+/* 004a55f0 | War3move_assignTemporaryCityValues | decompiled */
+void War3move_assignTemporaryCityValues(short param_1,short param_2,short param_3)
 
 {
   int iVar1;
@@ -3865,7 +3865,7 @@ ushort doScan(short param_1)
           do {
             sVar10 = (short)iVar11;
             if (*(short *)(DAT_005730f8 + ((int)sVar10 + sVar12 * 0xa0) * 2) < 0) {
-              uVar1 = FUN_004a5c40(iVar13,iVar11);
+              uVar1 = realScan(iVar13,iVar11);
               uVar4 = uVar4 | uVar1;
               if ((sVar12 == DAT_005878d4) && (sVar10 == DAT_005878d8)) {
                 DAT_005878c0 = 1;
@@ -3891,7 +3891,7 @@ ushort doScan(short param_1)
             do {
               sVar10 = (short)iVar11;
               if (*(short *)(DAT_005730f8 + ((int)sVar10 + sVar6 * 0xa0) * 2) < 0) {
-                uVar1 = FUN_004a5c40(uVar8,iVar11);
+                uVar1 = realScan(uVar8,iVar11);
                 uVar4 = uVar4 | uVar1;
                 if ((sVar6 == DAT_005878d4) && (sVar10 == DAT_005878d8)) {
                   DAT_005878c0 = 1;
@@ -3914,7 +3914,7 @@ ushort doScan(short param_1)
             do {
               sVar10 = (short)iVar11;
               if (*(short *)(DAT_005730f8 + ((int)sVar10 + sVar12 * 0xa0) * 2) < 0) {
-                uVar1 = FUN_004a5c40(iVar13,iVar11);
+                uVar1 = realScan(iVar13,iVar11);
                 uVar4 = uVar4 | uVar1;
                 if ((sVar12 == DAT_005878d4) && (sVar10 == DAT_005878d8)) {
                   DAT_005878c0 = 1;
@@ -3938,7 +3938,7 @@ ushort doScan(short param_1)
           do {
             sVar10 = (short)iVar11;
             if (*(short *)(DAT_005730f8 + ((int)sVar10 + sVar6 * 0xa0) * 2) < 0) {
-              uVar1 = FUN_004a5c40(uVar8,iVar11);
+              uVar1 = realScan(uVar8,iVar11);
               uVar4 = uVar4 | uVar1;
               if ((sVar6 == DAT_005878d4) && (sVar10 == DAT_005878d8)) {
                 DAT_005878c0 = 1;
@@ -3955,10 +3955,10 @@ ushort doScan(short param_1)
   return uVar4;
 }
 
-/* 004a5c40 | FUN_004a5c40 | decompiled */
+/* 004a5c40 | realScan | decompiled */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 FUN_004a5c40(short param_1,short param_2)
+undefined4 realScan(short param_1,short param_2)
 
 {
   int iVar1;
@@ -3998,7 +3998,7 @@ undefined4 FUN_004a5c40(short param_1,short param_2)
       if ((DAT_005878b4 != 0) &&
          ((DAT_005730f0 &
           (byte)(&DAT_00503e5c)[sVar14 * 10 + (sVar12 * 10 << (DAT_00503e06 & 0x1f))]) == 0)) {
-        sVar6 = FUN_004a5e50(sVar14,sVar12);
+        sVar6 = gridCompletelyHidden(sVar14,sVar12);
         if (sVar6 != 0) goto LAB_004a5e31;
       }
       iVar7 = sVar14 * 0xa0;
@@ -4044,8 +4044,8 @@ LAB_004a5e31:
   } while( true );
 }
 
-/* 004a5e50 | FUN_004a5e50 | decompiled */
-undefined2 FUN_004a5e50(short param_1,short param_2)
+/* 004a5e50 | gridCompletelyHidden | decompiled */
+undefined2 gridCompletelyHidden(short param_1,short param_2)
 
 {
   short sVar1;
@@ -4069,8 +4069,8 @@ undefined2 FUN_004a5e50(short param_1,short param_2)
   return 0;
 }
 
-/* 004a5ef0 | FUN_004a5ef0 | decompiled */
-undefined4 FUN_004a5ef0(void)
+/* 004a5ef0 | generatePath | decompiled */
+undefined4 generatePath(void)
 
 {
   byte bVar1;
@@ -4181,8 +4181,8 @@ undefined4 FUN_004a5ef0(void)
   return 0;
 }
 
-/* 004a61e0 | FUN_004a61e0 | decompiled */
-uint FUN_004a61e0(undefined4 param_1,short param_2,int param_3,int param_4)
+/* 004a61e0 | newGenerateCosting | decompiled */
+uint newGenerateCosting(undefined4 param_1,short param_2,int param_3,int param_4)
 
 {
   byte bVar1;
@@ -4270,8 +4270,8 @@ uint FUN_004a61e0(undefined4 param_1,short param_2,int param_3,int param_4)
       bVar4 = true;
       cVar12 = '\x01';
     }
-    sVar9 = FUN_004a6490(param_1,CONCAT22(local_8,sStack_a),CONCAT22(sStack_a,local_c),local_12,
-                         uVar7);
+    sVar9 = terrainCost(param_1,CONCAT22(local_8,sStack_a),CONCAT22(sStack_a,local_c),local_12,uVar7
+                       );
     param_2 = param_2 - sVar9;
     if ((local_8 == 0) && (local_6 < 200)) {
       if (param_2 < 0) {
@@ -4294,8 +4294,8 @@ uint FUN_004a61e0(undefined4 param_1,short param_2,int param_3,int param_4)
   return local_12 >> 0x10;
 }
 
-/* 004a6490 | FUN_004a6490 | decompiled */
-ushort FUN_004a6490(short param_1,short param_2,short param_3,undefined4 param_4,short param_5)
+/* 004a6490 | terrainCost | decompiled */
+ushort terrainCost(short param_1,short param_2,short param_3,undefined4 param_4,short param_5)
 
 {
   byte bVar1;
@@ -6082,13 +6082,13 @@ void PostProcessRoads(void)
     }
   }
   local_8 = 0xffffffff;
-  FUN_004a94c3();
+  compiler_PostProcessRoads_destroy_terrain_file();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004a94c3 | FUN_004a94c3 | decompiled */
-void FUN_004a94c3(void)
+/* 004a94c3 | compiler_PostProcessRoads_destroy_terrain_file | decompiled */
+void compiler_PostProcessRoads_destroy_terrain_file(void)
 
 {
   xcFile_dtor();

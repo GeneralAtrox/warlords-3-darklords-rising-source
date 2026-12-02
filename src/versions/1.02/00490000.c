@@ -4748,7 +4748,7 @@ void openArmyPositionAfterNetworkSync(short param_1)
     uVar2 = xcText_xGet(0x25,0);
     uVar3 = xcText_xGet(0x1cd,0);
     openMessage(uVar3,uVar2,uVar4,uVar5,uVar6,uVar7);
-    FUN_004bb4a0();
+    sendArmyPositionSyncReady();
     return;
   }
   openArmypos(DAT_00572758);
@@ -5792,7 +5792,7 @@ void acknowledgeArmyPositionSync(short param_1)
     } while (sVar3 < sVar2);
   }
   if ((bVar1) && (sVar2 = xCommMyNumber(), sVar2 == 0)) {
-    FUN_004bb4c0();
+    sendArmyPositionSyncComplete();
   }
   return;
 }
@@ -9981,7 +9981,7 @@ void acknowledgeNetworkChoiceSync(short param_1)
     } while (sVar3 < sVar2);
   }
   if ((bVar1) && (sVar2 = xCommMyNumber(), sVar2 == 0)) {
-    FUN_004bb540();
+    sendNetworkChoiceSyncComplete();
   }
   return;
 }
@@ -11492,8 +11492,9 @@ short findMovePath(uint param_1,undefined2 *param_2)
     param_2[iVar6 * 2 + 0xc9] = sVar9;
     param_2[iVar6 * 2 + 0xca] = sVar7;
   } while (sVar8 < 200);
-  uVar3 = FUN_004a61e0(param_1,CONCAT22((short)((uint)local_c8 >> 0x10),
-                                        *(undefined2 *)(&DAT_0056eaa6 + iVar4)),local_190,local_c8);
+  uVar3 = newGenerateCosting(param_1,CONCAT22((short)((uint)local_c8 >> 0x10),
+                                              *(undefined2 *)(&DAT_0056eaa6 + iVar4)),local_190,
+                             local_c8);
   sVar9 = 0;
   *param_2 = uVar3;
   if (0 < sVar8) {
@@ -12130,7 +12131,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_0054fe5e)[sVar2 * 0xe] & 0x1f) + iVar7 * 0x10) * 0xfc) !=
               0x1a)) {
             sVar8 = sVar8 + 1;
-            FUN_00435400(sVar2);
+            applyPoisonToArmy(sVar2);
             bVar3 = true;
           }
           sVar6 = sVar6 + 1;
@@ -12161,7 +12162,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_0054fe5e)[sVar2 * 0xe] & 0x1f) + iVar7 * 0x10) * 0xfc) !=
               0x1b)) {
             sVar6 = sVar6 + 1;
-            FUN_00435480(sVar2);
+            applyDiseaseToArmy(sVar2);
             bVar3 = true;
           }
           sVar8 = sVar8 + 1;
@@ -12191,7 +12192,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (iVar7 * 0x10 + ((ushort)(&DAT_0054fe5e)[sVar2 * 0xe] & 0x1f)) * 0xfc) !=
               0x21)) {
             sVar6 = sVar6 + 1;
-            FUN_004354f0(sVar2);
+            applyEnergyDrainToArmy(sVar2);
             bVar3 = true;
           }
           sVar8 = sVar8 + 1;
@@ -12222,7 +12223,7 @@ void checkBlessingsOnMove(short param_1,short param_2,short param_3)
                         (((ushort)(&DAT_0054fe5e)[iVar5 * 0xe] & 0x1f) + iVar7 * 0x10) * 0xfc) !=
               0x28)) {
             sVar6 = sVar6 + 1;
-            FUN_00435590(*(short *)(&DAT_0056ea94 + (sVar8 + local_50[0]) * 2));
+            applyParalysisToArmy(*(short *)(&DAT_0056ea94 + (sVar8 + local_50[0]) * 2));
             bVar3 = true;
           }
           sVar8 = sVar8 + 1;

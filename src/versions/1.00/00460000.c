@@ -9803,8 +9803,8 @@ void msgInSetupDropout(short param_1)
   return;
 }
 
-/* 0046e5f0 | FUN_0046e5f0 | decompiled */
-void FUN_0046e5f0(void)
+/* 0046e5f0 | refreshOrDeferSetupAfterTraitChange | decompiled */
+void refreshOrDeferSetupAfterTraitChange(void)
 
 {
   int iVar1;
@@ -9894,7 +9894,7 @@ LAB_0046e682:
             }
             xcTimer_xWait(10,0,1);
             local_8 = 0xffffffff;
-            FUN_0046e7a9();
+            compiler_assignPregeneratedSidesToComputerPlayers_destroy_local_xcFile();
           }
           local_12 = local_12 + 1;
         } while (local_12 < 8);
@@ -9907,8 +9907,8 @@ LAB_0046e682:
   goto LAB_0046e682;
 }
 
-/* 0046e7a9 | FUN_0046e7a9 | decompiled */
-void FUN_0046e7a9(void)
+/* 0046e7a9 | compiler_assignPregeneratedSidesToComputerPlayers_destroy_local_xcFile | decompiled */
+void compiler_assignPregeneratedSidesToComputerPlayers_destroy_local_xcFile(void)
 
 {
   xcFile_dtor();
@@ -9952,7 +9952,7 @@ void matchComputerPersonalityPointTotals(void)
            ((&DAT_0052f08a)[iVar4 * 0xfc] == 2)) {
           sVar1 = sumSidePersonalityTraitPoints((&DAT_0052f068)[iVar4 * 0x7e]);
           if (sVar1 < (short)uVar5) {
-            uVar3 = FUN_00471920(uVar5);
+            uVar3 = selectPersonalityMaskForPointTotal(uVar5);
             applySidePersonalityTraitMask(iVar2,uVar3);
             xcTimer_xWait(10,0,1);
           }

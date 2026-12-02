@@ -4569,16 +4569,16 @@ void openSidePersonalityDetails(short param_1,short param_2,undefined2 param_3,u
     xGetDialogCentreCoords(0x82,(int)param_1,(int)param_2,&local_4,&local_8);
   }
   xcDisplay_xOpenDialog
-            (0x82,FUN_004b6730,&LAB_004b67d0,FUN_004b67e0,FUN_004b68f0,0,local_4,local_8,0xffffffff,
-             0);
-  FUN_004b6930(1);
+            (0x82,sidePersonalityDetailsEvent,&LAB_004b67d0,sidePersonalityDetailsCursor,
+             sidePersonalityDetailsPrePost,0,local_4,local_8,0xffffffff,0);
+  drawSidePersonalityDetails(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
 }
 
-/* 004b6730 | FUN_004b6730 | decompiled */
-uint FUN_004b6730(undefined2 *param_1)
+/* 004b6730 | sidePersonalityDetailsEvent | decompiled */
+uint sidePersonalityDetailsEvent(undefined2 *param_1)
 
 {
   uint uVar1;
@@ -4605,8 +4605,8 @@ uint FUN_004b6730(undefined2 *param_1)
   return uVar1 & 0xffff0000;
 }
 
-/* 004b67e0 | FUN_004b67e0 | decompiled */
-void FUN_004b67e0(undefined4 param_1,undefined4 param_2)
+/* 004b67e0 | sidePersonalityDetailsCursor | decompiled */
+void sidePersonalityDetailsCursor(undefined4 param_1,undefined4 param_2)
 
 {
   int iVar1;
@@ -4644,8 +4644,8 @@ void FUN_004b67e0(undefined4 param_1,undefined4 param_2)
   return;
 }
 
-/* 004b68f0 | FUN_004b68f0 | decompiled */
-void FUN_004b68f0(short param_1)
+/* 004b68f0 | sidePersonalityDetailsPrePost | decompiled */
+void sidePersonalityDetailsPrePost(short param_1)
 
 {
   if (param_1 == 2) {
@@ -4663,10 +4663,10 @@ void FUN_004b68f0(short param_1)
   return;
 }
 
-/* 004b6930 | FUN_004b6930 | decompiled */
+/* 004b6930 | drawSidePersonalityDetails | decompiled */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void FUN_004b6930(void)
+void drawSidePersonalityDetails(void)
 
 {
   int iVar1;
@@ -8538,8 +8538,8 @@ void requestScenarioUpdateConsent(void)
   return;
 }
 
-/* 004bab10 | FUN_004bab10 | decompiled */
-void FUN_004bab10(void)
+/* 004bab10 | sendScenarioUpdateConsentAccepted | decompiled */
+void sendScenarioUpdateConsentAccepted(void)
 
 {
   xSendData(0x204,0,0);
@@ -9122,8 +9122,8 @@ void sendAiChoosesPersonalitiesOption(undefined2 param_1)
   return;
 }
 
-/* 004bb400 | FUN_004bb400 | decompiled */
-void FUN_004bb400(undefined2 param_1,undefined4 param_2)
+/* 004bb400 | sendSidePersonalityTraitMask | decompiled */
+void sendSidePersonalityTraitMask(undefined2 param_1,undefined4 param_2)
 
 {
   undefined2 local_8 [2];
@@ -9135,8 +9135,8 @@ void FUN_004bb400(undefined2 param_1,undefined4 param_2)
   return;
 }
 
-/* 004bb430 | FUN_004bb430 | decompiled */
-void FUN_004bb430(undefined2 param_1)
+/* 004bb430 | sendRandomMapSideSet | decompiled */
+void sendRandomMapSideSet(undefined2 param_1)
 
 {
   undefined2 local_2;
@@ -9154,24 +9154,24 @@ void sendNewTurnSyncReady(void)
   return;
 }
 
-/* 004bb480 | FUN_004bb480 | decompiled */
-void FUN_004bb480(void)
+/* 004bb480 | sendNewTurnSyncComplete | decompiled */
+void sendNewTurnSyncComplete(void)
 
 {
   xSendData(0x1fc,0,0);
   return;
 }
 
-/* 004bb4a0 | FUN_004bb4a0 | decompiled */
-void FUN_004bb4a0(void)
+/* 004bb4a0 | sendArmyPositionSyncReady | decompiled */
+void sendArmyPositionSyncReady(void)
 
 {
   xSendData(0x1fd,0,0);
   return;
 }
 
-/* 004bb4c0 | FUN_004bb4c0 | decompiled */
-void FUN_004bb4c0(void)
+/* 004bb4c0 | sendArmyPositionSyncComplete | decompiled */
+void sendArmyPositionSyncComplete(void)
 
 {
   xSendData(0x1fe,0,0);
@@ -9186,8 +9186,8 @@ void sendChooseCapitalsSyncReady(void)
   return;
 }
 
-/* 004bb500 | FUN_004bb500 | decompiled */
-void FUN_004bb500(void)
+/* 004bb500 | sendChooseCapitalsSyncComplete | decompiled */
+void sendChooseCapitalsSyncComplete(void)
 
 {
   xSendData(0x200,0,0);
@@ -9202,8 +9202,8 @@ void sendNetworkChoiceSyncReady(void)
   return;
 }
 
-/* 004bb540 | FUN_004bb540 | decompiled */
-void FUN_004bb540(void)
+/* 004bb540 | sendNetworkChoiceSyncComplete | decompiled */
+void sendNetworkChoiceSyncComplete(void)
 
 {
   xSendData(0x208,0,0);
@@ -9218,8 +9218,8 @@ void sendStartupGameRules(undefined4 param_1)
   return;
 }
 
-/* 004bb580 | FUN_004bb580 | decompiled */
-void FUN_004bb580(int param_1,uint param_2,char *param_3)
+/* 004bb580 | sendScenarioUpdateBlock | decompiled */
+void sendScenarioUpdateBlock(int param_1,uint param_2,char *param_3)
 
 {
   char cVar1;
@@ -9596,7 +9596,7 @@ undefined * dtable(void)
   byte local_2e2 [708];
   byte local_1e [30];
   
-  FUN_004e93f0(0,0x100,local_300);
+  xcPalette_xGetEntries(0,0x100,local_300);
   local_310 = 0;
   local_31c = local_300;
   do {
