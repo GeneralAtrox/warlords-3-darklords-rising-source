@@ -12,3 +12,4 @@ Run `Build.bat` on Windows to build Darklords Rising US 1.02. When it asks for a
 - [Function call maps](research/callgraph/README.md)
 - [Function names and refactor history](research/refactor-plan.md)
 - [Loop changes and their proofs](research/loop-exits.md)
+- [Warlords I source](https://github.com/GeneralAtrox/warlords-1-source) · [Warlords II source](https://github.com/GeneralAtrox/warlords-2-source)
