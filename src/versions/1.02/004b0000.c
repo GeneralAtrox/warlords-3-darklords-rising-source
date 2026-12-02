@@ -418,7 +418,7 @@ void getPossibleArmyCommands(undefined1 *param_1)
   if ((sVar2 == -1) && (DAT_004fae7a != '\0')) {
     param_1[10] = 0;
   }
-  uVar5 = FUN_004a1f80();
+  uVar5 = canUndo();
   param_1[0xb] = uVar5;
   if (((cVar4 == '\0') && (sVar1 != 0)) && (sVar9 == 0)) {
     param_1[9] = 1;
@@ -727,8 +727,8 @@ void draw_newmerc(void)
   return;
 }
 
-/* 004b1200 | FUN_004b1200 | decompiled */
-uint FUN_004b1200(short *param_1)
+/* 004b1200 | checkNewMerc | decompiled */
+uint checkNewMerc(short *param_1)
 
 {
   char cVar1;
@@ -1164,7 +1164,7 @@ undefined4 setupNewAttack(void)
   DAT_00587ab4 = DAT_00587ab4 + 1;
   setupPrintMatrix(uVar5,&DAT_00564d90);
   printWaitOrEvent(2000);
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00587ab4 = 2;
   return 1;
 }
@@ -1203,7 +1203,7 @@ bool determineNewAttackCity(short *param_1,ushort *param_2)
   uint local_8;
   int local_4;
   
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00587ab4 = 0;
   sVar4 = mostHatedPlayer();
   if (sVar4 == -1) {
@@ -1252,7 +1252,7 @@ bool determineNewAttackCity(short *param_1,ushort *param_2)
               if (iVar9 < 2) {
                 sVar4 = 1;
               }
-              sVar5 = FUN_0049c260(uVar11);
+              sVar5 = amIAnAttackedCity(uVar11);
               sVar10 = sVar4 + 100;
               if (sVar5 != 0) {
                 local_26 = local_26 + 1;
@@ -1303,7 +1303,8 @@ bool determineNewAttackCity(short *param_1,ushort *param_2)
       }
     }
   }
-  if ((local_12 == 0xffff) || (sVar4 = FUN_0049c260(CONCAT22(sStack_10,local_12)), sVar4 != 0)) {
+  if ((local_12 == 0xffff) || (sVar4 = amIAnAttackedCity(CONCAT22(sStack_10,local_12)), sVar4 != 0))
+  {
     tryReverseLinking(&local_12,&local_16);
   }
   sprintf(&DAT_00564d90,s_Attack__d_City___20s_Target__d_C_004ff2cc,(int)local_16,
@@ -1443,7 +1444,7 @@ short andDoWeAttack(short param_1,short param_2)
   else {
     local_40 = 0;
   }
-  FUN_00427590();
+  clearPrintMatrix();
   sStack_34 = param_1;
   sStack_32 = param_1 >> 0xf;
   DAT_00587ab4 = 2;
@@ -1605,7 +1606,7 @@ void decrementAndCheckAttacks(void)
   uint uVar6;
   char *_Format;
   
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00587ab4 = 2;
   sprintf(&DAT_00564d90,s_decrement_and_check_attacks_004ff4e0);
   sVar5 = DAT_00587ab4;
@@ -1677,7 +1678,7 @@ void tryReverseLinking(short *param_1,ushort *param_2)
   ushort local_a;
   int local_8;
   
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00587ab4 = 2;
   local_14 = 0;
   sStack_c = -1;
@@ -1693,7 +1694,7 @@ void tryReverseLinking(short *param_1,ushort *param_2)
        (((&DAT_00537ed1)[iVar6] == 8 ||
         ((&DAT_0055ee4c)[(uint)(byte)(&DAT_00537ed1)[iVar6] * 0x38 + (int)(short)DAT_004fb0ec] !=
          '\0')))) {
-      sVar4 = FUN_0049c260(CONCAT22(sStack_c,local_e));
+      sVar4 = amIAnAttackedCity(CONCAT22(sStack_c,local_e));
       local_12 = 0xffff;
       local_10 = 0;
       sVar7 = 0;
@@ -1739,7 +1740,7 @@ void tryReverseLinking(short *param_1,ushort *param_2)
     local_8 = 0;
   }
   else {
-    sVar7 = FUN_0049c260(CONCAT22(local_a,sStack_c));
+    sVar7 = amIAnAttackedCity(CONCAT22(local_a,sStack_c));
     local_8 = (int)sVar7;
   }
   puVar10 = &DAT_004f90bc;
@@ -1770,7 +1771,7 @@ void tryReverseLinking(short *param_1,ushort *param_2)
       *param_2 = local_a;
       return;
     }
-    sVar4 = FUN_0049c260(CONCAT22(local_a,sStack_c));
+    sVar4 = amIAnAttackedCity(CONCAT22(local_a,sStack_c));
     if (sVar4 == 0) {
       *param_1 = sStack_c;
       *param_2 = local_a;
@@ -4551,10 +4552,10 @@ void msgBuildSite(short param_1,short param_2,undefined2 param_3)
   return;
 }
 
-/* 004b6680 | FUN_004b6680 | decompiled */
+/* 004b6680 | openSidePersonalityDetails | decompiled */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void FUN_004b6680(short param_1,short param_2,undefined2 param_3,undefined4 param_4)
+void openSidePersonalityDetails(short param_1,short param_2,undefined2 param_3,undefined4 param_4)
 
 {
   undefined4 local_8;
@@ -4824,7 +4825,7 @@ void __fastcall UpdateComms(undefined4 param_1,undefined4 param_2,int param_3)
       msgVergameData();
       return;
     case 7:
-      FUN_004dd9e0();
+      xCloseDialog();
       DAT_004ff808 = 1;
       startupScript();
       return;
@@ -6181,54 +6182,54 @@ void __fastcall UpdateComms(undefined4 param_1,undefined4 param_2,int param_3)
     case 0xc3:
       puStackY_118 = (ushort *)(uint)*(ushort *)(param_3 + 0xc);
       uStackY_11c = 0x4b83d9;
-      FUN_004ae3c0();
+      setCityAutoClean();
       return;
     case 0xc4:
       puStackY_118 = (ushort *)(uint)*(ushort *)(param_3 + 0xc);
       uStackY_11c = 0x4b83f6;
-      FUN_004ae3e0();
+      setCityAutoDefendProducedArmies();
       return;
     case 0xc5:
       puStackY_118 = (ushort *)0x4b840c;
-      FUN_004ae400();
+      autoCleanOwnedCities();
       return;
     case 0xc6:
       puStackY_118 = (ushort *)0x4b8422;
-      FUN_004abba0();
+      receiveAiChoosesPersonalitiesOption();
       return;
     case 199:
       puStackY_118 = (ushort *)0x4b8438;
-      FUN_004abbd0();
+      receiveStandardDataOption();
       return;
     case 200:
       puStackY_118 = *(ushort **)(param_3 + 0xc);
       uStackY_11c = 0x4b8454;
-      FUN_00474b10();
+      applySidePersonalityTraitMask();
       return;
     case 0xc9:
       puStackY_118 = (ushort *)0x4b846a;
-      FUN_00427490();
+      setRandomMapSideSet();
       return;
     case 0xca:
       puStackY_118 = (ushort *)0x4b8480;
-      FUN_004160b0();
+      recordNewTurnReadyPlayer();
       return;
     case 0xcb:
-      FUN_00416110();
+      completeNewTurnReadyCheck();
       return;
     case 0xcc:
       puStackY_118 = (ushort *)0x4b84a4;
-      FUN_00494d90();
+      acknowledgeArmyPositionSync();
       return;
     case 0xcd:
-      FUN_00494df0();
+      finishArmyPositionSync();
       return;
     case 0xce:
       puStackY_118 = (ushort *)0x4b84c8;
-      FUN_00443880();
+      recordCapitalSetupReadyPlayer();
       return;
     case 0xcf:
-      FUN_004438e0();
+      completeCapitalSetupReadyCheck();
       return;
     case 0xd0:
       puVar11 = (undefined4 *)(param_3 + 0xc);
@@ -6239,22 +6240,22 @@ void __fastcall UpdateComms(undefined4 param_1,undefined4 param_2,int param_3)
         puVar12 = puVar12 + 2;
       }
       puStackY_118 = (ushort *)0x4b84fa;
-      FUN_004abce0();
+      receiveStartupGameRules();
       return;
     case 0xd1:
       puStackY_118 = (ushort *)0x4b8510;
-      FUN_004274d0();
+      setRandomMapTerrainSet();
       return;
     case 0xd2:
-      FUN_004897c0();
+      promptClientsToReceiveScenarioUpdate();
       return;
     case 0xd3:
       puStackY_118 = (ushort *)0x4b8534;
-      FUN_00489890();
+      acknowledgeScenarioUpdateConsent();
       return;
     case 0xd4:
       puStackY_118 = (ushort *)0x4b854a;
-      FUN_00489900();
+      cancelScenarioUpdateOnRefusal();
       return;
     case 0xd5:
       puVar11 = (undefined4 *)(param_3 + 0xc);
@@ -6265,14 +6266,14 @@ void __fastcall UpdateComms(undefined4 param_1,undefined4 param_2,int param_3)
         puVar12 = puVar12 + 2;
       }
       uStackY_120 = 0x4b8578;
-      FUN_00489c60();
+      receiveScenarioUpdateFileBlock();
       return;
     case 0xd6:
       puStackY_118 = (ushort *)0x4b858e;
-      FUN_0049a5d0();
+      acknowledgeNetworkChoiceSync();
       return;
     case 0xd7:
-      FUN_0049a630();
+      finishNetworkChoiceSync();
       return;
     case 0xd8:
       uStackY_11c = CONCAT22(uVar5,*(undefined2 *)(param_3 + 6));
@@ -7272,8 +7273,8 @@ void ccSetupName(undefined2 param_1,char *param_2)
   return;
 }
 
-/* 004b9950 | FUN_004b9950 | decompiled */
-void FUN_004b9950(undefined4 param_1)
+/* 004b9950 | ccDoneArmyPos | decompiled */
+void ccDoneArmyPos(undefined4 param_1)
 
 {
   msgDoneArmyPos(param_1);
@@ -7856,8 +7857,8 @@ void ccRandomGameTypeSides(undefined2 param_1,undefined2 param_2)
   return;
 }
 
-/* 004ba1b0 | FUN_004ba1b0 | decompiled */
-void FUN_004ba1b0(undefined2 param_1)
+/* 004ba1b0 | sendRandomMapTerrainSet | decompiled */
+void sendRandomMapTerrainSet(undefined2 param_1)
 
 {
   undefined2 local_2;
@@ -8529,8 +8530,8 @@ void ccVerscenCancel(void)
   return;
 }
 
-/* 004baaf0 | FUN_004baaf0 | decompiled */
-void FUN_004baaf0(void)
+/* 004baaf0 | requestScenarioUpdateConsent | decompiled */
+void requestScenarioUpdateConsent(void)
 
 {
   xSendData(0x203,0,0);
@@ -9073,8 +9074,8 @@ void ccChooseCapsAllDone(void)
   return;
 }
 
-/* 004bb340 | FUN_004bb340 | decompiled */
-void FUN_004bb340(undefined2 param_1,undefined2 param_2)
+/* 004bb340 | sendCityAutoClean | decompiled */
+void sendCityAutoClean(undefined2 param_1,undefined2 param_2)
 
 {
   undefined2 local_4;
@@ -9086,8 +9087,8 @@ void FUN_004bb340(undefined2 param_1,undefined2 param_2)
   return;
 }
 
-/* 004bb370 | FUN_004bb370 | decompiled */
-void FUN_004bb370(undefined2 param_1,undefined2 param_2)
+/* 004bb370 | sendCityAutoDefendProducedArmies | decompiled */
+void sendCityAutoDefendProducedArmies(undefined2 param_1,undefined2 param_2)
 
 {
   undefined2 local_4;
@@ -9099,8 +9100,8 @@ void FUN_004bb370(undefined2 param_1,undefined2 param_2)
   return;
 }
 
-/* 004bb3a0 | FUN_004bb3a0 | decompiled */
-void FUN_004bb3a0(undefined2 param_1)
+/* 004bb3a0 | sendAutoCleanOwnedCities | decompiled */
+void sendAutoCleanOwnedCities(undefined2 param_1)
 
 {
   undefined2 local_2;
@@ -9110,8 +9111,8 @@ void FUN_004bb3a0(undefined2 param_1)
   return;
 }
 
-/* 004bb3d0 | FUN_004bb3d0 | decompiled */
-void FUN_004bb3d0(undefined2 param_1)
+/* 004bb3d0 | sendAiChoosesPersonalitiesOption | decompiled */
+void sendAiChoosesPersonalitiesOption(undefined2 param_1)
 
 {
   undefined2 local_2;
@@ -9145,8 +9146,8 @@ void FUN_004bb430(undefined2 param_1)
   return;
 }
 
-/* 004bb460 | FUN_004bb460 | decompiled */
-void FUN_004bb460(void)
+/* 004bb460 | sendNewTurnSyncReady | decompiled */
+void sendNewTurnSyncReady(void)
 
 {
   xSendData(0x1fb,0,0);
@@ -9177,8 +9178,8 @@ void FUN_004bb4c0(void)
   return;
 }
 
-/* 004bb4e0 | FUN_004bb4e0 | decompiled */
-void FUN_004bb4e0(void)
+/* 004bb4e0 | sendChooseCapitalsSyncReady | decompiled */
+void sendChooseCapitalsSyncReady(void)
 
 {
   xSendData(0x1ff,0,0);
@@ -9193,8 +9194,8 @@ void FUN_004bb500(void)
   return;
 }
 
-/* 004bb520 | FUN_004bb520 | decompiled */
-void FUN_004bb520(void)
+/* 004bb520 | sendNetworkChoiceSyncReady | decompiled */
+void sendNetworkChoiceSyncReady(void)
 
 {
   xSendData(0x207,0,0);
@@ -9209,8 +9210,8 @@ void FUN_004bb540(void)
   return;
 }
 
-/* 004bb560 | FUN_004bb560 | decompiled */
-void FUN_004bb560(undefined4 param_1)
+/* 004bb560 | sendStartupGameRules | decompiled */
+void sendStartupGameRules(undefined4 param_1)
 
 {
   xSendData(0x201,param_1,0xb8);
@@ -9297,13 +9298,13 @@ void runCredits(void)
   local_8._0_1_ = 0;
   local_8._1_3_ = 0;
   local_11 = '\0';
-  uVar3 = FUN_004bbde0();
+  uVar3 = dtable();
   sVar2 = xCommPlayerNumber();
   if (sVar2 < 2) {
     iVar4 = xcFile_xOpen_char_Ptr_short_long(s_DATA_CREDITS_TXT_004ff6c8,1,0);
     if (iVar4 != 0) {
       sVar2 = 0;
-      FUN_004decf0(0);
+      desc_set_cursor_and_mouse_processing_enabled(0);
       do {
         local_1c = Ordinal_729(0x48);
         local_8._0_1_ = 1;
@@ -9495,7 +9496,7 @@ LAB_004bbca4:
 LAB_004bbcb3:
       local_8._0_1_ = uVar1;
       sVar2 = 0;
-      FUN_004decf0(1);
+      desc_set_cursor_and_mouse_processing_enabled(1);
       do {
         iVar5 = (int)sVar2;
         iVar4 = (&DAT_004ff678)[iVar5];
@@ -9574,8 +9575,8 @@ void shade(int param_1,int param_2,int param_3,int param_4,int param_5,int param
   return;
 }
 
-/* 004bbde0 | FUN_004bbde0 | decompiled */
-undefined * FUN_004bbde0(void)
+/* 004bbde0 | dtable | decompiled */
+undefined * dtable(void)
 
 {
   char cVar1;
@@ -11109,7 +11110,7 @@ void openMainscr(char param_1)
   DAT_00560e4d = '\0';
   xcTimer_xSetTimerCallbackFn(1,callbackDrawScreen,1);
   if (((param_1 == '\0') && ((DAT_0053c391 & 7) == 3)) && (DAT_0053c3b6 == '\0')) {
-    FUN_00493290(0);
+    openArmyPositionAfterNetworkSync(0);
     return;
   }
   initMainscr();
@@ -11141,7 +11142,7 @@ void openMainscr(char param_1)
     }
   }
   cStratDisplay_ForceMode(0x16,0xffffffff);
-  FUN_004c0350(0xffffffff,0xffffffff);
+  draw_sidebar(0xffffffff,0xffffffff);
   xcDisplay_xOpenScreen
             (3,mainscrEvent,mainscrLegal,mainscrCursor,mainscrPrePost,mainscrDraw,0xffffffff);
   if (param_1 != '\0') {
@@ -11168,7 +11169,7 @@ void initMainscr(void)
   readShortcutFile();
   if (DAT_00500be8 == 0x280) {
     xSetViewData(10,0x280,0x1e0);
-    FUN_004ec0e0(CONCAT22(extraout_var,DAT_004ff830),&DAT_004ff818);
+    xSetViewModList(CONCAT22(extraout_var,DAT_004ff830),&DAT_004ff818);
     DAT_004ff7a4 = 0;
     DAT_004ff78c = 0x213;
     DAT_004ff790 = 0xad;
@@ -11179,7 +11180,7 @@ void initMainscr(void)
       return;
     }
     xSetViewData(0x93,0x400,0x300);
-    FUN_004ec0e0(CONCAT22(extraout_var_01,DAT_004ffc90),&DAT_004ffa68);
+    xSetViewModList(CONCAT22(extraout_var_01,DAT_004ffc90),&DAT_004ffa68);
     DAT_004ff7a4 = 2;
     DAT_004ff78c = 0x363;
     DAT_004ff790 = 0x13b;
@@ -11187,7 +11188,7 @@ void initMainscr(void)
     return;
   }
   xSetViewData(0x92,800,600);
-  FUN_004ec0e0(CONCAT22(extraout_var_00,DAT_004ffa60),&DAT_004ff838);
+  xSetViewModList(CONCAT22(extraout_var_00,DAT_004ffa60),&DAT_004ff838);
   DAT_004ff7a4 = 1;
   DAT_004ff78c = 0x27b;
   DAT_004ff790 = 0x13a;
@@ -11344,8 +11345,8 @@ uint __thiscall mainscrEvent(undefined4 param_1,short *param_2)
     clickAwayScreenMessages();
     uVar3 = *(uint *)(param_2 + 2);
     if (uVar3 == 3) {
-      uVar3 = FUN_00473550(*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),
-                           *(uint *)(param_2 + 4) & 1,local_78,0,0);
+      uVar3 = stratType(*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),
+                        *(uint *)(param_2 + 4) & 1,local_78,0,0);
       DVar7 = _DAT_004ffc9c;
       if ((short)uVar3 != 0) {
         uVar3 = performAction(uVar3,*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),
@@ -11373,7 +11374,7 @@ uint __thiscall mainscrEvent(undefined4 param_1,short *param_2)
     if ((char)uVar3 == '\0') {
       uVar3 = *(uint *)(param_2 + 2);
       if (uVar3 == 0x12) {
-        uVar3 = FUN_0045d910();
+        uVar3 = openGameRulesDialog();
         return uVar3 & 0xffff0000;
       }
       if (uVar3 != 0x13) {
@@ -11425,7 +11426,7 @@ uint __thiscall mainscrEvent(undefined4 param_1,short *param_2)
                       CONCAT22(sVar11 >> 0xf,*(undefined2 *)(&DAT_0054fe54 + iVar4)),0);
       }
     }
-    FUN_004931e0();
+    showNecromancyRaisedCreatureCount();
     sVar11 = param_2[6];
     iVar4 = CONCAT22(extraout_var_00,sVar11);
     if (((DAT_00564d0f == '\0') || (DAT_004fcbe0 != '\0')) || (DAT_004fcbec != '\0')) {
@@ -11545,8 +11546,8 @@ uint __thiscall mainscrEvent(undefined4 param_1,short *param_2)
     uVar3 = *(uint *)(param_2 + 4);
     switch(*(undefined4 *)(param_2 + 2)) {
     case 3:
-      uVar3 = FUN_00473550(*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),uVar3 & 1,
-                           local_78,0,uVar3);
+      uVar3 = stratType(*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),uVar3 & 1,local_78
+                        ,0,uVar3);
       DVar7 = _DAT_004ffc9c;
       if ((short)uVar3 != 0) {
         uVar3 = performAction(uVar3,*(undefined4 *)(param_2 + 6),*(undefined4 *)(param_2 + 8),
@@ -11793,7 +11794,7 @@ void mainscrCursor(undefined4 param_1,undefined4 param_2,short param_3)
     return;
   }
   if (iVar3 == 3) {
-    sVar1 = FUN_00473550(param_1,param_2,0,local_8,1,(int)param_3);
+    sVar1 = stratType(param_1,param_2,0,local_8,1,(int)param_3);
     if (sVar1 == 1) {
       if (DAT_004fb6c4 == '\0') {
         xcAnimCursor_xSetType(8);
@@ -12039,7 +12040,7 @@ void mainscrCursor(undefined4 param_1,undefined4 param_2,short param_3)
       xcAnimCursor_xSetType(1);
       return;
     }
-    FUN_004c0110(0x97);
+    xcCursor_xSet(0x97);
     return;
   }
   if (DAT_004fb6c4 == '\0') {

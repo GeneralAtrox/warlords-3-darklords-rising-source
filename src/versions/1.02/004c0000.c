@@ -1,6 +1,6 @@
 /* Ghidra decompiler listing, Darklords Rising 1.02. Function names and types may be inferred. See functions.tsv. */
-/* 004c0110 | FUN_004c0110 | decompiled */
-void __thiscall FUN_004c0110(uint *param_1,uint param_2)
+/* 004c0110 | xcCursor_xSet | decompiled */
+void __thiscall xcCursor_xSet(uint *param_1,uint param_2)
 
 {
   HCURSOR pHVar1;
@@ -102,8 +102,8 @@ void draw_mainscr(void)
   return;
 }
 
-/* 004c0350 | FUN_004c0350 | decompiled */
-void FUN_004c0350(void)
+/* 004c0350 | draw_sidebar | decompiled */
+void draw_sidebar(void)
 
 {
   return;
@@ -337,7 +337,7 @@ undefined4 doNextPlayer(void)
                                  *(undefined2 *)(&DAT_004ff7f0 + (uint)DAT_004ff7a4 * 2)),0);
       xcDisplay_xRefresh();
     }
-    cVar1 = FUN_004c49c0();
+    cVar1 = human_dead_in_campaign();
     if (cVar1 != '\0') {
       openCampn(6);
       return 0;
@@ -516,7 +516,7 @@ undefined4 doEndTurn(char param_1)
     writeScreenMessage(uVar4,uVar5);
   }
   if ((DAT_0053c38c._3_1_ & 1) != 0) {
-    cVar2 = FUN_004c8d80();
+    cVar2 = detectSwitches();
     if (cVar2 != '\0') {
       w3AddEMailRegistry(&DAT_00560776,DAT_00560770,uVar1,1);
     }
@@ -1442,7 +1442,7 @@ void drawEndTurnShields(undefined4 param_1,short param_2,short param_3)
           xTrans();
         }
         else {
-          FUN_004edcf0(7,(int)(short)((sVar2 % 3) * 0x35 + 0x21),
+          xTransDarken(7,(int)(short)((sVar2 % 3) * 0x35 + 0x21),
                        (int)(short)((sVar2 / 3) * 0x25 + 1),0xb,0xe,param_1,
                        (int)param_2 + sVar3 * 0xc,(int)param_3);
         }
@@ -1486,7 +1486,7 @@ void doActualQuit(char param_1)
   if (param_1 != '\0') {
     xcComm_xClose();
     if (DAT_004ff7a0 != '\0') {
-      FUN_004a3bc0(0x12);
+      openTalkingHead(0x12);
     }
     xcSage_xForceExit(0);
   }
@@ -2141,18 +2141,18 @@ void doSystemMessage(short param_1,short param_2)
     msgTurnSyncDropout(param_2);
     msgSyncdatDropout(param_2);
     msgSideProductionDropout(param_2);
-    FUN_00416060(param_2);
-    FUN_00494e30(param_2);
-    FUN_00443910(param_2);
+    dropNewTurnReadyPlayer(param_2);
+    removeArmyPositionSyncPeer(param_2);
+    dropCapitalSetupReadyPlayer(param_2);
     msgVerifyDropout(param_2);
-    FUN_00489f40(param_2);
+    msgVerscenDropout(param_2);
     msgSetupDropout(param_2);
-    FUN_00471840(param_2);
-    FUN_00443620(param_2);
+    msgInSetupDropout(param_2);
+    msgChooseCapsDropout(param_2);
     msgLoadDropout(param_2);
     msgLoadChooseDropout(param_2);
-    FUN_0049c330(param_2);
-    FUN_004648a0(param_2);
+    msgMoveDropout(param_2);
+    msgFightDropout(param_2);
     msgMoveAllDropout(param_2);
     msgSyncAIDropout(param_2);
   }
@@ -3085,8 +3085,8 @@ void compiler_unwind_load_campaign_options_xcFile_dtor_state0(void)
   return;
 }
 
-/* 004c4810 | FUN_004c4810 | decompiled */
-undefined4 FUN_004c4810(void)
+/* 004c4810 | load_campaign_army_additions | decompiled */
+undefined4 load_campaign_army_additions(void)
 
 {
   char cVar1;
@@ -3176,8 +3176,8 @@ undefined4 FUN_004c4810(void)
   return 1;
 }
 
-/* 004c49c0 | FUN_004c49c0 | decompiled */
-uint FUN_004c49c0(void)
+/* 004c49c0 | human_dead_in_campaign | decompiled */
+uint human_dead_in_campaign(void)
 
 {
   uint in_EAX;
@@ -3312,7 +3312,7 @@ undefined4 dealWithEnemyArmy(int param_1)
   short local_4;
   short sStack_2;
   
-  FUN_0049c300(DAT_004fb0ec,&sStack_2,&local_4);
+  getEnemyArmySquare(DAT_004fb0ec,&sStack_2,&local_4);
   sVar2 = testThisCombat(CONCAT22(unaff_retaddr,sStack_2),CONCAT22(sStack_2,local_4));
   sVar3 = doFight(CONCAT22(extraout_var,DAT_004fb0ec),CONCAT22(unaff_retaddr,sStack_2),
                   CONCAT22(sStack_2,local_4));
@@ -3572,8 +3572,8 @@ void moveCurrentArmies(short param_1)
         printWaitOrEvent(2000);
       }
       if (sVar2 == -1) goto LAB_004c572c;
-      sVar3 = FUN_004c5b40(sVar5,CONCAT22(local_10[0],uStack_12),CONCAT22(uStack_12,local_14),
-                           local_10);
+      sVar3 = armyStartAndEnd(sVar5,CONCAT22(local_10[0],uStack_12),CONCAT22(uStack_12,local_14),
+                              local_10);
       if ((sVar3 != 0) && (sVar2 == 0)) {
         sVar4 = lordsDistance(CONCAT22(uStack_12,*(undefined2 *)(&DAT_0054fe52 + iVar1)),
                               CONCAT22(extraout_var,*(undefined2 *)(&DAT_0054fe54 + iVar1)),
@@ -3750,8 +3750,8 @@ undefined4 nextToCity(short param_1,undefined2 param_2,undefined2 param_3)
   return 0;
 }
 
-/* 004c5b40 | FUN_004c5b40 | decompiled */
-uint FUN_004c5b40(short param_1,short param_2,short param_3,short *param_4)
+/* 004c5b40 | armyStartAndEnd | decompiled */
+uint armyStartAndEnd(short param_1,short param_2,short param_3,short *param_4)
 
 {
   char cVar1;
@@ -4369,8 +4369,8 @@ void add_hero_carryover(void)
   return;
 }
 
-/* 004c69b0 | FUN_004c69b0 | decompiled */
-undefined1 FUN_004c69b0(short param_1)
+/* 004c69b0 | add_item_carryover | decompiled */
+undefined1 add_item_carryover(short param_1)
 
 {
   byte bVar1;
@@ -4711,8 +4711,8 @@ void draw_gtsetup(void)
   return;
 }
 
-/* 004c7150 | FUN_004c7150 | decompiled */
-void FUN_004c7150(void)
+/* 004c7150 | updateGTS | decompiled */
+void updateGTS(void)
 
 {
   return;
@@ -5020,7 +5020,7 @@ void openTextinf(undefined4 param_1,undefined4 param_2,int param_3,int param_4)
              ,0xffffffff,0);
   xSetStrv(1,param_1);
   xSetDocString(2,param_2);
-  FUN_004c7a00(1);
+  draw_textinf(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
@@ -5127,8 +5127,8 @@ void textinfDraw(void)
   return;
 }
 
-/* 004c7a00 | FUN_004c7a00 | decompiled */
-void FUN_004c7a00(void)
+/* 004c7a00 | draw_textinf | decompiled */
+void draw_textinf(void)
 
 {
   return;
@@ -5157,7 +5157,7 @@ void openHelp(undefined4 param_1,undefined4 param_2,int param_3,int param_4)
   else {
     xSetDocString(2,param_2);
   }
-  FUN_004c7c20(1);
+  draw_help(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   return;
@@ -5231,8 +5231,8 @@ void helpPrePost(short param_1)
   return;
 }
 
-/* 004c7c20 | FUN_004c7c20 | decompiled */
-void FUN_004c7c20(void)
+/* 004c7c20 | draw_help | decompiled */
+void draw_help(void)
 
 {
   return;
@@ -5631,7 +5631,7 @@ undefined4 testForTreachory(short param_1,short param_2)
       if ((&DAT_0055ee4c)[DAT_004fb0ec * 0x38 + (int)(short)uVar4] == '\0') {
         return 0;
       }
-      sVar2 = FUN_004c83e0(uVar4);
+      sVar2 = currentCities(uVar4);
       if (sVar2 < 3) {
         return 1;
       }
@@ -5652,8 +5652,8 @@ undefined4 testForTreachory(short param_1,short param_2)
   return 0;
 }
 
-/* 004c83e0 | FUN_004c83e0 | decompiled */
-short FUN_004c83e0(ushort param_1)
+/* 004c83e0 | currentCities | decompiled */
+short currentCities(ushort param_1)
 
 {
   short sVar1;
@@ -6098,8 +6098,8 @@ LAB_004c8d0b:
   } while( true );
 }
 
-/* 004c8d40 | FUN_004c8d40 | decompiled */
-void FUN_004c8d40(void)
+/* 004c8d40 | initDetectSwitches | decompiled */
+void initDetectSwitches(void)
 
 {
   short sVar1;
@@ -6115,8 +6115,8 @@ void FUN_004c8d40(void)
   return;
 }
 
-/* 004c8d80 | FUN_004c8d80 | decompiled */
-undefined4 FUN_004c8d80(void)
+/* 004c8d80 | detectSwitches | decompiled */
+undefined4 detectSwitches(void)
 
 {
   short sVar1;
@@ -6209,7 +6209,7 @@ void w3AddEMailRegistry(byte *param_1,int param_2,undefined4 param_3,undefined4 
       xFileDelete(local_6c);
       iVar4 = xcFile_xOpen_char_Ptr_short_long(local_6c,2,0);
       if (iVar4 != 0) {
-        FUN_004c9040(param_1,param_2,local_44);
+        initRegistryEntry(param_1,param_2,local_44);
         if ((short)param_4 == 0) {
           asStack_34[(short)param_3] = sVar3;
         }
@@ -6227,7 +6227,7 @@ void w3AddEMailRegistry(byte *param_1,int param_2,undefined4 param_3,undefined4 
         uVar6 = xcFile_xRead(local_44,0x30);
         if (uVar6 < 0x30) {
           local_11 = '\x01';
-          FUN_004c9040(param_1,param_2,local_44);
+          initRegistryEntry(param_1,param_2,local_44);
           if ((short)param_4 == 0) {
             asStack_34[(short)param_3] = sVar3;
           }
@@ -6291,8 +6291,8 @@ void compiler_unwind_w3AddEMailRegistry_xcFile_dtor_state0(void)
   return;
 }
 
-/* 004c9040 | FUN_004c9040 | decompiled */
-void FUN_004c9040(char *param_1,undefined4 param_2,char *param_3)
+/* 004c9040 | initRegistryEntry | decompiled */
+void initRegistryEntry(char *param_1,undefined4 param_2,char *param_3)
 
 {
   char cVar1;
@@ -7634,7 +7634,7 @@ undefined4 GenerateRandomMap(char *param_1,short param_2,undefined4 param_3)
     uVar5 = 0;
   }
   else {
-    FUN_00447f50();
+    setupRandomSides();
     ccRandomProgress(0x41);
     sprintf(local_200,s_Random__s_CITYNAME_TXT_005005ac,param_3);
     setupRandomCities(CONCAT22((short)((uint)local_200 >> 0x10),*(undefined2 *)(param_1 + 0x10)),
@@ -7653,7 +7653,7 @@ undefined4 GenerateRandomMap(char *param_1,short param_2,undefined4 param_3)
     createRoads(local_130);
     ccRandomProgress(0x55);
     doSmooth(0,0,(int)DAT_00503e00,(int)DAT_00503e02);
-    FUN_004a8800();
+    PostProcessRoads();
     ccRandomProgress(0x5a);
     generateMapFile(local_104);
     if (*(short *)(param_1 + 0x18) != 0) {
@@ -7700,19 +7700,19 @@ void generateSpecialMap(int param_1,undefined4 param_2)
     doHTAAP(param_2);
     return;
   case 5:
-    FUN_004ccc80(param_2);
+    doNVS(param_2);
     return;
   case 6:
-    FUN_004cdac0(param_2);
+    doC(param_2);
     return;
   case 7:
     doIC(param_2);
     return;
   case 8:
-    FUN_004cf6e0(param_2);
+    doTATW(param_2);
     return;
   case 9:
-    FUN_004d0c20(param_2);
+    doHAA(param_2);
   }
   return;
 }
@@ -9490,8 +9490,8 @@ void compiler_unwind_doHTAAP_xcFile_dtor_state0(void)
   return;
 }
 
-/* 004ccc80 | FUN_004ccc80 | decompiled */
-void FUN_004ccc80(void)
+/* 004ccc80 | doNVS | decompiled */
+void doNVS(void)
 
 {
   ushort uVar1;
@@ -10186,8 +10186,8 @@ void FUN_004cdab3(void)
   return;
 }
 
-/* 004cdac0 | FUN_004cdac0 | decompiled */
-void FUN_004cdac0(undefined4 param_1)
+/* 004cdac0 | doC | decompiled */
+void doC(undefined4 param_1)
 
 {
   bool bVar1;
@@ -11650,8 +11650,8 @@ void compiler_unwind_doIC_xcFile_dtor_state1(void)
   return;
 }
 
-/* 004cf6e0 | FUN_004cf6e0 | decompiled */
-void FUN_004cf6e0(void)
+/* 004cf6e0 | doTATW | decompiled */
+void doTATW(void)
 
 {
   bool bVar1;

@@ -17,10 +17,10 @@ PDBFinder reports 5,482 function records, 59,741 type records, 739 enums with va
 | Measure | English 1.00 | US 1.02 |
 | --- | ---: | ---: |
 | Indexed functions | 3,453 | 3,480 |
-| Names in the evidence table | 2,888 | 2,905 |
-| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,401 | 2,401 |
-| Descriptively named compiler helpers included above | 300 | 304 |
-| Plain `FUN_<address>` labels remaining | 474 | 486 |
+| Names in the evidence table | 3,195 | 3,214 |
+| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,631 | 2,631 |
+| Names with the `compiler_` prefix | 308 | 312 |
+| Plain `FUN_<address>` labels remaining | 167 | 177 |
 
 The other index entries carry labels from the executable analysis, including Windows imports and forwarding routines. The initial naming pass also brought 170 previously unindexed functions into the 1.00 listing and 171 into US 1.02. Each previously indexed function retained the same machine-code ranges and hash.
 
@@ -49,10 +49,39 @@ Thirteen descriptive names in the US 1.02 listing identify code on patch paths t
 
 The later spell and reward helpers also have behavioral evidence. Shatter, Banishment, Dispel Magic and Necromancy were exercised in the patched executables. Separately, 72 direct item and spell lookups per edition distinguished the best single rating from the sum of carried item ratings. For a carried Questing item, 1.00 returned the stored rating and US 1.02 returned one. The quest reward comparison checks how the patched game uses that result. [Patch behavior tests](../tests/compare_patch101.py) · [Retail test addresses](../tests/retail_versions.py)
 
-## Finding the remaining names
+## Using named callers
 
 The donated game source is especially useful when a routine with a known name calls one that still has an address label. For example, the source's `sinkNonBoats` checks each army with `isNonBoatOverWater`, deletes each qualifying army and plays `FX_SINK` once if any sank. Both retail bodies at `0043abc0` (1.00) and `0043c1e0` (US 1.02) follow that sequence using effect 13, the value in the donated sound header. Running each retail loop with zero, one and multiple qualifying armies confirmed the deletion order and the single sound request. The neighboring production routines also match named definitions in the same source file. [Donated production code](../src/versions/0.10b/War3/prod.cpp) · [Sound identifiers](../src/versions/0.10b/War3/sound.h)
 
 When both editions have an unnamed body, comparing the two retail routines can reduce the work. An identical body is a candidate pair. Its callers, data references and surrounding rules establish whether each edition uses it for the same purpose. For small callbacks, the event or table slot that invokes the function may be more informative than its few instructions. For a routine introduced after the donation, a documented behavior can support a descriptive name. Establishing the developer's exact spelling for such a routine requires a source or symbol record that preserves it.
 
-Of the remaining address-labeled routines, 306 in 1.00 and 309 in US 1.02 have a direct call or tail jump from a function in the evidence table with a non-compiler name. These counts identify places to look for a corresponding call in the donated source. Virtual callbacks can also be identified from the class slot or event that receives their address.
+### The 306 and 309 directly referenced routines
+
+At commit `a86d84d`, 306 address-labeled routines in English 1.00 and 309 in US 1.02 had a direct call or tail jump from a named routine in the evidence table, excluding compiler helpers as starting points. The audit covers every one of those 615 entries. Each row gives the edition, target address, caller, instruction address, new label and the evidence for that label. A shared name can be looked up separately in each edition. [Per-address caller audit](retail-caller-audit.tsv)
+
+| Naming evidence | English 1.00 | US 1.02 |
+| --- | ---: | ---: |
+| Donated source or source-build PDB | 182 | 183 |
+| Original library symbols | 48 | 48 |
+| Descriptive retail behavior | 76 | 78 |
+| Unresolved | 0 | 0 |
+
+The retail caller identifies where to look in the donated source. Distinctive field accesses, constants, literals, neighboring calls, virtual method slots and record sizes distinguish candidates inside the same caller. PDB addresses refer to the source rebuild. The evidence sometimes gives a `g+offset` from that rebuild beside the corresponding retail address. For methods supplied by the original libraries, named references in the object files can distinguish routines that compile to the same few instructions.
+
+- **Random map settings.** Message 506 sets the side set and 514 sets the terrain. Each edition’s own text resources identify the controls. The three terrain labels move from group `0x111` in 1.00 to `0x112` in 1.02. Direct execution covered six values for each setting with the map dialog both visible and closed. A terrain value above two resets to zero. Only the open map dialog requests a redraw.
+- **Multiplayer messages.** For ten messages, the comparison captured the number, length and payload the sender passed to `xSendData`, then fed that packet to the actual `UpdateComms` dispatcher and checked the destination and its arguments. Three player numbers gave 30 traces per executable. These checks cover empty signals, one or two words of data, and the 184-byte game rules record. [Executable comparison](../tests/compare_retail_message_senders.py)
+- **Production and startup controls.** The UI control numbers in the callers match checkbox records in each edition’s own `DATA/War3.RES`. City production control 7 is Auto-Defend and 40 is Auto-Clean. Startup controls 22 and 23 are Standard Data and AI Personality. The verified file hashes are `fd2306d9e8ddbbeee4fd9f4177f1919fccc75b298a5f7d114d95077e1fa22072` (retail CD) and `34d3b4fe7215fc853c56c38a175870ee2c0bf701f517b5f092d1c815e6704da9` (US update).
+- **Names file parsing.** Both `countEntries` and `getEntry` are called by `readIt` and `getName`. Both ignore blank lines and stop at the next section header. One returns the count and the other copies the requested entry by zero-based index. Each executable passed 36 checks using controlled text lines, including EOF and out-of-range requests. [Donated parser](../src/versions/0.10b/War3/names.cpp)
+- **Empty functions.** `doAI` calls a one-instruction routine only on the branch for AI number 9. The donated source calls `compareFile()` with its default null argument at that point, followed by `setNoHiddenEffect(FALSE)`. The original source makes the file comparison conditional at compile time. This establishes the name for that particular call. [Donated AI dispatcher](../src/versions/0.10b/War3/Ai.cpp)
+
+One additional 1.00 address, `00496610`, was identified while tracing the US 1.02 call to `isSideMoving`. The map renderer calls the same accessor twice in each edition. The later Banishment spell also calls it in US 1.02. Only that edition had a named caller at the start of the review, so the 1.00 counterpart sits outside the 306-entry audit. [Movement accessor](../src/versions/0.10b/War3/move.cpp) · [Map renderer](../src/versions/0.10b/War3/mapdisp.cpp)
+
+The verifier reconstructs the original target sets from the two pinned executables and the pre-review Git revision. It checks every recorded caller, instruction, destination and assigned name against the symbol table and edition index. The evidence column records the separate source or behavioral justification. Run from a checkout containing the baseline commit with Python, Capstone, pefile and Unicorn installed.
+
+```powershell
+$cdGame = 'build/patch-research/retail-cd-prog/Darklord.exe'
+$patchedGame = 'ResearchFiles/w3d102us/Darklord.exe'
+python tools/verify_retail_caller_audit.py $cdGame $patchedGame
+python tools/verify_retail_decompilation.py $cdGame $patchedGame
+python tests/compare_retail_message_senders.py $cdGame $patchedGame
+```

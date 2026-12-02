@@ -1,6 +1,6 @@
 /* Ghidra decompiler listing, Darklords Rising 1.02. Function names and types may be inferred. See functions.tsv. */
-/* 00461080 | FUN_00461080 | decompiled */
-uint FUN_00461080(short param_1)
+/* 00461080 | isSideEnemy | decompiled */
+uint isSideEnemy(short param_1)
 
 {
   int iVar1;
@@ -2219,8 +2219,8 @@ void getRewardShortName(undefined4 param_1,undefined2 *param_2,char *param_3)
   return;
 }
 
-/* 00463f80 | FUN_00463f80 | decompiled */
-uint FUN_00463f80(short param_1)
+/* 00463f80 | checkTurnsSinceQuest | decompiled */
+uint checkTurnsSinceQuest(short param_1)
 
 {
   char cVar1;
@@ -2613,8 +2613,8 @@ LAB_00464869:
   } while( true );
 }
 
-/* 004648a0 | FUN_004648a0 | decompiled */
-void FUN_004648a0(short param_1)
+/* 004648a0 | msgFightDropout | decompiled */
+void msgFightDropout(short param_1)
 
 {
   if ((param_1 == 0) && (DAT_004fc760 != '\0')) {
@@ -2852,8 +2852,8 @@ undefined4 findFightData(short param_1,short param_2,short param_3,char *param_4
       param_4[0x5b6] = param_4[0x5b6] + param_4[iVar12 + 0x149];
     } while (sVar5 < param_4[0xd]);
   }
-  FUN_004696c0(&DAT_00569910 + iVar7,&DAT_005699c8 + iVar7,&DAT_0056e988 + iVar6 * 0x1f);
-  FUN_004698b0(param_4,&DAT_0056e988 + iVar6 * 0x1f);
+  fightBonusMerge(&DAT_00569910 + iVar7,&DAT_005699c8 + iVar7,&DAT_0056e988 + iVar6 * 0x1f);
+  applyFightBonus(param_4,&DAT_0056e988 + iVar6 * 0x1f);
   return 1;
 }
 
@@ -5644,8 +5644,8 @@ void findFightBonus(short param_1,short *param_2,undefined2 param_3,undefined2 p
   return;
 }
 
-/* 004696c0 | FUN_004696c0 | decompiled */
-void FUN_004696c0(char *param_1,char *param_2,char *param_3)
+/* 004696c0 | fightBonusMerge | decompiled */
+void fightBonusMerge(char *param_1,char *param_2,char *param_3)
 
 {
   char cVar1;
@@ -5739,8 +5739,8 @@ void FUN_004696c0(char *param_1,char *param_2,char *param_3)
   return;
 }
 
-/* 004698b0 | FUN_004698b0 | decompiled */
-void FUN_004698b0(int param_1,char *param_2)
+/* 004698b0 | applyFightBonus | decompiled */
+void applyFightBonus(int param_1,char *param_2)
 
 {
   char cVar1;
@@ -6115,8 +6115,8 @@ void initFightManager(void)
   return;
 }
 
-/* 0046a090 | FUN_0046a090 | decompiled */
-undefined2 FUN_0046a090(short param_1,undefined2 *param_2)
+/* 0046a090 | fightManager | decompiled */
+undefined2 fightManager(short param_1,undefined2 *param_2)
 
 {
   int iVar1;
@@ -6152,7 +6152,7 @@ void msgNotifyCityWon(undefined2 param_1)
   msgNotifyBuild(param_1);
   msgNotifyRptcity(param_1);
   msgNotifyRptwin(param_1);
-  FUN_0046e670(param_1);
+  notifyVectorMapCityCapture(param_1);
   return;
 }
 
@@ -7563,7 +7563,7 @@ undefined1 * msgAddArmy(char param_1)
     if (DAT_0054fe50 <= sVar2) {
       DAT_0054fe50 = sVar2 + 1;
     }
-    FUN_0046c3c0(puVar1);
+    clearArmyFlags(puVar1);
     *(ushort *)(puVar1 + 0xc) =
          ((short)param_1 << 5 ^ *(ushort *)(puVar1 + 0xc)) & 0x1e0 ^ *(ushort *)(puVar1 + 0xc);
     puVar1[0xf] = puVar1[0xf] | 0x80;
@@ -7573,8 +7573,8 @@ undefined1 * msgAddArmy(char param_1)
   return (undefined1 *)0x0;
 }
 
-/* 0046c3c0 | FUN_0046c3c0 | decompiled */
-void FUN_0046c3c0(int param_1)
+/* 0046c3c0 | clearArmyFlags | decompiled */
+void clearArmyFlags(int param_1)
 
 {
   ushort uVar1;
@@ -7757,7 +7757,7 @@ void msgDelArmy(short param_1,char param_2)
             (&DAT_0055cc1e)[iVar4 * 0x6c] = 0xffff;
             (&DAT_0055cc20)[iVar4 * 0x6c] = 0xffff;
             playFX(0xd,0xffffffff);
-            sVar13 = FUN_004427c0(CONCAT22(uStack_10,local_12));
+            sVar13 = getFlagArtifactSidePlusOne(CONCAT22(uStack_10,local_12));
             if (sVar13 != 0) {
               sVar16 = 0;
               sVar13 = *local_c;
@@ -7800,7 +7800,7 @@ void msgDelArmy(short param_1,char param_2)
     }
     checkQuests(0,0,0,0,0,1);
   }
-  FUN_0046c3c0(&DAT_0054fe52 + iVar15);
+  clearArmyFlags(&DAT_0054fe52 + iVar15);
   (&DAT_0054fe62)[iVar14 * 0xe] = (&DAT_0054fe62)[iVar14 * 0xe] & 0xbfff;
   *(undefined2 *)(&DAT_0054fe52 + iVar15) = 0xffff;
   *(undefined2 *)(&DAT_0054fe54 + iVar15) = 0xffff;
@@ -8819,7 +8819,7 @@ void vectmapCursor(undefined4 param_1,undefined4 param_2)
     SetCursor(DAT_00589874);
     return;
   }
-  iVar6 = FUN_004ebea0(param_1,param_2);
+  iVar6 = xcViewObj_xContains_int_int(param_1,param_2);
   if (iVar6 != 0) {
     iVar4 = 5;
   }
@@ -9023,7 +9023,7 @@ void vectmapPrePost(short param_1)
       }
     }
     else {
-      FUN_0046e670(DAT_00571258);
+      notifyVectorMapCityCapture(DAT_00571258);
     }
     xcDisplay_xLegalFn();
     xcDisplay_xRefresh();
@@ -9049,8 +9049,8 @@ void draw_vectmap(void)
   return;
 }
 
-/* 0046e670 | FUN_0046e670 | decompiled */
-void FUN_0046e670(short param_1)
+/* 0046e670 | notifyVectorMapCityCapture | decompiled */
+void notifyVectorMapCityCapture(short param_1)
 
 {
   int iVar1;
@@ -9263,7 +9263,7 @@ uint setupEvent(short *param_1)
     case 0x5e:
     case 0x5f:
     case 0x60:
-      uVar3 = FUN_004744d0(CONCAT22(uVar11,sVar10 + -0x59));
+      uVar3 = openSidePersonalitySelection(CONCAT22(uVar11,sVar10 + -0x59));
       return uVar3 & 0xffff0000;
     }
     break;
@@ -9281,7 +9281,7 @@ uint setupEvent(short *param_1)
       uVar3 = doQuit();
       return uVar3 & 0xffff0000;
     case 0x12:
-      uVar3 = FUN_0045d910();
+      uVar3 = openGameRulesDialog();
       return uVar3 & 0xffff0000;
     case 0x13:
       uVar3 = xScreenCapture();
@@ -9310,7 +9310,7 @@ uint setupEvent(short *param_1)
     uVar3 = ccSetupDuration(DAT_00560e4e,*(undefined4 *)(param_1 + 4));
     return uVar3 & 0xffff0000;
   case 10:
-    FUN_00471350();
+    updateAnimation();
     DAT_004fc90c = DAT_004fc90c + 1;
     uVar3 = DAT_004fc90c / 0x1e;
     if (((DAT_004fc90c % 0x1e == 0) && (DAT_004fc8fc == '\0')) && (DAT_004fc908 != '\0')) {
@@ -9330,9 +9330,10 @@ uint setupEvent(short *param_1)
     sVar10 = (short)iVar9 + -0x59;
     uVar3 = 0;
     if ((&DAT_00536bf0)[sVar10 * 0x7e] != 0) {
-      uVar3 = FUN_004b6680(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
-                           CONCAT22((short)((uint)iVar9 >> 0x10),sVar10),
-                           (&DAT_00536bf0)[sVar10 * 0x7e]);
+      uVar3 = openSidePersonalityDetails
+                        (*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
+                         CONCAT22((short)((uint)iVar9 >> 0x10),sVar10),
+                         (&DAT_00536bf0)[sVar10 * 0x7e]);
       return uVar3 & 0xffff0000;
     }
     break;
@@ -9910,7 +9911,7 @@ LAB_0046faaa:
         xSetStrv(iVar12 + 0x51,uVar7);
       }
       else {
-        sVar3 = FUN_00474b40((&DAT_00536bf0)[iVar12 * 0x7e]);
+        sVar3 = sumSidePersonalityTraitPoints((&DAT_00536bf0)[iVar12 * 0x7e]);
         iVar6 = (int)sVar3;
         uVar7 = xcText_xGet(0x31,0);
         xSetStrvf(iVar12 + 0x51,uVar7,iVar6);
@@ -9918,7 +9919,7 @@ LAB_0046faaa:
     }
     local_a2 = local_a2 + 1;
   } while (local_a2 < 8);
-  uVar4 = FUN_00470fd0();
+  uVar4 = match_options();
   switch(uVar4) {
   case 0:
     uVar7 = 0x3b;

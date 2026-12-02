@@ -1550,8 +1550,8 @@ void getRewardShortName(undefined4 param_1,undefined2 *param_2,char *param_3)
   return;
 }
 
-/* 00462620 | FUN_00462620 | decompiled */
-uint FUN_00462620(short param_1)
+/* 00462620 | checkTurnsSinceQuest | decompiled */
+uint checkTurnsSinceQuest(short param_1)
 
 {
   char cVar1;
@@ -1925,8 +1925,8 @@ LAB_00462eb9:
   } while( true );
 }
 
-/* 00462ef0 | FUN_00462ef0 | decompiled */
-void FUN_00462ef0(short param_1)
+/* 00462ef0 | msgFightDropout | decompiled */
+void msgFightDropout(short param_1)
 
 {
   if ((param_1 == 0) && (DAT_004f5490 != '\0')) {
@@ -2163,8 +2163,8 @@ undefined4 findFightData(short param_1,short param_2,short param_3,char *param_4
       sVar5 = sVar4;
     } while (sVar4 < param_4[0xd]);
   }
-  FUN_004667c0(&DAT_00560e88 + iVar7,&DAT_00560ed8 + iVar7,&DAT_00565880 + iVar6 * 6);
-  FUN_00466920(param_4,&DAT_00565880 + iVar6 * 6);
+  fightBonusMerge(&DAT_00560e88 + iVar7,&DAT_00560ed8 + iVar7,&DAT_00565880 + iVar6 * 6);
+  applyFightBonus(param_4,&DAT_00565880 + iVar6 * 6);
   return 1;
 }
 
@@ -4144,8 +4144,8 @@ void findFightBonus(short param_1,short *param_2,undefined2 param_3,undefined2 p
   return;
 }
 
-/* 004667c0 | FUN_004667c0 | decompiled */
-void FUN_004667c0(char *param_1,char *param_2,char *param_3)
+/* 004667c0 | fightBonusMerge | decompiled */
+void fightBonusMerge(char *param_1,char *param_2,char *param_3)
 
 {
   char cVar1;
@@ -4214,8 +4214,8 @@ void FUN_004667c0(char *param_1,char *param_2,char *param_3)
   return;
 }
 
-/* 00466920 | FUN_00466920 | decompiled */
-void FUN_00466920(int param_1,char *param_2)
+/* 00466920 | applyFightBonus | decompiled */
+void applyFightBonus(int param_1,char *param_2)
 
 {
   char cVar1;
@@ -4509,8 +4509,8 @@ void initFightManager(void)
   return;
 }
 
-/* 00466f90 | FUN_00466f90 | decompiled */
-undefined2 FUN_00466f90(short param_1,undefined2 *param_2)
+/* 00466f90 | fightManager | decompiled */
+undefined2 fightManager(short param_1,undefined2 *param_2)
 
 {
   int iVar1;
@@ -4546,7 +4546,7 @@ void msgNotifyCityWon(undefined2 param_1)
   msgNotifyBuild(param_1);
   msgNotifyRptcity(param_1);
   msgNotifyRptwin(param_1);
-  FUN_0046b3d0(param_1);
+  notifyVectorMapCityCapture(param_1);
   return;
 }
 
@@ -5891,7 +5891,7 @@ undefined1 * msgAddArmy(char param_1)
     if (DAT_005482c8 <= sVar2) {
       DAT_005482c8 = sVar2 + 1;
     }
-    FUN_00469150(puVar1);
+    clearArmyFlags(puVar1);
     *(ushort *)(puVar1 + 0xc) =
          ((short)param_1 << 5 ^ *(ushort *)(puVar1 + 0xc)) & 0x1e0 ^ *(ushort *)(puVar1 + 0xc);
     puVar1[0xf] = puVar1[0xf] | 0x80;
@@ -5901,8 +5901,8 @@ undefined1 * msgAddArmy(char param_1)
   return (undefined1 *)0x0;
 }
 
-/* 00469150 | FUN_00469150 | decompiled */
-void FUN_00469150(int param_1)
+/* 00469150 | clearArmyFlags | decompiled */
+void clearArmyFlags(int param_1)
 
 {
   ushort uVar1;
@@ -6083,7 +6083,7 @@ void msgDelArmy(short param_1,char param_2)
             (&DAT_00555096)[iVar4 * 0x6c] = 0xffff;
             (&DAT_00555098)[iVar4 * 0x6c] = 0xffff;
             playFX(0xd,0xffffffff);
-            sVar13 = FUN_00441080(CONCAT22(uStack_10,local_12));
+            sVar13 = getFlagArtifactSidePlusOne(CONCAT22(uStack_10,local_12));
             if (sVar13 != 0) {
               sVar16 = 0;
               sVar13 = *local_c;
@@ -6126,7 +6126,7 @@ void msgDelArmy(short param_1,char param_2)
     }
     checkQuests(0,0,0,0,0,1);
   }
-  FUN_00469150(&DAT_005482ca + iVar15);
+  clearArmyFlags(&DAT_005482ca + iVar15);
   (&DAT_005482da)[iVar14 * 0xe] = (&DAT_005482da)[iVar14 * 0xe] & 0xbfff;
   *(undefined2 *)(&DAT_005482ca + iVar15) = 0xffff;
   *(undefined2 *)(&DAT_005482cc + iVar15) = 0xffff;
@@ -7138,7 +7138,7 @@ void vectmapCursor(undefined4 param_1,undefined4 param_2)
     SetCursor(DAT_005805ec);
     return;
   }
-  iVar6 = FUN_004e4f40(param_1,param_2);
+  iVar6 = xcViewObj_xContains_int_int(param_1,param_2);
   if (iVar6 != 0) {
     iVar4 = 5;
   }
@@ -7342,7 +7342,7 @@ void vectmapPrePost(short param_1)
       }
     }
     else {
-      FUN_0046b3d0(DAT_00568088);
+      notifyVectorMapCityCapture(DAT_00568088);
     }
     xcDisplay_xLegalFn();
     xcDisplay_xRefresh();
@@ -7368,8 +7368,8 @@ void draw_vectmap(void)
   return;
 }
 
-/* 0046b3d0 | FUN_0046b3d0 | decompiled */
-void FUN_0046b3d0(short param_1)
+/* 0046b3d0 | notifyVectorMapCityCapture | decompiled */
+void notifyVectorMapCityCapture(short param_1)
 
 {
   int iVar1;
@@ -7580,7 +7580,7 @@ uint setupEvent(short *param_1)
     case 0x5e:
     case 0x5f:
     case 0x60:
-      uVar3 = FUN_00471150(CONCAT22(uVar11,sVar10 + -0x59));
+      uVar3 = openSidePersonalitySelection(CONCAT22(uVar11,sVar10 + -0x59));
       return uVar3 & 0xffff0000;
     }
     break;
@@ -7598,7 +7598,7 @@ uint setupEvent(short *param_1)
       uVar3 = doQuit();
       return uVar3 & 0xffff0000;
     case 0x12:
-      uVar3 = FUN_0045be70();
+      uVar3 = openGameRulesDialog();
       return uVar3 & 0xffff0000;
     case 0x13:
       uVar3 = xScreenCapture();
@@ -7627,7 +7627,7 @@ uint setupEvent(short *param_1)
     uVar3 = ccSetupDuration(DAT_005592c6,*(undefined4 *)(param_1 + 4));
     return uVar3 & 0xffff0000;
   case 10:
-    FUN_0046e090();
+    updateAnimation();
     DAT_004f55e4 = DAT_004f55e4 + 1;
     uVar3 = DAT_004f55e4 / 0x1e;
     if (((DAT_004f55e4 % 0x1e == 0) && (DAT_004f55d4 == '\0')) && (DAT_004f55e0 != '\0')) {
@@ -7647,9 +7647,10 @@ uint setupEvent(short *param_1)
     sVar10 = (short)iVar9 + -0x59;
     uVar3 = 0;
     if ((&DAT_0052f068)[sVar10 * 0x7e] != 0) {
-      uVar3 = FUN_004b0670(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
-                           CONCAT22((short)((uint)iVar9 >> 0x10),sVar10),
-                           (&DAT_0052f068)[sVar10 * 0x7e]);
+      uVar3 = openSidePersonalityDetails
+                        (*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
+                         CONCAT22((short)((uint)iVar9 >> 0x10),sVar10),
+                         (&DAT_0052f068)[sVar10 * 0x7e]);
       return uVar3 & 0xffff0000;
     }
     break;
@@ -8227,7 +8228,7 @@ LAB_0046c80a:
         xSetStrv(iVar12 + 0x51,uVar7);
       }
       else {
-        sVar3 = FUN_004717c0((&DAT_0052f068)[iVar12 * 0x7e]);
+        sVar3 = sumSidePersonalityTraitPoints((&DAT_0052f068)[iVar12 * 0x7e]);
         iVar6 = (int)sVar3;
         uVar7 = xcText_xGet(0x31,0);
         xSetStrvf(iVar12 + 0x51,uVar7,iVar6);
@@ -8235,7 +8236,7 @@ LAB_0046c80a:
     }
     local_a2 = local_a2 + 1;
   } while (local_a2 < 8);
-  uVar4 = FUN_0046dd10();
+  uVar4 = match_options();
   switch(uVar4) {
   case 0:
     uVar7 = 0x3b;
@@ -8873,7 +8874,7 @@ LAB_0046d146:
     }
   }
 LAB_0046d195:
-  FUN_0046e040(param_2,uVar4);
+  runAnimation(param_2,uVar4);
   draw_setup(0);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
@@ -9102,8 +9103,8 @@ void msgSetupBegin(short param_1)
       if (DAT_0055a344 == '\0') {
         save_options();
       }
-      FUN_0046e620();
-      FUN_0046e7c0();
+      assignPregeneratedSidesToComputerPlayers();
+      matchComputerPersonalityPointTotals();
       sVar2 = xCommPlayerNumber();
       if ((1 < sVar2) && (DAT_004f55c8 == '\0')) {
         sVar2 = xCommMyNumber();
@@ -9128,8 +9129,8 @@ void msgSetupBegin(short param_1)
     }
   }
   else {
-    FUN_0046e620();
-    FUN_0046e7c0();
+    assignPregeneratedSidesToComputerPlayers();
+    matchComputerPersonalityPointTotals();
     iVar3 = openEmail();
     if (iVar3 == -2) {
       if (((DAT_004f55cc == '\0') && ((DAT_00534808._1_1_ & 0x38) == 0x18)) &&
@@ -9206,7 +9207,7 @@ void msgSetupOptionId(undefined4 param_1)
   short sVar1;
   int iVar2;
   
-  FUN_0046daf0(param_1);
+  set_options(param_1);
   sVar1 = xCommPlayerNumber();
   if (1 < sVar1) {
     DAT_00534804._3_1_ = DAT_00534804._3_1_ & 0xfd;
@@ -9269,13 +9270,13 @@ void load_options(void)
     if (sVar1 == 0) {
       iVar2 = xcFile_xOpen_char_Ptr_short_long(s_DATA_OPTIONS_NET_004f5810,1,0);
       if (iVar2 == 0) {
-        FUN_0046daf0(1);
+        set_options(1);
       }
       else {
         uVar3 = xcFile_xRead(&DAT_00534804,0x2a);
         if (uVar3 < 0x2a) {
           xcFile_xClose();
-          FUN_0046daf0(1);
+          set_options(1);
         }
         else {
           xcFile_xClose();
@@ -9298,7 +9299,7 @@ void load_options(void)
   }
   iVar2 = xFileExists(s_DATA_OPTIONS_DAT_004f57ec);
   if (iVar2 == 0) {
-    FUN_0046daf0(0);
+    set_options(0);
     goto LAB_0046d93d;
   }
   xcFile_ctor_void();
@@ -9306,7 +9307,7 @@ void load_options(void)
   iVar2 = xcFile_xOpen_char_Ptr_short_long(s_DATA_OPTIONS_DAT_004f57ec,1,0);
   if (iVar2 == 0) {
 LAB_0046d8dd:
-    FUN_0046daf0(0);
+    set_options(0);
     xSetRadioGroup(0x3b);
   }
   else {
@@ -9419,8 +9420,8 @@ void compiler_unwind_save_options_xcFile_dtor_state0(void)
   return;
 }
 
-/* 0046daf0 | FUN_0046daf0 | decompiled */
-void FUN_0046daf0(short param_1)
+/* 0046daf0 | set_options | decompiled */
+void set_options(short param_1)
 
 {
   int iVar1;
@@ -9492,8 +9493,8 @@ void FUN_0046daf0(short param_1)
   return;
 }
 
-/* 0046dd10 | FUN_0046dd10 | decompiled */
-short FUN_0046dd10(void)
+/* 0046dd10 | match_options | decompiled */
+short match_options(void)
 
 {
   int iVar1;
@@ -9555,8 +9556,8 @@ short FUN_0046dd10(void)
   return sVar3;
 }
 
-/* 0046e040 | FUN_0046e040 | decompiled */
-void FUN_0046e040(short param_1,byte param_2)
+/* 0046e040 | runAnimation | decompiled */
+void runAnimation(short param_1,byte param_2)
 
 {
   short sVar1;
@@ -9572,8 +9573,8 @@ void FUN_0046e040(short param_1,byte param_2)
   return;
 }
 
-/* 0046e090 | FUN_0046e090 | decompiled */
-void FUN_0046e090(void)
+/* 0046e090 | updateAnimation | decompiled */
+void updateAnimation(void)
 
 {
   short sVar1;
@@ -9781,8 +9782,8 @@ LAB_0046e539:
   return;
 }
 
-/* 0046e580 | FUN_0046e580 | decompiled */
-void FUN_0046e580(short param_1)
+/* 0046e580 | msgInSetupDropout | decompiled */
+void msgInSetupDropout(short param_1)
 
 {
   short sVar1;
@@ -9817,8 +9818,8 @@ void FUN_0046e5f0(void)
   return;
 }
 
-/* 0046e620 | FUN_0046e620 | decompiled */
-void FUN_0046e620(void)
+/* 0046e620 | assignPregeneratedSidesToComputerPlayers | decompiled */
+void assignPregeneratedSidesToComputerPlayers(void)
 
 {
   char *pcVar1;
@@ -9914,8 +9915,8 @@ void FUN_0046e7a9(void)
   return;
 }
 
-/* 0046e7c0 | FUN_0046e7c0 | decompiled */
-void FUN_0046e7c0(void)
+/* 0046e7c0 | matchComputerPersonalityPointTotals | decompiled */
+void matchComputerPersonalityPointTotals(void)
 
 {
   short sVar1;
@@ -9934,7 +9935,7 @@ void FUN_0046e7c0(void)
     do {
       iVar2 = (int)(short)uVar6;
       if (((&DAT_0052efa8)[iVar2 * 0x1f8] != '\0') && ((&DAT_0052f08a)[iVar2 * 0xfc] != 3)) {
-        sVar1 = FUN_004717c0((&DAT_0052f068)[iVar2 * 0x7e]);
+        sVar1 = sumSidePersonalityTraitPoints((&DAT_0052f068)[iVar2 * 0x7e]);
         if ((short)uVar5 < sVar1) {
           uVar5 = CONCAT22((short)(uVar5 >> 0x10),sVar1);
         }
@@ -9949,10 +9950,10 @@ void FUN_0046e7c0(void)
         iVar4 = (int)(short)iVar2;
         if ((((&DAT_0052efa8)[iVar4 * 0x1f8] != '\0') && ((&DAT_0052f08a)[iVar4 * 0xfc] != 3)) &&
            ((&DAT_0052f08a)[iVar4 * 0xfc] == 2)) {
-          sVar1 = FUN_004717c0((&DAT_0052f068)[iVar4 * 0x7e]);
+          sVar1 = sumSidePersonalityTraitPoints((&DAT_0052f068)[iVar4 * 0x7e]);
           if (sVar1 < (short)uVar5) {
             uVar3 = FUN_00471920(uVar5);
-            FUN_00471790(iVar2,uVar3);
+            applySidePersonalityTraitMask(iVar2,uVar3);
             xcTimer_xWait(10,0,1);
           }
         }
@@ -10005,8 +10006,8 @@ void initMapMatrix(void)
       sVar5 = (&DAT_005302a4)[iVar2 * 0x6f];
       sVar4 = (&DAT_005302a6)[iVar2 * 0x6f];
       uVar3 = CONCAT22((short)((uint)uVar3 >> 0x10),sVar4);
-      FUN_0046ed50();
-      FUN_0046ec30(sVar5,uVar3,0);
+      clearTempLinks();
+      assignTemporaryCityValues(sVar5,uVar3,0);
       doBurst(CONCAT22(extraout_var,DAT_004f5838),sVar5,uVar3,0x32,0,1);
       sVar1 = buildConnectCities(iVar6,0);
       if (sVar1 < 3) {
@@ -10019,25 +10020,25 @@ void initMapMatrix(void)
       }
       doBurst(DAT_004f5838,sVar5,uVar3,0x32,0,2);
       buildConnectCities(iVar6,3);
-      FUN_0046ec30(sVar5,uVar3,1);
-      FUN_0046eda0();
-      FUN_0046ee80(iVar6);
+      assignTemporaryCityValues(sVar5,uVar3,1);
+      evaluateTempLinks();
+      buildLinksForCity(iVar6);
       sVar5 = (short)iVar6 + 1;
       iVar6 = CONCAT22((short)((uint)iVar6 >> 0x10),sVar5);
     } while (sVar5 < DAT_005302a2);
   }
-  FUN_0046ea70();
+  printLinksToDebug();
   checkLinkUpForAllCities();
   setupPrintMatrix(0,&DAT_004f20bc);
-  FUN_0046ef70();
-  FUN_0046f240();
+  allocateInitialClaimCities();
+  initPlayerData();
   Aimatrix_initRuins();
   setNoHiddenEffect(0);
   return;
 }
 
-/* 0046ea70 | FUN_0046ea70 | decompiled */
-void FUN_0046ea70(void)
+/* 0046ea70 | printLinksToDebug | decompiled */
+void printLinksToDebug(void)
 
 {
   return;
@@ -10076,7 +10077,7 @@ undefined4 buildConnectCities(short param_1,short param_2)
       if (param_1 != sVar9) {
         sVar2 = (&DAT_005302a4)[sVar9 * 0x6f];
         sVar3 = (&DAT_005302a6)[sVar9 * 0x6f];
-        uVar6 = FUN_0046ebe0(sVar9);
+        uVar6 = getTempLinkIndex(sVar9);
         local_6 = (short)uVar6;
         iVar5 = CONCAT22((short)((uint)uVar6 >> 0x10),DAT_004f5838);
         if (local_6 != -1) {
@@ -10125,8 +10126,8 @@ LAB_0046eb73:
   return CONCAT22(uVar7,local_4);
 }
 
-/* 0046ebe0 | FUN_0046ebe0 | decompiled */
-short FUN_0046ebe0(ushort param_1)
+/* 0046ebe0 | getTempLinkIndex | decompiled */
+short getTempLinkIndex(ushort param_1)
 
 {
   short sVar1;
@@ -10145,8 +10146,8 @@ short FUN_0046ebe0(ushort param_1)
   return sVar2;
 }
 
-/* 0046ec30 | FUN_0046ec30 | decompiled */
-void FUN_0046ec30(short param_1,short param_2,short param_3)
+/* 0046ec30 | assignTemporaryCityValues | decompiled */
+void assignTemporaryCityValues(short param_1,short param_2,short param_3)
 
 {
   int iVar1;
@@ -10186,8 +10187,8 @@ void FUN_0046ec30(short param_1,short param_2,short param_3)
   return;
 }
 
-/* 0046ed50 | FUN_0046ed50 | decompiled */
-void FUN_0046ed50(void)
+/* 0046ed50 | clearTempLinks | decompiled */
+void clearTempLinks(void)
 
 {
   int iVar1;
@@ -10210,8 +10211,8 @@ void FUN_0046ed50(void)
   return;
 }
 
-/* 0046eda0 | FUN_0046eda0 | decompiled */
-void FUN_0046eda0(void)
+/* 0046eda0 | evaluateTempLinks | decompiled */
+void evaluateTempLinks(void)
 
 {
   byte bVar1;
@@ -10265,8 +10266,8 @@ void FUN_0046eda0(void)
   return;
 }
 
-/* 0046ee80 | FUN_0046ee80 | decompiled */
-void FUN_0046ee80(short param_1)
+/* 0046ee80 | buildLinksForCity | decompiled */
+void buildLinksForCity(short param_1)
 
 {
   undefined2 uVar1;
@@ -10327,8 +10328,8 @@ void FUN_0046ee80(short param_1)
   return;
 }
 
-/* 0046ef70 | FUN_0046ef70 | decompiled */
-void FUN_0046ef70(void)
+/* 0046ef70 | allocateInitialClaimCities | decompiled */
+void allocateInitialClaimCities(void)
 
 {
   byte bVar1;
@@ -10480,8 +10481,8 @@ void chooseClaimCity(ushort param_1)
   return;
 }
 
-/* 0046f240 | FUN_0046f240 | decompiled */
-void FUN_0046f240(void)
+/* 0046f240 | initPlayerData | decompiled */
+void initPlayerData(void)
 
 {
   int iVar1;
@@ -10707,8 +10708,8 @@ void checkLinkUpForAllCities(void)
     if ((short)uVar8 == -1) {
       return;
     }
-    FUN_0046f7a0(CONCAT22(asStack_a0[0],sStack_a2),uVar8,CONCAT22(local_b4,uStack_b6),
-                 CONCAT22(uStack_b6,local_b8),uVar10);
+    joinCityWithCity(CONCAT22(asStack_a0[0],sStack_a2),uVar8,CONCAT22(local_b4,uStack_b6),
+                     CONCAT22(uStack_b6,local_b8),uVar10);
     iVar6 = (int)local_a4;
     unaff_EBP = CONCAT22((short)((uint)uVar8 >> 0x10),1000);
     unaff_ESI = CONCAT22((short)(uVar7 >> 0x10),0xffff);
@@ -10737,8 +10738,8 @@ void checkLinkUpForAllCities(void)
     if ((short)unaff_ESI == -1) {
       return;
     }
-    FUN_0046f7a0(CONCAT22(sStack_a2,local_a4),unaff_ESI,CONCAT22(local_ac,uStack_ae),
-                 CONCAT22(uStack_ae,local_b0),unaff_EBP);
+    joinCityWithCity(CONCAT22(sStack_a2,local_a4),unaff_ESI,CONCAT22(local_ac,uStack_ae),
+                     CONCAT22(uStack_ae,local_b0),unaff_EBP);
     local_a8 = local_a8 + 1;
     if (9 < local_a8) {
       return;
@@ -10746,9 +10747,9 @@ void checkLinkUpForAllCities(void)
   } while( true );
 }
 
-/* 0046f7a0 | FUN_0046f7a0 | decompiled */
-void FUN_0046f7a0(short param_1,short param_2,undefined1 param_3,undefined1 param_4,
-                 undefined1 param_5)
+/* 0046f7a0 | joinCityWithCity | decompiled */
+void joinCityWithCity(short param_1,short param_2,undefined1 param_3,undefined1 param_4,
+                     undefined1 param_5)
 
 {
   short sVar1;
@@ -10850,7 +10851,7 @@ void Aimatrix_initRuins(void)
       uVar1 = (&DAT_00550cec)[iVar5 * 0x5c];
       uVar2 = (&DAT_00550cee)[iVar5 * 0x5c];
       doBurst(uVar4,uVar1,uVar2,0x32,0,1);
-      sVar3 = FUN_0046f990(uVar1,uVar2,&local_4,local_2);
+      sVar3 = nearestCityToRuins(uVar1,uVar2,&local_4,local_2);
       uVar4 = CONCAT22(extraout_var,DAT_004f5838);
       if (sVar3 != 0) {
         (&DAT_0056076e)[iVar5 * 2] = (undefined1)local_4;
@@ -10862,8 +10863,9 @@ void Aimatrix_initRuins(void)
   return;
 }
 
-/* 0046f990 | FUN_0046f990 | decompiled */
-undefined2 FUN_0046f990(undefined4 param_1,undefined4 param_2,undefined2 *param_3,short *param_4)
+/* 0046f990 | nearestCityToRuins | decompiled */
+undefined2
+nearestCityToRuins(undefined4 param_1,undefined4 param_2,undefined2 *param_3,short *param_4)
 
 {
   short sVar1;
@@ -10940,7 +10942,7 @@ void testCityLink(void)
   short local_a0 [80];
   
   doInitMapScan();
-  FUN_00426f80();
+  clearPrintMatrix();
   _DAT_005681f0 = 2;
   sVar7 = 0;
   if (0 < DAT_005302a2) {
@@ -11016,9 +11018,9 @@ void testCityLink(void)
       local_aa = *(short *)((int)&DAT_005302a4 + local_a4);
       local_ac = *(short *)((int)&DAT_005302a6 + local_a4);
       iVar5 = (int)local_a6;
-      FUN_0046fd20(&local_aa,&local_ac,
-                   CONCAT22((short)((uint)(iVar5 * 0xde) >> 0x10),(&DAT_005302a4)[iVar5 * 0x6f]),
-                   CONCAT22((short)((uint)(iVar5 * 0x25) >> 0x10),(&DAT_005302a6)[iVar5 * 0x6f]));
+      testPathway(&local_aa,&local_ac,
+                  CONCAT22((short)((uint)(iVar5 * 0xde) >> 0x10),(&DAT_005302a4)[iVar5 * 0x6f]),
+                  CONCAT22((short)((uint)(iVar5 * 0x25) >> 0x10),(&DAT_005302a6)[iVar5 * 0x6f]));
       if (local_aa == -1) {
         return;
       }
@@ -11048,8 +11050,8 @@ void testCityLink(void)
   return;
 }
 
-/* 0046fd20 | FUN_0046fd20 | decompiled */
-void FUN_0046fd20(short *param_1,short *param_2,undefined4 param_3,undefined4 param_4)
+/* 0046fd20 | testPathway | decompiled */
+void testPathway(short *param_1,short *param_2,undefined4 param_3,undefined4 param_4)
 
 {
   ushort uVar1;
@@ -11218,7 +11220,7 @@ uint chatbarEvent(undefined2 *param_1)
       xcDisplay_xCloseDialog();
       param_1 = (undefined2 *)xCommPlayerNumber();
       if ((short)param_1 == 1) {
-        param_1 = (undefined2 *)FUN_00453930(&DAT_00568340);
+        param_1 = (undefined2 *)handleChatCheatPhrase(&DAT_00568340);
         if (DAT_00568340 != '\0') {
           uVar3 = sendChatMessage(&DAT_00568340);
           return uVar3 & 0xffff0000;

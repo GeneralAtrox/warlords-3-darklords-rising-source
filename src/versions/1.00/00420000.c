@@ -537,7 +537,7 @@ LAB_00420af6:
         else {
           xTrans(7,(int)sVar4,(int)sVar2,0xb,0xe,param_4,iVar6 + 1,iVar5 + 1);
           if (bVar7) {
-            FUN_004db460(param_4,iVar6,iVar5,0xd,0x10,0xf);
+            xDrawRectBM_long_int_int_int_int_short(param_4,iVar6,iVar5,0xd,0x10,0xf);
           }
         }
       }
@@ -1079,7 +1079,7 @@ LAB_004218dc:
     uVar5 = (ushort)uVar9;
     iVar6 = (short)uVar5 * 0x1f8;
     if (((&DAT_0052efa8)[iVar6] != '\0') && ((&DAT_0052efa9)[iVar6] != '\0')) {
-      iVar7 = FUN_00489cb0(uVar9);
+      iVar7 = CheckDeath(uVar9);
       if (iVar7 != 0) {
         local_7 = '\x01';
         (&DAT_0052efa9)[iVar6] = 0;
@@ -1287,7 +1287,7 @@ void continuePlayerSetup(short param_1)
     DAT_00530160 = sVar5;
     DAT_00558f98 = DAT_00530160;
     setRedoInitMovement();
-    FUN_00481f60();
+    doInitForce();
     cInfoDisplay_SetMode(0,0);
     cInfoDisplay_Redraw();
     doEndTurn(0);
@@ -1323,7 +1323,7 @@ void continuePlayerSetup(short param_1)
     repositionCapitol(sVar4);
     sVar6 = cTurn_GetCurrentTurn();
     if (sVar6 == 1) {
-      FUN_004409f0(sVar4);
+      checkInitialHeroes(sVar4);
     }
     if (!bVar2) {
       doSideProduction(sVar4);
@@ -1333,9 +1333,9 @@ void continuePlayerSetup(short param_1)
     }
     if (!bVar2) {
       resetMovement(sVar4);
-      FUN_00481f60();
+      doInitForce();
       checkQuests(0,0,0,0,0,1);
-      FUN_00462620(sVar4);
+      checkTurnsSinceQuest(sVar4);
     }
     initScreenMessage();
     if (*psVar1 == -1) {
@@ -1370,7 +1370,7 @@ void continuePlayerSetup(short param_1)
       ccAddMana(sVar4,(&DAT_0055d170)[iVar9] - (&DAT_0052ef88)[iVar9],0);
     }
     setRedoInitMovement();
-    FUN_00416980(sVar4);
+    initCheckHeroLevels(sVar4);
     if (*psVar1 == -1) {
 LAB_00421ed9:
       if (!bVar2) {
@@ -1419,7 +1419,7 @@ LAB_00421ed9:
     return;
   }
   if (((param_1 < 0x1e) && (!bVar2)) &&
-     ((cVar3 = FUN_0044ec00(local_d8), cVar3 != '\0' && (openNewhero(local_d8), *psVar1 == -1)))) {
+     ((cVar3 = checkHero(local_d8), cVar3 != '\0' && (openNewhero(local_d8), *psVar1 == -1)))) {
     playMusic(3,0xffffffff,1);
     DAT_004f3070 = 1;
     return;
@@ -1428,12 +1428,12 @@ LAB_00421ed9:
      ((cVar3 = checkQuestBailOut(sVar4), cVar3 != '\0' && (*psVar1 == -1)))) {
     return;
   }
-  if ((((param_1 < 0x2d) && (!bVar2)) && (cVar3 = FUN_004ab490(local_d8), cVar3 != '\0')) &&
+  if ((((param_1 < 0x2d) && (!bVar2)) && (cVar3 = checkNewMerc(local_d8), cVar3 != '\0')) &&
      (openNewmerc(local_d8), *psVar1 == -1)) {
     return;
   }
   if ((param_1 < 0x3d) && (!bVar2)) {
-    cVar3 = FUN_004169a0();
+    cVar3 = checkHeroLevels();
     if (cVar3 == '\0') {
       if (DAT_004f3070 == '\0') {
         if (*psVar1 != -1) {
@@ -2629,7 +2629,7 @@ void readIt(int param_1)
     pcVar9 = pcVar9 + 1;
   }
   if ((param_1 != 0) && (cVar1 = seekSection(param_1,s__OPTION__004f313c), cVar1 != '\0')) {
-    FUN_00435ea0(param_1,0,local_100);
+    getEntry(param_1,0,local_100);
     iVar4 = _stricmp(local_100,s_DOMINATION_004f3130);
     if (iVar4 == 0) {
       DAT_0055909e = 0;
@@ -2661,13 +2661,13 @@ void readIt(int param_1)
     cVar1 = seekSection(param_1,s__SIDES__004f30f4);
     if (cVar1 != '\0') {
       pcVar9 = (char *)((uint)pcVar9 & 0xffff0000);
-      uVar2 = FUN_00435e40(param_1);
+      uVar2 = countEntries(param_1);
       local_104 = (uint)uVar2;
       if (0 < (short)uVar2) {
         do {
           seekSection(param_1,s__SIDES__004f30f4);
           sVar8 = 0;
-          FUN_00435ea0(param_1,pcVar9,local_100);
+          getEntry(param_1,pcVar9,local_100);
           do {
             iVar4 = sVar8 * 0x1f8;
             if ((((&DAT_0052efa8)[iVar4] != '\0') && ((&DAT_0052efa9)[iVar4] != '\0')) &&
@@ -2688,13 +2688,13 @@ void readIt(int param_1)
     cVar1 = seekSection(param_1,s__CITIES__004f30e8);
     if (cVar1 != '\0') {
       uVar5 = (uint)pcVar9 & 0xffff0000;
-      uVar2 = FUN_00435e40(param_1);
+      uVar2 = countEntries(param_1);
       local_104 = (uint)uVar2;
       if (0 < (short)uVar2) {
         do {
           seekSection(param_1,s__CITIES__004f30e8);
           sVar8 = 0;
-          FUN_00435ea0(param_1,uVar5,local_100);
+          getEntry(param_1,uVar5,local_100);
           if (0 < DAT_005302a2) {
             do {
               iVar4 = _stricmp(&DAT_005302a8 + sVar8 * 0xde,local_100);
@@ -2720,7 +2720,7 @@ void readIt(int param_1)
       iVar4 = 0;
       do {
         seekSection(param_1,s__RESIGNOFFER__004f30d8);
-        FUN_00435ea0(param_1,local_104,local_100);
+        getEntry(param_1,local_104,local_100);
         if ((local_100[0] == '\0') || (local_100[0] == '[')) break;
         uVar5 = 0xffffffff;
         pcVar3 = local_100;
@@ -2806,7 +2806,7 @@ void readIt(int param_1)
       iVar4 = 0;
       do {
         seekSection(param_1,s__RESIGNREFUSE__004f30c8);
-        FUN_00435ea0(param_1,local_104,local_100);
+        getEntry(param_1,local_104,local_100);
         if ((local_100[0] == '\0') || (local_100[0] == '[')) break;
         uVar5 = 0xffffffff;
         pcVar3 = local_100;
@@ -3317,8 +3317,8 @@ void compiler_unwind_cCombatOptions_Load_xcFile_dtor_state0(void)
   return;
 }
 
-/* 00424d40 | FUN_00424d40 | decompiled */
-undefined4 __thiscall FUN_00424d40(int param_1,short param_2,short param_3)
+/* 00424d40 | cCombatOptions_Display | decompiled */
+undefined4 __thiscall cCombatOptions_Display(int param_1,short param_2,short param_3)
 
 {
   undefined3 uVar2;
@@ -3604,10 +3604,10 @@ uint randmapEvent(short *param_1)
       uVar3 = openGtsetup(CONCAT22((short)(uVar3 >> 0x10),DAT_004fb800),&DAT_004fb808);
       return uVar3 & 0xffff0000;
     case 0x2d:
-      uVar3 = FUN_0042b220();
+      uVar3 = openRandomMapSideSetDialog();
       return uVar3 & 0xffff0000;
     case 0x30:
-      uVar3 = FUN_004b4180((DAT_004fb810 + 1) % 3);
+      uVar3 = sendRandomMapTerrainSet((DAT_004fb810 + 1) % 3);
       return uVar3 & 0xffff0000;
     }
     break;
@@ -4801,7 +4801,7 @@ void msgRandomGameTypeSides(short param_1,undefined2 param_2)
   (&DAT_004fb808)[param_1] = param_2;
   iVar1 = xcDisplay_xGetCurrentView();
   if (iVar1 == 0x85) {
-    FUN_004c10e0();
+    updateGTS();
     xcDisplay_xLegalFn();
     xcDisplay_xRefresh();
     return;
@@ -4809,8 +4809,8 @@ void msgRandomGameTypeSides(short param_1,undefined2 param_2)
   return;
 }
 
-/* 00426e10 | FUN_00426e10 | decompiled */
-void FUN_00426e10(undefined2 param_1)
+/* 00426e10 | setRandomMapSideSet | decompiled */
+void setRandomMapSideSet(undefined2 param_1)
 
 {
   int iVar1;
@@ -4826,8 +4826,8 @@ void FUN_00426e10(undefined2 param_1)
   return;
 }
 
-/* 00426e50 | FUN_00426e50 | decompiled */
-void FUN_00426e50(short param_1)
+/* 00426e50 | setRandomMapTerrainSet | decompiled */
+void setRandomMapTerrainSet(short param_1)
 
 {
   int iVar1;
@@ -4922,8 +4922,8 @@ void FUN_00426f10(void)
   return;
 }
 
-/* 00426f80 | FUN_00426f80 | decompiled */
-void FUN_00426f80(void)
+/* 00426f80 | clearPrintMatrix | decompiled */
+void clearPrintMatrix(void)
 
 {
   short sVar1;
@@ -6705,61 +6705,69 @@ void exposeHiddenMap(short *param_1)
   sVar3 = DAT_004fc278 / 2;
   sVar4 = -(sVar1 / 2);
   sVar5 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + sVar3,sVar5 + DAT_004fc27a / 2,sVar6,sVar1);
+  sVar2 = numberOfHiddenCities(sVar2 + sVar3,sVar5 + DAT_004fc27a / 2,sVar6,sVar1);
   *param_1 = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   sVar3 = DAT_004fc278 / 2;
   sVar5 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + sVar3,
-                       sVar5 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U))
-                                      >> 2),sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + sVar3,
+                     sVar5 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U)) >>
+                                    2),sVar6,sVar1);
   param_1[1] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
-                       sVar3 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U))
-                                      >> 2),sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
+                     sVar3 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U)) >>
+                                    2),sVar6,sVar1);
   param_1[2] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
-                       sVar3 + DAT_004fc27a / 2,sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
+                     sVar3 + DAT_004fc27a / 2,sVar6,sVar1);
   param_1[3] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
-                       sVar3 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >>
-                                      2),sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 * 3 + (iVar7 * 3 >> 0x1f & 3U)) >> 2),
+                     sVar3 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >> 2)
+                     ,sVar6,sVar1);
   param_1[4] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   sVar3 = DAT_004fc278 / 2;
   sVar5 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + sVar3,
-                       sVar5 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >>
-                                      2),sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + sVar3,
+                     sVar5 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >> 2)
+                     ,sVar6,sVar1);
   param_1[5] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
-                       sVar3 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >>
-                                      2),sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
+                     sVar3 + (short)((int)(DAT_004fc27a * 3 + (DAT_004fc27a * 3 >> 0x1f & 3U)) >> 2)
+                     ,sVar6,sVar1);
   param_1[6] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar2 = FUN_0042a340(sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
-                       sVar3 + DAT_004fc27a / 2,sVar6,sVar1);
+  sVar2 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
+                     sVar3 + DAT_004fc27a / 2,sVar6,sVar1);
   param_1[7] = sVar2;
   sVar2 = xDice(1,sVar6,sVar9);
   iVar7 = (int)DAT_004fc278;
   sVar3 = xDice(1,sVar1,sVar4);
-  sVar6 = FUN_0042a340(sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
-                       sVar3 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U))
-                                      >> 2),sVar6,sVar1);
+  sVar6 = numberOfHiddenCities
+                    (sVar2 + (short)((int)(iVar7 + (iVar7 >> 0x1f & 3U)) >> 2),
+                     sVar3 + (short)((int)((int)DAT_004fc27a + ((int)DAT_004fc27a >> 0x1f & 3U)) >>
+                                    2),sVar6,sVar1);
   param_1[8] = sVar6;
   sprintf(&DAT_0055d1d8,s_Hidden_Top__2d__2d__2d_Centre__2_004f333c,(int)param_1[8],(int)param_1[1],
           (int)param_1[2],(int)param_1[7],(int)*param_1,(int)param_1[3],(int)param_1[6],
@@ -6770,8 +6778,8 @@ void exposeHiddenMap(short *param_1)
   return;
 }
 
-/* 0042a340 | FUN_0042a340 | decompiled */
-short FUN_0042a340(short param_1,short param_2,short param_3,short param_4)
+/* 0042a340 | numberOfHiddenCities | decompiled */
+short numberOfHiddenCities(short param_1,short param_2,short param_3,short param_4)
 
 {
   short sVar1;
@@ -6822,7 +6830,7 @@ void openHerornk(void)
   DAT_004f3384 = xAllocMem(0x5a0);
   if (DAT_004f3384 != 0) {
     DAT_004f3380 = 1;
-    FUN_0042ad30();
+    getInfo();
     DAT_004f337c = 0;
     xcDisplay_xOpenDialog
               (0x14,herornkEvent,herornkLegal,herornkCursor,herornkPrePost,herornkDraw,0xffffffff,
@@ -6893,7 +6901,7 @@ uint herornkEvent(short *param_1)
     case 0xc:
       DAT_004f3380 = 1;
       DAT_004f337c = 0;
-      FUN_0042ad30();
+      getInfo();
       draw_herornk(1);
       xcDisplay_xLegalFn();
       uVar2 = xcDisplay_xRefresh();
@@ -6901,7 +6909,7 @@ uint herornkEvent(short *param_1)
     case 0xd:
       DAT_004f337c = 0;
       DAT_004f3380 = 0;
-      FUN_0042ad30();
+      getInfo();
       draw_herornk(1);
       xcDisplay_xLegalFn();
       uVar2 = xcDisplay_xRefresh();
@@ -7153,8 +7161,8 @@ LAB_0042ad04:
   } while( true );
 }
 
-/* 0042ad30 | FUN_0042ad30 | decompiled */
-void FUN_0042ad30(void)
+/* 0042ad30 | getInfo | decompiled */
+void getInfo(void)
 
 {
   char cVar1;
@@ -7356,8 +7364,8 @@ void FUN_0042ad30(void)
   } while( true );
 }
 
-/* 0042b220 | FUN_0042b220 | decompiled */
-void FUN_0042b220(void)
+/* 0042b220 | openRandomMapSideSetDialog | decompiled */
+void openRandomMapSideSetDialog(void)
 
 {
   xcDisplay_xOpenDialog
@@ -8664,8 +8672,8 @@ void msgLoadDropout(short param_1)
   return;
 }
 
-/* 0042cac0 | FUN_0042cac0 | decompiled */
-void FUN_0042cac0(short *param_1,short *param_2)
+/* 0042cac0 | modifyXYForNewCaps | decompiled */
+void modifyXYForNewCaps(short *param_1,short *param_2)
 
 {
   int iVar1;
@@ -8784,23 +8792,23 @@ undefined4 loadScenario(void)
   uVar2 = xcText_xGet(0xdf,0xb);
   updateProgress(uVar2,uVar6);
   cCombatOptions_Load();
-  cVar1 = FUN_0042d4e0();
+  cVar1 = adjustSides();
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   cTurn_Init();
   initKills();
-  FUN_00433950();
+  initMedalMessage();
   initFrpt();
-  FUN_0049de70();
+  initTalkingHead();
   uVar6 = 10;
   DAT_005482c8 = 0;
   uVar2 = xcText_xGet(0xdf,0xc);
   updateProgress(uVar2,uVar6);
   cVar1 = loadTerrain(1);
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0xf;
@@ -8808,7 +8816,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = loadMisc();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x14;
@@ -8816,7 +8824,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   cVar1 = loadArmies(0);
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x28;
@@ -8824,7 +8832,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   cVar1 = loadFlagPictures();
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x32;
@@ -8832,7 +8840,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = loadCityData();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x37;
@@ -8840,7 +8848,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   cVar1 = loadMap();
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x3c;
@@ -8848,12 +8856,12 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   cVar1 = loadCities(0);
   if (cVar1 == '\0') {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   iVar3 = initCities();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x41;
@@ -8861,12 +8869,12 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = loadRuins();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   iVar3 = load_initRuins();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x46;
@@ -8874,20 +8882,20 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = loadSites();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   iVar3 = initSites();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x4b;
   uVar2 = xcText_xGet(0xdf,0x12);
   updateProgress(uVar2,uVar6);
-  iVar3 = FUN_00430720();
+  iVar3 = adjustMapData();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x50;
@@ -8895,7 +8903,7 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = initArmies();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x55;
@@ -8903,29 +8911,29 @@ undefined4 loadScenario(void)
   updateProgress(uVar2,uVar6);
   iVar3 = initHeroes();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
-  iVar3 = FUN_00431c10();
+  iVar3 = initQuests();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x5a;
   uVar2 = xcText_xGet(0xdf,0x15);
   updateProgress(uVar2,uVar6);
   initItemAndRuinData();
-  FUN_0049c0f0();
+  initHiddenRuins();
   iVar3 = initDiplomacy();
   if (iVar3 == 0) {
-    FUN_00415a90();
+    closeProgress();
     return 0;
   }
   uVar6 = 0x5f;
   uVar2 = xcText_xGet(0xdf,10);
   updateProgress(uVar2,uVar6);
   initSeen();
-  FUN_00492c60();
+  initEventRecords();
   readResignationFile();
   if (DAT_004f9138 == 0x280) {
     xUnloadPic(0x5a);
@@ -8961,26 +8969,26 @@ undefined4 loadScenario(void)
   xLoadPic(uVar2);
 LAB_0042d233:
   setRedoInitMovement();
-  FUN_0049c240();
-  FUN_00446000(1,1);
+  initUndo();
+  recalculateAIMatrix(1,1);
   resetTurnPercentage();
   if (DAT_00558bec != '\0') {
     testCityLink();
-    FUN_00430720();
+    adjustMapData();
   }
   if (DAT_005592ca == 4) {
     loadKingOfTheHill();
   }
   else if (DAT_005592ca == 5) {
-    FUN_00432b50();
+    loadCaptureTheFlag();
   }
   else if (DAT_005592ca == 6) {
-    FUN_00433160();
+    loadFortress();
   }
   uVar6 = 100;
   uVar2 = xcText_xGet(0xdf,0x16);
   updateProgress(uVar2,uVar6);
-  FUN_00415a90();
+  closeProgress();
   initCheckCountdown();
   cVar1 = initDisplay();
   if (cVar1 != '\0') {
@@ -8989,7 +8997,7 @@ LAB_0042d233:
     openMainscr(0);
     return 1;
   }
-  FUN_00415a90();
+  closeProgress();
   return 0;
 }
 
@@ -9054,13 +9062,13 @@ undefined4 initDisplay(void)
   }
   cInfoDisplay_Init(uVar2,uVar3,uVar4,uVar5);
 LAB_0042d4c7:
-  FUN_00498910();
+  initLockSquares();
   initMovementManager();
   return 1;
 }
 
-/* 0042d4e0 | FUN_0042d4e0 | decompiled */
-undefined4 FUN_0042d4e0(void)
+/* 0042d4e0 | adjustSides | decompiled */
+undefined4 adjustSides(void)
 
 {
   int iVar1;
@@ -9926,13 +9934,13 @@ undefined4 loadArmies(undefined1 param_1)
     }
     uVar7 = CONCAT22((short)(uVar7 >> 0x10),sVar6 + 1);
   } while ((short)(sVar6 + 1) < 9);
-  cVar2 = FUN_004be7b0();
+  cVar2 = load_campaign_army_additions();
   if (cVar2 == '\0') {
     return 0;
   }
   sVar6 = 0;
   readRulesFile();
-  FUN_00432850();
+  performArmyEnhancements();
   do {
     if (((&DAT_0052efa8)[sVar6 * 0x1f8] != '\0') || (sVar6 == 8)) {
       defaultFightOrder(sVar6);
@@ -11232,7 +11240,7 @@ undefined4 initCities(void)
   *unaff_FS_OFFSET = &local_10;
   xcFile_ctor_void();
   local_8 = 0;
-  uVar5 = FUN_00441f20(local_94);
+  uVar5 = getChosenCapitols(local_94);
   local_14 = CONCAT13(uVar5,(undefined3)local_14);
   iVar8 = xcFile_xOpen_char_Ptr_short_long(s_CITY_INI_004f3640,1,1);
   if ((iVar8 != 0) || (local_14._3_1_ != '\0')) {
@@ -11258,7 +11266,7 @@ undefined4 initCities(void)
                 cStack_19 = '\0';
               }
               if (asStack_2c[iVar8] < 0) {
-                sVar12 = FUN_0043f430(local_80);
+                sVar12 = getCityIndex(local_80);
                 sVar7 = 0;
                 bVar3 = false;
                 do {
@@ -11322,7 +11330,7 @@ undefined4 initCities(void)
                 cStack_19 = '\0';
               }
               if (asStack_2c[iVar8] < 0) {
-                sVar12 = FUN_0043f430(local_80);
+                sVar12 = getCityIndex(local_80);
                 sVar7 = 0;
                 bVar3 = false;
                 do {
@@ -11359,7 +11367,7 @@ LAB_0042f979:
           if (((&DAT_0052efa8)[uVar14 * 0x1f8] != '\0') && ((&DAT_0052efa9)[uVar14 * 0x1f8] != '\0')
              ) {
             if (asStack_2c[uVar14] < 0) {
-              FUN_00430120(local_14);
+              determineRandomCapitol(local_14);
               sVar12 = (&DAT_0052f09c)[uVar14 * 0xfc];
               *(undefined1 *)((int)&DAT_004fc270 + uVar14) = 1;
               uVar1 = (&DAT_005302a6)[sVar12 * 0x6f];
@@ -11369,7 +11377,7 @@ LAB_0042f979:
             else {
               sVar12 = 0;
               sVar7 = 0;
-              FUN_004301d0(local_14,*(undefined4 *)(asStack_2c + uVar14));
+              setCapitol(local_14,*(undefined4 *)(asStack_2c + uVar14));
               do {
                 if (acStack_30c[((int)sVar7 + uVar14 * 4) * 9] != '\0') {
                   codeCopy(&DAT_0053034e + sVar12 * 9 + asStack_2c[uVar14] * 0xde,
@@ -11397,7 +11405,7 @@ LAB_0042f817:
   do {
     iVar8 = (short)uVar14 * 0x1f8;
     if (((&DAT_0052efa8)[iVar8] != '\0') && ((&DAT_0052efa9)[iVar8] != '\0')) {
-      FUN_00430120(uVar14);
+      determineRandomCapitol(uVar14);
     }
     sVar12 = (short)uVar14 + 1;
     uVar14 = CONCAT22((short)(uVar14 >> 0x10),sVar12);
@@ -11438,7 +11446,7 @@ LAB_0042fc00:
               uVar9 = xcFile_xRead(&local_dc,0x48);
               if (uVar9 < 0x48) goto LAB_0042f817;
               local_20._2_2_ = local_da;
-              sVar12 = FUN_0043f430(local_d8);
+              sVar12 = getCityIndex(local_d8);
               cStack_1a = (char)sVar12;
               cStack_19 = (char)((ushort)sVar12 >> 8);
               if (((((&DAT_0052efa8)[local_20._2_2_ * 0x1f8] != '\0') &&
@@ -11447,7 +11455,7 @@ LAB_0042fc00:
                  ((99 < local_dc || (sVar12 = xDice(1,100,0), sVar12 <= local_dc)))) {
                 sVar7 = 0;
                 sVar12 = 0;
-                FUN_00430210(CONCAT22(local_1c,local_20._2_2_),
+                setCityOwner(CONCAT22(local_1c,local_20._2_2_),
                              CONCAT22(uStack_18,CONCAT11(cStack_19,cStack_1a)));
                 do {
                   if (local_b8[sVar12 * 9] != '\0') {
@@ -11480,7 +11488,7 @@ LAB_0042fc00:
         uVar14 = CONCAT22((short)(uVar14 >> 0x10),sVar12);
       } while (sVar12 < 8);
     }
-    FUN_00430560(local_3c);
+    determineRandomCities(local_3c);
   }
 LAB_0042fc5a:
   if ((DAT_00558bec != '\0') || (local_14._3_1_ != '\0')) {

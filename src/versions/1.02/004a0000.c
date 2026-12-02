@@ -1,6 +1,6 @@
 /* Ghidra decompiler listing, Darklords Rising 1.02. Function names and types may be inferred. See functions.tsv. */
-/* 004a00e0 | FUN_004a00e0 | decompiled */
-void FUN_004a00e0(void)
+/* 004a00e0 | setFortressDiplomacy | decompiled */
+void setFortressDiplomacy(void)
 
 {
   short sVar1;
@@ -759,7 +759,7 @@ void initItemAndRuinData(void)
     iVar4 = (uint)uVar9 << 0x10;
     if (0 < DAT_0055cb72) {
       do {
-        cVar2 = FUN_004c69b0(iVar4);
+        cVar2 = add_item_carryover(iVar4);
         if (cVar2 != '\0') {
           acStack_124[(short)iVar4] = '\x01';
         }
@@ -775,7 +775,7 @@ void initItemAndRuinData(void)
         do {
           uVar10 = xcFile_xRead(local_48,0x22);
           if (uVar10 < 0x22) break;
-          sVar8 = FUN_004a1b30(local_48);
+          sVar8 = getItemIndex(local_48);
           if (((-1 < sVar8) && (iVar4 = (int)sVar8, acStack_124[iVar4] == '\0')) &&
              ((99 < local_3c || (sVar3 = xDice(1,100,0), sVar3 <= local_3c)))) {
             if (local_3f == '\0') {
@@ -795,7 +795,7 @@ void initItemAndRuinData(void)
                 }
               }
               else {
-                sVar3 = FUN_004a1ba0(local_36);
+                sVar3 = getRuinIndexFromName(local_36);
                 if (-1 < sVar3) {
                   (&DAT_0055cc24)[iVar4 * 0xd8] = (&DAT_0055cc24)[iVar4 * 0xd8] & 0xfe | 2;
                   (&DAT_0055cc22)[iVar4 * 0x6c] = sVar3;
@@ -808,7 +808,7 @@ void initItemAndRuinData(void)
               }
             }
             else {
-              FUN_0042d0e0(&local_3a,&local_38);
+              modifyXYForNewCaps(&local_3a,&local_38);
               (&DAT_0055cc24)[iVar4 * 0xd8] = (&DAT_0055cc24)[iVar4 * 0xd8] | 3;
               (&DAT_0055cc1e)[iVar4 * 0x6c] = local_3a;
               (&DAT_0055cc20)[iVar4 * 0x6c] = local_38;
@@ -849,8 +849,8 @@ joined_r0x004a1491:
         iVar5 = (int)local_12;
         pcVar11 = acStack_fc + iVar5;
         iVar4 = iVar5 * 0xb8;
-        FUN_004a1a00(CONCAT22((short)((uint)(iVar5 * 0x17) >> 0x10),(&DAT_0055892a)[iVar5 * 0x5c]),
-                     local_1e4);
+        getRuinInit(CONCAT22((short)((uint)(iVar5 * 0x17) >> 0x10),(&DAT_0055892a)[iVar5 * 0x5c]),
+                    local_1e4);
         if (*pcVar11 == '\0') {
           if (local_14c == -2) {
             (&DAT_0055890c)[iVar5 * 0x5c] = 0xffff;
@@ -944,7 +944,8 @@ joined_r0x004a17fb:
             do {
               sVar8 = (short)iVar5;
               if ((((local_141 == '\0') || (1 < (byte)(&DAT_0055cc26)[sVar8 * 0xd8])) &&
-                  (sVar3 = FUN_004427c0(iVar5), sVar3 == 0)) && (acStack_124[sVar8] == '\0')) {
+                  (sVar3 = getFlagArtifactSidePlusOne(iVar5), sVar3 == 0)) &&
+                 (acStack_124[sVar8] == '\0')) {
                 sVar3 = (short)uVar10;
                 uVar10 = CONCAT22((short)(uVar10 >> 0x10),sVar3 + 1);
                 local_98[sVar3] = sVar8;
@@ -1033,8 +1034,9 @@ switchD_004a1702_default:
       do {
         iVar4 = sVar8 * 0xb8;
         if (((&DAT_0055890a)[iVar4] == '\x03') &&
-           (sVar3 = FUN_004427c0(CONCAT22((short)((uint)(sVar8 * 0x17) >> 0x10),
-                                          (ushort)(byte)(&DAT_00558910)[iVar4])), sVar3 != 0)) {
+           (sVar3 = getFlagArtifactSidePlusOne
+                              (CONCAT22((short)((uint)(sVar8 * 0x17) >> 0x10),
+                                        (ushort)(byte)(&DAT_00558910)[iVar4])), sVar3 != 0)) {
           (&DAT_0055890a)[iVar4] = 1;
           (&DAT_00558910)[iVar4] = 0;
         }
@@ -1056,8 +1058,8 @@ void compiler_unwind_initItemAndRuinData_xcFile_dtor_state0(void)
   return;
 }
 
-/* 004a1a00 | FUN_004a1a00 | decompiled */
-void FUN_004a1a00(short param_1,int param_2)
+/* 004a1a00 | getRuinInit | decompiled */
+void getRuinInit(short param_1,int param_2)
 
 {
   byte bVar1;
@@ -1114,8 +1116,8 @@ void FUN_004a1b24(void)
   return;
 }
 
-/* 004a1b30 | FUN_004a1b30 | decompiled */
-short FUN_004a1b30(byte *param_1)
+/* 004a1b30 | getItemIndex | decompiled */
+short getItemIndex(byte *param_1)
 
 {
   byte bVar1;
@@ -1156,8 +1158,8 @@ LAB_004a1b7b:
   return -1;
 }
 
-/* 004a1ba0 | FUN_004a1ba0 | decompiled */
-short FUN_004a1ba0(byte *param_1)
+/* 004a1ba0 | getRuinIndexFromName | decompiled */
+short getRuinIndexFromName(byte *param_1)
 
 {
   byte bVar1;
@@ -1283,8 +1285,8 @@ undefined4 checkToExposeRuin(undefined4 param_1,short param_2,short param_3,shor
   return 0;
 }
 
-/* 004a1e20 | FUN_004a1e20 | decompiled */
-void FUN_004a1e20(void)
+/* 004a1e20 | initHiddenRuins | decompiled */
+void initHiddenRuins(void)
 
 {
   ushort uVar1;
@@ -1333,16 +1335,16 @@ void FUN_004a1e20(void)
   return;
 }
 
-/* 004a1f70 | FUN_004a1f70 | decompiled */
-void FUN_004a1f70(void)
+/* 004a1f70 | initUndo | decompiled */
+void initUndo(void)
 
 {
   DAT_004fe5f8 = 0;
   return;
 }
 
-/* 004a1f80 | FUN_004a1f80 | decompiled */
-undefined1 FUN_004a1f80(void)
+/* 004a1f80 | canUndo | decompiled */
+undefined1 canUndo(void)
 
 {
   short sVar1;
@@ -1354,8 +1356,8 @@ undefined1 FUN_004a1f80(void)
   return DAT_004fe5f8;
 }
 
-/* 004a1fa0 | FUN_004a1fa0 | decompiled */
-void FUN_004a1fa0(void)
+/* 004a1fa0 | saveUndo | decompiled */
+void saveUndo(void)
 
 {
   short sVar1;
@@ -2594,7 +2596,7 @@ void create_list(void)
     }
     sprintf(local_50,s_SHIELD__s_004fe60c,pcVar3);
     uVar4 = xFileOpen(local_50,1);
-    FUN_004ddaf0(uVar4,&local_84,0x32);
+    xFileRead(uVar4,&local_84,0x32);
     xFileClose(uVar4);
     iVar10 = (int)local_84;
     sVar9 = DAT_004fe5fc[iVar10 + 0x15];
@@ -2643,8 +2645,8 @@ void create_list(void)
   } while( true );
 }
 
-/* 004a3ba0 | FUN_004a3ba0 | decompiled */
-void FUN_004a3ba0(void)
+/* 004a3ba0 | initTalkingHead | decompiled */
+void initTalkingHead(void)
 
 {
   return;
@@ -2657,8 +2659,8 @@ undefined1 checkTalkingHead(void)
   return 0;
 }
 
-/* 004a3bc0 | FUN_004a3bc0 | decompiled */
-void FUN_004a3bc0(void)
+/* 004a3bc0 | openTalkingHead | decompiled */
+void openTalkingHead(void)
 
 {
   return;
@@ -3015,7 +3017,7 @@ int openYesno(undefined4 param_1,int param_2,int param_3,int param_4,int param_5
   if (param_5 != 0) {
     xSetStrv(7,param_5);
   }
-  FUN_004a4970(1);
+  draw_yesno(1);
   iVar2 = 0;
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
@@ -3155,8 +3157,8 @@ void yesnoPrePost(short param_1)
   return;
 }
 
-/* 004a4970 | FUN_004a4970 | decompiled */
-void FUN_004a4970(void)
+/* 004a4970 | draw_yesno | decompiled */
+void draw_yesno(void)
 
 {
   return;
@@ -3403,8 +3405,8 @@ void setRedoInitMovement(void)
   return;
 }
 
-/* 004a4f70 | FUN_004a4f70 | decompiled */
-undefined * FUN_004a4f70(short param_1)
+/* 004a4f70 | getMovePath | decompiled */
+undefined * getMovePath(short param_1)
 
 {
   return &DAT_00587196 + param_1 * 0xe4;
@@ -3573,9 +3575,9 @@ void doInitMapScan(void)
   return;
 }
 
-/* 004a5330 | FUN_004a5330 | decompiled */
-void FUN_004a5330(short param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,
-                 undefined2 param_5,undefined2 param_6,undefined2 param_7)
+/* 004a5330 | doMoveXY | decompiled */
+void doMoveXY(short param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,
+             undefined2 param_5,undefined2 param_6,undefined2 param_7)
 
 {
   int iVar1;
@@ -3588,7 +3590,7 @@ void FUN_004a5330(short param_1,undefined2 param_2,undefined2 param_3,undefined2
   *(undefined2 *)(&DAT_00587190 + iVar1) = 10000;
   *(undefined2 *)(&DAT_00587192 + iVar1) = param_6;
   *(undefined2 *)(&DAT_00587194 + iVar1) = param_7;
-  FUN_004a5450(param_1,0);
+  doStackMovePath(param_1,0);
   return;
 }
 
@@ -3611,14 +3613,14 @@ void doBurst(short param_1,undefined2 param_2,undefined2 param_3,undefined2 para
   *(undefined2 *)(&DAT_00587192 + iVar1) = param_5;
   *(undefined2 *)(&DAT_00587194 + iVar1) = param_6;
   DAT_005878d0 = 0xffff;
-  FUN_004a5450(param_1,1);
+  doStackMovePath(param_1,1);
   DAT_005878d0 = 0xffff;
   _DAT_004fe638 = 4;
   return;
 }
 
-/* 004a5450 | FUN_004a5450 | decompiled */
-undefined4 FUN_004a5450(short param_1,short param_2)
+/* 004a5450 | doStackMovePath | decompiled */
+undefined4 doStackMovePath(short param_1,short param_2)
 
 {
   int iVar1;
@@ -3803,7 +3805,7 @@ void generateGrid(short param_1)
   DAT_005878cc = DAT_00573150;
   DAT_00587158 = DAT_005730f4;
   while ((DAT_005878c0 == 0 || (bVar6 = sVar4 != 0, sVar4 = sVar4 + -1, bVar6))) {
-    sVar1 = FUN_004a59c0(sVar3);
+    sVar1 = doScan(sVar3);
     if (sVar1 == 0) {
       return;
     }
@@ -3813,8 +3815,8 @@ void generateGrid(short param_1)
   return;
 }
 
-/* 004a59c0 | FUN_004a59c0 | decompiled */
-ushort FUN_004a59c0(short param_1)
+/* 004a59c0 | doScan | decompiled */
+ushort doScan(short param_1)
 
 {
   ushort uVar1;
@@ -4210,7 +4212,7 @@ uint FUN_004a61e0(undefined4 param_1,short param_2,int param_3,int param_4)
   else {
     local_8 = 0;
   }
-  local_4 = FUN_004a4f70(param_1);
+  local_4 = getMovePath(param_1);
   iVar10 = (int)(short)param_1;
   iVar11 = iVar10 * 0x4f0;
   sStack_a = *(short *)(&DAT_0054fe52 + (short)(&DAT_0056ea90)[iVar10 * 0x278] * 0x1c);
@@ -4523,7 +4525,7 @@ void recruitForAGradeStack(undefined4 param_1)
   uVar13 = (ushort)(((&DAT_0054fe5e)[iVar10 * 0xe] & 0x1f) == 0x10);
   sVar4 = findCityAt(uVar12,sVar1,0);
   uVar2 = *(ushort *)(&DAT_00536c08 + DAT_004fb0ec * 0x1f8);
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00564e48 = 2;
   performLegalCheckOnThisStack(param_1);
   puVar8 = &DAT_004f9124;
@@ -4584,15 +4586,17 @@ void recruitForAGradeStack(undefined4 param_1)
       sVar6 = DAT_00564e48;
       DAT_00564e48 = DAT_00564e48 + 1;
       setupPrintMatrix(sVar6,&DAT_00564d90);
-      sVar6 = FUN_004a6ce0(uVar12,sVar1,CONCAT22(sStack_a,local_c),CONCAT22(sVar4,sVar5),
-                           CONCAT22(sVar5,sStack_a));
+      sVar6 = countRecruitableStackMenAcrossBothPasses
+                        (uVar12,sVar1,CONCAT22(sStack_a,local_c),CONCAT22(sVar4,sVar5),
+                         CONCAT22(sVar5,sStack_a));
       sprintf(&DAT_00564d90,s___d___d__fly__d_move__d_allow__d_004fe6a8,(int)sVar7,(int)sVar1,
               (int)local_c,(int)sVar5,(int)sStack_a,(int)sVar6);
       uVar11 = CONCAT22(extraout_var_01,DAT_00564e48);
       DAT_00564e48 = DAT_00564e48 + 1;
       setupPrintMatrix(uVar11,&DAT_00564d90);
-      sVar7 = FUN_004a6ce0(uVar12,sVar1,CONCAT22(sStack_a,local_c),CONCAT22(sVar4,sVar5),
-                           CONCAT22(sVar5,sStack_a));
+      sVar7 = countRecruitableStackMenAcrossBothPasses
+                        (uVar12,sVar1,CONCAT22(sStack_a,local_c),CONCAT22(sVar4,sVar5),
+                         CONCAT22(sVar5,sStack_a));
       if (sVar7 != 0) {
         callInMembers(iVar14,uVar12,sVar1,param_1,CONCAT22(uVar2,sVar4),0,1);
       }
@@ -4601,10 +4605,11 @@ void recruitForAGradeStack(undefined4 param_1)
   return;
 }
 
-/* 004a6ce0 | FUN_004a6ce0 | decompiled */
+/* 004a6ce0 | countRecruitableStackMenAcrossBothPasses | decompiled */
 undefined2
-FUN_004a6ce0(undefined2 param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,
-            undefined4 param_5)
+countRecruitableStackMenAcrossBothPasses
+          (undefined2 param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,
+          undefined4 param_5)
 
 {
   short sVar1;
@@ -4947,15 +4952,15 @@ void openEmlpwd(char *param_1)
     }
   }
   local_8 = local_8 & 0xffffff00;
-  FUN_004a76a6();
+  cleanupEmailPasswordTemporaryTurn();
   local_8 = 0xffffffff;
   compiler_unwind_openEmlpwd_xcFile_dtor_state0();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004a76a6 | FUN_004a76a6 | decompiled */
-void FUN_004a76a6(void)
+/* 004a76a6 | cleanupEmailPasswordTemporaryTurn | decompiled */
+void cleanupEmailPasswordTemporaryTurn(void)
 
 {
   return;
@@ -5149,8 +5154,8 @@ void draw_emlpwd(void)
   return;
 }
 
-/* 004a7a00 | FUN_004a7a00 | decompiled */
-void FUN_004a7a00(void)
+/* 004a7a00 | setNewPassword | decompiled */
+void setNewPassword(void)
 
 {
   short sVar1;
@@ -5420,7 +5425,7 @@ uint doSmooth(uint param_1,uint param_2,int param_3,int param_4)
                 case 6:
                   if (((uVar6 & 0x3e0) != 0x340) && ((uVar6 & 0x3e0) != 0x360)) {
                     iVar7 = local_2c % (int)DAT_004fec80;
-                    bVar5 = FUN_004a8520(local_20,local_1c,uVar6 & 0x1f);
+                    bVar5 = GetTypeAround(local_20,local_1c,uVar6 & 0x1f);
                     if (*(short *)(&DAT_004febd8 + (short)iVar7 * 2) == 0) {
                       uVar6 = *puVar1;
                       if ((uint)((uVar6 & 0x3e0) >> 5) !=
@@ -5445,7 +5450,7 @@ uint doSmooth(uint param_1,uint param_2,int param_3,int param_4)
                   uVar6 = puVar1[3] & 0xf8;
                   if ((uVar6 != 0xd0) && (uVar6 != 0xd8)) {
                     iVar7 = local_2c % (int)DAT_004fec80;
-                    bVar5 = FUN_004a86f0(local_20,local_1c,puVar1[3] & 7);
+                    bVar5 = GetForestAround(local_20,local_1c,puVar1[3] & 7);
                     if (*(short *)(&DAT_004febd8 + (short)iVar7 * 2) == 0) {
                       uVar6 = puVar1[3];
                       sVar8 = *(short *)(&DAT_004fe7d8 + (uint)bVar5 * 2);
@@ -5470,7 +5475,7 @@ LAB_004a8190:
                        (uVar6 != 0x260)) &&
                       ((((uVar6 != 0x280 && (uVar6 != 0x2a0)) && (uVar6 != 0x2c0)) &&
                        (((uVar6 != 0x380 && (uVar6 != 0x3a0)) && (uVar6 != 0x2e0)))))))) {
-                    bVar5 = FUN_004a8780(local_20,local_1c,puVar1[4] & 0xf);
+                    bVar5 = GetRoadAround(local_20,local_1c,puVar1[4] & 0xf);
                     uVar6 = puVar1[4];
                     if ((uint)((uVar6 & 0x3e0) >> 5) !=
                         (int)*(short *)(&DAT_004fed50 + (uint)bVar5 * 2)) {
@@ -5575,8 +5580,8 @@ void compiler_unwind_doSmooth_xcFile_dtor_state0(void)
   return;
 }
 
-/* 004a8520 | FUN_004a8520 | decompiled */
-undefined4 FUN_004a8520(int param_1,int param_2,int param_3)
+/* 004a8520 | GetTypeAround | decompiled */
+undefined4 GetTypeAround(int param_1,int param_2,int param_3)
 
 {
   char cVar1;
@@ -5720,8 +5725,8 @@ LAB_004a8651:
   } while( true );
 }
 
-/* 004a86f0 | FUN_004a86f0 | decompiled */
-byte FUN_004a86f0(int param_1,int param_2,uint param_3)
+/* 004a86f0 | GetForestAround | decompiled */
+byte GetForestAround(int param_1,int param_2,uint param_3)
 
 {
   byte bVar1;
@@ -5749,8 +5754,8 @@ byte FUN_004a86f0(int param_1,int param_2,uint param_3)
   return bVar1;
 }
 
-/* 004a8780 | FUN_004a8780 | decompiled */
-byte FUN_004a8780(int param_1,int param_2)
+/* 004a8780 | GetRoadAround | decompiled */
+byte GetRoadAround(int param_1,int param_2)
 
 {
   byte bVar1;
@@ -5778,8 +5783,8 @@ byte FUN_004a8780(int param_1,int param_2)
   return bVar1;
 }
 
-/* 004a8800 | FUN_004a8800 | decompiled */
-void FUN_004a8800(void)
+/* 004a8800 | PostProcessRoads | decompiled */
+void PostProcessRoads(void)
 
 {
   ushort uVar1;
@@ -7450,7 +7455,7 @@ uint startupEvent(short *param_1)
       uVar2 = ccQuit();
       break;
     case 0x12:
-      uVar2 = FUN_0045d910();
+      uVar2 = openGameRulesDialog();
       break;
     case 0x13:
       uVar2 = xScreenCapture();
@@ -7504,7 +7509,7 @@ uint startupEvent(short *param_1)
       uVar2 = xcDisplay_xRefresh();
     }
     else if (uVar2 == 0x17) {
-      uVar2 = FUN_004bb3d0(param_1[4]);
+      uVar2 = sendAiChoosesPersonalitiesOption(param_1[4]);
     }
   }
   *unaff_FS_OFFSET = uStack_10;
@@ -7882,8 +7887,8 @@ void msgNoEnhancements(short param_1)
   return;
 }
 
-/* 004abba0 | FUN_004abba0 | decompiled */
-void FUN_004abba0(short param_1)
+/* 004abba0 | receiveAiChoosesPersonalitiesOption | decompiled */
+void receiveAiChoosesPersonalitiesOption(short param_1)
 
 {
   DAT_004ff04c = (undefined1)param_1;
@@ -7893,8 +7898,8 @@ void FUN_004abba0(short param_1)
   return;
 }
 
-/* 004abbd0 | FUN_004abbd0 | decompiled */
-void FUN_004abbd0(short param_1)
+/* 004abbd0 | receiveStandardDataOption | decompiled */
+void receiveStandardDataOption(short param_1)
 
 {
   DAT_004ff048 = (undefined1)param_1;
@@ -7914,7 +7919,7 @@ void startupScript(void)
   if (sVar1 == 0) {
     sVar1 = xCommPlayerNumber();
     if (1 < sVar1) {
-      FUN_004bb560(&DAT_005694d0);
+      sendStartupGameRules(&DAT_005694d0);
       xcTimer_xWait(1,0,1);
     }
     if (DAT_005693d8 != '\0') {
@@ -7938,8 +7943,8 @@ void startupScript(void)
   return;
 }
 
-/* 004abce0 | FUN_004abce0 | decompiled */
-void FUN_004abce0(undefined4 *param_1)
+/* 004abce0 | receiveStartupGameRules | decompiled */
+void receiveStartupGameRules(undefined4 *param_1)
 
 {
   int iVar1;
@@ -8904,13 +8909,13 @@ uint prodctyEvent(short *param_1)
       return uVar2 & 0xffff0000;
     }
     if (uVar2 == 7) {
-      uVar2 = FUN_004bb370(DAT_004ff094,*(undefined4 *)(param_1 + 4));
+      uVar2 = sendCityAutoDefendProducedArmies(DAT_004ff094,*(undefined4 *)(param_1 + 4));
       return uVar2 & 0xffff0000;
     }
     if (uVar2 != 0x28) {
       return uVar2 & 0xffff0000;
     }
-    uVar2 = FUN_004bb340(DAT_004ff094,*(undefined4 *)(param_1 + 4));
+    uVar2 = sendCityAutoClean(DAT_004ff094,*(undefined4 *)(param_1 + 4));
   }
   return uVar2 & 0xffff0000;
 }
@@ -9411,24 +9416,24 @@ void msgNotifyProdcty(short param_1)
   return;
 }
 
-/* 004ae3c0 | FUN_004ae3c0 | decompiled */
-void FUN_004ae3c0(short param_1,undefined1 param_2)
+/* 004ae3c0 | setCityAutoClean | decompiled */
+void setCityAutoClean(short param_1,undefined1 param_2)
 
 {
   (&DAT_00537f07)[param_1 * 0xde] = param_2;
   return;
 }
 
-/* 004ae3e0 | FUN_004ae3e0 | decompiled */
-void FUN_004ae3e0(short param_1,undefined1 param_2)
+/* 004ae3e0 | setCityAutoDefendProducedArmies | decompiled */
+void setCityAutoDefendProducedArmies(short param_1,undefined1 param_2)
 
 {
   (&DAT_00537f08)[param_1 * 0xde] = param_2;
   return;
 }
 
-/* 004ae400 | FUN_004ae400 | decompiled */
-void FUN_004ae400(ushort param_1)
+/* 004ae400 | autoCleanOwnedCities | decompiled */
+void autoCleanOwnedCities(ushort param_1)
 
 {
   short sVar1;
@@ -9439,7 +9444,7 @@ void FUN_004ae400(ushort param_1)
   if (0 < DAT_00537e2a) {
     do {
       if ((byte)(&DAT_00537ed1)[(short)uVar2 * 0xde] == param_1) {
-        FUN_004ae450(uVar2);
+        autoCleanCityArmies(uVar2);
       }
       sVar1 = (short)uVar2 + 1;
       uVar2 = CONCAT22((short)(uVar2 >> 0x10),sVar1);
@@ -9448,8 +9453,8 @@ void FUN_004ae400(ushort param_1)
   return;
 }
 
-/* 004ae450 | FUN_004ae450 | decompiled */
-void FUN_004ae450(short param_1)
+/* 004ae450 | autoCleanCityArmies | decompiled */
+void autoCleanCityArmies(short param_1)
 
 {
   short *psVar1;
@@ -10275,7 +10280,7 @@ void sellitmDraw(int param_1,int param_2,int param_3,int param_4)
         if (((((&DAT_0055cc24)[sVar4 * 0xd8] & 3) == 1) &&
             ((uint)(((&DAT_0054fe62)[DAT_00587aa0 * 0xe] & 0x3f00) >> 8) ==
              (int)(short)(&DAT_0055cc22)[sVar4 * 0x6c])) &&
-           (sVar2 = FUN_004427c0(uVar5), sVar2 == 0)) {
+           (sVar2 = getFlagArtifactSidePlusOne(uVar5), sVar2 == 0)) {
           if (sVar6 == param_4) goto LAB_004af845;
           sVar6 = sVar6 + 1;
         }
@@ -10334,7 +10339,7 @@ void draw_sellitm(void)
         if ((((&DAT_0055cc24)[sVar7 * 0xd8] & 3) == 1) &&
            ((uint)(((&DAT_0054fe62)[DAT_00587aa0 * 0xe] & 0x3f00) >> 8) ==
             (int)(short)(&DAT_0055cc22)[sVar7 * 0x6c])) {
-          sVar1 = FUN_004427c0(sVar7);
+          sVar1 = getFlagArtifactSidePlusOne(sVar7);
           if (sVar1 == 0) {
             DAT_00587a98 = DAT_00587a98 + 1;
             xcListboxGfx_xAddData(0);

@@ -1058,7 +1058,7 @@ void msgVergameData(short param_1,char *param_2,undefined1 param_3,undefined1 pa
     draw_verify(0);
     xcDisplay_xLegalFn();
     xcDisplay_xRefresh();
-    cVar2 = FUN_004026a0();
+    cVar2 = verifyError();
     if ((cVar2 != '\0') && (DAT_004f90b0 != '\0')) {
       DAT_004f90b0 = '\0';
       uVar16 = 0;
@@ -1137,8 +1137,8 @@ void kickCallback(char param_1)
   return;
 }
 
-/* 004026a0 | FUN_004026a0 | decompiled */
-undefined1 FUN_004026a0(void)
+/* 004026a0 | verifyError | decompiled */
+undefined1 verifyError(void)
 
 {
   return DAT_004f90a0;
@@ -3260,7 +3260,7 @@ void openCombat(undefined2 param_1,char *param_2,undefined4 param_3,undefined4 p
   DAT_0050175c = 0;
   DAT_00501760 = DAT_0050336c;
   start_of_combat();
-  cVar1 = FUN_004253c0((short)*DAT_00501738,(short)DAT_00501738[1]);
+  cVar1 = cCombatOptions_Display((short)*DAT_00501738,(short)DAT_00501738[1]);
   if (cVar1 == '\0') {
     end_of_combat();
     return;
@@ -4946,7 +4946,7 @@ joined_r0x004084c9:
     }
     iVar3 = (int)local_54;
     *(undefined1 *)((int)auStack_50 + iVar3) = 1;
-    FUN_00427590();
+    clearPrintMatrix();
     DAT_00501768 = 2;
     sprintf(&DAT_00564d90,s_Select_Vector__d_City___20s_Numb_004f912c,iVar3,
             &DAT_00537e30 + iVar3 * 0xde,(int)sStack_52);
@@ -4977,7 +4977,7 @@ void selectVectorArmies(short param_1,undefined4 param_2,short param_3)
   short local_2;
   
   local_6 = 0;
-  local_4 = FUN_004088a0(param_2);
+  local_4 = isHeroAtOrGoingTo(param_2);
   while( true ) {
     local_8 = 0;
     _local_2 = _local_2 & 0xffff0000;
@@ -5038,8 +5038,8 @@ void selectVectorArmies(short param_1,undefined4 param_2,short param_3)
   return;
 }
 
-/* 004088a0 | FUN_004088a0 | decompiled */
-undefined4 FUN_004088a0(short param_1)
+/* 004088a0 | isHeroAtOrGoingTo | decompiled */
+undefined4 isHeroAtOrGoingTo(short param_1)
 
 {
   int iVar1;
@@ -7878,7 +7878,7 @@ void doAGradePhase(short param_1,undefined2 param_2)
   
   iVar3 = param_1 * 0x40;
   sVar1 = *(short *)(&DAT_00561f0c + DAT_004fb0ec * 0x49a + iVar3);
-  FUN_00427590();
+  clearPrintMatrix();
   DAT_00564e48 = 2;
   sprintf(&DAT_00564d90,s_A_Grade_stack__d_leader__d___con_004f91dc,(int)param_1,(int)sVar1);
   uVar2 = CONCAT22(extraout_var,DAT_00564e48);
@@ -7970,7 +7970,7 @@ void doContinuedAGradeSweep(short param_1,short param_2)
         sVar9 = DAT_00564e48;
         DAT_00564e48 = DAT_00564e48 + 1;
         setupPrintMatrix(sVar9,&DAT_00564d90);
-        FUN_0040feb0(param_1);
+        clearStack(param_1);
         performLegalCheckOnStacks();
         return;
       }
@@ -8115,7 +8115,7 @@ undefined4 aGotoRuin(undefined4 param_1)
       return 0;
     }
     setTestArmy(sVar2);
-    FUN_00427590();
+    clearPrintMatrix();
     DAT_00564e48 = 2;
     sprintf(&DAT_00564d90,s_Hero_at_ruin__s___now_explore_004f9324,&DAT_00558878 + iVar6 * 0xb8);
     sVar2 = DAT_00564e48;
@@ -8126,7 +8126,7 @@ undefined4 aGotoRuin(undefined4 param_1)
     deselectGroup();
     if ((*(byte *)((int)&DAT_0054fe62 + iVar1 + 1) & 0x40) == 0) {
       clearAGradeTask();
-      FUN_0040feb0(CONCAT22(extraout_var,DAT_005020d0));
+      clearStack(CONCAT22(extraout_var,DAT_005020d0));
       return 0;
     }
     *(undefined2 *)(DAT_005020d4 + 6) = 0;
@@ -8182,7 +8182,7 @@ uint moveAStack(undefined2 param_1,undefined4 param_2)
   }
   if ((*(byte *)((int)&DAT_0054fe62 + sVar3 * 0x1c + 1) & 0x40) == 0) {
     clearAGradeTask();
-    uVar1 = FUN_0040feb0(CONCAT22(extraout_var,DAT_005020d0));
+    uVar1 = clearStack(CONCAT22(extraout_var,DAT_005020d0));
     return uVar1 & 0xffff0000;
   }
   return CONCAT22((short)((uint)(sVar3 * 7) >> 0x10),1);
@@ -8342,7 +8342,7 @@ undefined4 aGotoQuest(void)
   sVar2 = *(short *)(&DAT_00561f2a + iVar1);
   *(undefined2 *)(&DAT_00561f32 + iVar1) = 0;
   if ((sVar4 != -1) && (sVar2 != -1)) {
-    sVar3 = FUN_00436390(&sStack_4,&local_6,&sStack_2);
+    sVar3 = whatCurrentQuest(&sStack_4,&local_6,&sStack_2);
     if (sVar3 != 0) {
       sprintf(&DAT_00564d90,s________New_Quest_Stuff___d___d____004f945c,(int)sVar4,(int)sVar2);
       sVar4 = DAT_00564e48;
@@ -9039,7 +9039,7 @@ void doStacks(void)
   undefined2 extraout_var_00;
   
   if ((&DAT_00536c12)[DAT_004fb0ec * 0xfc] == 2) {
-    FUN_00427590();
+    clearPrintMatrix();
     DAT_00564e48 = 2;
     performLegalCheckOnStacks();
     sprintf(&DAT_00564d90,s_Do_New_Stack_Procedures_004f958c);
@@ -9123,7 +9123,7 @@ void continueStacks(void)
     } while (sVar6 < 10);
     if (sVar8 == -1) break;
     iVar7 = (int)sVar8;
-    FUN_00427590();
+    clearPrintMatrix();
     iVar5 = iVar7 * 0x40;
     DAT_00564e48 = 2;
     iVar2 = iVar5 + DAT_004fb0ec * 0x49a;
@@ -9696,7 +9696,7 @@ LAB_0040fe39:
   *puVar12 = uVar5;
 LAB_0040fe68:
   if (bVar23 || bVar22) {
-    FUN_0040feb0(param_1);
+    clearStack(param_1);
   }
   if (bVar3) {
     cleanUpCity(local_30,1);
@@ -9704,8 +9704,8 @@ LAB_0040fe68:
   return (uint)(!bVar23 && !bVar22);
 }
 
-/* 0040feb0 | FUN_0040feb0 | decompiled */
-void FUN_0040feb0(short param_1)
+/* 0040feb0 | clearStack | decompiled */
+void clearStack(short param_1)
 
 {
   ushort uVar1;

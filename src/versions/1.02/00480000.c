@@ -1003,7 +1003,7 @@ void openEmlmsg(short param_1,undefined4 param_2)
   xSetStrv(6,&DAT_0056087f + param_1 * 0x40);
   xSetStrv(8,local_174);
   xSetStrv(10,local_1c4);
-  FUN_00482530(1);
+  draw_emlmsg(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   local_8 = 0xffffffff;
@@ -1118,8 +1118,8 @@ void emlmsgPrePost(short param_1)
   return;
 }
 
-/* 00482530 | FUN_00482530 | decompiled */
-void FUN_00482530(void)
+/* 00482530 | draw_emlmsg | decompiled */
+void draw_emlmsg(void)
 
 {
   return;
@@ -1239,7 +1239,7 @@ LAB_00482745:
   else {
     uVar14 = 0x10;
   }
-  FUN_004a3bc0(uVar14);
+  openTalkingHead(uVar14);
 LAB_00482753:
   playMusic(4,0xffffffff,0);
   xcDisplay_xOpenDialog
@@ -2917,8 +2917,8 @@ void Hstkinf_doAction(undefined4 param_1)
   }
 }
 
-/* 00485340 | FUN_00485340 | decompiled */
-void FUN_00485340(void)
+/* 00485340 | doInitForce | decompiled */
+void doInitForce(void)
 
 {
   undefined2 uVar1;
@@ -3407,7 +3407,7 @@ void msgMovePath(undefined4 param_1,short param_2,short param_3)
     }
     if ((DAT_00537ce8 != (short)param_1) && (sVar2 = xCommMyNumber(), sVar2 != 0))
     goto LAB_0048605c;
-    sVar2 = FUN_0049c360(param_1,&local_4b4);
+    sVar2 = findMovePath(param_1,&local_4b4);
     if (0 < sVar2) {
       sVar4 = 0;
       *(undefined2 *)(&DAT_0056eaba + iVar6) = 0;
@@ -4034,8 +4034,9 @@ LAB_00486d5e:
         iVar30 = CONCAT31((int3)((uint)iVar30 >> 8),cVar3) + -2;
         local_76 = -(((ushort)bVar37 - (ushort)bVar37) - (ushort)((char)iVar30 == '\0'));
         local_70 = CONCAT22(local_70._2_2_,(ushort)(cVar3 == '\x03'));
-        sVar26 = FUN_0048f890(CONCAT22((short)((uint)iVar30 >> 0x10),
-                                       *(undefined2 *)(&DAT_0056ea94 + uVar22 * 2 + iVar21)));
+        sVar26 = heroHasMoveBonusFromUnitItemOrSpell
+                           (CONCAT22((short)((uint)iVar30 >> 0x10),
+                                     *(undefined2 *)(&DAT_0056ea94 + uVar22 * 2 + iVar21)));
         if (sVar26 != 0) {
           local_70 = CONCAT22(local_70._2_2_,1);
         }
@@ -5544,7 +5545,7 @@ void openVerscen(void)
   DAT_004fda00 = 0;
   DAT_004fda04 = 0;
   DAT_004fda20 = 0;
-  DAT_004fda20 = FUN_00442830(&DAT_004fb688);
+  DAT_004fda20 = isScenarioInEditorList(&DAT_004fb688);
   xcDisplay_xOpenDialog
             (0x70,verscenEvent,verscenLegal,verscenCursor,verscenPrePost,verscenDraw,0xffffffff,
              0xffffffff,0xffffffff,0);
@@ -5679,7 +5680,7 @@ uint verscenEvent(short *param_1)
         } while (sVar8 < sVar2);
       }
       if (acStack_b0[0] == '\0') {
-        FUN_004baaf0();
+        requestScenarioUpdateConsent();
         iVar5 = xcDisplay_xGetCurrentView();
         if (iVar5 == 0x75) {
           draw_verscen(0);
@@ -5982,8 +5983,8 @@ void msgVerscenCancel(void)
   return;
 }
 
-/* 004897c0 | FUN_004897c0 | decompiled */
-void FUN_004897c0(void)
+/* 004897c0 | promptClientsToReceiveScenarioUpdate | decompiled */
+void promptClientsToReceiveScenarioUpdate(void)
 
 {
   short sVar1;
@@ -6036,8 +6037,8 @@ void FUN_00489840(char param_1)
   return;
 }
 
-/* 00489890 | FUN_00489890 | decompiled */
-void FUN_00489890(short param_1)
+/* 00489890 | acknowledgeScenarioUpdateConsent | decompiled */
+void acknowledgeScenarioUpdateConsent(short param_1)
 
 {
   bool bVar1;
@@ -6070,8 +6071,8 @@ void FUN_00489890(short param_1)
   return;
 }
 
-/* 00489900 | FUN_00489900 | decompiled */
-void FUN_00489900(void)
+/* 00489900 | cancelScenarioUpdateOnRefusal | decompiled */
+void cancelScenarioUpdateOnRefusal(void)
 
 {
   short sVar1;
@@ -6292,8 +6293,8 @@ void FUN_00489c4f(void)
   return;
 }
 
-/* 00489c60 | FUN_00489c60 | decompiled */
-void FUN_00489c60(undefined4 param_1,int param_2,char *param_3)
+/* 00489c60 | receiveScenarioUpdateFileBlock | decompiled */
+void receiveScenarioUpdateFileBlock(undefined4 param_1,int param_2,char *param_3)
 
 {
   char cVar1;
@@ -6425,8 +6426,8 @@ void FUN_00489dbb(void)
   return;
 }
 
-/* 00489f40 | FUN_00489f40 | decompiled */
-void FUN_00489f40(void)
+/* 00489f40 | msgVerscenDropout | decompiled */
+void msgVerscenDropout(void)
 
 {
   if (DAT_004fda08 != '\0') {
@@ -6918,8 +6919,8 @@ void popupArmy_SideType(undefined2 param_1,undefined4 param_2,short param_3,shor
   return;
 }
 
-/* 0048a7f0 | FUN_0048a7f0 | decompiled */
-void FUN_0048a7f0(undefined2 param_1,undefined4 param_2,short param_3,short param_4,short param_5)
+/* 0048a7f0 | popupHero | decompiled */
+void popupHero(undefined2 param_1,undefined4 param_2,short param_3,short param_4,short param_5)
 
 {
   int iVar1;
@@ -7737,8 +7738,8 @@ void msgBuyProduction(short param_1,short param_2,undefined4 param_3,undefined2 
   
   if ((uint)(byte)(&DAT_00537ed1)[param_1 * 0xde] == (int)param_2) {
     iVar1 = (int)(short)param_3 + param_2 * 0x10;
-    FUN_00431e60(param_1,param_2,&DAT_0053c4a0 + iVar1 * 0xfc,
-                 CONCAT22((short)((uint)iVar1 >> 0x10),param_4));
+    addCityProdForSide(param_1,param_2,&DAT_0053c4a0 + iVar1 * 0xfc,
+                       CONCAT22((short)((uint)iVar1 >> 0x10),param_4));
     msgCityProduction(param_1,param_3);
     msgAdjustGold(param_2,CONCAT22((short)((uint)(iVar1 * 0xfc) >> 0x10),
                                    -(*(short *)(&DAT_0053c4f2 + iVar1 * 0xfc) +
@@ -7811,7 +7812,7 @@ void openMessage(int param_1,int param_2,short param_3,undefined4 param_4,short 
     uVar2 = 2;
   }
   xSetStrv(uVar2,param_2);
-  FUN_0048bef0(1);
+  draw_message(1);
   xcDisplay_xLegalFn();
   xcDisplay_xRefresh();
   DAT_005726b8 = param_6;
@@ -7923,8 +7924,8 @@ void messagePrePost(short param_1)
   return;
 }
 
-/* 0048bef0 | FUN_0048bef0 | decompiled */
-void FUN_0048bef0(void)
+/* 0048bef0 | draw_message | decompiled */
+void draw_message(void)
 
 {
   return;
@@ -8455,7 +8456,7 @@ void cleanUpCity(undefined4 param_1)
     DAT_005726c0 = DAT_005726c0 + 1;
     sVar11 = 0;
     setupPrintMatrix(uVar10,&DAT_00564d90);
-    FUN_0048cb40(sVar14);
+    sortAttackStack(sVar14);
     if (local_16 != 0) {
       sVar12 = 0;
       bVar4 = DAT_00503e06 & 0x1f;
@@ -8467,7 +8468,7 @@ void cleanUpCity(undefined4 param_1)
           updateCityArmy(sVar3,0,sVar15 + 1,CONCAT22(sVar15,sVar2),param_1);
           pbVar1 = (byte *)((iVar6 << bVar4) + iVar5 + 0x503e63);
           *pbVar1 = *pbVar1 | 0x80;
-          FUN_0048cc30(sVar3);
+          removeArmyFromList(sVar3);
         }
         sVar12 = sVar12 + 1;
       } while (sVar12 < 0x20);
@@ -8485,7 +8486,7 @@ void cleanUpCity(undefined4 param_1)
         updateCityArmy(sVar3,0,CONCAT22(local_10,sVar15),sVar2 + 1,param_1);
         (&DAT_00503e59)[(iVar9 << bVar4) + iVar5] = (&DAT_00503e59)[(iVar9 << bVar4) + iVar5] | 0x80
         ;
-        FUN_0048cc30(sVar3);
+        removeArmyFromList(sVar3);
       }
       sVar11 = sVar11 + 1;
     } while (sVar11 < 0x20);
@@ -8500,7 +8501,7 @@ void cleanUpCity(undefined4 param_1)
         updateCityArmy(sVar12,0,CONCAT22(local_10,sVar15),CONCAT22(sVar15,sVar2),param_1);
         (&DAT_00503e59)[(iVar6 << bVar4) + iVar5] = (&DAT_00503e59)[(iVar6 << bVar4) + iVar5] | 0x80
         ;
-        FUN_0048cc30(sVar12);
+        removeArmyFromList(sVar12);
       }
       sVar11 = sVar11 + 1;
     } while (sVar11 < 0x20);
@@ -8516,7 +8517,7 @@ void cleanUpCity(undefined4 param_1)
           updateCityArmy(sVar12,0,sVar15 + 1,CONCAT22(sVar15,sVar2),param_1);
           pbVar1 = (byte *)((iVar6 << bVar4) + iVar5 + 0x503e63);
           *pbVar1 = *pbVar1 | 0x80;
-          FUN_0048cc30(sVar12);
+          removeArmyFromList(sVar12);
         }
         sVar14 = sVar14 + 1;
       } while (sVar14 < 0x20);
@@ -8526,7 +8527,7 @@ void cleanUpCity(undefined4 param_1)
       sVar2 = (&DAT_005726f0)[sVar15];
       if (sVar2 != 0) {
         disburseThisArmy(sVar2,param_1);
-        FUN_0048cc30(sVar2);
+        removeArmyFromList(sVar2);
       }
       sVar15 = sVar15 + 1;
     } while (sVar15 < 0x20);
@@ -8563,8 +8564,8 @@ void updateCityArmy(short param_1,undefined1 param_2,short param_3,short param_4
   return;
 }
 
-/* 0048cb40 | FUN_0048cb40 | decompiled */
-void FUN_0048cb40(short param_1)
+/* 0048cb40 | sortAttackStack | decompiled */
+void sortAttackStack(short param_1)
 
 {
   short sVar1;
@@ -8617,8 +8618,8 @@ void FUN_0048cb40(short param_1)
   return;
 }
 
-/* 0048cc30 | FUN_0048cc30 | decompiled */
-void FUN_0048cc30(short param_1)
+/* 0048cc30 | removeArmyFromList | decompiled */
+void removeArmyFromList(short param_1)
 
 {
   short sVar1;
@@ -8945,8 +8946,8 @@ void draw_death(undefined4 param_1,short param_2)
   return;
 }
 
-/* 0048d3b0 | FUN_0048d3b0 | decompiled */
-undefined4 FUN_0048d3b0(char param_1)
+/* 0048d3b0 | CheckDeath | decompiled */
+undefined4 CheckDeath(char param_1)
 
 {
   short sVar1;
@@ -10296,8 +10297,8 @@ LAB_0048f7b5:
   return;
 }
 
-/* 0048f890 | FUN_0048f890 | decompiled */
-bool FUN_0048f890(short param_1)
+/* 0048f890 | heroHasMoveBonusFromUnitItemOrSpell | decompiled */
+bool heroHasMoveBonusFromUnitItemOrSpell(short param_1)
 
 {
   short sVar1;
@@ -10510,7 +10511,7 @@ void resolveShatterSpell(short param_1,short param_2)
   bVar1 = (&DAT_00556bb2)[(short)(((&DAT_0054fe62)[iVar8 * 0xe] & 0x3f00) >> 8) * 0xb8];
   if (0 < DAT_0055cb72) {
     do {
-      if ((DAT_00560e52 != 5) || (sVar6 = FUN_004427c0(sVar11), sVar6 == 0)) {
+      if ((DAT_00560e52 != 5) || (sVar6 = getFlagArtifactSidePlusOne(sVar11), sVar6 == 0)) {
         iVar7 = (int)sVar11;
         iVar3 = iVar7 * 0xd8;
         if (((&DAT_0055cc24)[iVar7 * 0xd8] & 3) == 3) {
@@ -10678,7 +10679,7 @@ void resolveBanishmentSpell(undefined4 param_1,short param_2)
               }
               if (bVar4) {
 LAB_00490176:
-                cVar7 = FUN_0049c2f0(unaff_EDI);
+                cVar7 = isSideMoving(unaff_EDI);
                 if (cVar7 != '\0') goto LAB_004901bc;
               }
               local_58[iVar15] = '\x01';
