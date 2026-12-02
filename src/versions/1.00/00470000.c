@@ -2855,8 +2855,8 @@ void doProduction(void)
         local_a = (byte)(&DAT_00530376)[iVar1] - 1;
       }
       uVar2 = (&DAT_00530377)[iVar1 + local_a];
-      FUN_0043a0d0(sVar3,CONCAT22(local_a >> 0xf,(ushort)(byte)(&DAT_00530349)[iVar1]),uVar2,local_8
-                  );
+      findProdStats(sVar3,CONCAT22(local_a >> 0xf,(ushort)(byte)(&DAT_00530349)[iVar1]),uVar2,
+                    local_8);
       (&DAT_0053037b)[iVar1] = uVar2;
       (&DAT_0053037c)[iVar1] = local_5;
       doUpdateCity(sVar3);

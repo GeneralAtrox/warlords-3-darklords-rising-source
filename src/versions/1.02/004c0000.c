@@ -2140,7 +2140,7 @@ void doSystemMessage(short param_1,short param_2)
     msgEndTurnDropout(param_2);
     msgTurnSyncDropout(param_2);
     msgSyncdatDropout(param_2);
-    FUN_0043c1d0(param_2);
+    msgSideProductionDropout(param_2);
     FUN_00416060(param_2);
     FUN_00494e30(param_2);
     FUN_00443910(param_2);

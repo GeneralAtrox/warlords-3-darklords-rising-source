@@ -17,10 +17,10 @@ PDBFinder reports 5,482 function records, 59,741 type records, 739 enums with va
 | Measure | English 1.00 | US 1.02 |
 | --- | ---: | ---: |
 | Indexed functions | 3,453 | 3,480 |
-| Names in the evidence table | 2,488 | 2,495 |
-| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,264 | 2,267 |
-| Of those 2,488 / 2,495, descriptive names for compiler helpers | 114 | 118 |
-| Plain `FUN_<address>` labels remaining | 873 | 895 |
+| Names in the evidence table | 2,494 | 2,498 |
+| Of those, rows citing a function RVA in the checked source rebuild PDB | 2,270 | 2,270 |
+| Descriptively named compiler helpers included above | 114 | 118 |
+| Plain `FUN_<address>` labels remaining | 867 | 892 |
 
 The other index entries carry labels from the executable analysis, including Windows imports and forwarding routines. The named pass also brought 170 previously unindexed functions into the 1.00 listing and 171 into US 1.02. Each previously indexed function retained the same machine-code ranges and hash.
 
@@ -32,3 +32,9 @@ Each row records a function name, its address in each applicable retail edition 
 - **Compiler-generated functions.** Descriptive names beginning with `compiler_` identify the global object and the work performed, such as initialization or cleanup. The retail startup code passes a table of function pointers to the C runtime. Those pointers, the object address used by each routine, and its calls link a helper back to a particular source object. The inferred `War3Log` label in US 1.02 comes from the filename used by its constructor and the code that writes the game log.
 
 The evidence entries distinguish direct object-code matches, tested game behavior and inferred matches. The full-game verifier checks that each recorded name occurs at its assigned retail address in the index and the C listing, and checks the indexed machine code against the corresponding executable. The behavior tests linked from each edition cover the particular rules exercised. [English 1.00 index](../src/versions/1.00/functions.tsv) · [US 1.02 index](../src/versions/1.02/functions.tsv) · [Verification commands](../src/versions/README.md#verify-against-local-retail-copies)
+
+## Finding the remaining names
+
+The donated game source is especially useful when a routine with a known name calls one that still has an address label. For example, the source's `sinkNonBoats` checks each army with `isNonBoatOverWater`, deletes each qualifying army and plays `FX_SINK` once if any sank. Both retail bodies at `0043abc0` (1.00) and `0043c1e0` (US 1.02) follow that sequence using effect 13, the value in the donated sound header. Running each retail loop with zero, one and multiple qualifying armies confirmed the deletion order and the single sound request. The neighboring production routines also match named definitions in the same source file. [Donated production code](../src/versions/0.10b/War3/prod.cpp) · [Sound identifiers](../src/versions/0.10b/War3/sound.h)
+
+When both editions have an unnamed body, comparing the two retail routines can reduce the work. An identical body is a candidate pair. Its callers, data references and surrounding rules establish whether each edition uses it for the same purpose. For small callbacks, the event or table slot that invokes the function may be more informative than its few instructions. For a routine introduced after the donation, a documented behavior can support a descriptive name. Establishing the developer's exact spelling for such a routine requires a source or symbol record that preserves it.

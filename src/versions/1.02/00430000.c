@@ -8221,7 +8221,7 @@ void msgSideProduction(short param_1)
   char local_50 [80];
   
   bVar13 = DAT_00537ce8 == param_1;
-  FUN_0043c1e0(param_1);
+  sinkNonBoats(param_1);
   if (bVar13) {
     DAT_0055fda0 = 0;
     DAT_0055fda2 = param_1;
@@ -8517,8 +8517,8 @@ void doSideProduction(undefined4 param_1)
   return;
 }
 
-/* 0043c1d0 | FUN_0043c1d0 | decompiled */
-void FUN_0043c1d0(short param_1)
+/* 0043c1d0 | msgSideProductionDropout | decompiled */
+void msgSideProductionDropout(short param_1)
 
 {
   if (param_1 == 0) {
@@ -8527,8 +8527,8 @@ void FUN_0043c1d0(short param_1)
   return;
 }
 
-/* 0043c1e0 | FUN_0043c1e0 | decompiled */
-void FUN_0043c1e0(undefined2 param_1)
+/* 0043c1e0 | sinkNonBoats | decompiled */
+void sinkNonBoats(undefined2 param_1)
 
 {
   bool bVar1;
@@ -8670,8 +8670,8 @@ LAB_0043c414:
   return uVar8;
 }
 
-/* 0043c4f0 | FUN_0043c4f0 | decompiled */
-void FUN_0043c4f0(short param_1)
+/* 0043c4f0 | activateNeutralCity | decompiled */
+void activateNeutralCity(short param_1)
 
 {
   int iVar1;
@@ -8733,7 +8733,7 @@ void doNeutralProduction(void)
           (&DAT_00537f04)[iVar2] = 0;
           msgProdArmy(uVar4,CONCAT22((short)((uint)iVar2 >> 0x10),
                                      (ushort)(byte)(&DAT_00537f03)[iVar2]),1,0,0);
-          FUN_0043c4f0(uVar4);
+          activateNeutralCity(uVar4);
         }
         else {
           (&DAT_00537f04)[iVar2] = bVar1 - 1;

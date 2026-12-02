@@ -1439,7 +1439,7 @@ void __fastcall UpdateComms(undefined4 param_1,undefined4 param_2,int param_3)
       uStackY_120 = CONCAT22(uVar9,*(undefined2 *)(param_3 + 0xe));
       uStackY_124 = CONCAT22(uVar5,*(undefined2 *)(param_3 + 0xc));
       uStackY_128 = 0x4b1aed;
-      FUN_00439b30();
+      msgProdArmy();
       return;
     case 0x7f:
       puVar12 = (ushort *)(param_3 + 0xc);
@@ -9935,7 +9935,7 @@ void doSystemMessage(short param_1,short param_2)
     msgEndTurnDropout(param_2);
     msgTurnSyncDropout(param_2);
     msgSyncdatDropout(param_2);
-    FUN_0043abb0(param_2);
+    msgSideProductionDropout(param_2);
     FUN_00415e50(param_2);
     FUN_0048f1f0(param_2);
     FUN_004421d0(param_2);

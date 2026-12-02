@@ -1260,8 +1260,8 @@ uint isCityProducing(short param_1)
   if ((&DAT_0053037c)[iVar1] == '\0') {
     return (uint)uVar2 << 0x10;
   }
-  FUN_0043a0d0(param_1,CONCAT22(uVar2,(ushort)(byte)(&DAT_00530349)[iVar1]),
-               CONCAT22(uVar2,(ushort)(byte)(&DAT_0053037b)[iVar1]),local_8);
+  findProdStats(param_1,CONCAT22(uVar2,(ushort)(byte)(&DAT_00530349)[iVar1]),
+                CONCAT22(uVar2,(ushort)(byte)(&DAT_0053037b)[iVar1]),local_8);
   return (uint)((uint)(byte)(&DAT_0053037c)[iVar1] != (int)local_5);
 }
 

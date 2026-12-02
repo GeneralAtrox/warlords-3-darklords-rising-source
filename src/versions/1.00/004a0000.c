@@ -4834,9 +4834,9 @@ uint prodctyEvent(short *param_1)
     iVar3 = DAT_004f7674 * 0xde;
     if ((int)(uVar2 - 0x12) < (int)(uint)(byte)(&DAT_00530376)[DAT_004f7674 * 0xde]) {
       uVar1 = *(undefined1 *)(uVar2 + 0x530365 + iVar3);
-      FUN_0043a0d0(DAT_004f7674,
-                   CONCAT22((short)(uVar2 - 0x12 >> 0x10),(ushort)(byte)(&DAT_00530349)[iVar3]),
-                   uVar1,local_60);
+      findProdStats(DAT_004f7674,
+                    CONCAT22((short)(uVar2 - 0x12 >> 0x10),(ushort)(byte)(&DAT_00530349)[iVar3]),
+                    uVar1,local_60);
       uVar2 = FUN_00486bb0(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
                            CONCAT22((short)((uint)(DAT_004f7674 * 9) >> 0x10),
                                     (ushort)(byte)(&DAT_00530349)[DAT_004f7674 * 0xde]),uVar1,
@@ -5070,7 +5070,7 @@ void prodctyDraw(undefined4 param_1,undefined4 param_2,undefined4 param_3)
       xcDisplay_xRedrawBackdrop_int_int_int_int(param_2,param_3,0x20,0x11);
       return;
     }
-    FUN_0043a0d0(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
+    findProdStats(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
     drawNumberBox(param_2,param_3,(short)cStack_8,0,0,1);
     return;
   case 0x22:
@@ -5078,7 +5078,7 @@ void prodctyDraw(undefined4 param_1,undefined4 param_2,undefined4 param_3)
       xcDisplay_xRedrawBackdrop_int_int_int_int(param_2,param_3,0x20,0x11);
       return;
     }
-    FUN_0043a0d0(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
+    findProdStats(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
     drawNumberBox(param_2,param_3,(short)cStack_6,0,0,1);
     return;
   case 0x23:
@@ -5086,7 +5086,7 @@ void prodctyDraw(undefined4 param_1,undefined4 param_2,undefined4 param_3)
       xcDisplay_xRedrawBackdrop_int_int_int_int(param_2,param_3,0x20,0x11);
       return;
     }
-    FUN_0043a0d0(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
+    findProdStats(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
     drawNumberBox(param_2,param_3,(short)cStack_7,0,0,1);
     return;
   case 0x24:
@@ -5094,7 +5094,7 @@ void prodctyDraw(undefined4 param_1,undefined4 param_2,undefined4 param_3)
       xcDisplay_xRedrawBackdrop_int_int_int_int(param_2,param_3,0x20,0x11);
       return;
     }
-    FUN_0043a0d0(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
+    findProdStats(CONCAT22(uVar7,DAT_004f7674),uVar6,(&DAT_0053037b)[iVar1],&cStack_8);
     drawNumberBox(param_2,param_3,(short)cStack_4,0,0,1);
     return;
   }
@@ -5158,8 +5158,8 @@ void draw_prodcty(int param_1)
     iVar2 = (int)(short)uVar5;
     xMarkIcon(iVar2 + 9);
     if (iVar2 < (int)(uint)(byte)(&DAT_00530376)[iVar7]) {
-      FUN_0043a0d0(CONCAT22((short)((uint)local_58 >> 0x10),DAT_004f7674),(&DAT_00530349)[iVar7],
-                   (&DAT_00530377)[iVar2 + iVar7],local_58);
+      findProdStats(CONCAT22((short)((uint)local_58 >> 0x10),DAT_004f7674),(&DAT_00530349)[iVar7],
+                    (&DAT_00530377)[iVar2 + iVar7],local_58);
       iVar4 = (int)local_55;
       uVar13 = xcText_xGet(0x21,0);
       xSetStrvf(iVar2 + 0xe,uVar13,iVar4);
@@ -5201,8 +5201,8 @@ void draw_prodcty(int param_1)
     return;
   }
   iVar2 = (int)(short)(ushort)(byte)(&DAT_0053037b)[iVar7];
-  FUN_0043a0d0(CONCAT22(uVar9,DAT_004f7674),CONCAT22(uVar8,(ushort)(byte)(&DAT_00530349)[iVar7]),
-               CONCAT22(uVar11,(ushort)(byte)(&DAT_0053037b)[iVar7]),local_58);
+  findProdStats(CONCAT22(uVar9,DAT_004f7674),CONCAT22(uVar8,(ushort)(byte)(&DAT_00530349)[iVar7]),
+                CONCAT22(uVar11,(ushort)(byte)(&DAT_0053037b)[iVar7]),local_58);
   xSetBmapName(0x2e,&DAT_00534918 + ((uint)(byte)(&DAT_00530349)[iVar7] * 0x10 + iVar2) * 0xfc,2);
   xSetImageData(0x17,0x43);
   xSetImageData(0x18,0x40);
@@ -5300,8 +5300,8 @@ void msgCityProduction(short param_1,short param_2)
   undefined1 local_5;
   
   iVar1 = param_1 * 0xde;
-  FUN_0043a0d0(param_1,CONCAT22((short)((uint)(param_1 * 0x6f) >> 0x10),
-                                (ushort)(byte)(&DAT_00530349)[iVar1]),param_2,local_8);
+  findProdStats(param_1,CONCAT22((short)((uint)(param_1 * 0x6f) >> 0x10),
+                                 (ushort)(byte)(&DAT_00530349)[iVar1]),param_2,local_8);
   if (param_2 < 0) {
     (&DAT_0053037b)[iVar1] = 0;
     local_5 = 0;

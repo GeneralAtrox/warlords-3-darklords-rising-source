@@ -6447,7 +6447,7 @@ void msgProdArmyXY(short param_1,undefined4 param_2,undefined4 param_3,ushort pa
       uVar7 = *puVar1 | 0x8000;
       *puVar1 = uVar7;
       *puVar1 = (param_1 << 10 ^ uVar7) & 0x3c00 ^ uVar7;
-      FUN_0043a0d0(uVar4,param_1,param_4,&cStack_8);
+      findProdStats(uVar4,param_1,param_4,&cStack_8);
       uVar7 = ((short)cStack_8 << 9 ^ psVar6[6]) & 0x1e00U ^ psVar6[6];
       psVar6[6] = uVar7;
       psVar6[6] = uVar7 & 0x1fff ^ (short)local_6 << 0xd;
@@ -6680,8 +6680,8 @@ void msgAddHero(short *param_1)
   return;
 }
 
-/* 00439b30 | FUN_00439b30 | decompiled */
-void FUN_00439b30(undefined4 param_1,ushort param_2,short param_3,char param_4,char param_5)
+/* 00439b30 | msgProdArmy | decompiled */
+void msgProdArmy(undefined4 param_1,ushort param_2,short param_3,char param_4,char param_5)
 
 {
   int iVar1;
@@ -6735,8 +6735,8 @@ void FUN_00439b30(undefined4 param_1,ushort param_2,short param_3,char param_4,c
       uVar9 = *puVar2;
       *puVar2 = uVar9;
       *puVar2 = (uVar10 << 10 ^ uVar9) & 0x3c00 ^ uVar9;
-      FUN_0043a0d0(param_1,CONCAT22((short)((uint)(CONCAT11(uStack_b,uStack_c) * 5) >> 0x10),
-                                    (ushort)(byte)(&DAT_00530349)[iVar1]),param_2,&local_8);
+      findProdStats(param_1,CONCAT22((short)((uint)(CONCAT11(uStack_b,uStack_c) * 5) >> 0x10),
+                                     (ushort)(byte)(&DAT_00530349)[iVar1]),param_2,&local_8);
       uVar9 = ((short)local_8 << 9 ^ puVar8[6]) & 0x1e00U ^ puVar8[6];
       puVar8[6] = uVar9;
       puVar8[6] = uVar9 & 0x1fff ^ (short)local_6 << 0xd;
@@ -6806,7 +6806,7 @@ void msgVectorArmy(undefined4 param_1,undefined4 param_2,undefined4 param_3)
       psVar3[7] = psVar3[7] & 0x7fff;
       *(undefined1 *)(psVar3 + 4) = 1;
     }
-    FUN_0043a0d0(param_1,uVar1,param_2,&local_8);
+    findProdStats(param_1,uVar1,param_2,&local_8);
     uVar4 = ((short)local_8 << 9 ^ psVar3[6]) & 0x1e00U ^ psVar3[6];
     psVar3[6] = uVar4;
     psVar3[6] = uVar4 & 0x1fff ^ (short)local_6 << 0xd;
@@ -6891,8 +6891,8 @@ LAB_00439fb9:
   } while( true );
 }
 
-/* 0043a0d0 | FUN_0043a0d0 | decompiled */
-undefined4 FUN_0043a0d0(short param_1,ushort param_2,short param_3,char *param_4)
+/* 0043a0d0 | findProdStats | decompiled */
+undefined4 findProdStats(short param_1,ushort param_2,short param_3,char *param_4)
 
 {
   int iVar1;
@@ -7043,7 +7043,7 @@ void msgSideProduction(short param_1)
   char local_50 [80];
   
   bVar13 = param_1 == DAT_00530160;
-  FUN_0043abc0(param_1);
+  sinkNonBoats(param_1);
   if (bVar13) {
     DAT_00558218 = 0;
     DAT_0055821a = param_1;
@@ -7181,7 +7181,7 @@ void msgSideProduction(short param_1)
         if (bVar4 < 2) {
           if (bVar4 == 1) {
             if (((&DAT_0053037d)[iVar1] == '\0') || (cVar3 = (&DAT_0053037e)[iVar1], cVar3 == -1)) {
-              FUN_00439b30(uVar9,(&DAT_0053037b)[iVar1],1,1,0);
+              msgProdArmy(uVar9,(&DAT_0053037b)[iVar1],1,1,0);
               uVar7 = extraout_var_01;
 joined_r0x0043a8e1:
               if ((bVar13) && (DAT_00558218 < 100)) {
@@ -7201,7 +7201,7 @@ LAB_0043a929:
               local_56 = cVar3;
               if (((uint)(byte)(&DAT_00530349)[iVar6] != CONCAT22(sStack_52,sStack_54)) ||
                  ((&DAT_00530348)[iVar6] == '\0')) {
-                FUN_00439b30(uVar9,(&DAT_0053037b)[iVar1],1,1,0);
+                msgProdArmy(uVar9,(&DAT_0053037b)[iVar1],1,1,0);
                 (&DAT_0053037d)[iVar1] = 1;
                 (&DAT_0053037e)[iVar1] = 0xff;
                 uVar7 = extraout_var_00;
@@ -7339,8 +7339,8 @@ void doSideProduction(undefined4 param_1)
   return;
 }
 
-/* 0043abb0 | FUN_0043abb0 | decompiled */
-void FUN_0043abb0(short param_1)
+/* 0043abb0 | msgSideProductionDropout | decompiled */
+void msgSideProductionDropout(short param_1)
 
 {
   if (param_1 == 0) {
@@ -7349,8 +7349,8 @@ void FUN_0043abb0(short param_1)
   return;
 }
 
-/* 0043abc0 | FUN_0043abc0 | decompiled */
-void FUN_0043abc0(undefined2 param_1)
+/* 0043abc0 | sinkNonBoats | decompiled */
+void sinkNonBoats(undefined2 param_1)
 
 {
   bool bVar1;
@@ -7364,7 +7364,7 @@ void FUN_0043abc0(undefined2 param_1)
   if (1 < DAT_005482c8) {
     do {
       bVar1 = bVar2;
-      cVar3 = FUN_0043ac20(param_1,sVar4);
+      cVar3 = isNonBoatOverWater(param_1,sVar4);
       if (cVar3 != '\0') {
         bVar1 = true;
         msgDelArmy(sVar4,0);
@@ -7379,8 +7379,8 @@ void FUN_0043abc0(undefined2 param_1)
   return;
 }
 
-/* 0043ac20 | FUN_0043ac20 | decompiled */
-undefined4 FUN_0043ac20(short param_1,undefined4 param_2)
+/* 0043ac20 | isNonBoatOverWater | decompiled */
+undefined4 isNonBoatOverWater(short param_1,undefined4 param_2)
 
 {
   int iVar1;
@@ -7475,8 +7475,8 @@ LAB_0043adca:
   return uVar8;
 }
 
-/* 0043ae70 | FUN_0043ae70 | decompiled */
-void FUN_0043ae70(short param_1)
+/* 0043ae70 | activateNeutralCity | decompiled */
+void activateNeutralCity(short param_1)
 
 {
   int iVar1;
@@ -7508,8 +7508,8 @@ void FUN_0043ae70(short param_1)
         sVar3 = cTurn_GetCurrentTurn();
         sVar3 = (short)((int)sVar3 % (int)(uint)(byte)(&DAT_00530376)[iVar1]);
         uVar2 = (&DAT_00530377)[iVar1 + sVar3];
-        FUN_0043a0d0(param_1,CONCAT22(sVar3 >> 0xf,(ushort)(byte)(&DAT_00530349)[iVar1]),uVar2,
-                     local_8);
+        findProdStats(param_1,CONCAT22(sVar3 >> 0xf,(ushort)(byte)(&DAT_00530349)[iVar1]),uVar2,
+                      local_8);
         (&DAT_0053037b)[iVar1] = uVar2;
         (&DAT_0053037c)[iVar1] = local_5;
       }
@@ -7536,9 +7536,9 @@ void doNeutralProduction(void)
          (bVar1 = (&DAT_0053037c)[iVar2], bVar1 != 0)) {
         if (bVar1 < 2) {
           (&DAT_0053037c)[iVar2] = 0;
-          FUN_00439b30(uVar4,CONCAT22((short)((uint)iVar2 >> 0x10),
-                                      (ushort)(byte)(&DAT_0053037b)[iVar2]),1,0,0);
-          FUN_0043ae70(uVar4);
+          msgProdArmy(uVar4,CONCAT22((short)((uint)iVar2 >> 0x10),
+                                     (ushort)(byte)(&DAT_0053037b)[iVar2]),1,0,0);
+          activateNeutralCity(uVar4);
         }
         else {
           (&DAT_0053037c)[iVar2] = bVar1 - 1;

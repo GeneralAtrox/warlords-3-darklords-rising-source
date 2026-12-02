@@ -2880,7 +2880,7 @@ void applyFightResults(char *param_1,short *param_2)
       } while (sVar19 < param_1[0xd]);
     }
     if (('\a' < param_1[1]) && (-1 < *(short *)(param_1 + 2))) {
-      FUN_0043ae70(*(short *)(param_1 + 2));
+      activateNeutralCity(*(short *)(param_1 + 2));
     }
     msgDeselect((short)*param_1);
     goto LAB_00464dad;

@@ -1265,7 +1265,7 @@ void msgSelectForce(undefined4 param_1,undefined4 param_2,char param_3,char para
   }
   sVar8 = 0;
   do {
-    cVar1 = FUN_0043ac20(param_1,local_60[sVar8]);
+    cVar1 = isNonBoatOverWater(param_1,local_60[sVar8]);
     if (cVar1 != '\0') {
       sVar9 = sVar9 + 1;
       bVar11 = true;
@@ -5344,9 +5344,9 @@ uint buyprodEvent(short *param_1)
         if ((int)uVar1 < (int)(uint)(byte)(&DAT_00530376)[iVar2]) {
           uVar4 = CONCAT22((short)((uint)(DAT_00569808 * 9) >> 0x10),
                            (ushort)(byte)(&DAT_00530377)[iVar2 + uVar1]);
-          FUN_0043a0d0(DAT_00569808,
-                       CONCAT22((short)((uint)iVar2 >> 0x10),(ushort)(byte)(&DAT_00530349)[iVar2]),
-                       uVar4,local_68);
+          findProdStats(DAT_00569808,
+                        CONCAT22((short)((uint)iVar2 >> 0x10),(ushort)(byte)(&DAT_00530349)[iVar2]),
+                        uVar4,local_68);
           uVar1 = FUN_00486bb0(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
                                CONCAT22((short)((uint)(DAT_00569808 * 9) >> 0x10),
                                         (ushort)(byte)(&DAT_00530349)[DAT_00569808 * 0xde]),uVar4,
@@ -5361,9 +5361,9 @@ uint buyprodEvent(short *param_1)
       uVar4 = CONCAT22((short)((uint)*(undefined4 *)(param_1 + 2) >> 0x10),sVar3);
       if (sVar3 < (short)(&DAT_00534830)[uVar1]) {
         iVar2 = (int)DAT_00569808;
-        FUN_0043a0d0(CONCAT22((short)((uint)(iVar2 * 0x25) >> 0x10),DAT_00569808),
-                     CONCAT22((short)((uint)(iVar2 * 9) >> 0x10),
-                              (ushort)(byte)(&DAT_00530349)[iVar2 * 0xde]),uVar4,local_68);
+        findProdStats(CONCAT22((short)((uint)(iVar2 * 0x25) >> 0x10),DAT_00569808),
+                      CONCAT22((short)((uint)(iVar2 * 9) >> 0x10),
+                               (ushort)(byte)(&DAT_00530349)[iVar2 * 0xde]),uVar4,local_68);
         uVar1 = FUN_00486bb0(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
                              CONCAT22(DAT_00569808 >> 0xf,
                                       (ushort)(byte)(&DAT_00530349)[DAT_00569808 * 0xde]),uVar4,
