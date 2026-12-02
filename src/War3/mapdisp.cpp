@@ -846,7 +846,7 @@ void cMapDisplay::ConstructArmyData(void)
 				} else {
 					thismdd->armyNum += 1;
 					dispPri = GetDispPri(own);
-					if (dispPri[g.Army[i].bType] > dispPri[thismdd->armyType]) {
+					if (dispPri[armyOrderSlot(g.Army[i].bType)] > dispPri[armyOrderSlot(thismdd->armyType)]) {
 						thismdd->armyType = g.Army[i].bType;
 						thismdd->armyDispType = nType;
 						if (g.Army[i].fSpell)

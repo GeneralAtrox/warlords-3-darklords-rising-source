@@ -8,6 +8,7 @@ typedef struct {
 	char	szName[MAX_NAME];
 	xWORD	nCost;
 	xWORD	nTime;
+	xBOOL	isDragon;
 } SE_ARMYINFO;
 
 typedef struct {
@@ -29,6 +30,7 @@ typedef struct {
 
 } SE_INFO;
 
+extern int armySlotCost(const SE_ARMYINFO& army, int kind, int slot, int price);
 extern void openSidedit(char *szFile);
 
 

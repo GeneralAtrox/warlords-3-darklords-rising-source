@@ -190,8 +190,8 @@ void setTestGroup(short p_armies[MAXGROUP])
 	for (k=0; k<MAXGROUP; k++) {
 		if (ar = p_armies[k]) {
 			gCurrent[g_currentPlayer].nGroup[armynum++] = ar;
-			if (dispPri[g.Army[ar].bType]  > currentPriority) {
-				currentPriority = dispPri[g.Army[ar].bType];
+			if (dispPri[armyOrderSlot(g.Army[ar].bType)]  > currentPriority) {
+				currentPriority = dispPri[armyOrderSlot(g.Army[ar].bType)];
 				currentSelect = ar;
 			}
 		}
@@ -753,8 +753,8 @@ void setTestGroup(short p_armies[MAXGROUP])
 	for (k=0; k<MAXGROUP; k++) {
 		if (ar = p_armies[k]) {
 			gCurrent[g_currentPlayer].nGroup[armynum++] = ar;
-			if (dispPri[g.Army[ar].bType]  > currentPriority) {
-				currentPriority = dispPri[g.Army[ar].bType];
+			if (dispPri[armyOrderSlot(g.Army[ar].bType)]  > currentPriority) {
+				currentPriority = dispPri[armyOrderSlot(g.Army[ar].bType)];
 				currentSelect = ar;
 			}
 		}

@@ -22,6 +22,10 @@
 #include "castspl.h"
 #include "turn.h"
 #include "fight.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/conditions.h"
+#include "../patches/darklords-1.01/combat.h"
+#endif
 #include "herolst.h"
 #include "load.h"
 #include "prodcty.h"
@@ -167,7 +171,7 @@ xBOOL findFightData(xWORD p_side, xWORD p_x, xWORD p_y, FIGHTDATA *p_fd)
 	a = gCurrent[p_side].nArmy;
 
 	cit = getCityAt(p_x,p_y);
-	if (g.City[cit].bLevel <= 0) cit = -1;
+	if (cit >= 0 && g.City[cit].bLevel <= 0) cit = -1;
 
 	def = pmap->bOwner;
 
@@ -255,6 +259,14 @@ xBOOL findFightData(xWORD p_side, xWORD p_x, xWORD p_y, FIGHTDATA *p_fd)
 
 	// merge bonuses - who get what??
 	fightBonusMerge(&(l_fba[p_side]),&(l_fbd[p_side]),&(l_merge[p_side]));
+#ifdef WARLORDS_3_DELUXE
+	p_fd->attacking = l_fba[p_side].stack;
+	p_fd->defending = l_fbd[p_side].stack;
+	darklords101::grantStackPowers(p_fd->Att,p_fd->bAttNumber,p_fd->attacking);
+	darklords101::grantStackPowers(p_fd->Def,p_fd->bDefNumber,p_fd->defending);
+	l_merge[p_side].bAttHits -= p_fd->defending.lifeDrain;
+	l_merge[p_side].bDefHits -= p_fd->attacking.lifeDrain;
+#endif
 	applyFightBonus(p_fd,&(l_merge[p_side]));
 
 	//debugMsg((DL+1,"findFightData() exit\n"));
@@ -335,6 +347,7 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 			break;
 		}
 
+		fAddDie = FALSE;
 		// Are we starting a new attacker?
 		if (attpos == 0) {
 			attdmg = 1 + p_fd->Att[att].bTrample;
@@ -393,17 +406,26 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 		// Lightning & Acid effects
 		if (nAttAcid) {
+#ifdef WARLORDS_3_DELUXE
+			nAttAcid -= p_fd->Def[def].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nAttAcid) {
 				p_fd->Def[def].bStrength /= 2;
 				p_fr->bResult[cnt++] = ATT_ACID;
 			}
 		} else if (nDefAcid) {
+#ifdef WARLORDS_3_DELUXE
+			nDefAcid -= p_fd->Att[att].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nDefAcid) {
 				p_fd->Att[att].bStrength /= 2;
 				p_fr->bResult[cnt++] = DEF_ACID;
 			}
 		}
 		if (nAttLightning) {
+#ifdef WARLORDS_3_DELUXE
+			nAttLightning -= p_fd->Def[def].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nAttLightning) {
 				p_fd->Def[def].bHits /= 2;
 				defhits /= 2;
@@ -411,6 +433,9 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 				goto check_hits;
 			}
 		} else if (nDefLightning) {
+#ifdef WARLORDS_3_DELUXE
+			nDefLightning -= p_fd->Att[att].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nDefLightning) {
 				p_fd->Att[att].bHits /= 2;
 				atthits /=2;
@@ -497,6 +522,9 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 			// Attacker tries to assassinate defender
 			fAddDie = FALSE;
+#ifdef WARLORDS_3_DELUXE
+			nAttAssassin -= p_fd->Def[def].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nAttAssassin) {
 				p_fr->bResult[cnt++] = ATT_ASSASSIN;
 				defhits = 0;
@@ -508,6 +536,9 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 
 			// Defender tries to assassinate attacker
 			fAddDie = FALSE;
+#ifdef WARLORDS_3_DELUXE
+			nDefAssassin -= p_fd->Att[att].bWarding * 10;
+#endif
 			if (xDice(1,100,0) <= nDefAssassin) {
 				p_fr->bResult[cnt++] = DEF_ASSASSIN;
 				atthits = 0;
@@ -544,8 +575,24 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 			if (attok && !defok) {
 
 				// Attacker hits
+#ifdef WARLORDS_3_DELUXE
+				if (darklords101::slays(p_fd->attacking, p_fd->Def[def].bSlayerTypes)) {
+					p_fr->bResult[cnt++] = ATT_SLAYER;
+					defhits = 0;
+					goto check_hits;
+				}
+#endif
 				xWORD tdmg = attdmg;
 				if (attdmg > 1 && p_fd->Def[def].fFly) tdmg = 1;
+#ifdef WARLORDS_3_DELUXE
+				int dealt = min(tdmg, defhits);
+				defhits -= dealt;
+				if (dealt > 1 && !defhits) {
+					p_fr->bResult[cnt++] = ATT_TRAMPLE;
+					goto check_hits;
+				}
+				p_fr->bResult[cnt++] = dealt > 1 ? ATT_TRAMPLE_HIT2 + dealt - 2 : ATT_HIT;
+#else
 				for (xWORD d=0; d<tdmg; d++) {
 					if (defhits > 0) {
 						p_fr->bResult[cnt++] = ATT_HIT;
@@ -555,11 +602,28 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 				if (tdmg > 1 && defhits <= 0) {
 					p_fr->bResult[cnt++] = ATT_TRAMPLE;
 				}
+#endif
 
 			} else if (!attok && defok) {
 				// Defender hits
+#ifdef WARLORDS_3_DELUXE
+				if (darklords101::slays(p_fd->defending, p_fd->Att[att].bSlayerTypes)) {
+					p_fr->bResult[cnt++] = DEF_SLAYER;
+					atthits = 0;
+					goto check_hits;
+				}
+#endif
 				xWORD tdmg = defdmg;
 				if (defdmg > 1 && p_fd->Att[att].fFly) tdmg = 1;
+#ifdef WARLORDS_3_DELUXE
+				int dealt = min(tdmg, atthits);
+				atthits -= dealt;
+				if (dealt > 1 && !atthits) {
+					p_fr->bResult[cnt++] = DEF_TRAMPLE;
+					goto check_hits;
+				}
+				p_fr->bResult[cnt++] = dealt > 1 ? DEF_TRAMPLE_HIT2 + dealt - 2 : DEF_HIT;
+#else
 				for (xWORD d=0; d<tdmg; d++) {
 					if (atthits > 0) {
 						p_fr->bResult[cnt++] = DEF_HIT;
@@ -569,6 +633,7 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 				if (tdmg > 1 && atthits <= 0) {
 					p_fr->bResult[cnt++] = DEF_TRAMPLE;
 				}
+#endif
 
 			}
 			fAddDie = TRUE;
@@ -708,9 +773,12 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 				if (fTemp) fSetQuestMessage=TRUE;
 			}
 
+
+#ifndef WARLORDS_3_DELUXE
 		} else {
 			// No invisibility affter an attack
 			g.Army[p_fd->Att[i].nArmy].fInvisible = FALSE;
+#endif
 		}
 	}
 	//debugMsg((DL+2,"applyFightResults() killed attackers\n"));
@@ -740,9 +808,12 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 				if (fTemp) fSetQuestMessage=TRUE;
 			}
 			msgDelArmy(p_fd->Def[i].nArmy);
+
+#ifndef WARLORDS_3_DELUXE
 		} else {
 			// No invisibility affter an attack
 			g.Army[p_fd->Def[i].nArmy].fInvisible = FALSE;
+#endif
 		}
 	}
 	//debugMsg((DL+2,"applyFightResults() killed defenders\n"));
@@ -960,6 +1031,9 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 
 		// Check for any medals
 		checkMedals(p_fd,p_fr);
+#ifdef WARLORDS_3_DELUXE
+		darklords101::raiseUndead(*p_fd);
+#endif
 
 
 	} else { // Defender Wins
@@ -1036,16 +1110,16 @@ void sortFightGroup(xWORD p_num, xWORD *p_grp)
 
 		j = i;
 		while(j>0 &&
-		      (  dispPri[g.Army[p_grp[j]].bType] < dispPri[g.Army[p_grp[j-1]].bType] ||
+		      (  dispPri[armyOrderSlot(g.Army[p_grp[j]].bType)] < dispPri[armyOrderSlot(g.Army[p_grp[j-1]].bType)] ||
 
-				(dispPri[g.Army[p_grp[j]].bType] == dispPri[g.Army[p_grp[j-1]].bType] &&
+				(dispPri[armyOrderSlot(g.Army[p_grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[p_grp[j-1]].bType)] &&
 				g.Army[p_grp[j]].bMedals < g.Army[p_grp[j-1]].bMedals) ||
 
-				(dispPri[g.Army[p_grp[j]].bType] == dispPri[g.Army[p_grp[j-1]].bType] &&
+				(dispPri[armyOrderSlot(g.Army[p_grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[p_grp[j-1]].bType)] &&
 				 g.Army[p_grp[j]].bType == AT_HERO &&
 				 g.Quest[side].fUsed && g.Quest[side].nHero == p_grp[j-1] ) ||
 
-				(dispPri[g.Army[p_grp[j]].bType] == dispPri[g.Army[p_grp[j-1]].bType] &&
+				(dispPri[armyOrderSlot(g.Army[p_grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[p_grp[j-1]].bType)] &&
 				 g.Army[p_grp[j]].bType == AT_HERO &&
 				 !(g.Quest[side].fUsed && g.Quest[side].nHero == p_grp[j]) &&
 				 g.Hero[g.Army[p_grp[j]].bHeroId].nXP < g.Hero[g.Army[p_grp[j-1]].bHeroId].nXP) 
@@ -1078,7 +1152,7 @@ void sortFightGroup(xWORD p_num, xWORD *p_grp)
 	}
 
 	for (i=p_num;i--;) {
-		if (g.Army[p_grp[i]].bType < AT_HERO) {
+		if (g.Army[p_grp[i]].bType != AT_HERO) {
 			if (g.ArmyData.Army[side][g.Army[p_grp[i]].bType].bMoveBonus == TB_FLIER) {
 				hasFlier = TRUE;
 				flierSpot = i;
@@ -1224,11 +1298,20 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 	p_fs->bPoison = (char) poison;
 	p_fs->bParalysis = (char) paralysis;
 	p_fs->bFirstStrike = (char) firststrike;
+#ifdef WARLORDS_3_DELUXE
+	darklords101::fighterPowers(p_army, *p_fs);
+#endif
 	p_fs->bAssassin = (char) assassin;
 	p_fs->bCurse = (char) curse;
 	p_fs->bTrample = (char) trample;
 	p_fs->bAcid = (char) acid;
 	p_fs->bLightning = (char) lightning;
+#ifdef WARLORDS_3_DELUXE
+	// Blessing is checked when each condition is applied, after Curse.
+	p_fs->fImmuneDisease = p_fs->bHits <= 1 || disease || g.Army[p_army].fDisease;
+	p_fs->fImmunePoison = p_fs->bStrength <= 1 || poison || g.Army[p_army].fPoison;
+	p_fs->fImmuneParalysis = g.Army[p_army].bMoveMax < 9 || paralysis || g.Army[p_army].fParalyzed;
+#else
 	if (p_fs->bHits <= 1 || disease || 
 		g.Army[p_army].fDisease || g.Army[p_army].fBless)	  
 			p_fs->fImmuneDisease = TRUE;
@@ -1238,6 +1321,7 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 	if (g.Army[p_army].bMoveMax < 9 || paralysis || 
 		g.Army[p_army].fParalyzed || g.Army[p_army].fBless)   
 			p_fs->fImmuneParalysis = TRUE;
+#endif
 	if (g.Army[p_army].bMedals || 
 		g.Army[p_army].fBless)   
 			p_fs->fImmuneCurse = FALSE;
@@ -1390,12 +1474,12 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 	xWORD typ = g.Army[p_army].bType;
 	xWORD nmax,ncnt,j;
 	char szCode[MAX_CODE];
-	if (typ < AT_HERO && g.ArmyData.Army[side][typ].Power.nType == POWER_BANDING) {
+	if (typ != AT_HERO && g.ArmyData.Army[side][typ].Power.nType == POWER_BANDING) {
 		nmax = g.ArmyData.Army[side][typ].Power.nData[0];
 		strcpy(szCode,g.ArmyData.Army[side][typ].szCode);
 		for (j=0,ncnt=0;j<nNumber;j++) {
 			if (nArray[j] == p_army) continue;
-			if (stricmp(szCode,g.ArmyData.Army[side][g.Army[nArray[j]].bType].szCode)==0) {
+			if (g.Army[nArray[j]].bType != AT_HERO && stricmp(szCode,g.ArmyData.Army[side][g.Army[nArray[j]].bType].szCode)==0) {
 				ncnt += 1;
 			}
 		}
@@ -1428,7 +1512,10 @@ void findFightBonus(xWORD p_num, xWORD *p_grp, xWORD x, xWORD y, FIGHTBONUS *p_f
 	p_fb->bHits = 0;
 	p_fb->bMedals = 0;
 
-	if (p_num < 0) return;
+#ifdef WARLORDS_3_DELUXE
+	darklords101::stackPowers(p_grp, p_num, p_fb->stack);
+#endif
+	if (p_num <= 0) return;
 
 
 	// Is there a city here?
@@ -2067,6 +2154,11 @@ void  getCombatBonus(char *p_szCode, xWORD p_nBonus, char *p_szName, xBOOL p_fSh
 
 static void applyPoisonAndDisease(FIGHTDATA *p_fd, xBOOL p_testOnly, xWORD *pnPoison, xWORD *pnDisease, xWORD *pnParalysis)
 {
+	#ifdef WARLORDS_3_DELUXE
+	if (darklords101::applyConditions(*p_fd, p_testOnly != FALSE, *pnPoison, *pnDisease, *pnParalysis) &&
+		(g.nThisPlayer == p_fd->bAttSide || g.nThisPlayer == p_fd->bDefSide))
+		playFX(FX_BUZZ);
+#else
 	xWORD nChance,i,fGotOne = FALSE;
 
 	*pnPoison = 0;
@@ -2297,6 +2389,8 @@ static void applyPoisonAndDisease(FIGHTDATA *p_fd, xBOOL p_testOnly, xWORD *pnPo
 	if (fGotOne && !p_testOnly && (g.nThisPlayer == p_fd->bAttSide || g.nThisPlayer == p_fd->bDefSide)) {
 		playFX(FX_BUZZ);
 	}
+
+#endif
 
 	return;
 

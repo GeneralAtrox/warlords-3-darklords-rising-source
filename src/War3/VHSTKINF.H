@@ -36,4 +36,8 @@
 #define STRV_HELP  32
 
 
+#define STRV_POWER4 33
+#define STRV_POWER5 34
+#define STRV_POWER6 35
+
 // End of file

@@ -1,5 +1,7 @@
 # Recovering Darklords Rising 1.01 and 1.02
 
+The [1.01 recovery changelog](darklords-1.01-changelog.md) records the implemented rules, executable comparisons and remaining gaps. The measurements below describe the donated source and the reference installations.
+
 ## Establishing the baseline
 
 The donor identifies the archive as the earlier code base and the separate header as evidence of the changes present by Darklords Rising 1.02. The archive has mixed version markers. Its Windows resource names Reign of Heroes 1.02, its default in-game string is 1.02, and its Deluxe path identifies itself as 0.10b. A retail Darklords Rising 1.00 match has yet to be established. Compare the untouched headers at the original import:
@@ -45,7 +47,7 @@ The update's 210-byte spell records provide an independent check. At byte 146 ea
 | mndrain.SPL | 56 | 1, 0 |
 | critstrk.SPL | 47, 49, 48, 50 | 0, 0 in all four slots |
 
-These records establish IDs and stored arguments. Dispatch, targeting, timing and stacking still need behavioral evidence. The archived `power.cpp` formats power descriptions, `Fight.cpp` applies combat powers, and `quest.cpp` issues rewards. Match these routines against the supplied 1.02 executable, beginning with one spell whose data and expected effect are documented. Steam provides a later cross-check.
+These records establish IDs and stored arguments. The recovery uses the archived call sites and the US 1.02 routines to interpret targeting, timing and stacking. The changelog identifies which outcomes were tested directly.
 
 ## Separating 1.01 from 1.02
 

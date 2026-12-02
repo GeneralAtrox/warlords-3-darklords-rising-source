@@ -23,6 +23,9 @@
 #include "prod.h"
 #include "prodcty.h"
 #include "fight.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/conditions.h"
+#endif
 #include "help.h"
 // End of user include file
 #include "medal.h"
@@ -244,13 +247,9 @@ xBOOL checkMedals(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 	if (xCommMyNumber() != 0) return FALSE;
 	if (p_fr->nWinner != ATTACKER) return FALSE;
 
-	// A set of certain conditions must be satisfied
-#ifdef WARLORDS_3_DELUXE
-	if (p_fd->bDefNumber < NUMDEFENDERS && p_fd->bAttNumber >= p_fd->bDefNumber) return FALSE;
-#else
-	if (p_fd->bDefNumber < NUMDEFENDERS) return FALSE;
+#ifndef WARLORDS_3_DELUXE
+	if (p_fd->bDefNumber < NUMDEFENDERS || !CHANCE) return FALSE;
 #endif
-	if (!CHANCE) return FALSE;
 
 	// Find a regular army in the group
 	xWORD arr[MAX_ATTACKERS],num,i,nRoll;
@@ -266,6 +265,21 @@ xBOOL checkMedals(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 
 	// Get one of the regulars
 	nRoll = xDice(1,num,-1);
+#ifdef WARLORDS_3_DELUXE
+	const ARMY& army = g.Army[arr[nRoll]];
+	const char* code = g.ArmyData.Army[army.bOwner][army.bType].szCode;
+	int chance = GetPrivateProfileIntA("Army",code,20,".\\DATA\\medals101.ini");
+	int enemies = p_fd->bDefNumber;
+	chance += enemies == 1 ? -3 : (enemies > 2 ? 3 : 0);
+	chance += max(-3,min(3,enemies - p_fd->bAttNumber));
+	for (int j = 0; j < p_fd->bAttNumber; ++j) {
+		if (!p_fd->Att[j].fAlive || p_fd->Att[j].bType != AT_HERO) continue;
+		const ARMY& hero = g.Army[p_fd->Att[j].nArmy];
+		const char* heroCode = g.ArmyData.Hero[hero.bOwner][g.Hero[hero.bHeroId].bClass].szCode;
+		chance += (int)GetPrivateProfileIntA("Hero",heroCode,50,".\\DATA\\medals101.ini") - 50;
+	}
+	if (xDice(1,100,0) >= chance) return FALSE;
+#endif
 	ccMedal(arr[nRoll]);
 
 	return TRUE;
@@ -325,6 +339,9 @@ void  initMedalMessage(void)
 
 void msgBless(xWORD p_nArmy)
 {
+#ifdef WARLORDS_3_DELUXE
+	darklords101::blessArmy(g.Army[p_nArmy]);
+#else
 	g.Army[ p_nArmy ].fBless = TRUE;
 	g.Army[ p_nArmy ].bStrength += 1;
 
@@ -342,6 +359,7 @@ void msgBless(xWORD p_nArmy)
 		g.Army[ p_nArmy ].fParalyzed = FALSE;
 		g.Army[ p_nArmy ].bMoveMax += 3;
 	}
+#endif
 
 	if (g.Army[ p_nArmy ].bType == AT_HERO) {
 		msgAddHeroXP(p_nArmy,1);

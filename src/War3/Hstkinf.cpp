@@ -466,8 +466,14 @@ static void draw_hstkinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 			}
 		}
 
+#ifdef WARLORDS_3_DELUXE
+		static const xID fields[] = {STRV_POWER0, STRV_POWER1, STRV_POWER2, STRV_POWER3,
+		                              STRV_POWER4, STRV_POWER5, STRV_POWER6};
+#else
+		static const xID fields[] = {STRV_POWER0, STRV_POWER1, STRV_POWER2, STRV_POWER3};
+#endif
 		cnt=0;
-		for (i=0;i<MAX_HEROABILITY && cnt<4;i++) {
+		for (i=0;i<MAX_HEROABILITY && cnt<sizeof(fields)/sizeof(fields[0]);i++) {
 			switch (g.Hero[hid].HeroPower[i].nType) {
 			case POWER_CHAOS:
 			case POWER_FEAR:
@@ -480,16 +486,23 @@ static void draw_hstkinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 			case POWER_ASSASSIN:
 			case POWER_FIRSTSTRIKE:
 				getPowerName(&(g.Hero[hid].HeroPower[i]),TRUE,name);
-				xSetStrv(STRV_POWER0+cnt,name);
+				xSetStrv(fields[cnt],name);
 				cnt++;
 				break;
 			case POWER_SPELL:
 				getPowerName(&(g.Hero[hid].HeroPower[i]),FALSE,name);
-				xSetStrv(STRV_POWER0+cnt,name);
+				xSetStrv(fields[cnt],name);
 				cnt++;
 				break;
 
 			default:
+#ifdef WARLORDS_3_DELUXE
+				if (g.Hero[hid].HeroPower[i].nType >= POWER_WARDING &&
+				    g.Hero[hid].HeroPower[i].nType <= POWER_QUESTXP) {
+					getPowerName(&g.Hero[hid].HeroPower[i],TRUE,name);
+					xSetStrv(fields[cnt++],name);
+				}
+#endif
 				break;
 			}
 		}

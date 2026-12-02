@@ -596,7 +596,7 @@ void msgDelArmyPos(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 
 			if (p_nSide == l_nSide) {
 				l_nArmies -= 1;
-				l_nIndiv[g.Army[i].bType] -= 1;
+				if (g.Army[i].bType < MAX_AS_TOTAL) l_nIndiv[g.Army[i].bType] -= 1;
 				l_nPoints -= g.ArmyData.Army[p_nSide][g.Army[i].bType].nSetupPoints;
 			}
 			msgDelArmy(i);		

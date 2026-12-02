@@ -64,8 +64,8 @@ typedef struct {
 	xUWORD fArmyHero : 1;
 	xUWORD fArmyFlying : 1;
 
-	xUWORD armyDispType : 5;
-	xUWORD armyType : 5;
+	xBYTE armyDispType;
+	xBYTE armyType;
 	xUWORD armyNum	: 4;
 	xUWORD fArmy    : 1;
 	xUWORD armySpell: 1;

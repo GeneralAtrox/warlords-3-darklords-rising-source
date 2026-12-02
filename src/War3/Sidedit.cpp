@@ -52,6 +52,27 @@ static xWORD getPoints(void);
 
 static void doClear(void);
 
+int armySlotCost(const SE_ARMYINFO& army, int kind, int slot, int price)
+{
+#ifdef WARLORDS_3_DELUXE
+	if (kind == SC_REGULAR && army.isDragon) return price + price / 2;
+	if (kind == SC_MERC) {
+		static const int timeLimits[] = {2,3,4};
+		static const int multipliers[] = {6,9,12};
+		if (army.nTime >= timeLimits[slot]) price *= multipliers[slot];
+		if (army.isDragon) price += 1000;
+	} else if (kind == SC_ALLY) {
+		if (slot == 0 && army.nTime >= 4) price *= 3;
+		if (slot == 1 && army.nTime >= 5) price *= 5;
+		if (army.isDragon) price += slot < 2 ? 1000 : (slot == 2 ? 350 : 0);
+	}
+#else
+	if (kind == SC_MERC && slot <= 1 && army.nTime >= 4) price *= 3;
+	else if (kind == SC_MERC && slot == 0 && army.nTime >= 3) price *= 2;
+#endif
+	return price;
+}
+
 static xWORD regMult[MAX_AS_REGULAR] = {20,15,14,13,12,11,10,10};
 static xWORD regDiv[MAX_AS_REGULAR]  = {10,10,10,10,10,10,10,10};
 static xWORD mercMult[MAX_AS_MERC] = {2,1,1};
@@ -491,7 +512,7 @@ static void draw_sidedit(BOOL p_fDrawAll)
 		if (l_info->nIdxRegular[i] < 0) {
 			xSetStrvf(STRV_REG0+i,"%d.",i+1);
 		} else {
-			nPoints = max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]);
+			nPoints = armySlotCost(l_info->army[l_info->nIdxRegular[i]],SC_REGULAR,i,max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]));
 			nTotal = haveIGotOne(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
 			nPoints += nTotal*MULTIPLE_PENALTY;
 
@@ -517,11 +538,7 @@ static void draw_sidedit(BOOL p_fDrawAll)
 			if (nLastCost >= mercThreshold[i]) {
 				nLastCost *= mercThreshMult[i];
 			}
-			if (i <= 1 && l_info->army[l_info->nIdxMerc[i]].nTime >= 4) {
-				nLastCost *= 3;
-			} else if (i == 0 && l_info->army[l_info->nIdxMerc[i]].nTime >= 3) {
-				nLastCost *= 2;
-			}
+			nLastCost = armySlotCost(l_info->army[l_info->nIdxMerc[i]],SC_MERC,i,nLastCost);
 			nTotal = haveIGotOne(l_info->pgs.ArmySet.szMerc[i],SC_MERC,i,TRUE);
 			nLastCost += nTotal*MULTIPLE_PENALTY;
 
@@ -550,6 +567,7 @@ static void draw_sidedit(BOOL p_fDrawAll)
 			if (nLastCost >= allyThreshold[i]) {
 				nLastCost *= allyThreshMult[i];
 			}
+			nLastCost = armySlotCost(l_info->army[l_info->nIdxAlly[i]],SC_ALLY,i,nLastCost);
 
 			nTotal = haveIGotOne(l_info->pgs.ArmySet.szAlly[i],SC_ALLY,i,TRUE);
 			nLastCost += nTotal*MULTIPLE_PENALTY;
@@ -622,7 +640,7 @@ static xWORD getPoints(void)
 	// Regulars
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (l_info->nIdxRegular[i] >= 0) {
-			nPoints += max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]);
+			nPoints += armySlotCost(l_info->army[l_info->nIdxRegular[i]],SC_REGULAR,i,max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]));
 			nTotal = haveIGotOne(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
 			nPoints += nTotal*MULTIPLE_PENALTY;
 		}
@@ -636,11 +654,7 @@ static xWORD getPoints(void)
 			if (nLastCost >= mercThreshold[i]) {
 				nLastCost *= mercThreshMult[i];
 			}
-			if (i <= 1 && l_info->army[l_info->nIdxMerc[i]].nTime >= 4) {
-				nLastCost *= 3;
-			} else if (i == 0 && l_info->army[l_info->nIdxMerc[i]].nTime >= 3) {
-				nLastCost *= 2;
-			}
+			nLastCost = armySlotCost(l_info->army[l_info->nIdxMerc[i]],SC_MERC,i,nLastCost);
 			nPoints += nLastCost;
 		} else if (i == 1  &&  l_info->nIdxMerc[0] >= 0) {
 			nPoints += PENALTY_MERC1;
@@ -659,6 +673,7 @@ static xWORD getPoints(void)
 			if (nLastCost >= allyThreshold[i]) {
 				nLastCost *= allyThreshMult[i];
 			}
+			nLastCost = armySlotCost(l_info->army[l_info->nIdxAlly[i]],SC_ALLY,i,nLastCost);
 			nPoints += nLastCost;
 		} else if (i == 1  &&  l_info->nIdxAlly[0] >= 0) {
 			nPoints += PENALTY_ALLY1;
@@ -839,6 +854,7 @@ static xBOOL fillArmyInfo(char *szFile)
 				strcpy(l_info->army[n].szCode, at.szCode);
 				strcpy(l_info->army[n].szName, at.szName);
 				l_info->army[n].nTime = at.bTime;
+				l_info->army[n].isDragon = !stricmp(at.szSubType[0],"dragon") || !stricmp(at.szSubType[1],"dragon");
 				//debugMsg((DL+2,"xcDisplay::fillArmyInfo  cod=<%s> nam=<%s> cst=%d\n",l_info->army[n].szCode,l_info->army[n].szName,l_info->army[n].nCost));
 			}
 		}

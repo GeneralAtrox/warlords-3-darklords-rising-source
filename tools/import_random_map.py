@@ -61,7 +61,7 @@ def steam_records(steam):
     return records
 
 
-def convert(records):
+def convert(records, *, patch101=True):
     converted = {}
     omitted = {}
     unavailable_spells = set()
@@ -89,10 +89,15 @@ def convert(records):
         else:
             slots = ()
 
+        if patch101 and ext == ".spl" and rel.stem.lower() in ("mndrain", "chnlight"):
+            mana = 6 if rel.stem.lower() == "mndrain" else 7
+            data = data[:144] + struct.pack("<h", mana) + data[146:]
+
         for offset in slots:
             power, = struct.unpack_from("<h", data, offset)
             spell = data[offset + 6:offset + 16].split(b"\0", 1)[0].lower()
-            if power > 40 or (power == 20 and spell in unavailable_spells):
+            supported = power <= 40 or (patch101 and 41 <= power <= 60)
+            if not supported or (power == 20 and spell in unavailable_spells):
                 omitted.setdefault(rel.as_posix(), []).append(
                     spell.decode("ascii") if power == 20 else power)
                 data = data[:offset] + bytes(16) + data[offset + 16:]
@@ -100,6 +105,14 @@ def convert(records):
             unavailable_spells.add(rel.stem.lower().encode("ascii"))
             continue
         converted[rel] = data
+    if patch101:
+        lines = []
+        for ext, section, offset in ((".arm", "Army", 153), (".her", "Hero", 219)):
+            lines.append(f"[{section}]")
+            for rel, record in sorted(records.items()):
+                if rel.suffix.lower() == ext:
+                    lines.append(f"{rel.stem}={record[offset]}")
+        converted[Path("DATA/medals101.ini")] = ("\r\n".join(lines) + "\r\n").encode("ascii")
     return converted, omitted
 
 
@@ -110,7 +123,9 @@ def install(steam, build):
         raise ValueError("Select a separate source build with the Steam media already imported")
     if (build / "DATA/War3.RES").read_bytes() != pack_resources():
         raise ValueError("Destination menu resources do not match the source")
-    files, omitted = convert(steam_records(steam))
+    records = steam_records(steam)
+    files, omitted = convert(records)
+    baseline, _ = convert(records, patch101=False)
     pending = []
     for rel, data in files.items():
         target = build / rel
@@ -119,7 +134,9 @@ def install(steam, build):
         if not target.exists():
             pending.append(rel)
         elif target.read_bytes() != data:
-            raise ValueError(f"Existing game data differs: {target}")
+            if target.read_bytes() != baseline.get(rel):
+                raise ValueError(f"Existing game data differs: {target}")
+            pending.append(rel)
     with TemporaryDirectory(dir=build) as tmp:
         for rel in pending:
             staged = Path(tmp) / rel
@@ -127,6 +144,9 @@ def install(steam, build):
             staged.write_bytes(files[rel])
             target = build / rel
             target.parent.mkdir(parents=True, exist_ok=True)
+            if target.is_file() and target.read_bytes() == baseline.get(rel):
+                staged.replace(target)
+                continue
             try:
                 os.link(staged, target)
             except FileExistsError:
@@ -136,7 +156,7 @@ def install(steam, build):
         staged = Path(tmp) / "report.json"
         staged.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         staged.replace(build / ".steam-media/random-map.json")
-    print(f"{len(files)} random-map data files available ({len(pending)} added).")
+    print(f"{len(files)} random-map data files available ({len(pending)} added or updated).")
 
 
 if __name__ == "__main__":

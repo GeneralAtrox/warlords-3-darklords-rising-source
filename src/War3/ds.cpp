@@ -9,6 +9,9 @@
 #include <sage4.h>
 #include "war3.h"
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "comms.h"
 #include "ds.h"
 #include "res.h"
@@ -46,6 +49,9 @@ void msgAdjustGold(xWORD p_side, xWORD p_amount)
 	if (!g.Player[p_side].fAlive || !g.Player[p_side].fUsed) {
 		g.Player[p_side].lGold = 0;
 	} else {
+#ifdef WARLORDS_3_DELUXE
+		darklords101::logGold(p_side,p_amount);
+#endif
 		g.Player[p_side].lGold += p_amount;
 		if (g.Player[p_side].lGold > 32000) g.Player[p_side].lGold = 32000;
 
@@ -240,6 +246,10 @@ void recalcMana(void)
 	for (i=0;i<MAX_PLAYERS;i++)	{
 		gManaIncome[i] += g.Player[i].nManaCrystals;
 	}
+
+#ifdef WARLORDS_3_DELUXE
+	darklords101::drainMana(gManaIncome);
+#endif
 
 	// Spells (upkeep)
 	for (i=0;i<MAX_CURRENTSPELL;i++) {

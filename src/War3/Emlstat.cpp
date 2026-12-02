@@ -12,6 +12,7 @@
 // User include file (SAGE.INC)
 #include "war3.h"
 #include "extern.h"
+#include "StringDialog.h"
 #include "comms.h"
 #include "mainscr.h"
 #include "army.h"
@@ -80,7 +81,22 @@ static xWORD emlstatEvent(xcEvent *p_e)
 				case BUTT_SIDE6:
 				case BUTT_SIDE7:
 					id = p_e->xGetMessage() - BUTT_SIDE0;
+#ifdef WARLORDS_3_DELUXE
+					{
+						char name[sizeof(g.EMail.szPlayer[id])];
+						char* entry = openString("Email player", "Player name", NULL, g.EMail.szPlayer[id], sizeof(name)-1);
+						if (!entry || !*entry) break;
+						strcpy(name, entry);
+						entry = openString("Email player", "Email address", NULL, g.EMail.szAddress[id], sizeof(g.EMail.szAddress[id])-1);
+						if (entry && *entry) {
+							strcpy(g.EMail.szPlayer[id], name);
+							strcpy(g.EMail.szAddress[id], entry);
+							draw_emlstat(FALSE);
+						}
+					}
+#else
 					openMessage(g.EMail.szPlayer[id],g.EMail.szAddress[id]);
+#endif
 					break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();

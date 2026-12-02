@@ -10,6 +10,9 @@
 #include "MyConnect.h"
 #include "war3.h"
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "startup.h"
 #include "comms.h"
 #include "sound.h"
@@ -362,7 +365,7 @@ static void actOnSwitches(void)
 	// Get the command line
 	CWinApp *pApp = AfxGetApp();
 	if (!pApp) return;
-	strcpy(str,pApp->m_lpCmdLine);
+	strncpy_s(str,pApp->m_lpCmdLine,_TRUNCATE);
 
 
 	while (!fDone) {
@@ -373,6 +376,13 @@ static void actOnSwitches(void)
 		if (!str[ind]) fDone = TRUE;
 		if (!fDone) {
 			ind++;
+#ifdef WARLORDS_3_DELUXE
+			if (!_strnicmp(str + ind,"log",3) && (!str[ind+3] || isspace((unsigned char)str[ind+3]))) {
+				darklords101::enableTurnLog();
+				ind += 3;
+				continue;
+			}
+#endif
 			doSwitch(str,&ind);
 		}
 	}

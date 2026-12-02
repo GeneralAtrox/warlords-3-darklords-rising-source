@@ -106,6 +106,20 @@ static xWORD castsplEvent(xcEvent *p_e)
 					xLegalButtons();
 					xRefresh();
                     break;
+#ifdef WARLORDS_3_DELUXE
+				case BUTT_REGROUP: {
+					xWORD armies[MAXGROUP], groups[MAXGROUP];
+					const ARMY& caster = g.Army[l_nArmy];
+					xWORD count = countArmy(caster.nX,caster.nY,armies);
+					if (count <= 1) break;
+					xWORD group = caster.bGroupId;
+					if (group < GROUPID_REAL) group = findUnusedGroup(caster.bOwner);
+					for (int i=0; i<count; ++i) groups[i] = group;
+					ccApplyGroups(caster.bOwner,count,armies,groups,l_nArmy);
+					xLegalButtons();
+					break;
+				}
+#endif
                 case BUTT_OKAY:
                     gDisplay.xCloseDialog();
 					ccCastSpell(l_nArmy,&(l_spell[l_nCurr]));
@@ -182,6 +196,10 @@ static void castsplLegal(void)
 		xSetButton(BUTT_OKAY,xk_UP);
 	else
 		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+#ifdef WARLORDS_3_DELUXE
+	const ARMY& caster = g.Army[l_nArmy];
+	xSetButton(BUTT_REGROUP,countArmy(caster.nX,caster.nY,NULL)>1 ? xk_UP : xk_NOTACTIVE);
+#endif
     xSetButton(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
@@ -284,9 +302,9 @@ static void draw_castspl(BOOL p_fDrawAll)
 
 		// Count spells
 		if (g.Options.fSpells && h) {
-			for (i=0;i<MAX_HEROABILITY;i++) {
-				if (g.Hero[hid].HeroPower[i].nType == POWER_SPELL) {
-					getSpell(g.Hero[hid].HeroPower[i].szString,&spl);
+			for (i=0;i<MAX_HEROABILITY && l_nCount<MAXCASTSPL;i++) {
+				if (g.Hero[hid].HeroPower[i].nType == POWER_SPELL &&
+				    getSpell(g.Hero[hid].HeroPower[i].szString,&spl)) {
 					xSetStrv(STRV_SPELL0+l_nCount,spl.szName);
 					xSetStrvf(STRV_MANA0+l_nCount,wtText(k_TXT_MANA),spl.nMana);
 					l_spell[l_nCount] = spl;
@@ -517,6 +535,10 @@ xWORD getBestItemPower(xWORD p_nArmy, xWORD p_nX, xWORD p_nY, xWORD p_nPowerType
 				g.Item[i].nPlaceId == g.Army[p_nArmy].bHeroId) {
 				for (j=0;j<MAX_ITEMPOWERS;j++) {
 					if (g.Item[i].Power[j].nType == p_nPowerType) {
+						#ifdef WARLORDS_3_DELUXE
+						if (p_nPowerType >= POWER_DRAGONSLAYER && p_nPowerType <= POWER_GNOLLSLAYER)
+							return 2; // Slayer items encode presence with a zero argument.
+#endif
 						nData = max(nData,g.Item[i].Power[j].nData[0]);
 					}
 				}

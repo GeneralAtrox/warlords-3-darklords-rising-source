@@ -12,6 +12,9 @@
 // User include file (SAGE.INC)
 #include "war3.h"
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "comms.h"
 #include "mainscr.h"
 #include "army.h"
@@ -321,12 +324,13 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 		g.nViewingPlayer == g.Army[p_nArmy].bOwner)
 			fDisplay = TRUE;
 
-	if (p_reward.nDifficulty == 0 || p_reward.nDifficulty == 3)
-		msgAddHeroXP(p_nArmy,XP_QUEST0);
-	else if (p_reward.nDifficulty == 1)
-		msgAddHeroXP(p_nArmy,XP_QUEST1);
-	else
-		msgAddHeroXP(p_nArmy,XP_QUEST2);
+	xWORD xp = XP_QUEST0;
+	if (p_reward.nDifficulty == 1) xp = XP_QUEST1;
+	else if (p_reward.nDifficulty != 0 && p_reward.nDifficulty != 3) xp = XP_QUEST2;
+#ifdef WARLORDS_3_DELUXE
+	xp = darklords101::questExperience(p_nArmy, xp);
+#endif
+	msgAddHeroXP(p_nArmy, xp);
 		
 	addEventRecord(EVT_DONEQUEST,g.Army[p_nArmy].bOwner,0,
 					g.Hero[g.Army[p_nArmy].bHeroId].szName,
@@ -431,6 +435,10 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 		}
 		break;
 	case QUESTREWARD_ITEM:
+#ifdef WARLORDS_3_DELUXE
+		if (p_reward.nData < 0 || p_reward.nData >= g.nMaxItems ||
+		    g.Item[p_reward.nData].bLocationType != LT_NOTONMAP) break;
+#endif
 		g.Item[p_reward.nData].bLocationType = LT_HERO;
 		g.Item[p_reward.nData].nPlaceId = g.Army[p_nArmy].bHeroId;
 		if (g.Player[g.Army[p_nArmy].bOwner].nLevel == HUMAN) {

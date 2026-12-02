@@ -12,6 +12,8 @@
 // User include file (SAGE.INC)
 #include "war3.h"
 #include "extern.h"
+#include "textinf.h"
+#include "power.h"
 #include "comms.h"
 #include "mainscr.h"
 #include "army.h"
@@ -58,7 +60,7 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 	findFightBonus(gCurrent[g.nThisPlayer].nNumber, 
 				   gCurrent[g.nThisPlayer].nGroup, 
 				   g.Army[gCurrent[g.nThisPlayer].nArmy].nX, 
-				   g.Army[gCurrent[g.nThisPlayer].nArmy].nX, 
+				   g.Army[gCurrent[g.nThisPlayer].nArmy].nY,
 				   &fb);
 	l_nMorale = fb.bMorale;
 	l_nLeadership = fb.bLeadership;
@@ -67,6 +69,28 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 	l_nFear = fb.bFear;
 	l_nChaos = fb.bChaos;
 
+#ifdef WARLORDS_3_DELUXE
+	const StackPowers& stack = fb.stack;
+	bool extra = stack.warding || stack.lightning || stack.acid || stack.lifeDrain;
+	for (int i = 0; i < 8; ++i) extra = extra || stack.slayer[i];
+	if (extra) {
+		char details[512];
+		sprintf(details, "Leadership %d   Morale %d   Fortify %d\nChaos %d   Fear %d   Siege %d",
+		        fb.bLeadership,fb.bMorale,fb.bFortify,fb.bChaos,fb.bFear,fb.bSiege);
+		sprintf(details + strlen(details), "\nGroup Warding %d   Lightning %d\nGroup Acid %d   Life Drain %d",
+		        stack.warding,stack.lightning,stack.acid,stack.lifeDrain);
+		for (int i = 0; i < 8; ++i) {
+			if (!stack.slayer[i]) continue;
+			POWER power = {};
+			power.nType = POWER_DRAGONSLAYER + i;
+			char name[32];
+			getPowerName(&power,FALSE,name);
+			sprintf(details + strlen(details), "\n%s %d%%", name, stack.slayer[i]*10);
+		}
+		openTextinf("Stack bonuses",details,p_nX,p_nY);
+		return;
+	}
+#endif
 	// Centre dialog
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_POPBON,p_nX,p_nY,&iX,&iY);

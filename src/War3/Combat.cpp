@@ -299,6 +299,7 @@ static xWORD combatEvent(xcEvent *p_e)
 				xBOOL done = FALSE;
 				while (!done) {
 
+#ifndef WARLORDS_3_DELUXE
 					// Catch any tramples (HIT,HIT,...,TRAMPLE,DIE)
 					xWORD tidx = l_nIndex;
 					if (l_pfr->bResult[tidx] == ATT_HIT) {
@@ -332,6 +333,7 @@ static xWORD combatEvent(xcEvent *p_e)
 					}
 
 
+#endif
 					if (l_pfr->bResult[l_nIndex] == ATT_HIT && l_nDefHits <= 1) {
 						l_nIndex++;
 						continue;
@@ -917,6 +919,14 @@ static void do_command(xWORD p_nCmd)
 		p_nCmd = DEF_LIGHTNING_HIT;
 	}
 
+	int damage = 1;
+	if (p_nCmd >= ATT_TRAMPLE_HIT2 && p_nCmd < DEF_TRAMPLE_HIT2) {
+		damage = 2 + p_nCmd - ATT_TRAMPLE_HIT2;
+		p_nCmd = ATT_HIT;
+	} else if (p_nCmd >= DEF_TRAMPLE_HIT2 && p_nCmd < DEF_TRAMPLE_HIT2 + 4) {
+		damage = 2 + p_nCmd - DEF_TRAMPLE_HIT2;
+		p_nCmd = DEF_HIT;
+	}
 	switch (p_nCmd) {
 
 	case ATT_ACID: // Attacker "ACID's" the defender
@@ -1008,7 +1018,7 @@ static void do_command(xWORD p_nCmd)
 		if (p_nCmd == DEF_LIGHTNING_HIT)
 			l_nAttHits /= 2;
 		else
-			l_nAttHits -= 1;
+			l_nAttHits -= damage;
 		xDrawImageData(IMD_COMBATDIGIT0+l_nAttHits,x,y);
 
 		// Make a noise
@@ -1018,7 +1028,7 @@ static void do_command(xWORD p_nCmd)
 			}
 			drawAnimation(ANIM_LIGHTNING_HIT,ox,oy);	
 		} else {
-			if (l_pfd->Att[l_nAtt].bType < AT_HERO &&
+			if (l_pfd->Att[l_nAtt].bType != AT_HERO &&
 				(stricmp(g.ArmyData.Army[l_pfd->bAttSide][l_pfd->Att[l_nAtt].bType].szSubType[0],"UNDEAD")==0 ||
 				 stricmp(g.ArmyData.Army[l_pfd->bAttSide][l_pfd->Att[l_nAtt].bType].szSubType[1],"UNDEAD")==0)) {
 #ifdef WARLORDS_3_DELUXE
@@ -1061,7 +1071,7 @@ static void do_command(xWORD p_nCmd)
 		if (p_nCmd == ATT_LIGHTNING_HIT)
 			l_nDefHits /= 2;
 		else
-			l_nDefHits -= 1;
+			l_nDefHits -= damage;
 		xDrawImageData(IMD_COMBATDIGIT0+l_nDefHits,x,y);
 
 		// Make a noise
@@ -1077,7 +1087,7 @@ static void do_command(xWORD p_nCmd)
 				}
 			drawAnimation(ANIM_LIGHTNING_HIT,ox,oy);
 		} else {
-			if (l_pfd->Def[l_nDef].bType < AT_HERO &&
+			if (l_pfd->Def[l_nDef].bType != AT_HERO &&
 				(stricmp(g.ArmyData.Army[l_pfd->bDefSide][l_pfd->Def[l_nDef].bType].szSubType[0],"UNDEAD")==0 ||
 				 stricmp(g.ArmyData.Army[l_pfd->bDefSide][l_pfd->Def[l_nDef].bType].szSubType[1],"UNDEAD")==0)) {
 #ifdef WARLORDS_3_DELUXE
@@ -1151,6 +1161,7 @@ static void do_command(xWORD p_nCmd)
 		break;
 
 	case DEF_LIGHTNING:
+	case DEF_SLAYER:
 	case DEF_ASSASSIN:
 	case DEF_FIRSTSTRIKE:
 	case DEF_TRAMPLE:
@@ -1164,7 +1175,7 @@ static void do_command(xWORD p_nCmd)
 		// Make a noise &
 		// Explode
 		if (p_nCmd == ATT_DIE) {
-				if (l_pfd->Att[l_nAtt].bType < AT_HERO &&
+				if (l_pfd->Att[l_nAtt].bType != AT_HERO &&
 					(stricmp(g.ArmyData.Army[l_pfd->bAttSide][l_pfd->Att[l_nAtt].bType].szSubType[0],"UNDEAD")==0 ||
 					 stricmp(g.ArmyData.Army[l_pfd->bAttSide][l_pfd->Att[l_nAtt].bType].szSubType[1],"UNDEAD")==0)) {
 #ifdef WARLORDS_3_DELUXE
@@ -1184,7 +1195,7 @@ static void do_command(xWORD p_nCmd)
 					}
 					drawAnimation(ANIM_KILLED,x,y);	
 				}
-		} else if (p_nCmd == DEF_ASSASSIN) {
+		} else if (p_nCmd == DEF_ASSASSIN || p_nCmd == DEF_SLAYER) {
 				if (l_nSpeed > 0) {
 					playFX(FX_ATTAAGH);
 				}
@@ -1259,6 +1270,7 @@ static void do_command(xWORD p_nCmd)
 		break;
 
 	case ATT_LIGHTNING:
+	case ATT_SLAYER:
 	case ATT_ASSASSIN:
 	case ATT_FIRSTSTRIKE:
 	case ATT_TRAMPLE:
@@ -1274,7 +1286,7 @@ static void do_command(xWORD p_nCmd)
 		// Make a noise &
 		// Explode
 		if (p_nCmd == DEF_DIE) {
-			if (l_pfd->Def[l_nDef].bType < AT_HERO &&
+			if (l_pfd->Def[l_nDef].bType != AT_HERO &&
 				(stricmp(g.ArmyData.Army[l_pfd->bDefSide][l_pfd->Def[l_nDef].bType].szSubType[0],"UNDEAD")==0 ||
 				 stricmp(g.ArmyData.Army[l_pfd->bDefSide][l_pfd->Def[l_nDef].bType].szSubType[1],"UNDEAD")==0)) {
 #ifdef WARLORDS_3_DELUXE
@@ -1295,7 +1307,7 @@ static void do_command(xWORD p_nCmd)
 				drawAnimation(ANIM_KILLED,x,y);	
 			}
 
-		} else if (p_nCmd == ATT_ASSASSIN) {
+		} else if (p_nCmd == ATT_ASSASSIN || p_nCmd == ATT_SLAYER) {
 			if (l_nSpeed > 0) {
 				playFX(FX_DEFAAGH);
 			}

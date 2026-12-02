@@ -274,14 +274,9 @@ static void draw_selist(BOOL p_fDrawAll)
 			if (nCost >= l_nThreshold)
 				nCost *= l_nThresholdMult;
 
+			nCost = armySlotCost(l_ai[i],l_nType,l_nPos,nCost);
 			nTotal = haveIGotOne(l_ai[i].szCode,l_nType,l_nPos);
 			nCost += nTotal*MULTIPLE_PENALTY;
-
-			if (l_nType == SC_MERC && l_nPos <= 1 && l_ai[i].nTime >= 4) {
-				nCost *= 3;
-			} else if (l_nType == SC_MERC && l_nPos == 0 && l_ai[i].nTime >= 3) {
-				nCost *= 2;
-			}
 
 			sprintf(str,"%s (%d)",l_ai[i].szName,nCost);
 			xAddListboxData(LB_LIST,str);

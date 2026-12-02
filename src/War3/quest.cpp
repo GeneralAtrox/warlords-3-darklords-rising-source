@@ -10,6 +10,9 @@
 // User include file (SAGE.INC)
 #include "war3.h"
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "comms.h"
 #include "mainscr.h"
 #include "army.h"
@@ -1435,8 +1438,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				if (g.ArmyData.nAllies[nCurr] <= 0) break;
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = 1;
 				rwd.nData = ALLY_OFFSET(nCurr);
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+#else
+				rwd.nAmount = 1;
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1457,8 +1464,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				if (g.ArmyData.nMercs[nCurr] <= 0) break;
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(1,3,0);
 				rwd.nData = MERC_OFFSET(nCurr);
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+#else
+				rwd.nAmount = xDice(1,3,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1577,8 +1588,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nAllies[nCurr]);
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = xDice(1,4,0);
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+#else
+				rwd.nAmount = xDice(1,4,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1601,8 +1616,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nMercs[nCurr]);
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(2,4,0);
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+#else
+				rwd.nAmount = xDice(2,4,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1722,8 +1741,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nAllies[nCurr]);
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = xDice(1,4,3);
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+#else
+				rwd.nAmount = xDice(1,4,3);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1746,8 +1769,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nMercs[nCurr]);
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(3,6,0);
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+#else
+				rwd.nAmount = xDice(3,6,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1812,8 +1839,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = 1;
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = 1;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+#else
+				rwd.nAmount = 1;
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1837,8 +1868,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = 1;
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(1,3,0);
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+#else
+				rwd.nAmount = xDice(1,3,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1888,8 +1923,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nAllies[nCurr]);
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = xDice(1,3,2);
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+#else
+				rwd.nAmount = xDice(1,3,2);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1914,8 +1953,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nMercs[nCurr]);
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(2,6,0);
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+#else
+				rwd.nAmount = xDice(2,6,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -1977,8 +2020,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nAllies[nCurr]);
 
 				rwd.nType = QUESTREWARD_ALLY;
-				rwd.nAmount = xDice(1,4,2);
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+#else
+				rwd.nAmount = xDice(1,4,2);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
@@ -2003,8 +2050,12 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				nTemp = min(nTemp, g.ArmyData.nMercs[nCurr]);
 
 				rwd.nType = QUESTREWARD_MERC;
-				rwd.nAmount = xDice(3,6,0);
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
+#ifdef WARLORDS_3_DELUXE
+				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+#else
+				rwd.nAmount = xDice(3,6,0);
+#endif
 
 				// Check there's room for these guys
 				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;

@@ -550,9 +550,13 @@ void updateFrpt(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 
 		if (p_fr->bResult[i] == DEF_DIE ||
 			p_fr->bResult[i] == ATT_FIRSTSTRIKE ||
+			#ifdef WARLORDS_3_DELUXE
+			p_fr->bResult[i] == ATT_TRAMPLE ||
+#endif
+			p_fr->bResult[i] == ATT_SLAYER ||
 			p_fr->bResult[i] == ATT_ASSASSIN) {
 
-			if (p_fd->Def[def].bType >= AT_HERO) {
+			if (p_fd->Def[def].bType == AT_HERO) {
 				frpt.fDefenderHero = TRUE;
 				frpt.nHeroesKilled += 1;
 			} else {

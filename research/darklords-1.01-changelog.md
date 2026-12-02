@@ -10,24 +10,24 @@ The original [release notes](../ResearchFiles/w3d102us/Darklords102.rtf) disting
 | --- | --- | --- |
 | Speed | Each Speed source adds the unit's full base movement. | **Ported.** Adds half the base movement, rounded down, in both item slots, spells and learned abilities. The rebuilt turn routine matched US 1.02 across 144 results. |
 | Archery against fliers | A 4-hit target is immune even while flying. Archery uses the normal attack roll. | **Ported.** Fliers qualify at 4 hits. The missile roll gets +3 strength against a flier and the target still gets its defense roll. Both sides matched the US 1.02 combat routine in 64 controlled duels. |
-| Curse | Applied after poison, disease and paralysis. | Moves before those effects. A blessed army can lose its blessing and be poisoned in the same fight. Open. The 1.02 notes describe a further Curse fix without giving its exact scope. |
-| Poison and Banding | Poison deducts one strength. The saved army has no named field for the deduction. | Poison can deduct two. The notes place Disease before Banding and say that a base-strength-one army remains immune to Poison despite Banding. The later header stores the poison deduction in two bits. Open. |
-| Warding | The engine's power definitions end at 40. | Warding works for attackers and defenders. Individual and group power handling are open. |
+| Curse | Applied after poison, disease and paralysis. | Applies before Poison, Disease and Paralysis on both sides. Losing a blessing exposes the unit to the later effects in the same combat. The 1.02 notes mention a further Curse correction without specifying the case. |
+| Poison and Banding | Poison deducts one strength. The saved army has no named field for the deduction. | Poison removes up to two strength and records the deduction for Bless. The baseline strength and hit-point immunity checks precede Banding. A base-strength-one army remains immune to Poison. |
+| Warding | The engine's power definitions end at 40. | Individual and group Warding reduce Assassin, Acid and Lightning success by ten percentage points per point of protection. Group Warding caps at +3. Both firing directions follow the 1.01 notes. The later executable has an asymmetry for attacking Lightning. |
 | Acid and Lightning | After a failed assassination or missile attack, the combat loop can roll Acid or Lightning again against the same opponent. | **Ported.** The continuing duel grants no extra attempt. All eight combinations of effect, special attack and firing side matched US 1.02. |
-| Trample and invisibility | Post-combat code clears invisibility on armies from both sides. | Trample reports the actual damage dealt. Invisible armies no longer appear after combat. Both fixes are open. |
-| Bless and paralysis | Paralysis removes three movement points and Bless gives back three. | Bless gives back five. The US 1.02 routines also show the corresponding five-point paralysis deduction. Open. |
-| Custom army sets | Slot pricing is implemented in `Sidedit.cpp`. | Dragons become harder to afford outside the fourth ally slot. Exact slot prices remain unverified. |
-| Summoning | `doSummon` looks up the requested army in the side's army set and exits if it is absent. | A spell can summon an army outside the caster's set. Open. |
-| Quest rewards | Ally and mercenary counts are chosen without a production-time budget. | The reward buys production turns. The example is 12 turns for two dragons, three fire demons or four griffons. The separate quest-reward theft fix has no reproduction steps in the notes. Both are open. |
-| Capture the Flag | The source has separate paths for ruin items and held items. | Fixes a flag appearing on its owner and in a ruin at the same time. Open. |
-| Teleport | The Cast Spell screen lacks a Re-group action for a secondary caster. | Re-group lets that caster teleport the whole stack. Open. |
-| Email games and logging | Email Stats opens a message from a player entry. The source also has diagnostic logging. | Email Stats gains editing of player details. An optional launch argument enables the cheat-detection log. Both are open. |
-| Right-click displays | The bonus popup lists the older effects. The stack hero popup has four ability/spell fields. | Adds Slayer, group Warding, Lightning, Acid and Life Drain information. The hero popup displays seven abilities/spells. Both UI changes are open. |
-| Campaign corrections | The local build uses the source menus and imported scenario-specific text. | The notes mention campaign text and data corrections without naming the affected lines or values. Changes in the 1.02 package alone cannot establish which edits shipped in 1.01. |
+| Trample and invisibility | Post-combat code clears invisibility on armies from both sides. | Combat animation shows the number of hits actually lost. Surviving invisible armies keep their status after combat. |
+| Bless and paralysis | Paralysis removes three movement points and Bless gives back three. | New paralysis removes five movement points and Bless restores five, subject to movement limits. A paralysis carried over from a baseline save uses its earlier three-point recovery. |
+| Custom army sets | Slot pricing is implemented in `Sidedit.cpp`. | Both the editor and the selection screen apply the recovered slot prices. Regular dragons cost 150%. The four ally-slot dragon surcharges are 1,000, 1,000, 350 and zero. |
+| Summoning | `doSummon` looks up the requested army in the side's army set and exits if it is absent. | Spells can create their named creatures outside the side’s roster. The army retains its stats, upkeep and picture identity in its 28-byte save record. Necromancy uses the same production path. |
+| Quest rewards | Ally and mercenary counts are chosen without a production-time budget. | Ally and mercenary rewards use budgets of 5, 12 and 16 production turns by difficulty, with at least one unit. An item reward now checks availability before assigning ownership. The release notes give no example of the reported theft, so the historical fix remains unconfirmed. |
+| Capture the Flag | The source has separate paths for ruin items and held items. | Starting a flag game removes stale ruin references to each flag and checks the coordinates of the actual hero holding it before moving it to the capital. |
+| Teleport | The Cast Spell screen lacks a Re-group action for a secondary caster. | The Cast Spell dialog has a Re-group action that groups armies on the same square around the selected caster. A secondary caster can then teleport the group. |
+| Email games and logging | Email Stats opens a message from a player entry. The source also has diagnostic logging. | The Email Stats dialog edits a human player’s name and email address. Launching with `-log` writes a session log containing scenario, sides, turns, elapsed minutes, ability-point spending and gold transactions. |
+| Right-click displays | The bonus popup lists the older effects. The stack hero popup has four ability/spell fields. | The stack bonus popup shows Slayer chances and group Warding, Acid, Lightning and Life Drain. The stack hero popup can display seven abilities or spells. |
+| Campaign corrections | The local build uses the source menus and imported scenario-specific text. | Unresolved. The notes mention text and data corrections without naming a campaign, chapter, string or value. The local build uses the previously staged two campaigns. They cannot establish the original 1.01 edits. |
 
 ## New powers
 
-The [donor header](extern-patch.h) supplies the original identifiers and numbers. The playable build's data importer removes unsupported powers and drops spells left with no effects. Enabling an ID in the importer before its engine code exists would expose an unusable ability.
+The [donor header](extern-patch.h) supplies the original identifiers and numbers. The Deluxe build now handles all twenty IDs from 41 through 60. Its importer preserves all powers in the verified local data. The power names and descriptions are supplied by the source, using its original global text table and IDs.
 
 | ID | Header name | Documented gameplay meaning |
 | --- | --- | --- |
@@ -44,31 +44,31 @@ The [donor header](extern-patch.h) supplies the original identifiers and numbers
 | 59 | `POWER_SHATTER` | Break eligible items within eight squares, including friendly items. Exempt the caster's items. The caster's level limits eligible item strength. |
 | 60 | `POWER_DISPEL` | End spells belonging to lower-level heroes within eight squares, including friendly heroes. Exempt the caster's own spells. |
 
-These powers still require implementation. Saved army state, combat, map effects, and player-visible descriptions each have their own consumers. The [layout comparison](patch-comparison.md#what-the-later-header-establishes) records where replacing the header would change saved games or multiplayer data.
+The implementation covers combat preparation and resolution, map effects, quest and turn processing, persistent army state and player-visible descriptions. The saved army and roster sizes match the playable baseline. The [layout comparison](patch-comparison.md#what-the-later-header-establishes) records where replacing the header would change saved games or multiplayer data.
 
 ## Armies
 
-The 1.01 notes give the following targets. The local build already carries the ordinary numerical balance changes in the converted retail records. Five named units still lose a required power during conversion.
+The 1.01 notes give the following targets. The local build already carries the ordinary numerical balance changes in the converted retail records. Conversion now retains the five named units’ required powers. Army and hero medal modifiers are extracted into a local data table for the engine.
 
 | Units | Documented target values |
 | --- | --- |
 | Archers, Archons, Assassins | Purchase costs 40 and 800 respectively. Assassin upkeep 15. |
 | Barbarians, Black Dragons, Blue Dragons | Barbarians Banding +2 and move 20. Dragon costs 2,000 and 1,800 respectively. |
 | Cave Wyrms, Dust Wyrms | Cave Siege +2 and 4 hits. Dust cost 700 and move 20. |
-| Elf Cavalry, Elf Infantry, Elf Lords | Cavalry Morale +2 and move 32. Infantry move 24 and **Dwarfslayer missing**. Lords move 30 and **Demonslayer missing**. |
+| Elf Cavalry, Elf Infantry, Elf Lords | Cavalry Morale +2 and move 32. Infantry move 24 and Dwarfslayer. Lords move 30 and Demonslayer. |
 | Fire Demons, Giants, Goblins | Costs 1,000, 400 and 5 respectively. Goblins Banding +2, move 22, view 6. |
 | Heavy Cavalry, Hellhounds, Ice Demons | Cavalry strength 5, move 24, cost 200. Hellhound upkeep 5. Ice Demon cost 600. |
-| Knight Lords, Knights | **Dragonslayer missing** for Knight Lords. **Group Warding +1 missing** for Knights. |
+| Knight Lords, Knights | Dragonslayer for Knight Lords. Group Warding +1 for Knights. |
 | Liches, Light Cavalry, Minotaurs | Lich strength 8. Cavalry strength 4, move 30, cost 150. Minotaur Chaos +2. |
 | Ogres, Orcs, Orogs | Costs 200, 10 and 125 respectively. Ogres have 3 hits. |
 | Rats, Reavers, Red Dragons | Rats Banding +6 and cost 10. Reavers take 2 turns, move 19, have 2 hits. Dragon cost 1,600. |
-| Rock Elementals, Treants, Trolls | **Warding +3 missing** for Rock Elementals. Treant strength 6 and move 15. Troll cost 300. |
+| Rock Elementals, Treants, Trolls | Warding +3 for Rock Elementals. Treant strength 6 and move 15. Troll cost 300. |
 
 The US 1.02 update also contains Catapult and Undead Dragon records. The 1.01 notes do not date a change to either unit.
 
 ## Heroes
 
-The 11 later hero records already supply the ordinary statistics and experience tables to the local build. The converted records omit the medal-chance adjustment, unsupported powers and references to spells omitted during import. The table gives the documented 1.01 targets. Numbers in parentheses are hero ability-point costs where specified.
+The 11 later hero records already supply the ordinary statistics and experience tables to the local build. The converter now preserves their abilities, spell references and medal adjustments. All ten slots of the later Monk record are occupied. Its standalone Elfslayer purchase remains unresolved. The table gives the documented 1.01 targets. Numbers in parentheses are hero ability-point costs where specified.
 
 | Hero | Removed or repriced | Added abilities and stat changes |
 | --- | --- | --- |
@@ -91,22 +91,41 @@ The notes explicitly leave the Shaman, Alchemist, Thief and Bard unchanged.
 | Status in the source build | Spells and 1.01 mana costs |
 | --- | --- |
 | Existing spells with updated data | Heroism (6) gives group move +6, Morale +1, Leadership +1 and Hits +2. Teleport costs 12. Wall of Force costs 3. |
-| New spell records already present | Bless (4), Divine Aid (9) and Demonic Horde (20). The latter two still encounter the old summoning restriction. |
-| Partially present | Wrath of Kali (10) keeps Chaos +1, Assassin +2 and Poison +3. Group Acid +1 is stripped. |
-| Omitted because the engine lacks their effects | Life Drain (14), Mana Drain (6), Critical Strike (8), Banishment (10), Shatter (11), Dispel Magic (9) and Chain Lightning (7). |
+| New spell records already present | Bless (4), Divine Aid (9) and Demonic Horde (20). Divine Aid and Demonic Horde use the extended summoning roster. |
+| Restored fourth effect | Wrath of Kali (10) grants Chaos +1, Assassin +2, Poison +3 and Group Acid +1. |
+| Restored spell records and effects | Life Drain (14), Mana Drain (6), Critical Strike (8), Banishment (10), Shatter (11), Dispel Magic (9) and Chain Lightning (7). |
 
-The US 1.02 records charge **5 mana** for Mana Drain and Chain Lightning. The 1.01 notes specify **6** and **7** respectively. The version when those prices actually shipped is unverified.
+The US 1.02 records charge **5 mana** for Mana Drain and Chain Lightning. The 1.01 notes specify **6** and **7** respectively. The converter sets the documented 1.01 prices. The exact retail 1.01 records remain unavailable.
 
-Six item records in the US 1.02 package also lose a power in the current build. Their file stems are `helmhoul` (Deathslayer), `staflit` (group Lightning), `stonsand` (Necromancy), `swrdkatn` (Dragonslayer), `swrdswdn` (Demonslayer) and `taltrym` (group Warding). Their presence establishes a data dependency. The 1.01 notes do not date each item edit.
+Six item records now retain powers lost in the baseline conversion. Their file stems are `helmhoul` (Deathslayer), `staflit` (group Lightning), `stonsand` (Necromancy), `swrdkatn` (Dragonslayer), `swrdswdn` (Demonslayer) and `taltrym` (group Warding). Their presence establishes a data dependency. The 1.01 notes do not date each item edit.
 
 ## Changes dated to 1.02
 
 The next release separately lists summoned armies surviving over water, a follow-up Curse fix, unusually powerful mercenaries near shrines, half quest credit for defensive kills on Slay Units quests, and a 50% chance of the additional barracks, ranger towers and castle choices on random maps. These belong in a 1.02 comparison.
 
-## Repeating the combat comparisons
+## Verification
 
-Use a Release linker map from the same build as the executable. The test uses Python packages `pefile` and `unicorn`. It runs the combat routine from each executable on the same attacker and defender, with fixed dice rolls for reproducibility. The archery cases cover both firing sides, ground and flying targets, three and four hits, the strength threshold, and a successful or failed defense. Eight further duels count the Acid and Lightning attempts after a failed opening attack.
+The three comparisons execute the x86 game routines with a linker map matching the rebuilt executable. The reference executable is the US Darklords Rising 1.02 binary identified in the patch comparison. Fixed inputs and dice make outcomes repeatable. The tests intercept map production and spell-expiry requests to inspect the requested effects.
+
+| Compared against US 1.02 | Cases |
+| --- | ---: |
+| Speed, including stacked sources and movement carryover | 144 |
+| Archery and Acid/Lightning retries | 72 |
+| Quest production rewards and Mana Drain income | 33 |
+| Shatter and Dispel Magic targeting across ten caster levels | 20 |
+| Necromancy troop types, counts and production order | 80 |
+| Normal and summoned unit production, including saved type, stats and upkeep | 18 |
+| Curse followed by Poison, Disease and Paralysis | 6 |
+| Slayer target types, firing side and probability thresholds | 256 |
+
+The rebuilt game also has ten Banishment checks and twelve Warding checks against the 1.01 notes. Banishment tests include friendly, hostile, out-of-set and out-of-range units, and use half the displayed level for production eligibility. The later Banishment routine indexes production time by the army instance and uses a different threshold. Its behavior cannot establish what the 1.01 build did.
+
+With Python packages `pefile` and `unicorn` installed, the comparisons can be repeated from the repository root.
 
 ```powershell
+python tests/compare_speed.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
 python tests/compare_archery.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
+python tests/compare_patch101.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
 ```
+
+A native play check reached turn one in The Borderlands on its 100 by 125 map and verified the optional turn log. In a separate test copy, adding a Griffon summoning spell to a hero definition made the running game discover the Griffon and its three-turn production time. The local runtime audit checks 517 gameplay files, 1,058 media files and 949 scenario, campaign and world files. It compares the global text with the archived source. The [asset inventory](runtime-assets.txt) records origins and hashes. Exact 1.01 campaign edits, the Monk purchase and the historical quest-theft case still require contemporary evidence. A complete campaign playthrough, multiplayer interoperability and retail save compatibility have not been verified.

@@ -343,6 +343,36 @@ xBOOL checkNewMerc(NEWMERC *p_nm)
 
 	// How many, what type, etc...
 	if (g.ArmyData.nMercs[s] <= 0) return FALSE;
+#ifdef WARLORDS_3_DELUXE
+	int cityChoices[MAX_HEROES], ranks[MAX_HEROES], choices = 0;
+	for (int army = 1; army < g.nMaxArmies && choices < MAX_HEROES; ++army) {
+		POWER renown;
+		if (g.Army[army].bOwner != s || g.Army[army].nX < 0 || g.Army[army].nY < 0 ||
+		    !getHeroPower(army, POWER_RENOWN, &renown)) continue;
+		int city = getCityAt(g.Army[army].nX, g.Army[army].nY);
+		if (city >= 0 && g.City[city].bLevel) {
+			cityChoices[choices] = city;
+			ranks[choices++] = min(5, max(1, renown.nData[0]));
+		}
+	}
+	if (choices) {
+		int choice = xDice(1, choices, -1);
+		int rank = ranks[choice];
+		if (xDice(1, 100, 0) > max(8, rank * 8)) return FALSE;
+		static const int quality[] = {0,0,0,1,1,1,1,2,2,2,2,2,2,2,2};
+		static const int prices[] = {1,5,10,15,20,50,100,150,200,250,500,1,1};
+		static const int discount[] = {0,1,1,2,2,3};
+		int offer = quality[xDice(1,10,-1) + rank];
+		int slot = min(g.ArmyData.nMercs[s]-1, offer);
+		p_nm->nType = MAX_AS_REGULAR + MAX_AS_ALLY + slot;
+		p_nm->nNumber = xDice(2,4,0);
+		int strength = g.ArmyData.Army[s][p_nm->nType].bStrength;
+		int price = max(0, min(12, strength + 1 - discount[rank]));
+		p_nm->nCost = xDice(1,100,0) <= 5 + 2*rank ? 0 : prices[price] * p_nm->nNumber;
+		p_nm->nCity = cityChoices[choice];
+		return p_nm->nCost <= g.Player[s].lGold;
+	}
+#endif
 	if (!CHANCE_MERC) return FALSE;
 	p_nm->nType = t = TYPE_MERC(s);
 	p_nm->nNumber = n = NUM_MERC;

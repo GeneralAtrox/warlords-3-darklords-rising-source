@@ -30,6 +30,11 @@ extern xBOOL  adjustSides(void);
 
 
 extern xBOOL actualLoadTerrain(void);
+#ifdef WARLORDS_3_DELUXE
+extern int summonedType(const char* code);
+extern void loadSummonedTypes();
+extern bool loadSummonedPicture(int side, int type);
+#endif
 extern xBOOL loadAnArmyPicture(xWORD p_nSide, xWORD p_nSlot);
 extern xBOOL loadAHeroPicture(xWORD p_nSide, xWORD p_nSlot);
 extern xBOOL loadCityPictures(void);

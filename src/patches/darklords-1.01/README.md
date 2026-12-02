@@ -1,7 +1,13 @@
 # Darklords Rising 1.01
 
-This folder contains the recovered portion of the 1.01 patch. The Deluxe build uses these rules for Speed, archery against flying units, and Acid and Lightning after a missed missile or assassination. The game calls them from its existing turn, combat and power-description code.
+The Deluxe game calls these recovered rules from its existing combat, quest, turn and spell systems. The [changelog](../../../research/darklords-1.01-changelog.md) compares each documented change with the playable baseline and records the remaining uncertainties.
 
-The [implementation](rules.cpp) and [header](rules.h) contain the gameplay changes and the correction to Speed's English help text. The [changelog](../../../research/darklords-1.01-changelog.md) tracks the remaining changes. The [later header supplied with the source](../../../research/extern-patch.h) records the original names and structure layouts.
+| Files | What they implement |
+| --- | --- |
+| [rules.cpp](rules.cpp) and [rules.h](rules.h) | Speed, archery against flying units and the single opening Acid or Lightning attempt |
+| [conditions.cpp](conditions.cpp) | Curse, Poison, Disease, Paralysis and recovery through Bless |
+| [combat.cpp](combat.cpp) | Stack powers, Slayer targeting, Warding and Necromancy rewards |
+| [world.cpp](world.cpp) | Banishment, Shatter, Dispel Magic, Mana Drain, quest rewards and XP, turn logging and power descriptions |
+| [power_ids.h](power_ids.h) | Power numbers and target subtypes identified in the [donor header](../../../research/extern-patch.h) |
 
-The [Speed](../../../tests/compare_speed.py) and [combat](../../../tests/compare_archery.py) comparisons run the rebuilt game routines against the US Darklords Rising 1.02 executable. The original 1.01 release notes date these rules. Exact behavior in the retail 1.01 executable remains unverified.
+Army production, the save representation, the game dialogs and the data import remain in their existing source locations. The binary comparisons exercise the rebuilt Deluxe executable and the US 1.02 game. The 1.01 release notes establish which changes belong to the earlier patch.

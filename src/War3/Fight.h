@@ -58,7 +58,18 @@ typedef struct {
 	xBOOL fBlessed;
 	xBOOL fParalyzed;
 
+#ifdef WARLORDS_3_DELUXE
+	unsigned char bWarding;
+	unsigned char bSlayerTypes;
+#endif
 } FIGHTSTATS;
+
+#ifdef WARLORDS_3_DELUXE
+struct StackPowers {
+	unsigned char acid, lightning, warding, lifeDrain, necromancy;
+	unsigned char slayer[8];
+};
+#endif
 
 typedef struct {
 	char  bLeadership;
@@ -71,6 +82,9 @@ typedef struct {
     char  bMagicStrength;
     char  bAntimagicStrength;
 	char  bMedals;
+#ifdef WARLORDS_3_DELUXE
+	StackPowers stack;
+#endif
 } FIGHTBONUS;
 
 typedef struct {
@@ -107,6 +121,9 @@ typedef struct {
 	char bAttCurse;
 	char bDefCurse;
 
+#ifdef WARLORDS_3_DELUXE
+	StackPowers attacking, defending;
+#endif
 } FIGHTDATA;
 
 #define ATT_HIT       0
@@ -130,6 +147,11 @@ typedef struct {
 #define DEF_TRAMPLE    17
 #define DEF_LIGHTNING_HIT  18
 #define ATT_LIGHTNING_HIT  19
+
+#define ATT_SLAYER 20
+#define DEF_SLAYER 21
+#define ATT_TRAMPLE_HIT2 22
+#define DEF_TRAMPLE_HIT2 26
 
 #define MAX_FIGHTRESULT 1024
 #define ATTACKER 1

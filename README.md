@@ -32,7 +32,7 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 
 The [Darklords Rising 1.01 changelog](research/darklords-1.01-changelog.md) compares the documented patch with the playable build and tracks each port. The [patch comparison](research/patch-comparison.md) records the executable and data evidence.
 
-[The working build's asset list](research/runtime-assets.txt) records the installed paths, origin and SHA-256 of each file as initially staged. Run the three import commands below to recreate the local data from your Steam installation. The source supplies the global text and interface. The soundtrack rows refer to the corresponding numbered Steam Ogg files. Settings, strategic maps and campaign progress can change during play.
+[The working build's asset list](research/runtime-assets.txt) records the installed paths, origin and SHA-256 of each file for this recovery branch. Run the three import commands below to recreate the local data from your Steam installation. The source supplies the global text and interface. The soundtrack rows refer to the corresponding numbered Steam Ogg files. Settings, strategic maps and campaign progress can change during play.
 
 ## Game data in the source build
 
@@ -64,7 +64,7 @@ After the media import, install the compatible templates and gameplay definition
 python tools/import_random_map.py "C:\Program Files (x86)\Steam\steamapps\common\Warlords III Darklords Rising" build/deluxe
 ```
 
-The importer verifies the Steam 1.04 input files by checksum, converts the army and hero records to the archived layouts, and preserves the source's power IDs. It omits effects that this build cannot execute and records them by filename in `.steam-media/random-map.json`. Choose **Random Map → Begin** to generate a map. Click a side's helmet to cycle its controller, then choose **Begin Play**. Previously generated maps appear under **New Scenario → Random Maps**.
+The importer verifies the Steam 1.04 input files by checksum, converts the army and hero records to the archived layouts, and preserves the source's power IDs. On the 1.01 recovery branch it stages all twenty recovered power IDs, the formerly omitted spells and a local medal-chance table. Running the same command upgrades an existing baseline import when its records match the original conversion. The local report is `.steam-media/random-map.json`. Choose **Random Map → Begin** to generate a map. Click a side's helmet to cycle its controller, then choose **Begin Play**. Previously generated maps appear under **New Scenario → Random Maps**.
 
 ### Original scenario and campaign selection
 

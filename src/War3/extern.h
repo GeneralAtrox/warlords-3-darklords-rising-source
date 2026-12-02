@@ -758,6 +758,15 @@ typedef struct {
 #define POWER_LIGHTNING   39  
 #define POWER_PARALYSIS   40  
 
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/power_ids.h"
+#define AF_SUMMONED 0x01
+#define AF_SUMMONEDGRAPHIC 0x02
+// The original 16 troops and eight hero portraits occupy the first two sprite rows.
+constexpr int FIRST_SUMMON_TYPE = AT_HERO + 2 * MAX_AS_HERO;
+constexpr int MAX_SUMMON_TYPES = 15;
+#endif
+
 #define INDIVIDUAL 0
 #define GROUP      1
 #define BOTH 	   2
@@ -901,13 +910,32 @@ typedef struct {
 
 } HERO;
 
+#ifdef WARLORDS_3_DELUXE
+extern ARMYTYPE summonedTypes[MAX_SUMMON_TYPES];
+struct ArmySetTypes {
+	ARMYTYPE roster[MAX_AS_TOTAL];
+	ARMYTYPE& operator[](int type) {
+		if (type >= FIRST_SUMMON_TYPE && type < FIRST_SUMMON_TYPE + MAX_SUMMON_TYPES)
+			return summonedTypes[type - FIRST_SUMMON_TYPE];
+		if (type >= 0 && type < MAX_AS_TOTAL) return roster[type];
+		static ARMYTYPE empty = {};
+		return empty;
+	}
+};
+static_assert(sizeof(ArmySetTypes) == sizeof(ARMYTYPE) * MAX_AS_TOTAL, "Saved roster size");
+#endif
+
 typedef struct {
 	xWORD    nRegulars[MAX_PLAYERS+1];
 	xWORD    nMercs[MAX_PLAYERS+1];
 	xWORD    nAllies[MAX_PLAYERS+1];
 	xWORD    nShips[MAX_PLAYERS+1];
 	xWORD    nHeroes[MAX_PLAYERS];
+	#ifdef WARLORDS_3_DELUXE
+	ArmySetTypes Army[MAX_PLAYERS+1];
+#else
 	ARMYTYPE Army[MAX_PLAYERS+1][MAX_AS_TOTAL];
+#endif
 	HEROTYPE Hero[MAX_PLAYERS][MAX_AS_HERO];
 } ARMYDATA;
 
@@ -923,7 +951,7 @@ typedef struct {
 
 #define MAX_ARMIES 1000
 
-typedef struct {
+struct ARMY {
 	xWORD nX;
 	xWORD nY;
 	xWORD nOrderToX;
@@ -933,7 +961,11 @@ typedef struct {
 	char  bOrderTo;
 	xBYTE bFlags;
 
+#ifdef WARLORDS_3_DELUXE
+	xUWORD storedType : 5;
+#else
 	xUWORD bType     : 5;
+#endif
 	xUWORD bOwner    : 4;
 	xUWORD bStrength : 4;
 	xUWORD bHits     : 3;
@@ -972,12 +1004,37 @@ typedef struct {
 	xUWORD aiDiv : 8; 
 #ifdef WARLORDS_3_DELUXE
 	xUWORD aiGrade : 4; 
-	xUWORD aiFree : 2; 
+	xUWORD bPoisonDeduction : 2;
 #else
 	xUWORD aiFree : 6; 
 #endif
 
-} ARMY;
+#ifdef WARLORDS_3_DELUXE
+	// Preserve the retail five-bit slot and its separate summoned-graphic flag on disk.
+	unsigned int armyType() const {
+		return (bFlags & AF_SUMMONEDGRAPHIC) ? FIRST_SUMMON_TYPE + storedType : storedType;
+	}
+	void setArmyType(unsigned int type) {
+		if (type >= FIRST_SUMMON_TYPE) {
+			storedType = type - FIRST_SUMMON_TYPE;
+			bFlags |= AF_SUMMONEDGRAPHIC;
+		} else {
+			storedType = type;
+			bFlags &= ~AF_SUMMONEDGRAPHIC;
+		}
+	}
+	__declspec(property(get=armyType, put=setArmyType)) unsigned int bType;
+#endif
+
+};
+static_assert(sizeof(ARMY) == 28, "Saved army size");
+
+inline int armyOrderSlot(int type) {
+#ifdef WARLORDS_3_DELUXE
+	if (type >= FIRST_SUMMON_TYPE) return type - FIRST_SUMMON_TYPE;
+#endif
+	return type;
+}
 
 #define ARMY_ORIGINAL_X 1
 #define ARMY_ORIGINAL_Y 161

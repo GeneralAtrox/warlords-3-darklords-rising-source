@@ -43,7 +43,11 @@ endforeach()
 option(WARLORDS_3_DELUXE "Enable the archived Darklords Rising development code" OFF)
 if(WARLORDS_3_DELUXE)
   target_compile_definitions(war3 PRIVATE WARLORDS_3_DELUXE)
-  target_sources(war3 PRIVATE src/patches/darklords-1.01/rules.cpp)
+  target_sources(war3 PRIVATE
+    src/patches/darklords-1.01/rules.cpp
+    src/patches/darklords-1.01/conditions.cpp
+    src/patches/darklords-1.01/world.cpp
+    src/patches/darklords-1.01/combat.cpp)
 endif()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_target(war3_runtime

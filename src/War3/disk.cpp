@@ -390,6 +390,17 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 
 		// Load all the terrain pics
 		actualLoadTerrain();
+#ifdef WARLORDS_3_DELUXE
+		loadSummonedTypes();
+		bool loaded[MAX_PLAYERS+1][MAX_SUMMON_TYPES] = {};
+		for (int a=1; a<g.nMaxArmies; ++a) {
+			const ARMY& army = g.Army[a];
+			if (!army.fUsed || !(army.bFlags & AF_SUMMONEDGRAPHIC)) continue;
+			int slot = army.storedType;
+			if (slot < MAX_SUMMON_TYPES && army.bOwner <= MAX_PLAYERS && !loaded[army.bOwner][slot])
+				loaded[army.bOwner][slot] = loadSummonedPicture(army.bOwner,army.bType);
+		}
+#endif
 
 		// Load the army/hero pics
 		updateProgress(wtTextId(k_TXT_LOADING,4),20);

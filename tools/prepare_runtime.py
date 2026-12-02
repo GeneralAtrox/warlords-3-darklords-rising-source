@@ -14,7 +14,36 @@ VIEW_HEADER = struct.Struct("<i32s8si")
 SECTION = struct.Struct("<5i")
 
 
-def pack_resources(game=GAME):
+def patch_view(name, data, count):
+    """Extend the two source views whose original controls cannot show 1.01 actions."""
+    data = bytearray(data)
+    if name.upper() == "HSTKINF":
+        # xrSTRV is ten DWORDs following the SAGE string-object type.
+        template = struct.pack("<11i", 19, 13, 167, 192, 1, 144, 10, 10, 1, 0, 2)
+        if data.count(template) != 1:
+            raise ValueError("Unexpected hero stack popup layout")
+        for index, (x, y) in enumerate(((167, 224), (254, 224), (167, 240)), 33):
+            data.extend(struct.pack("<4i", 19, index, x, y) + template[16:])
+        count += 3
+    elif name.upper() == "CASTSPL":
+        # Clone the source Cast button, including its graphic, font and dimensions.
+        cast = data.index(struct.pack("<4i", 21, 2, 208, 372))
+        cancel = data.index(struct.pack("<4i", 21, 3, 37, 372))
+        button = bytearray(data[cast:cancel])
+        if len(button) != 176:
+            raise ValueError("Unexpected Cast Spell button layout")
+        struct.pack_into("<i", data, cancel + 8, 8)
+        struct.pack_into("<i", data, cast + 8, 238)
+        struct.pack_into("<2i", button, 4, 46, 123)
+        button[48:64] = b"Re-group".ljust(16, b"\0")
+        button[64:128] = b"Group the armies on this caster's square".ljust(64, b"\0")
+        button[-16:] = b"Re-group".ljust(16, b"\0")
+        data.extend(button)
+        count += 1
+    return data, count
+
+
+def pack_resources(game=GAME, patch101=True):
     output = bytearray(b"[SAGE40]")
     for kind, (name, size) in enumerate(RECORDS, start=1):
         data = (game / (name + ".RCG")).read_bytes()
@@ -37,6 +66,8 @@ def pack_resources(game=GAME):
         if actual_symbol.partition(b"\0")[0] != symbol.partition(b"\0")[0] or objects < 0:
             raise ValueError(f"Mismatched view {view_id} in V{name}.RCG")
         payload = data[VIEW_HEADER.size:]
+        if patch101:
+            payload, objects = patch_view(name, payload, objects)
         output.extend(SECTION.pack(7, view_id, objects, len(payload), len(payload)))
         output.extend(payload)
     return output
@@ -77,7 +108,9 @@ def prepare(build):
     # An earlier build may already contain a complete retail installation.
     # Mixing it with a newly linked archive resource would leave incompatible artwork.
     bundle = build / "DATA" / "War3.RES"
-    data = pack_resources()
+    cache = build / "CMakeCache.txt"
+    deluxe = not cache.exists() or "WARLORDS_3_DELUXE:BOOL=OFF" not in cache.read_text()
+    data = pack_resources(patch101=deluxe)
     if not (build / ".source-assets").exists():
         previous_content = ("PICTS", "TERRAIN", "ARMY", "SCENARIO", "ddraw.dll", "Darklord.exe")
         old_assets = any((build / name).exists() for name in previous_content)

@@ -30,7 +30,7 @@ class Duel:
             def address(name):
                 return int(re.search(r"\?" + name + r"@@\S+\s+([\da-fA-F]{8})", symbols)[1], 16)
             self.fight, dice = address("runFight"), address("xDice")
-            self.stride, self.missiles = 30, 18
+            self.stride, self.missiles = 32, 18
         self.cpu = Uc(UC_ARCH_X86, UC_MODE_32)
         self.cpu.mem_map(pe.OPTIONAL_HEADER.ImageBase, (pe.OPTIONAL_HEADER.SizeOfImage + 4095) & ~4095)
         self.cpu.mem_write(pe.OPTIONAL_HEADER.ImageBase, pe.get_memory_mapped_image())

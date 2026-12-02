@@ -8,11 +8,15 @@
 #include "../patches/darklords-1.01/rules.h"
 #endif
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "comms.h"
 #include "power.h"
 #include "turn.h"
 #include "ds.h"
 #include "prod.h"
+#include "load.h"
 #include "select.h"
 #include "infodisp.h"
 #include "fight.h"
@@ -48,6 +52,9 @@ static void doInvisible(xWORD p_nArmy);
 //
 void getPowerName(POWER *p_pow, xBOOL p_long, char *p_str)
 {
+#ifdef WARLORDS_3_DELUXE
+	if (darklords101::describePower(*p_pow, p_str, NULL)) return;
+#endif
 	//char str[80];
 	SPELL spell;
 
@@ -374,6 +381,18 @@ xBOOL isLegalHeroAbility(xWORD p_army, POWER *p_pow, xWORD p_cost)
 	// Too expensive
 	if (p_cost > g.Hero[hid].nAbilityPoints) return FALSE;
 
+#ifdef WARLORDS_3_DELUXE
+	if (p_pow->nType >= POWER_WARDING && p_pow->nType <= POWER_QUESTXP) {
+		if (p_pow->nType == POWER_RENOWN && (!g.Options.fMercenaries || !g.Player[nSide].fMercenaries))
+			return FALSE;
+		bool known = getHeroPower(p_army, p_pow->nType, &pwr);
+		if ((p_pow->nType >= POWER_DRAGONSLAYER && p_pow->nType <= POWER_GNOLLSLAYER) ||
+		    p_pow->nType == POWER_QUESTXP) return !known;
+		int cap = p_pow->nType == POWER_RENOWN || p_pow->nType == POWER_NECROMANCY ? 5 : 3;
+		if (p_pow->nType == POWER_WARDING) cap = g.nMaxBonus;
+		return !known || pwr.nData[0] < cap;
+	}
+#endif
 	// Check it first
 	switch (p_pow->nType) {
 
@@ -556,12 +575,29 @@ void  performSpellPower(xWORD p_army, SPELLDATA *p_sd)
 	// Do any instantaneous stuff
 	for (i=0;i<MAX_SPELLPOWERS;i++) {
 		switch (p_sd->Power[i].nType) {
+#ifdef WARLORDS_3_DELUXE
+		case POWER_BANISH:
+		case POWER_SHATTER:
+		case POWER_DISPEL:
+			darklords101::castAreaPower(p_army, p_sd->Power[i]);
+			break;
+#endif
 		case POWER_NULL:
 			// Nothing to do
 			break;
 		case POWER_SUMMON:
 			// Summon a critter
+#ifdef WARLORDS_3_DELUXE
+			{
+				const POWER& summon = p_sd->Power[i];
+				int count = summon.nData[0] * nEffect;
+				if (summon.nData[1] >= summon.nData[0] && summon.nData[1] > 0)
+					count = xDice(nEffect,summon.nData[1]-summon.nData[0]+1,summon.nData[0]-1);
+				if (count > 0) doSummon(p_army,p_sd->Power[i].szString,count);
+			}
+#else
 			doSummon(p_army,p_sd->Power[i].szString,p_sd->Power[i].nData[0]*nEffect);
+#endif
 			break;
 		case POWER_BLESS:
 			// Summon a critter
@@ -648,6 +684,13 @@ void  performSpellPower(xWORD p_army, SPELLDATA *p_sd)
 					g.CurrentSpell[i].Power[j] = p_sd->Power[j];
 					g.CurrentSpell[i].Power[j].nData[0] *= nEffect;
 					g.CurrentSpell[i].Power[j].nData[1] *= nEffect;
+#ifdef WARLORDS_3_DELUXE
+					POWER& power = g.CurrentSpell[i].Power[j];
+					if (power.nType == POWER_MANADRAIN) power.nData[0] = 1;
+					if (power.nType == POWER_ENEMYHITS) power.nData[0] = g.Hero[hid].bLevel >= 8 ? 2 : 1;
+					if (power.nType >= POWER_DRAGONSLAYER && power.nType <= POWER_GNOLLSLAYER)
+						power.nData[0] = 1 + (g.Hero[hid].bLevel >= 4) + (g.Hero[hid].bLevel >= 7);
+#endif
 				}
 				break;
 			}
@@ -730,9 +773,16 @@ static void doSummon(xWORD p_nArmy, char *p_szCode, xWORD p_nNumber)
 	xWORD at;
 
 	at = getArmyTypeIndex(own,p_szCode);
+#ifdef WARLORDS_3_DELUXE
+	if (at < 0) at = summonedType(p_szCode);
+#endif
 	if (at < 0) return;
 
+#ifdef WARLORDS_3_DELUXE
+	msgProdArmyXY(own,x,y,at,p_nNumber,TRUE,TRUE);
+#else
 	msgProdArmyXY(own,x,y,at,p_nNumber,FALSE);
+#endif
 
 	msgSelectForce(own,p_nArmy,TRUE, FALSE);
 }
@@ -787,6 +837,9 @@ xWORD getItemValue(xWORD p_nItem)
 
 void  getPowerDescription(POWER *p_pow, char *p_head, char *p_str)
 {
+#ifdef WARLORDS_3_DELUXE
+	if (darklords101::describePower(*p_pow, p_head, p_str)) return;
+#endif
 	SPELL spell;
 	char tempstr[80];
 
@@ -1089,6 +1142,9 @@ xWORD evaluateAbility(xWORD army, POWER *pwr, xWORD cost)
 			break;
 	}
 
+#ifdef WARLORDS_3_DELUXE
+	if (pwr->nType >= POWER_WARDING && pwr->nType <= POWER_QUESTXP) nValue = 10;
+#endif
 	// Randomize
 	nValue = (nValue*xDice(1,40,80))/100;
 

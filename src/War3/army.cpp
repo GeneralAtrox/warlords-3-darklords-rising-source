@@ -42,6 +42,10 @@ static void clearArmyFlags(ARMY *thisarmy)
 	thisarmy->bGroupId = 0;
 	thisarmy->bMedals = 0;
 	thisarmy->fPoison = 0;
+#ifdef WARLORDS_3_DELUXE
+	thisarmy->bPoisonDeduction = 0;
+	thisarmy->fInvisible = FALSE;
+#endif
 	thisarmy->fBless = 0;
 	thisarmy->fDisease = 0;
 	thisarmy->fParalyzed = 0;
@@ -189,9 +193,9 @@ xWORD findArmy(xWORD p_x, xWORD p_y, xWORD *p_armynum)
 	// search all armies on this grid 
 	for(i=0;i<*p_armynum;i++) {
 
-		if (dispPri[g.Army[gFindGroup[i]].bType] > bestpri) {
+		if (dispPri[armyOrderSlot(g.Army[gFindGroup[i]].bType)] > bestpri) {
 			thisarmy = gFindGroup[i];
-			bestpri = dispPri[g.Army[gFindGroup[i]].bType];
+			bestpri = dispPri[armyOrderSlot(g.Army[gFindGroup[i]].bType)];
 		}
 
 	}

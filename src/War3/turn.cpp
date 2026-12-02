@@ -11,6 +11,9 @@
 #include "../patches/darklords-1.01/rules.h"
 #endif
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "res.h"
 #include "comms.h"
 #include "ds.h"
@@ -74,6 +77,9 @@ cTurn::~cTurn(void)
 xBOOL cTurn::Init(void)
 {				   
 	m_fInitialized = TRUE;
+#ifdef WARLORDS_3_DELUXE
+	darklords101::resetTurnLog();
+#endif
 
 	DirtyShields();
 
@@ -564,6 +570,9 @@ void cTurn::NextTurn(void)
 	m_nPrevPlayer = m_nCurrentPlayer;
 	m_nCurrentPlayer = m_nNextPlayer;
 	m_nCurrentIndex = m_nNextIndex;
+#ifdef WARLORDS_3_DELUXE
+	darklords101::logTurn(m_nTurnNumber);
+#endif
 	CalculateNext();
 
 

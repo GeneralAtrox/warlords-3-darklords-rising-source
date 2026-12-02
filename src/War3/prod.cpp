@@ -11,6 +11,7 @@
 #include "comms.h"
 #include "army.h"
 #include "prod.h"
+#include "load.h"
 #include "ds.h"
 #include "mapdisp.h"
 #include "prodcty.h"
@@ -29,7 +30,7 @@ static xBOOL l_waitingOnProduction = FALSE;
 
 static void sinkNonBoats(xWORD p_side);
 
-void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num/*=1*/, xBOOL p_fPay/*=TRUE*/)
+void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num/*=1*/, xBOOL p_fPay/*=TRUE*/, xBOOL summoned)
 {
 	xWORD res,own,x,y,i,nCity;
 	ARMY *arm;
@@ -37,6 +38,9 @@ void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num
 	BOOL fRedraw = FALSE;
 	MAP *pmap;
 	xBOOL fFlier=FALSE;
+#ifdef WARLORDS_3_DELUXE
+	if (p_type >= FIRST_SUMMON_TYPE) loadSummonedPicture(p_side,p_type);
+#endif
 	ARMYTYPE *pat = &(g.ArmyData.Army[p_side][p_type]);
 
 	
@@ -58,6 +62,9 @@ void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num
 		xDWORD id = (xDWORD)((xDWORD)arm - (xDWORD)&(g.Army[0]))/sizeof(ARMY);
 		//debugMsg((DL+1,"msgProdArmyXY adding %d   (%d,%d)\n",id,x,y));
 
+#ifdef WARLORDS_3_DELUXE
+		if (summoned) arm->bFlags |= AF_SUMMONED;
+#endif
 		arm->bType = p_type;
 		arm->nX = x;
 		arm->nY = y;
@@ -75,7 +82,7 @@ void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num
 		arm->bUpkeep = (p_fPay) ? ps.bUpkeep : 0;
 		arm->bViewRange = ps.bViewRange;
 		arm->bOrigin = (char) nCity;
-		arm->fBless = (p_type < MAX_AS_REGULAR && ps.fBless) ? TRUE : FALSE;
+		arm->fBless = (!summoned && p_type < MAX_AS_REGULAR && ps.fBless) ? TRUE : FALSE;
 	
 		// Redraw
 		if (ON_SCREEN(x,y)) {

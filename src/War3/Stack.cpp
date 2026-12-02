@@ -463,14 +463,14 @@ static void stackSortGroup(void)
 		if ((grpid[i] <  grpid[i-1] && cg[i]) ||
 		    (grpid[i] >  grpid[i-1]) ||
 		    (grpid[i] == grpid[i-1] &&
-		     dispPri[g.Army[grp[i]].bType] > dispPri[g.Army[grp[i-1]].bType])) {
+		     dispPri[armyOrderSlot(g.Army[grp[i]].bType)] > dispPri[armyOrderSlot(g.Army[grp[i-1]].bType)])) {
 
 			j = i;
 			while(j>0 &&
 			      ((grpid[j]  <  grpid[j-1] && cg[j]) ||
 			       (grpid[j]  > grpid[j-1]) ||
 			       (grpid[j] == grpid[j-1] &&
-				dispPri[g.Army[grp[j]].bType] > dispPri[g.Army[grp[j-1]].bType]))) {
+				dispPri[armyOrderSlot(g.Army[grp[j]].bType)] > dispPri[armyOrderSlot(g.Army[grp[j-1]].bType)]))) {
 
 					temp = grp[j];
 					grp[j] = grp[j-1];

@@ -752,6 +752,63 @@ xBOOL loadMap(void)
 	return TRUE;
 }
 
+#ifdef WARLORDS_3_DELUXE
+ARMYTYPE summonedTypes[MAX_SUMMON_TYPES];
+// Save records store the index in this list. Rebuild it in the same order
+// from the saved side rosters, even after a side has been eliminated.
+void loadSummonedTypes()
+{
+	char codes[MAX_SUMMON_TYPES][MAX_CODE] = {"skeleton","wights","wraiths","undead_b","unddragn"};
+	int count = 5;
+	for (int side = 0; side < MAX_PLAYERS && count < MAX_SUMMON_TYPES; ++side) {
+		if (!g.Player[side].fUsed) continue;
+		for (int hero = 0; hero < MAX_AS_HERO; ++hero) {
+			if (!g.Player[side].ArmySet.szHero[hero][0]) continue;
+			for (POWER& ability : g.ArmyData.Hero[side][hero].HeroPower) {
+				SPELL spell = {};
+				if (ability.nType != POWER_SPELL || !getSpell(ability.szString,&spell)) continue;
+				for (const POWER& power : spell.Power) {
+					if (power.nType != POWER_SUMMON || !power.szString[0] || count == MAX_SUMMON_TYPES) continue;
+					int i = 0;
+					while (i < count && stricmp(codes[i],power.szString)) ++i;
+					if (i == count) strcpy_s(codes[count++],power.szString);
+				}
+			}
+		}
+	}
+	memset(summonedTypes,0,sizeof(summonedTypes));
+	for (int i = 0; i < count; ++i)
+		if (!loadAnArmy(0,FIRST_SUMMON_TYPE+i,codes[i],TRUE)) summonedTypes[i] = {};
+}
+
+int summonedType(const char* code)
+{
+	for (int i=0; i<MAX_SUMMON_TYPES; ++i)
+		if (*summonedTypes[i].szCode && !stricmp(summonedTypes[i].szCode,code))
+			return FIRST_SUMMON_TYPE+i;
+	return -1;
+}
+
+bool loadSummonedPicture(int side,int type)
+{
+	xcBmap* sheet = GETBM(BM_ARMY0 + side);
+	if (!sheet || sheet->xLoad()) return false;
+	int width = sheet->xGetWidth(), height = sheet->xGetHeight();
+	int needed = ((FIRST_SUMMON_TYPE+MAX_SUMMON_TYPES+11)/12)*ARMY_HEIGHT;
+	if (height < needed) {
+		xcBmap original;
+		original.xInit(width,height);
+		if (original.xLoad()) return false;
+		sheet->xBlit(0,0,width,height,&original,0,0);
+		sheet->xUnload();
+		sheet->xInit(BM_ARMY0 + side,xk_BM_NONE,0,TRUE,width,needed,0);
+		if (sheet->xLoad()) return false;
+		original.xBlit(0,0,width,height,sheet,0,0);
+	}
+	return loadAnArmyPicture(side,type) != FALSE;
+}
+#endif
+
 xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 {
 	// Load all the army set data for each side
@@ -823,6 +880,10 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 			}
 		} 
 	}
+
+#ifdef WARLORDS_3_DELUXE
+	loadSummonedTypes();
+#endif
 
 	// Carried over army additions
 	if (!load_campaign_army_additions())
@@ -2759,7 +2820,8 @@ static void loadCaptureTheFlag(void)
 	//debugMsg((DL+0, "loadCaptureTheFlag: entry\n"));
 
 	for (i=0;i<MAX_PLAYERS;i++) {
-		if (g.Player[i].fUsed) {
+		if (g.Player[i].fUsed && g.Player[i].nCapitolCity >= 0 &&
+		    g.Player[i].nCapitolCity < g.nMaxCities) {
 
 			//debugMsg((DL+0, "loadCaptureTheFlag: try for side %d\n",i));
 
@@ -2776,19 +2838,22 @@ static void loadCaptureTheFlag(void)
 
 			// Otherwise put it there
 			if (!fGotIt) {
-				if (g.nMaxItems < MAX_ITEMS) {
-					j = g.nMaxItems;
-					g.nMaxItems++;
-				} else {
-					j = i;
-				}
+				if (g.nMaxItems >= MAX_ITEMS) continue;
 				char file[80];
+				ITEM item;
 				xcFile f;
 				sprintf(file,"%s.ITM",itemNames[i]);
-				if (f.xOpen(file,xk_MODE_READ,kPathItem)) {
-					f.xRead(&(g.Item[j]),sizeof(ITEM));
-					f.xClose();
-					g.Item[j].bId = 0;
+				if (!f.xOpen(file,xk_MODE_READ,kPathItem) ||
+				    f.xRead(&item,sizeof(item)) != sizeof(item)) continue;
+				j = g.nMaxItems++;
+				g.Item[j] = item;
+				g.Item[j].bId = 0;
+			}
+			// Scenario ruins can still reference a flag already held by a hero.
+			for (int ruin = 0; ruin < g.nMaxRuins; ++ruin) {
+				if (g.Ruin[ruin].bContains == RC_ITEM && g.Ruin[ruin].bContainsData == j) {
+					g.Ruin[ruin].bContains = RC_GOLD;
+					g.Ruin[ruin].bContainsData = 0;
 				}
 			}
 
@@ -2804,8 +2869,8 @@ static void loadCaptureTheFlag(void)
 				h = g.Item[j].nPlaceId;
 				for (a=1;a<g.nMaxArmies;a++) {
 					if (g.Army[a].fUsed && g.Army[a].bType == AT_HERO && g.Army[a].bHeroId == h) {
-						x = g.Army[j].nX;
-						y = g.Army[j].nY;
+						x = g.Army[a].nX;
+						y = g.Army[a].nY;
 						break;
 					}
 				}

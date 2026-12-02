@@ -204,8 +204,8 @@ void msgSelectForce(short p_side, short p_army, xBOOL p_display, xBOOL p_delay, 
 		    ((g.Army[ar].bGroupId == grp && grp != GROUPID_ALONE) || p_army == ar) ) {
 			g.Army[ar].fUsedLoop = TRUE;
 			gCurrent[p_side].nGroup[armynum++] = ar;
-			if (dispPri[g.Army[ar].bType]  > currentPriority) {
-				currentPriority = dispPri[g.Army[ar].bType];
+			if (dispPri[armyOrderSlot(g.Army[ar].bType)]  > currentPriority) {
+				currentPriority = dispPri[armyOrderSlot(g.Army[ar].bType)];
 				currentSelect = ar;
 			}
 		}
@@ -536,19 +536,19 @@ void sortGroup(xWORD p_side, xWORD n, xWORD grp[MAXGROUP], xWORD fMoved)
 		    (g.Army[grp[i]].bGroupId >  g.Army[grp[i-1]].bGroupId) ||
 
 		    (g.Army[grp[i]].bGroupId == g.Army[grp[i-1]].bGroupId &&
-		     dispPri[g.Army[grp[i]].bType] > dispPri[g.Army[grp[i-1]].bType]) ||
+		     dispPri[armyOrderSlot(g.Army[grp[i]].bType)] > dispPri[armyOrderSlot(g.Army[grp[i-1]].bType)]) ||
 
 		    (g.Army[grp[i]].bGroupId == g.Army[grp[i-1]].bGroupId &&
-		     dispPri[g.Army[grp[i]].bType] == dispPri[g.Army[grp[i-1]].bType] &&
+		     dispPri[armyOrderSlot(g.Army[grp[i]].bType)] == dispPri[armyOrderSlot(g.Army[grp[i-1]].bType)] &&
 		     g.Army[grp[i]].bMedals > g.Army[grp[i-1]].bMedals) ||
 
 		    (g.Army[grp[i]].bGroupId == g.Army[grp[i-1]].bGroupId &&
-		     dispPri[g.Army[grp[i]].bType] == dispPri[g.Army[grp[i-1]].bType] &&
+		     dispPri[armyOrderSlot(g.Army[grp[i]].bType)] == dispPri[armyOrderSlot(g.Army[grp[i-1]].bType)] &&
 		     g.Army[grp[i]].bType == AT_HERO &&
 			 g.Quest[p_side].fUsed && g.Quest[p_side].nHero == grp[i]) ||
 
 		    (g.Army[grp[i]].bGroupId == g.Army[grp[i-1]].bGroupId &&
-		     dispPri[g.Army[grp[i]].bType] == dispPri[g.Army[grp[i-1]].bType] &&
+		     dispPri[armyOrderSlot(g.Army[grp[i]].bType)] == dispPri[armyOrderSlot(g.Army[grp[i-1]].bType)] &&
 		     g.Army[grp[i]].bType == AT_HERO &&
 			 !(g.Quest[p_side].fUsed && g.Quest[p_side].nHero == grp[i-1]) &&
 			 g.Hero[g.Army[grp[i]].bHeroId].nXP > g.Hero[g.Army[grp[i-1]].bHeroId].nXP) 
@@ -563,19 +563,19 @@ void sortGroup(xWORD p_side, xWORD n, xWORD grp[MAXGROUP], xWORD fMoved)
 					(g.Army[grp[j]].bGroupId  > g.Army[grp[j-1]].bGroupId) ||
 
 					(g.Army[grp[j]].bGroupId == g.Army[grp[j-1]].bGroupId &&
-					dispPri[g.Army[grp[j]].bType] > dispPri[g.Army[grp[j-1]].bType]) ||
+					dispPri[armyOrderSlot(g.Army[grp[j]].bType)] > dispPri[armyOrderSlot(g.Army[grp[j-1]].bType)]) ||
 				   
 					(g.Army[grp[j]].bGroupId == g.Army[grp[j-1]].bGroupId &&
-					 dispPri[g.Army[grp[j]].bType] == dispPri[g.Army[grp[j-1]].bType] &&
+					 dispPri[armyOrderSlot(g.Army[grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[grp[j-1]].bType)] &&
 					 g.Army[grp[j]].bMedals > g.Army[grp[j-1]].bMedals) ||
 
 					(g.Army[grp[j]].bGroupId == g.Army[grp[j-1]].bGroupId &&
-					 dispPri[g.Army[grp[j]].bType] == dispPri[g.Army[grp[j-1]].bType] &&
+					 dispPri[armyOrderSlot(g.Army[grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[grp[j-1]].bType)] &&
 					 g.Army[grp[j]].bType == AT_HERO &&
 					 g.Quest[p_side].fUsed && g.Quest[p_side].nHero == grp[j]) ||
 
 					(g.Army[grp[j]].bGroupId == g.Army[grp[j-1]].bGroupId &&
-					 dispPri[g.Army[grp[j]].bType] == dispPri[g.Army[grp[j-1]].bType] &&
+					 dispPri[armyOrderSlot(g.Army[grp[j]].bType)] == dispPri[armyOrderSlot(g.Army[grp[j-1]].bType)] &&
 					 g.Army[grp[j]].bType == AT_HERO &&
 					 !(g.Quest[p_side].fUsed && g.Quest[p_side].nHero == grp[j-1]) &&
 					 g.Hero[g.Army[grp[j]].bHeroId].nXP > g.Hero[g.Army[grp[j-1]].bHeroId].nXP) 

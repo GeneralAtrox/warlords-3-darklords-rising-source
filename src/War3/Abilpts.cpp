@@ -11,6 +11,9 @@
 #include "res.h"
 #include "war3.h"
 #include "extern.h"
+#ifdef WARLORDS_3_DELUXE
+#include "../patches/darklords-1.01/world.h"
+#endif
 #include "comms.h"
 #include "abilpts.h"
 #include "vabilpts.h"
@@ -408,6 +411,9 @@ void msgBuyHeroAbility(xWORD p_army, xWORD p_abil)
 	// Decrement for cost
 	if (g.Hero[hid].nAbilityPoints < ht->nHeroPowerCost[p_abil]) return;
 	g.Hero[hid].nAbilityPoints -= ht->nHeroPowerCost[p_abil];
+#ifdef WARLORDS_3_DELUXE
+	darklords101::logAbilityPoints(g.Army[p_army].bOwner,ht->nHeroPowerCost[p_abil]);
+#endif
 
 	// Add the power
 	addHeroPower(p_army,&(ht->HeroPower[p_abil]));
