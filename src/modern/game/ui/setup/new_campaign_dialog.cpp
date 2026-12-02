@@ -57,7 +57,7 @@ void openNewcamp(void)
     gDisplay.xOpenDialog(DLG_NEWCAMP, handleNewCampaignEvent, updateNewCampaignControls, updateNewCampaignCursor, handleNewCampaignLifecycle, drawNewCampaignElement);
 
     draw_newcamp(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -79,7 +79,7 @@ static xWORD handleNewCampaignEvent(xcEvent *p_e)
                 case BUTT_OKAY:
 					strcpy(gCampaign,l_campaign);
                     gDisplay.xCloseDialog();
-					openCampn(CAMPAIGN_NEW);
+					openCampaignDialog(CAMPAIGN_NEW);
                     break;
                 case BUTT_CANCEL:
                     gDisplay.xCloseDialog();
@@ -120,23 +120,23 @@ static xWORD handleNewCampaignEvent(xcEvent *p_e)
         case xk_ET_LISTBOX:
 			if (p_e->xGetMessage() == LB_WORLD) {
 				draw_newcamp(FALSE);
-				xMarkIcon(IM_CAMPAIGN);
-				xLegalButtons();
+				xRequestIconRedraw(IM_CAMPAIGN);
+				xUpdateActiveControlStates();
 				xRefresh();
 			} else if (p_e->xGetMessage() == LB_CAMPAIGN) {
-				xMarkIcon(IM_CAMPAIGN);
-				xLegalButtons();
+				xRequestIconRedraw(IM_CAMPAIGN);
+				xUpdateActiveControlStates();
 				xRefresh();
 			}
             break;
         case xk_ET_LBDCLICK:
 			if (p_e->xGetMessage() == LB_CAMPAIGN) {
-				xMarkIcon(IM_CAMPAIGN);
-				xLegalButtons();
+				xRequestIconRedraw(IM_CAMPAIGN);
+				xUpdateActiveControlStates();
 				xRefresh();
 				strcpy(gCampaign,l_campaign);
                 gDisplay.xCloseDialog();
-				openCampn(CAMPAIGN_NEW);
+				openCampaignDialog(CAMPAIGN_NEW);
 			}
             break;
         case xk_ET_SCROLLBAR:
@@ -163,12 +163,12 @@ static xWORD handleNewCampaignEvent(xcEvent *p_e)
 static void updateNewCampaignControls(void)
 {
 	if (xGetListboxSelection(LB_CAMPAIGN) < 0)
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
-    xSetButton(BUTT_DIFF0,xk_UP);
-    xSetButton(BUTT_DIFF1,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_DIFF0,xk_UP);
+    xSetButtonState(BUTT_DIFF1,xk_UP);
     xRefresh();
     return;
 }
@@ -212,7 +212,7 @@ static void handleNewCampaignLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -258,7 +258,7 @@ static void drawNewCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 					CAMPAIGN camp;
 					char world[9];
 			
-					sprintf(filestr,"%sCAMPAIGN.DAT",xFileBelowPath());
+					sprintf(filestr,"%sCAMPAIGN.DAT",xGetRecursiveSearchDirectory());
  					if (!f.xOpen(filestr,xk_MODE_READ)) {
 						fname = xFileFindNextBelow();
 						continue;
@@ -266,7 +266,7 @@ static void drawNewCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 					f.xRead(&camp,sizeof(camp));
 					f.xClose();
 
-					sprintf(filestr,"%sWORLD.DAT",xFileBelowPath());
+					sprintf(filestr,"%sWORLD.DAT",xGetRecursiveSearchDirectory());
 					if (f.xOpen(filestr,xk_MODE_READ)) {
 						f.xRead(world,9);
 						f.xClose();
@@ -346,7 +346,7 @@ static void draw_newcamp(BOOL p_fDrawAll)
 			char filestr[256];
 			WORLD world;
 
-			sprintf(filestr,"%s%s",xFileBelowPath(),fname);
+			sprintf(filestr,"%s%s",xGetRecursiveSearchDirectory(),fname);
 			if (f.xOpen(filestr,xk_MODE_READ)) {
 				f.xRead(&world,sizeof(world));
 				f.xClose();
@@ -390,7 +390,7 @@ static void draw_newcamp(BOOL p_fDrawAll)
 
 
 		CAMPAIGN camp;
-		sprintf(filestr,"%sCAMPAIGN.DAT",xFileBelowPath());
+		sprintf(filestr,"%sCAMPAIGN.DAT",xGetRecursiveSearchDirectory());
  		if (!f.xOpen(filestr,xk_MODE_READ)) {
 			fname = xFileFindNextBelow();
 			continue;
@@ -398,7 +398,7 @@ static void draw_newcamp(BOOL p_fDrawAll)
 		f.xRead(&camp,sizeof(camp));
 		f.xClose();
 
-		sprintf(filestr,"%sWORLD.DAT",xFileBelowPath());
+		sprintf(filestr,"%sWORLD.DAT",xGetRecursiveSearchDirectory());
 		if (f.xOpen(filestr,xk_MODE_READ)) {
 			f.xRead(world,9);
 			f.xClose();

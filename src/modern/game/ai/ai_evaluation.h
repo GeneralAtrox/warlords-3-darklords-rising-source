@@ -1,6 +1,6 @@
 // aieval.h
 
 extern void doCurrentAIEvaluation	(short p_printout);
-extern void checkOutScenarioCities	(void);
+extern void skipDisabledAIScenarioCityRefresh	(void);
 
 // end of aieval.h

@@ -122,7 +122,7 @@ short isArmyFlying(short p_ar, short p_player)
 /*------------------------------------------------------------*/
 /* 	setThisArmyAndGroup : 970123
 */				 
-void setThisArmyAndGroup(short p_army)
+void selectColocatedArmiesWithMatchingTask(short p_army)
 {
 	short k, armies[MAXGROUP], pnum, ar, aiTask, aiNum, aiX, aiY, xp, yp;
 
@@ -154,13 +154,13 @@ void setThisArmyAndGroup(short p_army)
 		}
 	// and the first army is always the asking group
 	armies[0] = p_army;
-	setTestGroup(armies);
+	activateArmyGroupForAIAction(armies);
 }
 
 /*------------------------------------------------------------*/
 /* 	setTestArmy : 970111
 */				 
-void setTestArmy(short p_army)
+void selectSingleArmyForAIAction(short p_army)
 {
 	short k, armies[MAXGROUP];
 
@@ -170,13 +170,13 @@ void setTestArmy(short p_army)
 		armies[k] = 0;
 
 	armies[0] = p_army;
-	setTestGroup(armies);
+	activateArmyGroupForAIAction(armies);
 }
 
 /*------------------------------------------------------------*/
 /* 	setTestGroup : 970111
 */				 
-void setTestGroup(short p_armies[MAXGROUP])
+void activateArmyGroupForAIAction(short p_armies[MAXGROUP])
 {
 	short k, ar, armynum, currentSelect = 0, currentPriority = -1;
 	short dispPri[MAX_AS];
@@ -205,7 +205,7 @@ void setTestGroup(short p_armies[MAXGROUP])
 		findStackInfo(&gStackInfo);
 	msgActivateGroup(g_currentPlayer);
 
-	doUpdateGroup();
+	sendAISelectedGroupUpdate();
 }
 
 /*------------------------------------------------------------*/
@@ -213,20 +213,20 @@ void setTestGroup(short p_armies[MAXGROUP])
 */				 
 void deselectGroup(void)
 {
-	ccDeselect(g_currentPlayer);
+	ccDeselectCurrentGroup(g_currentPlayer);
 }
 
 /*------------------------------------------------------------*/
 /* 	testThisCombat : 970111
 */				 
-short testThisCombat(short p_x, short p_y)
+short estimateCombatWinPercentage(short p_x, short p_y)
 {
 //#define MAX_ADVISORDATA    10
 	short k, results = 0, numberOfTimes = 4;
 
 	// find the results of 40 combats and convert to a percentage
 	for (k=numberOfTimes; k--;)
-		results += findAdvisorData(g_currentPlayer, p_x, p_y);
+		results += countAdvisorSimulationWins(g_currentPlayer, p_x, p_y);
 	return (100*results)/(numberOfTimes*MAX_ADVISORDATA);
 }
 
@@ -276,7 +276,7 @@ void clearArmyTask(short p_ar)
 /*------------------------------------------------------------*/
 /* 		lordsDistance : 970114
 */
-short lordsDistance(short p_x1, short p_y1, short p_x2, short p_y2)
+short truncatedEuclideanTileDistance(short p_x1, short p_y1, short p_x2, short p_y2)
 {
 	double dx, dy, dist;
 
@@ -321,7 +321,7 @@ short findClosestCity(short p_x, short p_y, short p_includeRazed, short p_enemy)
 
 
 		//dist = APPROX_DIST(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
-		dist = lordsDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
+		dist = truncatedEuclideanTileDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
 		if (dist < bestDist) {
 			bestDist = dist;
 			bestCy = cy;
@@ -353,7 +353,7 @@ short findCityAt(short p_x, short p_y, short p_includeRazed)
 /*------------------------------------------------------------*/
 /* 		doCurrentBurst : 970128
 */
-short doCurrentBurst(short p_ops)
+short computeSelectedGroupReachableCosts(short p_ops)
 {
 	short fX, fY, status, bonus;
 
@@ -361,7 +361,7 @@ short doCurrentBurst(short p_ops)
 	fY = g.Army[gCurrent[g_currentPlayer].nArmy].nY;
 	status = gCurrent[g_currentPlayer].nStatus;
 	bonus  = gCurrent[g_currentPlayer].nMoveBonus;
-	doBurst(g_currentPlayer, fX, fY, p_ops, bonus, status);
+	computeReachableMovementCosts(g_currentPlayer, fX, fY, p_ops, bonus, status);
 	return TRUE;
 }
 
@@ -388,7 +388,7 @@ short isCityProducing(short p_cy)
 	  modifies the city location to allow quicker combat resolution and
 	  cleaner movement path
  */
-void modifyCityXY(short p_x, short p_y, short *p_toX, short *p_toY)
+void adjustCityTargetForApproach(short p_x, short p_y, short *p_toX, short *p_toY)
 {
 	if (p_x > *p_toX) *p_toX += 1;
 	if (p_y > *p_toY) *p_toY += 1;
@@ -398,11 +398,11 @@ void modifyCityXY(short p_x, short p_y, short *p_toX, short *p_toY)
 /*------------------------------------------------------------*/
 /* 		doUpdateArmy : 970129
 */
-void doUpdateArmy(short p_ar)
+void sendAIArmyRecordUpdate(short p_ar)
 {
 	ccUpdateArmy(p_ar,&(g.Army[p_ar]));
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
@@ -410,11 +410,11 @@ void doUpdateArmy(short p_ar)
 /*------------------------------------------------------------*/
 /* 		doUpdateCity : 970129
 */
-void doUpdateCity(short p_cy)
+void sendAICityRecordUpdate(short p_cy)
 {
 	ccUpdateCity(p_cy,&(g.City[p_cy]));
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
@@ -422,11 +422,11 @@ void doUpdateCity(short p_cy)
 /*------------------------------------------------------------*/
 /* 		doUpdateGroup : 970129
 */
-void doUpdateGroup(void)
+void sendAISelectedGroupUpdate(void)
 {
 	ccUpdateGroup(&(gCurrent[g.nThisPlayer]),g.nThisPlayer);
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
@@ -485,7 +485,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 		if (! isMapObserved(g.Army[ar].nX, g.Army[ar].nY, g.Army[ar].bOwner)) continue;
 
 
-		temp = lordsDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
+		temp = truncatedEuclideanTileDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
 		if (isHostileToCurrentAI(g.Army[ar].bOwner)) {
 			if (temp < enemyDist) enemyDist = temp;
 		} else {
@@ -500,7 +500,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 /*------------------------------------------------------------*/
 /* 	testEnemyStatus : 970228
 */				 
-short testEnemyStatus(short p_thisPerson)
+short isEligibleEnemyMovementTarget(short p_thisPerson)
 {
 	if (p_thisPerson == NO_OWNER) return TRUE;
 	if (isHostileToCurrentAI(p_thisPerson)) return TRUE;
@@ -683,9 +683,9 @@ short isArmyFlying(short p_ar, short p_player)
 }
 
 /*------------------------------------------------------------*/
-/* 	setThisArmyAndGroup : 970123
+/* 	selectColocatedArmiesWithMatchingTask : 970123
 */				 
-void setThisArmyAndGroup(short p_army)
+void selectColocatedArmiesWithMatchingTask(short p_army)
 {
 	short k, armies[MAXGROUP], pnum, ar, aiTask, aiNum, aiX, aiY, xp, yp;
 
@@ -717,13 +717,13 @@ void setThisArmyAndGroup(short p_army)
 		}
 	// and the first army is always the asking group
 	armies[0] = p_army;
-	setTestGroup(armies);
+	activateArmyGroupForAIAction(armies);
 }
 
 /*------------------------------------------------------------*/
-/* 	setTestArmy : 970111
+/* 	selectSingleArmyForAIAction : 970111
 */				 
-void setTestArmy(short p_army)
+void selectSingleArmyForAIAction(short p_army)
 {
 	short k, armies[MAXGROUP];
 
@@ -733,13 +733,13 @@ void setTestArmy(short p_army)
 		armies[k] = 0;
 
 	armies[0] = p_army;
-	setTestGroup(armies);
+	activateArmyGroupForAIAction(armies);
 }
 
 /*------------------------------------------------------------*/
-/* 	setTestGroup : 970111
+/* 	activateArmyGroupForAIAction : 970111
 */				 
-void setTestGroup(short p_armies[MAXGROUP])
+void activateArmyGroupForAIAction(short p_armies[MAXGROUP])
 {
 	short k, ar, armynum, currentSelect = 0, currentPriority = -1;
 	short dispPri[MAX_AS];
@@ -768,7 +768,7 @@ void setTestGroup(short p_armies[MAXGROUP])
 		findStackInfo(&gStackInfo);
 	msgActivateGroup(g_currentPlayer);
 
-	doUpdateGroup();
+	sendAISelectedGroupUpdate();
 }
 
 /*------------------------------------------------------------*/
@@ -776,20 +776,20 @@ void setTestGroup(short p_armies[MAXGROUP])
 */				 
 void deselectGroup(void)
 {
-	ccDeselect(g_currentPlayer);
+	ccDeselectCurrentGroup(g_currentPlayer);
 }
 
 /*------------------------------------------------------------*/
-/* 	testThisCombat : 970111
+/* 	estimateCombatWinPercentage : 970111
 */				 
-short testThisCombat(short p_x, short p_y)
+short estimateCombatWinPercentage(short p_x, short p_y)
 {
 //#define MAX_ADVISORDATA    10
 	short k, results = 0, numberOfTimes = 4;
 
 	// find the results of 40 combats and convert to a percentage
 	for (k=numberOfTimes; k--;)
-		results += findAdvisorData(g_currentPlayer, p_x, p_y);
+		results += countAdvisorSimulationWins(g_currentPlayer, p_x, p_y);
 	return (100*results)/(numberOfTimes*MAX_ADVISORDATA);
 }
 
@@ -837,9 +837,9 @@ void clearArmyTask(short p_ar)
 }
 
 /*------------------------------------------------------------*/
-/* 		lordsDistance : 970114
+/* 		truncatedEuclideanTileDistance : 970114
 */
-short lordsDistance(short p_x1, short p_y1, short p_x2, short p_y2)
+short truncatedEuclideanTileDistance(short p_x1, short p_y1, short p_x2, short p_y2)
 {
 	double dx, dy, dist;
 
@@ -884,7 +884,7 @@ short findClosestCity(short p_x, short p_y, short p_includeRazed, short p_enemy)
 
 
 		//dist = APPROX_DIST(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
-		dist = lordsDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
+		dist = truncatedEuclideanTileDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
 		if (dist < bestDist) {
 			bestDist = dist;
 			bestCy = cy;
@@ -914,9 +914,9 @@ short findCityAt(short p_x, short p_y, short p_includeRazed)
 }
 
 /*------------------------------------------------------------*/
-/* 		doCurrentBurst : 970128
+/* 		computeSelectedGroupReachableCosts : 970128
 */
-short doCurrentBurst(short p_ops)
+short computeSelectedGroupReachableCosts(short p_ops)
 {
 	short fX, fY, status, bonus;
 
@@ -924,7 +924,7 @@ short doCurrentBurst(short p_ops)
 	fY = g.Army[gCurrent[g_currentPlayer].nArmy].nY;
 	status = gCurrent[g_currentPlayer].nStatus;
 	bonus  = gCurrent[g_currentPlayer].nMoveBonus;
-	doBurst(g_currentPlayer, fX, fY, p_ops, bonus, status);
+	computeReachableMovementCosts(g_currentPlayer, fX, fY, p_ops, bonus, status);
 	return TRUE;
 }
 
@@ -951,7 +951,7 @@ short isCityProducing(short p_cy)
 	  modifies the city location to allow quicker combat resolution and
 	  cleaner movement path
  */
-void modifyCityXY(short p_x, short p_y, short *p_toX, short *p_toY)
+void adjustCityTargetForApproach(short p_x, short p_y, short *p_toX, short *p_toY)
 {
 	if (p_x > *p_toX) *p_toX += 1;
 	if (p_y > *p_toY) *p_toY += 1;
@@ -959,37 +959,37 @@ void modifyCityXY(short p_x, short p_y, short *p_toX, short *p_toY)
 
 // these updates are for network play
 /*------------------------------------------------------------*/
-/* 		doUpdateArmy : 970129
+/* 		sendAIArmyRecordUpdate : 970129
 */
-void doUpdateArmy(short p_ar)
+void sendAIArmyRecordUpdate(short p_ar)
 {
 	ccUpdateArmy(p_ar,&(g.Army[p_ar]));
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
 // these updates are for network play
 /*------------------------------------------------------------*/
-/* 		doUpdateCity : 970129
+/* 		sendAICityRecordUpdate : 970129
 */
-void doUpdateCity(short p_cy)
+void sendAICityRecordUpdate(short p_cy)
 {
 	ccUpdateCity(p_cy,&(g.City[p_cy]));
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
 // these updates are for network play
 /*------------------------------------------------------------*/
-/* 		doUpdateGroup : 970129
+/* 		sendAISelectedGroupUpdate : 970129
 */
-void doUpdateGroup(void)
+void sendAISelectedGroupUpdate(void)
 {
 	ccUpdateGroup(&(gCurrent[g.nThisPlayer]),g.nThisPlayer);
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
@@ -1048,7 +1048,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 		if (! isMapObserved(g.Army[ar].nX, g.Army[ar].nY, g.Army[ar].bOwner)) continue;
 
 
-		temp = lordsDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
+		temp = truncatedEuclideanTileDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
 		if (isHostileToCurrentAI(g.Army[ar].bOwner)) {
 			if (temp < enemyDist) enemyDist = temp;
 		} else {
@@ -1061,9 +1061,9 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 }
 
 /*------------------------------------------------------------*/
-/* 	testEnemyStatus : 970228
+/* 	isEligibleEnemyMovementTarget : 970228
 */				 
-short testEnemyStatus(short p_thisPerson)
+short isEligibleEnemyMovementTarget(short p_thisPerson)
 {
 	if (p_thisPerson == NO_OWNER) return TRUE;
 	if (isHostileToCurrentAI(p_thisPerson)) return TRUE;

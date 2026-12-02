@@ -331,7 +331,7 @@ void  cInfoDisplay::Redraw(void)
 	m_oldInfo = m_info;
 
 	if (drawEverything && m_info.nMode == ID_STACK) {
-		xLegalButtons();
+		xUpdateActiveControlStates();
 	}
 
 	return;
@@ -355,7 +355,7 @@ void cInfoDisplay::draw_string(xWORD p_nX, xWORD p_nY, char *p_szFormat, ...)
 	if (str[0] == 0) return;
 
 	xSetFont(FO_SMALL, kBlack,0,0, 0x00);
-	xStringL(p_nX,p_nY,str);
+	xDrawTextLeftAligned(p_nX,p_nY,str);
 }
 
 void cInfoDisplay::draw_tinystring(xWORD p_nX, xWORD p_nY, char *p_szFormat, ...)
@@ -370,7 +370,7 @@ void cInfoDisplay::draw_tinystring(xWORD p_nX, xWORD p_nY, char *p_szFormat, ...
 	if (str[0] == 0) return;
 
 	xSetFont(FO_TINY, kBlack,0,0, 0x00);
-	xStringC(p_nX,p_nY,str);
+	xDrawTextCentered(p_nX,p_nY,str);
 }
 
 void cInfoDisplay::draw_number(xWORD p_nX, xWORD p_nY, xWORD p_nNumber, xWORD p_nAlign)

@@ -39,7 +39,7 @@ xcButtonSys::~xcButtonSys(void)
 {
 }
 
-void xcButtonSys::xClearEverything(void)
+void xcButtonSys::xResetControlInteractionState(void)
 {
 	m_pHiliteButton = NULL;
 	m_pCurrentButton = NULL;
@@ -58,7 +58,7 @@ BOOL xcButtonSys::xHandleTime(xUWORD p_nFlags)
 {
 	xINT ix,iy;
 
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	ix = m_iMouseX;
 	iy = m_iMouseY;
@@ -79,7 +79,7 @@ BOOL xcButtonSys::xHandleTime(xUWORD p_nFlags)
 			xcEvent evt;   
 			// TBD Needs Fixed
 			evt.xCreate(xk_ET_PADTIME,m_pCurrentPad->xGetID(),m_nPadButton|nFlags,m_iPadX,m_iPadY,m_iPadX-m_pCurrentPad->xLeft(),m_iPadY-m_pCurrentPad->xTop());
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			nCounter = 0;
 			return TRUE;
 		}
@@ -90,7 +90,7 @@ BOOL xcButtonSys::xHandleTime(xUWORD p_nFlags)
 
 BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 {
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	m_iMouseX = p_iX;
 	m_iMouseY = p_iY;
@@ -100,7 +100,7 @@ BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 		gDisplay.xCursorFn(p_iX, p_iY, nFlags);
 		xcEvent mvevt;
 		mvevt.xCreate(xk_ET_MOUSEMOVE,0,nFlags,p_iX,p_iY,p_iX,p_iY);
-		mvevt.xAdd();
+		mvevt.xEnqueueEvent();
 		return TRUE;
 	}
 
@@ -127,14 +127,14 @@ BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	if (m_pCurrentPad) {
 		xcEvent evt;
 		evt.xCreate(xk_ET_PADMOVE,m_pCurrentPad->xGetID(),m_nPadButton|nFlags,p_iX,p_iY,p_iX-m_pCurrentPad->xLeft(),p_iY-m_pCurrentPad->xTop());
-		evt.xAdd();
+		evt.xEnqueueEvent();
 		m_iPadX = p_iX;
 		m_iPadY = p_iY;
 		return TRUE;
 	} else {
 		xcEvent mvevt;
 		mvevt.xCreate(xk_ET_MOUSEMOVE,0,nFlags,p_iX,p_iY,p_iX,p_iY);
-		mvevt.xAdd();
+		mvevt.xEnqueueEvent();
 	}
 
 	pbutt = xGetButtonAt(p_iX,p_iY);
@@ -169,7 +169,7 @@ BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 						// Send BUTTAVAIL (no!) message
 						xcEvent evt;
 						evt.xCreate(xk_ET_BUTTAVAIL,0,nFlags,p_iX,p_iY,p_iX,p_iY);
-						evt.xAdd();
+						evt.xEnqueueEvent();
 					}
 				}
 
@@ -182,7 +182,7 @@ BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 				// Send a BUTTAVAIL message
 				xcEvent evt;
 				evt.xCreate(xk_ET_BUTTAVAIL,pbutt->xGetID(),nFlags,p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-				evt.xAdd();
+				evt.xEnqueueEvent();
 				return TRUE;
 			}
 
@@ -209,7 +209,7 @@ BOOL xcButtonSys::xHandleMouseMove(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 				// Send BUTTAVAIL (no!) message
 				xcEvent evt;
 				evt.xCreate(xk_ET_BUTTAVAIL,0,nFlags,p_iX,p_iY,p_iX,p_iY);
-				evt.xAdd();
+				evt.xEnqueueEvent();
 			}
 			return TRUE;
 
@@ -253,7 +253,7 @@ BOOL xcButtonSys::xHandleLButtonDown(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	m_fLeftButton = TRUE;
 
 	xcButton *pbutt;
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
 
@@ -271,7 +271,7 @@ BOOL xcButtonSys::xHandleLButtonDown(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 			m_nPadButton = xk_LEFTMOUSE;
 			xcEvent evt;
 			evt.xCreate(xk_ET_PADDOWN,pbutt->xGetID(),xk_LEFTMOUSE|nFlags,p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			m_iPadX = p_iX;
 			m_iPadY = p_iY;
 		} else {
@@ -295,7 +295,7 @@ BOOL xcButtonSys::xHandleRButtonDown(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	m_fRightButton = TRUE;
 
 	xcButton *pbutt;
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
 
@@ -323,7 +323,7 @@ BOOL xcButtonSys::xHandleRButtonDown(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 			m_nPadButton = xk_RIGHTMOUSE;
 			xcEvent evt;
 			evt.xCreate(xk_ET_PADDOWN,pbutt->xGetID(),xk_RIGHTMOUSE|nFlags,p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			m_iPadX = p_iX;
 			m_iPadY = p_iY;
 		} else if (pbutt->xGetState() != xk_DISABLED &&
@@ -333,7 +333,7 @@ BOOL xcButtonSys::xHandleRButtonDown(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 			m_pHelpButton = pbutt;
 			xcEvent evt;
 			evt.xCreate(xk_ET_HELPON,pbutt->xGetID(),nFlags,p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-			evt.xAdd();
+			evt.xEnqueueEvent();
 		}
 		return TRUE;
 	}
@@ -354,7 +354,7 @@ BOOL xcButtonSys::xHandleLButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
  	if (m_pHelpButton) return TRUE;
 
 	xcButton *pbutt;
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
 
@@ -372,7 +372,7 @@ BOOL xcButtonSys::xHandleLButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	if (m_pCurrentPad) {
 		xcEvent evt;
 		evt.xCreate(xk_ET_PADUP,m_pCurrentPad->xGetID(),xk_LEFTMOUSE|nFlags,p_iX,p_iY,p_iX-m_pCurrentPad->xLeft(),p_iY-m_pCurrentPad->xTop());
-		evt.xAdd();
+		evt.xEnqueueEvent();
 		m_pCurrentPad = NULL;
 		return TRUE;
 	}
@@ -390,7 +390,7 @@ BOOL xcButtonSys::xHandleLButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 				pcb->xSetValue(!pcb->xGetValue());
 				xcEvent evt;
 				evt.xCreate(xk_ET_CHECKBOX,pcb->xGetID(),pcb->xGetValue(),p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-				evt.xAdd();
+				evt.xEnqueueEvent();
 
 			} else if (ISRADIOBUTT(m_pCurrentButton->xGetType())) {
 
@@ -399,13 +399,13 @@ BOOL xcButtonSys::xHandleLButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 					pcb->xSetValue(TRUE);
 					xcEvent evt;
 					evt.xCreate(xk_ET_RADIOBUTT,pcb->xGetID(),pcb->xGetValue(),p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-					evt.xAdd();
+					evt.xEnqueueEvent();
 				}
 
 			} else {
 				xcEvent evt;
 				evt.xCreate(xk_ET_BUTTON,pbutt->xGetID(),nFlags,p_iX,p_iY,p_iX-pbutt->xLeft(),p_iY-pbutt->xTop());
-				evt.xAdd();
+				evt.xEnqueueEvent();
 			}
 		}
 	}
@@ -426,7 +426,7 @@ BOOL xcButtonSys::xHandleRButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	m_iMouseX = p_iX;
 	m_iMouseY = p_iY;
 
-	xWORD nFlags = xConvertFlags(p_nFlags);
+	xWORD nFlags = xTranslateWin32ModifierFlags(p_nFlags);
 
 	if (m_fLeftButton) return FALSE;
 	m_fRightButton = FALSE;
@@ -445,7 +445,7 @@ BOOL xcButtonSys::xHandleRButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	if (m_pCurrentPad) {
 		xcEvent evt;
 		evt.xCreate(xk_ET_PADUP,m_pCurrentPad->xGetID(),xk_RIGHTMOUSE|nFlags,p_iX,p_iY,p_iX-m_pCurrentPad->xLeft(),p_iY-m_pCurrentPad->xTop());
-		evt.xAdd();
+		evt.xEnqueueEvent();
 		m_pCurrentPad = NULL;
 		return TRUE;
 	}
@@ -453,7 +453,7 @@ BOOL xcButtonSys::xHandleRButtonUp(xINT p_iX, xINT p_iY, xUWORD p_nFlags)
 	if (m_pHelpButton) {
 		xcEvent evt;
 		evt.xCreate(xk_ET_HELPOFF,m_pHelpButton->xGetID(),nFlags,p_iX,p_iY,p_iX-m_pHelpButton->xLeft(),p_iY-m_pHelpButton->xTop());
-		evt.xAdd();
+		evt.xEnqueueEvent();
 		m_pHelpButton = NULL;
 		return TRUE;
 	}
@@ -491,7 +491,7 @@ xcButton *xcButtonSys::xGetButtonAt(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 	return NULL;
 }
 
-xWORD xcButtonSys::xConvertFlags(xUWORD p_nFlags)
+xWORD xcButtonSys::xTranslateWin32ModifierFlags(xUWORD p_nFlags)
 {
 	xWORD nFlags=0x0000;
 
@@ -561,7 +561,7 @@ BOOL xcButtonSys::xHandleShortcuts(xWORD p_nKey)
 
 					xcEvent evt;
 					evt.xCreate(xk_ET_BUTTON,pb->xGetID());
-					evt.xAdd();
+					evt.xEnqueueEvent();
 
 					pb->xSetState(xk_DOWN);
 					pb->xDraw();
@@ -587,7 +587,7 @@ BOOL xcButtonSys::xHandleShortcuts(xWORD p_nKey)
 					pcb->xSetValue(!pcb->xGetValue());
 					xcEvent evt;
 					evt.xCreate(xk_ET_CHECKBOX,pcb->xGetID(),pcb->xGetValue());
-					evt.xAdd();
+					evt.xEnqueueEvent();
 
 				} else if (ISRADIOBUTT(pb->xGetType())) {
 
@@ -596,13 +596,13 @@ BOOL xcButtonSys::xHandleShortcuts(xWORD p_nKey)
 						pcb->xSetValue(TRUE);
 						xcEvent evt;
 						evt.xCreate(xk_ET_RADIOBUTT,pcb->xGetID(),pcb->xGetValue());
-						evt.xAdd();
+						evt.xEnqueueEvent();
 					}
 
 				} else {
 					xcEvent evt;
 					evt.xCreate(xk_ET_BUTTON,pb->xGetID());
-					evt.xAdd();
+					evt.xEnqueueEvent();
 				}
 
 				pb->xSetState(xk_DOWN);
@@ -703,12 +703,12 @@ xID  xcButtonSys::xGetRadioGroup(xWORD p_nGroup)
 	return 0;
 }
 
-void xcButtonSys::xClearCurrentEditors(void)
+void xcButtonSys::xClearActiveEditor(void)
 {
 	m_pCurrentEditor = NULL;
 }
 
-void xcButtonSys::xSetCurrentEditors(xcEditor *p_pe)
+void xcButtonSys::xSetActiveEditor(xcEditor *p_pe)
 {
 	m_pCurrentEditor = p_pe;
 }
@@ -776,7 +776,7 @@ void xcButton::xSetState(xWORD p_nState)
 	if (p_nState==xk_UP || p_nState==xk_DOWN) {
 		xcEvent evt;
 		evt.xCreate((p_nState==xk_UP) ? xk_ET_BUTTONUP : xk_ET_BUTTONDOWN, xGetID(), 0, 0, 0, 0, 0);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 }
 
@@ -841,7 +841,7 @@ void xcButtonGfx::xDraw(void)
 			sy = xk_DEFAULT * m_iHeight;
 
 		if (m_fTransparent) {
-			pbm->xTransScr(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
+			pbm->xBlitTransparentToScreen(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
 		} else {
 			pbm->xBlitScr(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
 		}
@@ -876,9 +876,9 @@ xBOOL xcButtonGfx::xLoad(xcFile *f)
 
 	m_iType = xk_VO_BUTTGFX;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -935,7 +935,7 @@ void xcButtonGt::xDraw(void)
 			sy = xk_DEFAULT * m_iHeight;
 
 		if (m_fTransparent) {
-			pbm->xTransScr(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
+			pbm->xBlitTransparentToScreen(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
 		} else {
 			pbm->xBlitScr(sx,sy,m_iWidth,m_iHeight, m_iX1,m_iY1);
 		}
@@ -948,37 +948,37 @@ void xcButtonGt::xDraw(void)
 
  		ih = gFontList.xGetStringHeight(m_szText, m_idFont);
 		ix = m_iX1 + m_iWidth/2;
-		iy = m_iY1 + m_iHeight/2 - ih/2 + gButtonSys.xGetGTBOffset();
+		iy = m_iY1 + m_iHeight/2 - ih/2 + gButtonSys.xGetGraphicsTextButtonOffset();
 
 
 		switch (m_nState) {
 			case xk_UP:
 				if (m_fSunkText) {
-					 gFontList.xSet(m_idFont, m_nTextColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGTBStyle());
+					 gFontList.xSet(m_idFont, m_nTextColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGraphicsTextButtonStyle());
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_HILITE:
 				if (m_fSunkText) {
-					 gFontList.xSet(m_idFont, m_nTextHiColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGTBStyle());
+					 gFontList.xSet(m_idFont, m_nTextHiColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGraphicsTextButtonStyle());
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_NOTACTIVE:
 				gFontList.xSet(m_idFont, m_nLoColor, 0, 0, xk_FONTNORMAL);
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_DOWN:
 				if (m_fSunkText) {
-					 gFontList.xSet(m_idFont, m_nTextHiColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGTBStyle());
+					 gFontList.xSet(m_idFont, m_nTextHiColor, m_nLoColor, m_nHiColor, gButtonSys.xGetGraphicsTextButtonStyle());
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy+1, m_szText);
+				gFontList.xDrawCenteredText(ix, iy+1, m_szText);
 				break;
 		}
 	}
@@ -1025,9 +1025,9 @@ xBOOL xcButtonGt::xLoad(xcFile *f)
 
 	m_iType = xk_VO_BUTTGT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1123,7 +1123,7 @@ void xcButtonTxt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_HILITE:
 				if (m_fSunkText) {
@@ -1131,11 +1131,11 @@ void xcButtonTxt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_NOTACTIVE:
 				gFontList.xSet(m_idFont, m_nLoColor, 0, 0, xk_FONTNORMAL);
-				gFontList.xDrawC(ix, iy, m_szText);
+				gFontList.xDrawCenteredText(ix, iy, m_szText);
 				break;
 			case xk_DOWN:
 				if (m_fSunkText) {
@@ -1143,7 +1143,7 @@ void xcButtonTxt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawC(ix, iy+1, m_szText);
+				gFontList.xDrawCenteredText(ix, iy+1, m_szText);
 				break;
 		}
 	}
@@ -1185,9 +1185,9 @@ xBOOL xcButtonTxt::xLoad(xcFile *f)
 
 	m_iType = xk_VO_BUTTTXT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1267,7 +1267,7 @@ void xcCheckBox::xDraw(void)
 		xcBmap *pbm = GETBM(m_idBmap);
 		if (pbm) {
 			if (m_fTransparent) {
-				pbm->xTransScr(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
+				pbm->xBlitTransparentToScreen(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
 			} else {
 				pbm->xBlitScr(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
 			}
@@ -1366,7 +1366,7 @@ void xcCheckBox::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 			case xk_DOWN:
 			case xk_HILITE:
@@ -1375,7 +1375,7 @@ void xcCheckBox::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 			case xk_NOTACTIVE:
 				if (m_fSunkText) {
@@ -1383,7 +1383,7 @@ void xcCheckBox::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nLoColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 		}
 	}
@@ -1430,9 +1430,9 @@ xBOOL xcCheckBox::xLoad(xcFile *f)
 
 	m_iType = xk_VO_CHECKBOX;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1535,7 +1535,7 @@ void xcRadioButt::xDraw(void)
 		xcBmap *pbm = GETBM(m_idBmap);
 		if (pbm) {
 			if (m_fTransparent) {
-				pbm->xTransScr(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
+				pbm->xBlitTransparentToScreen(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
 			} else {
 				pbm->xBlitScr(m_iSX,m_iSY+iPosn*ih,iw,ih, ix,iy);
 			}
@@ -1632,7 +1632,7 @@ void xcRadioButt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 			case xk_DOWN:
 			case xk_HILITE:
@@ -1641,7 +1641,7 @@ void xcRadioButt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 			case xk_NOTACTIVE:
 				if (m_fSunkText) {
@@ -1649,7 +1649,7 @@ void xcRadioButt::xDraw(void)
 				} else {
 					 gFontList.xSet(m_idFont, m_nLoColor, 0, 0, xk_FONTNORMAL);
 				}
-				gFontList.xDrawL(ix, iy, m_szText);
+				gFontList.xDrawLeftAlignedText(ix, iy, m_szText);
 				break;
 		}
 	}
@@ -1698,9 +1698,9 @@ xBOOL xcRadioButt::xLoad(xcFile *f)
 
 	m_iType = xk_VO_RADIOBUTT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1793,9 +1793,9 @@ xBOOL xcPad::xLoad(xcFile *f)
 
 	m_iType = xk_VO_PAD;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1857,17 +1857,17 @@ void xcEditor::xDrawText(void)
 {
 	gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
 	if (m_nLines == 1) {
-		gFontList.xDrawL(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA, m_szText);
+		gFontList.xDrawLeftAlignedText(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA, m_szText);
 	} else {
 		xWORD i=0;
 		xINT istrh = gFontList.xGetStringHeight("Ay",m_idFont)+EDITOR_EXTRA;
 		char mystr[256];
 		while (xBreakUpLine(i,mystr)) {
-			gFontList.xDrawL(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA+i*(istrh), mystr);
+			gFontList.xDrawLeftAlignedText(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA+i*(istrh), mystr);
 			i++;
 		}
 		if (mystr[0])
-			gFontList.xDrawL(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA+i*(istrh), mystr);
+			gFontList.xDrawLeftAlignedText(m_iX1+EDITOR_EXTRA, m_iY1+EDITOR_EXTRA+i*(istrh), mystr);
 	}
 }
 
@@ -1956,9 +1956,9 @@ xBOOL xcEditor::xLoad(xcFile *f)
 	}
 
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -1976,7 +1976,7 @@ void xcEditor::xActivate(void)
 	gButtonSys.xDeactivateEditors();
 	m_fActive = TRUE;
 	m_nCursorState = 0;
-	gButtonSys.xSetCurrentEditors(this);
+	gButtonSys.xSetActiveEditor(this);
 
 	xDrawCursor();
 }
@@ -1988,7 +1988,7 @@ void xcEditor::xDeactivate(void)
 	m_fActive = FALSE;
 	m_nCursorState = 0;
 
-	gButtonSys.xClearCurrentEditors();
+	gButtonSys.xClearActiveEditor();
 
 	xDraw();
 }
@@ -2009,7 +2009,7 @@ BOOL xcEditor::xAddChar(xWORD p_c)
 		if (!m_fInteger) {
 			xcEvent evt;
 			evt.xCreate(xk_ET_STRING,xGetID(),(xDWORD)m_szText);
-			evt.xAdd();
+			evt.xEnqueueEvent();
 		} else {
 			sscanf(m_szText,"%ld",&lValue);
 			if (lValue < (xDWORD)m_iMin)
@@ -2018,7 +2018,7 @@ BOOL xcEditor::xAddChar(xWORD p_c)
 				lValue = (xDWORD) m_iMax;
 			xcEvent evt;
 			evt.xCreate(xk_ET_STRING,xGetID(),lValue);
-			evt.xAdd();
+			evt.xEnqueueEvent();
 		}
 		return TRUE;
 
@@ -2056,7 +2056,7 @@ BOOL xcEditor::xAddChar(xWORD p_c)
 
 		xcEvent evt;
 		evt.xCreate(xk_ET_STRING,xGetID(),(xDWORD)m_szText);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 
 		return TRUE;
 		
@@ -2079,7 +2079,7 @@ BOOL xcEditor::xAddChar(xWORD p_c)
 			lValue = (xDWORD) m_iMax;
 		xcEvent evt;
 		evt.xCreate(xk_ET_STRING,xGetID(),lValue);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 
 		return TRUE;
 		

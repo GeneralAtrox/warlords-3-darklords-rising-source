@@ -63,7 +63,7 @@ void openBuyprod(xWORD p_nCity)
     gDisplay.xOpenDialog(DLG_BUYPROD, handleBuyProductionEvent, updateBuyProductionControls, updateBuyProductionCursor, handleBuyProductionLifecycle, drawBuyProductionElement);
 
     draw_buyprod(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -106,7 +106,7 @@ static xWORD handleBuyProductionEvent(xcEvent *p_e)
 					id = p_e->xGetMessage() - BUTT_ARMY0;
 					l_nArmy = id;
 					draw_buyprod(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
 
  				case BUTT_PROD0:
@@ -116,7 +116,7 @@ static xWORD handleBuyProductionEvent(xcEvent *p_e)
 					id = p_e->xGetMessage() - BUTT_PROD0;
 					l_nProd = id;
 					draw_buyprod(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
 
            }
@@ -199,26 +199,26 @@ static void updateBuyProductionControls(void)
 			}
 		}
 		if (i < g.ArmyData.nRegulars[own] && nCost[i] <= g.Player[own].lGold && !fGotIt) {
-			xSetButton(BUTT_ARMY0+i,xk_UP);
+			xSetButtonState(BUTT_ARMY0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 		}
 	}
 
 	for (i=0;i<MAX_PROD;i++) {
 		if (l_nProd < g.City[l_nCity].bNumProd) {
-			xSetButton(BUTT_PROD0+i,xk_UP);
+			xSetButtonState(BUTT_PROD0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_PROD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_PROD0+i,xk_NOTACTIVE);
 		}
 	}
 
 	if (l_nProd >= 0 && l_nArmy >= 0)
-		xSetButton(BUTT_BUILD,xk_UP);
+		xSetButtonState(BUTT_BUILD,xk_UP);
 	else
-		xSetButton(BUTT_BUILD,xk_NOTACTIVE);
+		xSetButtonState(BUTT_BUILD,xk_NOTACTIVE);
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -269,7 +269,7 @@ static void handleBuyProductionLifecycle(xWORD p_nFlag)
 				gDisplay.xCloseDialog();
 			}
 			draw_buyprod(TRUE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_REDRAW:
@@ -363,29 +363,29 @@ static void draw_buyprod(BOOL p_fDrawAll)
 	xWORD nCost;
 
 	if (p_fDrawAll) {
-		xSetStrvf(STRV_TITLE2,wtText(k_TXT_BUYPROD_TITLE),g.City[l_nCity].szName);
+		xSetFormattedLabelText(STRV_TITLE2,wtText(k_TXT_BUYPROD_TITLE),g.City[l_nCity].szName);
 	}
 
 	for (i=0;i<MAX_PROD;i++) {
-		xMarkIcon(IM_PROD0+i);
+		xRequestIconRedraw(IM_PROD0+i);
 	}
 
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (i < g.ArmyData.nRegulars[own]) {
 			nCost = g.ArmyData.Army[own][i].nNewCost;
 			nCost -= (nCost*l_nEngy)/10;
-			xSetStrv(STRV_ARMY0+i,goldString(nCost));
+			xSetLabelText(STRV_ARMY0+i,goldString(nCost));
 		} else {
-			xSetStrv(STRV_ARMY0+i,"");
+			xSetLabelText(STRV_ARMY0+i,"");
 		}
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 	}
 
 	if (l_nEngy > 0) {
-		xSetStrvf(STRV_ENGINEER,wtText(k_TXT_ENGINEER),l_nEngy);
+		xSetFormattedLabelText(STRV_ENGINEER,wtText(k_TXT_ENGINEER),l_nEngy);
 	}
 
-	xSetStrvf(STRV_GOLD,wtText(k_TXT_BUYPROD_GOLD),goldString(g.Player[own].lGold));
+	xSetFormattedLabelText(STRV_GOLD,wtText(k_TXT_BUYPROD_GOLD),goldString(g.Player[own].lGold));
 
     return;
 }
@@ -416,7 +416,7 @@ void msgBuyProduction(xWORD p_nCity, xWORD p_nSide, xWORD p_nArmy, xWORD p_nSlot
 		l_nProd = (g.City[p_nCity].bNumProd >= MAXPROD) ? -1 : g.City[p_nCity].bNumProd;
 		l_nArmy = -1;
 		draw_buyprod(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 	}
 
 }

@@ -23,7 +23,7 @@ bool immune(const FIGHTSTATS& unit, Condition effect)
     return true;
 }
 
-int apply(FIGHTSTATS* units, int count, int rating, Condition effect, bool preview)
+int applyCombatConditionToUnits(FIGHTSTATS* units, int count, int rating, Condition effect, bool preview)
 {
     int affected = 0;
     for (int i = 0; rating > 0 && i < count; ++i) {
@@ -85,15 +85,15 @@ int apply(FIGHTSTATS* units, int count, int rating, Condition effect, bool previ
 
 bool applyConditions(FIGHTDATA& fight, bool preview, xWORD& poisoned, xWORD& diseased, xWORD& paralyzed)
 {
-    int changed = apply(fight.Def, fight.bDefNumber, fight.bAttCurse, Condition::Curse, preview);
-    changed += apply(fight.Att, fight.bAttNumber, fight.bDefCurse, Condition::Curse, preview);
-    poisoned = apply(fight.Def, fight.bDefNumber, fight.bAttPoison, Condition::Poison, preview);
-    diseased = apply(fight.Def, fight.bDefNumber, fight.bAttDisease, Condition::Disease, preview);
-    paralyzed = apply(fight.Def, fight.bDefNumber, fight.bAttParalysis, Condition::Paralysis, preview);
+    int changed = applyCombatConditionToUnits(fight.Def, fight.bDefNumber, fight.bAttCurse, Condition::Curse, preview);
+    changed += applyCombatConditionToUnits(fight.Att, fight.bAttNumber, fight.bDefCurse, Condition::Curse, preview);
+    poisoned = applyCombatConditionToUnits(fight.Def, fight.bDefNumber, fight.bAttPoison, Condition::Poison, preview);
+    diseased = applyCombatConditionToUnits(fight.Def, fight.bDefNumber, fight.bAttDisease, Condition::Disease, preview);
+    paralyzed = applyCombatConditionToUnits(fight.Def, fight.bDefNumber, fight.bAttParalysis, Condition::Paralysis, preview);
     changed += poisoned + diseased + paralyzed;
-    changed += apply(fight.Att, fight.bAttNumber, fight.bDefPoison, Condition::Poison, preview);
-    changed += apply(fight.Att, fight.bAttNumber, fight.bDefDisease, Condition::Disease, preview);
-    changed += apply(fight.Att, fight.bAttNumber, fight.bDefParalysis, Condition::Paralysis, preview);
+    changed += applyCombatConditionToUnits(fight.Att, fight.bAttNumber, fight.bDefPoison, Condition::Poison, preview);
+    changed += applyCombatConditionToUnits(fight.Att, fight.bAttNumber, fight.bDefDisease, Condition::Disease, preview);
+    changed += applyCombatConditionToUnits(fight.Att, fight.bAttNumber, fight.bDefParalysis, Condition::Paralysis, preview);
     if (preview) poisoned = diseased = paralyzed = 0;
     return !preview && changed != 0;
 }

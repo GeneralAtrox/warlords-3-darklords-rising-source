@@ -34,17 +34,17 @@ static xWORD handleDiplomacySideEvent(xcEvent *p_e);
 static void updateDiplomacySideControls(void);
 static void updateDiplomacySideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleDiplomacySideLifecycle(xWORD p_nFlag);
-static void dipsideDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_dipside(BOOL p_fDrawAll);
+static void drawDiplomacySideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawDiplomacySideDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nSide;
 
 
 /////////////////////////////////////////////////////////
 //
-// openDipside()
+// openDiplomacySideDialog()
 //
-void openDipside(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
+void openDiplomacySideDialog(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -54,10 +54,10 @@ void openDipside(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_DIPSIDE,p_nX,p_nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_DIPSIDE, handleDiplomacySideEvent, updateDiplomacySideControls, updateDiplomacySideCursor, handleDiplomacySideLifecycle, dipsideDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_DIPSIDE, handleDiplomacySideEvent, updateDiplomacySideControls, updateDiplomacySideCursor, handleDiplomacySideLifecycle, drawDiplomacySideElement, iX, iY);
 
-    draw_dipside(TRUE);
-    xLegalButtons();
+    drawDiplomacySideDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -167,7 +167,7 @@ static void handleDiplomacySideLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -182,9 +182,9 @@ static void handleDiplomacySideLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// dipsideDraw()
+// drawDiplomacySideElement()
 //
-static void dipsideDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawDiplomacySideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -198,21 +198,21 @@ static void dipsideDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_dipside()
+// drawDiplomacySideDialogContents()
 //
-static void draw_dipside(BOOL p_fDrawAll)
+static void drawDiplomacySideDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 	DR_INFO dri;
 
-	xSetStrv(STRV_NAME,g.Player[l_nSide].szName);
-	xSetStrvColor(STRV_NAME, g.Player[l_nSide].nColor[0], g.Player[l_nSide].nColor[1]);
+	xSetLabelText(STRV_NAME,g.Player[l_nSide].szName);
+	xSetLabelTextColors(STRV_NAME, g.Player[l_nSide].nColor[0], g.Player[l_nSide].nColor[1]);
 
-	getDipRptInfo(l_nSide,&dri,DRI_SOURCE);
+	collectDiplomacyReportData(l_nSide,&dri,DRI_SOURCE);
 	for (i=0;i<dri.nCount;i++) {
-		xSetImageData(IM_SHIELD0+i,IMD_SHIELD0+dri.nSide[i]);
-		xSetStrv(STRV_OP0+i,wtTextId(k_TXT_DIPLOMACY,dri.nTitle[i]));
-		xSetStrvColor(STRV_OP0+i,dri.nColor[i],kBlack);
+		xSetIconImage(IM_SHIELD0+i,IMD_SHIELD0+dri.nSide[i]);
+		xSetLabelText(STRV_OP0+i,wtTextId(k_TXT_DIPLOMACY,dri.nTitle[i]));
+		xSetLabelTextColors(STRV_OP0+i,dri.nColor[i],kBlack);
 	}
 
     return;

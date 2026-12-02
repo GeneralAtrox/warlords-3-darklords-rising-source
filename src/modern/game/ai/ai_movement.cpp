@@ -54,16 +54,16 @@ AIMOVE.CPP	970103
 static char *l_mid[] = {"NULL", "Wait", "Search", "City Point", "City Direct", "City Move",
 	"To Point", "***"};
 
-static short dealWithEnemyArmy	(xWORD p_currentGroup[MAXGROUP]);
+static short tryAttackArmyBlockingMovement	(xWORD p_currentGroup[MAXGROUP]);
 
 static void checkAttackCity		(void);
 static void nowAttackCity		(short p_cy, short p_fx, short p_fy);
-static short checkFriendlyCity	(short p_ar, short *p_toX, short *p_toY);
-static short checkEnemyCity		(short p_ar, short p_point, short *p_toX, short *p_toY);
+static short updateFriendlyCityMoveTarget	(short p_ar, short *p_toX, short *p_toY);
+static short updateEnemyCityMoveTarget		(short p_ar, short p_point, short *p_toX, short *p_toY);
 static void changeGroupToFriendlyCity	(short p_ar, short *p_toX, short *p_toY);
 static void changeGroupToEnemyCity		(short p_ar, short *p_toX, short *p_toY);
 static short nextToCity					(short p_cy, short p_x, short p_y);
-static short armyStartAndEnd			(short p_ar, short p_toX, short p_toY, short armies[MAXGROUP]);
+static short collectMovingArmiesAndCheckStackLimit			(short p_ar, short p_toX, short p_toY, short armies[MAXGROUP]);
 
 /*---------------------------------------------------------------------
  *   moveArmy : 970113
@@ -110,7 +110,7 @@ short moveArmy(short p_x, short p_y, short p_cont)
 			// and set the city which has control of this army
 			if (currentCity >= 0)
 				g.Army[ar].aiCity = (char) currentCity;
-			doUpdateArmy(ar);
+			sendAIArmyRecordUpdate(ar);
 		}
 		//g.Army[gCurrent[g_currentPlayer].nArmy].nOrderToX = p_x;
 		//g.Army[gCurrent[g_currentPlayer].nArmy].nOrderToY = p_y;
@@ -151,7 +151,7 @@ short moveArmy(short p_x, short p_y, short p_cont)
 				checkAttackCity();
 				break;
 			case MOVE_ENEMYARMY:
-				continuedMove = dealWithEnemyArmy(currentGroup);
+				continuedMove = tryAttackArmyBlockingMovement(currentGroup);
 				break;
 			case MOVE_OK:
 				break;
@@ -159,15 +159,15 @@ short moveArmy(short p_x, short p_y, short p_cont)
 	} while (continuedMove);
 
 	if (gCurrent[g_currentPlayer].nArmy)
-		ccDeselect(g_currentPlayer);
-	doCleanCityCheck();
+		ccDeselectCurrentGroup(g_currentPlayer);
+	runGarrisonCleanupForOwnedCities();
 	return TRUE;
 }
 
 /*------------------------------------------------------------*/
 /* 	dealWithEnemyArmy : 970410
 */
-static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
+static short tryAttackArmyBlockingMovement(xWORD p_currentGroup[MAXGROUP])
 {
 	short k, testCombat, fightMessage, enemyX, enemyY, ar;
 
@@ -175,7 +175,7 @@ static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
 	getEnemyArmySquare(g_currentPlayer,&enemyX,&enemyY);
 	// Decide what to do with the enemy at this square
 
-	testCombat = testThisCombat(enemyX, enemyY);
+	testCombat = estimateCombatWinPercentage(enemyX, enemyY);
 	fightMessage = doFight(g_currentPlayer, enemyX, enemyY);
 
 	// ATTACKER means to continue movement
@@ -192,7 +192,7 @@ static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
 		if (! (ar = p_currentGroup[k])) continue;
 		if (! g.Army[ar].fUsed) p_currentGroup[k] = 0;
 	}
-	setTestGroup(p_currentGroup);
+	activateArmyGroupForAIAction(p_currentGroup);
 	return TRUE;
 }
 
@@ -255,7 +255,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	for (k=0; k<4; k++) {
 		xp = g.City[p_cy].nX + xAdj[k];
 		yp = g.City[p_cy].nY + yAdj[k];
-		if (lordsDistance(xp, yp, p_fx, p_fy) == 1) {
+		if (truncatedEuclideanTileDistance(xp, yp, p_fx, p_fy) == 1) {
 			distOk = TRUE;
 			break;
 		}
@@ -263,7 +263,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	if (! distOk) return;
 	if (! g.City[p_cy].bLevel) return;
 
-	testCombat = testThisCombat(xp, yp);
+	testCombat = estimateCombatWinPercentage(xp, yp);
 	// may pull back, or wait, if this is to 
 	checkTreacheryEnemy(g.City[p_cy].bOwner);
 	fightMessage = doFight(g_currentPlayer, xp, yp);
@@ -380,13 +380,13 @@ void moveCurrentArmies(short p_phase)
 		switchIt = ARMY_IGNORE;
 		switch(g.Army[ar].aiTask) {
 			case ATASK_CITY_MOVE:
-				switchIt = checkFriendlyCity(ar, &toX, &toY);
+				switchIt = updateFriendlyCityMoveTarget(ar, &toX, &toY);
 				break;
 			case ATASK_CITY_POINT:
-				switchIt = checkEnemyCity(ar, ATASK_CITY_POINT, &toX, &toY);
+				switchIt = updateEnemyCityMoveTarget(ar, ATASK_CITY_POINT, &toX, &toY);
 				break;
 			case ATASK_CITY_DIRECT:
-				switchIt = checkEnemyCity(ar, ATASK_CITY_DIRECT, &toX, &toY);
+				switchIt = updateEnemyCityMoveTarget(ar, ATASK_CITY_DIRECT, &toX, &toY);
 				break;
 			case ATASK_TO_POINT:
 				if (g.Army[ar].nX == g.Army[ar].aiX && g.Army[ar].nY == g.Army[ar].aiY)
@@ -398,13 +398,13 @@ void moveCurrentArmies(short p_phase)
 				}
 				break;
 			case ATASK_TO_ENEMY:
-				setTestArmy(ar);
+				selectSingleArmyForAIAction(ar);
 				setGroupTask(ATASK_NULL, NULL, NULL, NULL);
 				deselectGroup();
 				continue;
 #if 0 // oldHero
 			case ATASK_TO_RUIN:
-				continuedRuin(ar);
+				resumeRuinSearchWithHeroGroup(ar);
 				continue;
 #endif // oldHero
 		}
@@ -432,9 +432,9 @@ void moveCurrentArmies(short p_phase)
 //#define ARMY_CITY_DIRECT	4		// goto ATASK_CITY_DIRECT and move to enemy city
 //#define ARMY_ATTACK_CITY	5		// outside city so goto attack routines
 		short overStack;
-		if (overStack = armyStartAndEnd(ar, toX, toY, armies)) {
+		if (overStack = collectMovingArmiesAndCheckStackLimit(ar, toX, toY, armies)) {
 			if (! switchIt) {
-				short dist = lordsDistance(g.Army[ar].nX, g.Army[ar].nY, toX, toY);
+				short dist = truncatedEuclideanTileDistance(g.Army[ar].nX, g.Army[ar].nY, toX, toY);
 
 				sprintf(tempStr, "Overstacked %d, and delayed Dist %d Phase %d", 
 					overStack, dist, p_phase);
@@ -446,7 +446,7 @@ void moveCurrentArmies(short p_phase)
 		}
 
 		//setThisArmyAndGroup(ar);
-		setTestGroup(armies);
+		activateArmyGroupForAIAction(armies);
 		switch (switchIt) {
 			case ARMY_NULL:
 				break;
@@ -485,13 +485,13 @@ static void changeGroupToFriendlyCity(short p_ar, short *p_toX, short *p_toY)
 	short gotoCity = g.Army[p_ar].aiNum;
 
 	setGroupTask(ATASK_CITY_MOVE, gotoCity, NULL, NULL);
-	checkFriendlyCity(p_ar, p_toX, p_toY);
+	updateFriendlyCityMoveTarget(p_ar, p_toX, p_toY);
 }
 
 /*------------------------------------------------------------*/
 /* 	checkFriendlyCity : 970131
 */
-static short checkFriendlyCity(short p_ar, short *p_toX, short *p_toY)
+static short updateFriendlyCityMoveTarget(short p_ar, short *p_toX, short *p_toY)
 {
 	short xp = g.Army[p_ar].nX;
 	short yp = g.Army[p_ar].nY;
@@ -527,13 +527,13 @@ static void changeGroupToEnemyCity(short p_ar, short *p_toX, short *p_toY)
 	short gotoCity = g.Army[p_ar].aiNum;
 
 	setGroupTask(ATASK_CITY_DIRECT, gotoCity, NULL, NULL);
-	checkEnemyCity(p_ar, ATASK_CITY_DIRECT, p_toX, p_toY);
+	updateEnemyCityMoveTarget(p_ar, ATASK_CITY_DIRECT, p_toX, p_toY);
 }
 
 /*------------------------------------------------------------*/
 /* 	checkEnemyCity : 970131
 */
-static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY)
+static short updateEnemyCityMoveTarget(short p_ar, short p_task, short *p_toX, short *p_toY)
 {
 	short xp = g.Army[p_ar].nX;
 	short yp = g.Army[p_ar].nY;
@@ -552,7 +552,7 @@ static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY
 		*p_toX = g.City[gotoCity].nX;
 		*p_toY = g.City[gotoCity].nY;
 		// and modify to the closest corner
-		modifyCityXY(xp, yp, p_toX, p_toY);
+		adjustCityTargetForApproach(xp, yp, p_toX, p_toY);
 	}
 
 	// if someone razed it (maybe me!) then lets just forget about it
@@ -571,7 +571,7 @@ static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY
 	if (city != -1 && city == gotoCity) return ARMY_THERE;
 
 	// we may now be friends with this person -> RESCUE
-	if (! testEnemyStatus(g.City[gotoCity].bOwner)) return ARMY_RESCUE;
+	if (! isEligibleEnemyMovementTarget(g.City[gotoCity].bOwner)) return ARMY_RESCUE;
 
 	// is this city still on our 'owned' list
 	if (g.City[gotoCity].bOwner != g_currentPlayer) return ARMY_NULL;
@@ -592,7 +592,7 @@ static short nextToCity(short p_cy, short p_x, short p_y)
 	for (k=0; k<4; k++) {
 		xp = g.City[p_cy].nX + xAdj[k];
 		yp = g.City[p_cy].nY + yAdj[k];
-		if (lordsDistance(xp, yp, p_x, p_y) == 1) {
+		if (truncatedEuclideanTileDistance(xp, yp, p_x, p_y) == 1) {
 			return TRUE;
 		}
 	}
@@ -602,7 +602,7 @@ static short nextToCity(short p_cy, short p_x, short p_y)
 /*------------------------------------------------------------*/
 /* 	armyStartAndEnd : 970304
 */
-static short armyStartAndEnd(short p_ar, short p_toX, short p_toY, short p_armies[MAXGROUP])
+static short collectMovingArmiesAndCheckStackLimit(short p_ar, short p_toX, short p_toY, short p_armies[MAXGROUP])
 {
 	short k, ar, aiTask, aiNum, aiX, aiY, xp, yp;
 	short pnum, goNum = 0, endNum = 0;
@@ -683,16 +683,16 @@ static short armyStartAndEnd(short p_ar, short p_toX, short p_toY, short p_armie
 static char *l_mid[] = {"NULL", "Wait", "Search", "City Point", "City Direct", "City Move",
 	"To Point", "***"};
 
-static short dealWithEnemyArmy	(xWORD p_currentGroup[MAXGROUP]);
+static short tryAttackArmyBlockingMovement	(xWORD p_currentGroup[MAXGROUP]);
 
 static void checkAttackCity		(void);
 static void nowAttackCity		(short p_cy, short p_fx, short p_fy);
-static short checkFriendlyCity	(short p_ar, short *p_toX, short *p_toY);
-static short checkEnemyCity		(short p_ar, short p_point, short *p_toX, short *p_toY);
+static short updateFriendlyCityMoveTarget	(short p_ar, short *p_toX, short *p_toY);
+static short updateEnemyCityMoveTarget		(short p_ar, short p_point, short *p_toX, short *p_toY);
 static void changeGroupToFriendlyCity	(short p_ar, short *p_toX, short *p_toY);
 static void changeGroupToEnemyCity		(short p_ar, short *p_toX, short *p_toY);
 static short nextToCity					(short p_cy, short p_x, short p_y);
-static short armyStartAndEnd			(short p_ar, short p_toX, short p_toY, short armies[MAXGROUP]);
+static short collectMovingArmiesAndCheckStackLimit			(short p_ar, short p_toX, short p_toY, short armies[MAXGROUP]);
 
 /*---------------------------------------------------------------------
  *   moveArmy : 970113
@@ -739,7 +739,7 @@ short moveArmy(short p_x, short p_y, short p_cont)
 			// and set the city which has control of this army
 			if (currentCity >= 0)
 				g.Army[ar].aiCity = (char) currentCity;
-			doUpdateArmy(ar);
+			sendAIArmyRecordUpdate(ar);
 		}
 		//g.Army[gCurrent[g_currentPlayer].nArmy].nOrderToX = p_x;
 		//g.Army[gCurrent[g_currentPlayer].nArmy].nOrderToY = p_y;
@@ -780,7 +780,7 @@ short moveArmy(short p_x, short p_y, short p_cont)
 				checkAttackCity();
 				break;
 			case MOVE_ENEMYARMY:
-				continuedMove = dealWithEnemyArmy(currentGroup);
+				continuedMove = tryAttackArmyBlockingMovement(currentGroup);
 				break;
 			case MOVE_OK:
 				break;
@@ -788,15 +788,15 @@ short moveArmy(short p_x, short p_y, short p_cont)
 	} while (continuedMove);
 
 	if (gCurrent[g_currentPlayer].nArmy)
-		ccDeselect(g_currentPlayer);
-	doCleanCityCheck();
+		ccDeselectCurrentGroup(g_currentPlayer);
+	runGarrisonCleanupForOwnedCities();
 	return TRUE;
 }
 
 /*------------------------------------------------------------*/
-/* 	dealWithEnemyArmy : 970410
+/* 	tryAttackArmyBlockingMovement : 970410
 */
-static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
+static short tryAttackArmyBlockingMovement(xWORD p_currentGroup[MAXGROUP])
 {
 	short k, testCombat, fightMessage, enemyX, enemyY, ar;
 
@@ -804,7 +804,7 @@ static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
 	getEnemyArmySquare(g_currentPlayer,&enemyX,&enemyY);
 	// Decide what to do with the enemy at this square
 
-	testCombat = testThisCombat(enemyX, enemyY);
+	testCombat = estimateCombatWinPercentage(enemyX, enemyY);
 	fightMessage = doFight(g_currentPlayer, enemyX, enemyY);
 
 	// ATTACKER means to continue movement
@@ -821,7 +821,7 @@ static short dealWithEnemyArmy(xWORD p_currentGroup[MAXGROUP])
 		if (! (ar = p_currentGroup[k])) continue;
 		if (! g.Army[ar].fUsed) p_currentGroup[k] = 0;
 	}
-	setTestGroup(p_currentGroup);
+	activateArmyGroupForAIAction(p_currentGroup);
 	return TRUE;
 }
 
@@ -879,7 +879,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	for (k=0; k<4; k++) {
 		xp = g.City[p_cy].nX + xAdj[k];
 		yp = g.City[p_cy].nY + yAdj[k];
-		if (lordsDistance(xp, yp, p_fx, p_fy) == 1) {
+		if (truncatedEuclideanTileDistance(xp, yp, p_fx, p_fy) == 1) {
 			distOk = TRUE;
 			break;
 		}
@@ -887,7 +887,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	if (! distOk) return;
 	if (! g.City[p_cy].bLevel) return;
 
-	testCombat = testThisCombat(xp, yp);
+	testCombat = estimateCombatWinPercentage(xp, yp);
 	// may pull back, or wait, if this is to 
 	checkTreacheryEnemy(g.City[p_cy].bOwner);
 	fightMessage = doFight(g_currentPlayer, xp, yp);
@@ -989,13 +989,13 @@ void moveCurrentArmies(short p_phase)
 		switchIt = ARMY_IGNORE;
 		switch(g.Army[ar].aiTask) {
 			case ATASK_CITY_MOVE:
-				switchIt = checkFriendlyCity(ar, &toX, &toY);
+				switchIt = updateFriendlyCityMoveTarget(ar, &toX, &toY);
 				break;
 			case ATASK_CITY_POINT:
-				switchIt = checkEnemyCity(ar, ATASK_CITY_POINT, &toX, &toY);
+				switchIt = updateEnemyCityMoveTarget(ar, ATASK_CITY_POINT, &toX, &toY);
 				break;
 			case ATASK_CITY_DIRECT:
-				switchIt = checkEnemyCity(ar, ATASK_CITY_DIRECT, &toX, &toY);
+				switchIt = updateEnemyCityMoveTarget(ar, ATASK_CITY_DIRECT, &toX, &toY);
 				break;
 			case ATASK_SEARCHING:
 				moveThisSearchArmy(ar, NULL);
@@ -1010,12 +1010,12 @@ void moveCurrentArmies(short p_phase)
 				}
 				break;
 			case ATASK_TO_ENEMY:
-				setTestArmy(ar);
+				selectSingleArmyForAIAction(ar);
 				setGroupTask(ATASK_NULL, NULL, NULL, NULL);
 				deselectGroup();
 				continue;
 			case ATASK_TO_RUIN:
-				continuedRuin(ar);
+				resumeRuinSearchWithHeroGroup(ar);
 				continue;
 		}
 
@@ -1067,9 +1067,9 @@ void moveCurrentArmies(short p_phase)
 //#define ARMY_CITY_DIRECT	4		// goto ATASK_CITY_DIRECT and move to enemy city
 //#define ARMY_ATTACK_CITY	5		// outside city so goto attack routines
 		short overStack;
-		if (overStack = armyStartAndEnd(ar, toX, toY, armies)) {
+		if (overStack = collectMovingArmiesAndCheckStackLimit(ar, toX, toY, armies)) {
 			if (! switchIt) {
-				short dist = lordsDistance(g.Army[ar].nX, g.Army[ar].nY, toX, toY);
+				short dist = truncatedEuclideanTileDistance(g.Army[ar].nX, g.Army[ar].nY, toX, toY);
 
 				sprintf(tempStr, "Overstacked %d, and delayed Dist %d Phase %d", 
 					overStack, dist, p_phase);
@@ -1081,7 +1081,7 @@ void moveCurrentArmies(short p_phase)
 		}
 
 		//setThisArmyAndGroup(ar);
-		setTestGroup(armies);
+		activateArmyGroupForAIAction(armies);
 		switch (switchIt) {
 			case ARMY_NULL:
 				break;
@@ -1120,13 +1120,13 @@ static void changeGroupToFriendlyCity(short p_ar, short *p_toX, short *p_toY)
 	short gotoCity = g.Army[p_ar].aiNum;
 
 	setGroupTask(ATASK_CITY_MOVE, gotoCity, NULL, NULL);
-	checkFriendlyCity(p_ar, p_toX, p_toY);
+	updateFriendlyCityMoveTarget(p_ar, p_toX, p_toY);
 }
 
 /*------------------------------------------------------------*/
-/* 	checkFriendlyCity : 970131
+/* 	updateFriendlyCityMoveTarget : 970131
 */
-static short checkFriendlyCity(short p_ar, short *p_toX, short *p_toY)
+static short updateFriendlyCityMoveTarget(short p_ar, short *p_toX, short *p_toY)
 {
 	short xp = g.Army[p_ar].nX;
 	short yp = g.Army[p_ar].nY;
@@ -1162,13 +1162,13 @@ static void changeGroupToEnemyCity(short p_ar, short *p_toX, short *p_toY)
 	short gotoCity = g.Army[p_ar].aiNum;
 
 	setGroupTask(ATASK_CITY_DIRECT, gotoCity, NULL, NULL);
-	checkEnemyCity(p_ar, ATASK_CITY_DIRECT, p_toX, p_toY);
+	updateEnemyCityMoveTarget(p_ar, ATASK_CITY_DIRECT, p_toX, p_toY);
 }
 
 /*------------------------------------------------------------*/
-/* 	checkEnemyCity : 970131
+/* 	updateEnemyCityMoveTarget : 970131
 */
-static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY)
+static short updateEnemyCityMoveTarget(short p_ar, short p_task, short *p_toX, short *p_toY)
 {
 	short xp = g.Army[p_ar].nX;
 	short yp = g.Army[p_ar].nY;
@@ -1187,7 +1187,7 @@ static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY
 		*p_toX = g.City[gotoCity].nX;
 		*p_toY = g.City[gotoCity].nY;
 		// and modify to the closest corner
-		modifyCityXY(xp, yp, p_toX, p_toY);
+		adjustCityTargetForApproach(xp, yp, p_toX, p_toY);
 	}
 
 	// if someone razed it (maybe me!) then lets just forget about it
@@ -1206,7 +1206,7 @@ static short checkEnemyCity(short p_ar, short p_task, short *p_toX, short *p_toY
 	if (city != -1 && city == gotoCity) return ARMY_THERE;
 
 	// we may now be friends with this person -> RESCUE
-	if (! testEnemyStatus(g.City[gotoCity].bOwner)) return ARMY_RESCUE;
+	if (! isEligibleEnemyMovementTarget(g.City[gotoCity].bOwner)) return ARMY_RESCUE;
 
 	// is this city still on our 'owned' list
 	if (g.City[gotoCity].bOwner != g_currentPlayer) return ARMY_NULL;
@@ -1227,7 +1227,7 @@ static short nextToCity(short p_cy, short p_x, short p_y)
 	for (k=0; k<4; k++) {
 		xp = g.City[p_cy].nX + xAdj[k];
 		yp = g.City[p_cy].nY + yAdj[k];
-		if (lordsDistance(xp, yp, p_x, p_y) == 1) {
+		if (truncatedEuclideanTileDistance(xp, yp, p_x, p_y) == 1) {
 			return TRUE;
 		}
 	}
@@ -1235,9 +1235,9 @@ static short nextToCity(short p_cy, short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	armyStartAndEnd : 970304
+/* 	collectMovingArmiesAndCheckStackLimit : 970304
 */
-static short armyStartAndEnd(short p_ar, short p_toX, short p_toY, short p_armies[MAXGROUP])
+static short collectMovingArmiesAndCheckStackLimit(short p_ar, short p_toX, short p_toY, short p_armies[MAXGROUP])
 {
 	short k, ar, aiTask, aiNum, aiX, aiY, xp, yp;
 	short pnum, goNum = 0, endNum = 0;

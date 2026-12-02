@@ -157,7 +157,7 @@ void  xcMultimediaList::xStopCDChecking(void)
 #define FLIC_DELAY	100
 
 
-void  xcMultimediaList::xHousekeep(void)
+void  xcMultimediaList::xServiceActiveMedia(void)
 {
 	if (gfTurnSoundOff) return;
 
@@ -246,13 +246,13 @@ void  xcMultimediaList::xHousekeep(void)
 			xcMultimedia *pmm = GETMM(m_idCurrFlic);
 			if (pmm) {
 				xcAnimation *panim = (xcAnimation *)pmm;
-				panim->xHousekeep();
+				panim->xServiceAnimationPlayback();
 			}
 		}
 	}
 
 	// Cycle thru the wave files -->> streaming & switching off
-	gDigiSystem.xHousekeep();
+	gDigiSystem.xServiceActiveSoundChannels();
 
 	return;
 }

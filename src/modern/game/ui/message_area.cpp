@@ -296,7 +296,7 @@ void  cMessageArea::Redraw(void)
 					 m_nFontColor[2],
 					 m_nFontStyle);
 
-		xStringL(dx+SKIPSHIELDX,dy,str);
+		xDrawTextLeftAligned(dx+SKIPSHIELDX,dy,str);
 
 	}
 

@@ -3,7 +3,7 @@
 // Header for file FTORDER.CPP (V_FTORDER)
 //
 
-extern void openFtorder(void);
+extern void openFightOrderDialog(void);
 
 extern void msgFightOrder(xWORD p_nSide, xWORD *p_pnOrder);
 

@@ -53,7 +53,7 @@ void openRptruin(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 
 	l_nRuin = -1;
 	if (p_nX < 0 || p_nY < 0) {
-		gMapDisplay.WhereIsMap(&l,&t,&w,&h);
+		gMapDisplay.GetMapViewportBounds(&l,&t,&w,&h);
 		x = l+w/2;
 		y = t+h/2;
 	} else {
@@ -68,7 +68,7 @@ void openRptruin(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
     gDisplay.xOpenDialog(DLG_RPTRUIN, handleRuinReportEvent, updateRuinReportControls, updateRuinReportCursor, handleRuinReportLifecycle, drawRuinReportElement,-1,-1,-1,TRUE);
 
     draw_rptruin(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -90,7 +90,7 @@ static xWORD handleRuinReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -107,13 +107,13 @@ static xWORD handleRuinReportEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					r = getNearestRuinAt(x,y,TRUE);
 					if (r == l_nRuin) break;
 					l_nRuin = r;
 					draw_rptruin(TRUE);
 					gBigStratDisplay.SetMode(STRATMODE_RUINS,l_nRuin);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -161,9 +161,9 @@ static xWORD handleRuinReportEvent(xcEvent *p_e)
 //
 static void updateRuinReportControls(void)
 {
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -209,7 +209,7 @@ static void handleRuinReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -253,20 +253,20 @@ static void drawRuinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 static void draw_rptruin(BOOL p_fDrawAll)
 {
 	if (l_nRuin >= 0) {
-		xSetStrv(STRV_NAME,g.Ruin[l_nRuin].szName);
-		xSetImageData(IM_RUIN,IMD_FRAME128);
+		xSetLabelText(STRV_NAME,g.Ruin[l_nRuin].szName);
+		xSetIconImage(IM_RUIN,IMD_FRAME128);
 		xSetDocString(DOC_RUIN,g.Ruin[l_nRuin].szDescription);
 		if (g.Ruin[l_nRuin].fExplored)
-			xSetStrv(STRV_EXPLORED,wtText(k_TXT_EXPLORED));
+			xSetLabelText(STRV_EXPLORED,wtText(k_TXT_EXPLORED));
 		else
-			xSetStrv(STRV_EXPLORED,wtText(k_TXT_UNEXPLORED));
-		xMarkIcon(IM_RUIN);
-		xMarkIcon(IM_STRAT);
+			xSetLabelText(STRV_EXPLORED,wtText(k_TXT_UNEXPLORED));
+		xRequestIconRedraw(IM_RUIN);
+		xRequestIconRedraw(IM_STRAT);
 	} else {
-		xSetStrv(STRV_NAME,"");
-		xSetImageData(IM_RUIN,IMD_NULL);
+		xSetLabelText(STRV_NAME,"");
+		xSetIconImage(IM_RUIN,IMD_NULL);
 		xSetDocString(DOC_RUIN,"");
-		xSetStrv(STRV_EXPLORED,"");
+		xSetLabelText(STRV_EXPLORED,"");
 	}
     return;
 }

@@ -139,9 +139,9 @@ xBOOL xcListboxTxt::xLoad(xcFile *f)
 
 	m_iType = xk_VO_LBOXTXT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -161,24 +161,24 @@ void xcListboxTxt::xDraw(void)
 		// Blank out old one
 		if (m_nLastCurrent >= 0) {
 			i = m_nLastCurrent - m_nTop;
-			xGetLbb(m_nLastCurrent,str);
+			xCopyRowText(m_nLastCurrent,str);
 			if (i >= 0 && i < m_nNumDisplayed) {
 				y = m_iY1 + YOFF + m_nLineHeight*i;
 				xFillRect(m_iX1+1, y, m_iWidth-2, m_nLineHeight, m_nColor);
 				gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
-				gFontList.xDrawL(m_iX1+XOFF, y+YOFF, str);
+				gFontList.xDrawLeftAlignedText(m_iX1+XOFF, y+YOFF, str);
 			}
 		}
 	
 		// Then do new one
 		if (m_nCurrent >= 0) {
 			i = m_nCurrent - m_nTop;
-			xGetLbb(m_nCurrent,str);
+			xCopyRowText(m_nCurrent,str);
 			if (i >= 0 && i < m_nNumDisplayed) {
 				y = m_iY1 + YOFF + m_nLineHeight*i;
 				xFillRect(m_iX1+1, y, m_iWidth-2, m_nLineHeight, m_nHiColor);
 				gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
-				gFontList.xDrawL(m_iX1+XOFF, y+YOFF, str);
+				gFontList.xDrawLeftAlignedText(m_iX1+XOFF, y+YOFF, str);
 			}
 		}
 	
@@ -196,15 +196,15 @@ void xcListboxTxt::xDraw(void)
 	// Write the text
 	for (i=0;i<m_nNumDisplayed;i++) {
 		if (m_nTop < 0 || m_nNumTotal <= 0) break;
-		xGetLbb(m_nTop+i,str);
+		xCopyRowText(m_nTop+i,str);
 		y = m_iY1 + YOFF + m_nLineHeight*i;
 		if (m_nTop+i == m_nCurrent) {
 			xFillRect(m_iX1+1, y, m_iWidth-2, m_nLineHeight, m_nHiColor);
 			gFontList.xSet(m_idFont, m_nTextHiColor, 0, 0, xk_FONTNORMAL);
-			gFontList.xDrawL(m_iX1+XOFF, y+YOFF, str);
+			gFontList.xDrawLeftAlignedText(m_iX1+XOFF, y+YOFF, str);
 		} else {
 			gFontList.xSet(m_idFont, m_nTextColor, 0, 0, xk_FONTNORMAL);
-			gFontList.xDrawL(m_iX1+XOFF, y+YOFF, str);
+			gFontList.xDrawLeftAlignedText(m_iX1+XOFF, y+YOFF, str);
 		}
 	}
 
@@ -217,7 +217,7 @@ void xcListboxTxt::xDraw(void)
 
 void xcListboxTxt::xResetData(void)
 {
-	xCleanLbb();
+	xReleaseExtraRowBlocks();
 	xcListbox::xResetData();
 }
 
@@ -254,7 +254,7 @@ void xcListboxTxt::xAddData_NoUpdate(char *p_pData)
 		m_nBottom += 1;
 		m_fUpdate = TRUE;
 	}
-	xAddLbb(p_pData);
+	xAppendRowText(p_pData);
 	m_nNumTotal += 1;
 	if (m_nTop < 0) {
 		m_nTop = 0;
@@ -270,7 +270,7 @@ void xcListboxTxt::xAddData_NoUpdate(char *p_pData)
 
 void xcListboxTxt::xSetData(xWORD p_nPos, char *p_pData)
 {
-	xSetLbb(p_nPos,p_pData);
+	xReplaceRowText(p_nPos,p_pData);
 	m_fUpdate = TRUE;
 	m_fRefresh = TRUE;
 
@@ -279,7 +279,7 @@ void xcListboxTxt::xSetData(xWORD p_nPos, char *p_pData)
 
 void xcListboxTxt::xGetData(xWORD p_nPos, char *p_pData)
 {
-	xGetLbb(p_nPos,p_pData);
+	xCopyRowText(p_nPos,p_pData);
 }
 
 
@@ -306,19 +306,19 @@ void xcListboxTxt::xSort(xWORD p_nStart, xWORD p_nNum)
 
 	// Bubble Sort
 	for (i=p_nStart+1; i<p_nStart+p_nNum; i++) {
-		xGetLbb(i,str2);
-		xGetLbb(i-1,str1);
+		xCopyRowText(i,str2);
+		xCopyRowText(i-1,str1);
 		j = i;
 		while (j > p_nStart && stricmp(str2,str1) < 0) {
 			// Swap
-			xSetLbb(j,str1);
-			xSetLbb(j-1,str2);
+			xReplaceRowText(j,str1);
+			xReplaceRowText(j-1,str2);
 
 			// Get next
 			j--;
 			if (j > p_nStart) {
-				xGetLbb(j,str2);
-				xGetLbb(j-1,str1);
+				xCopyRowText(j,str2);
+				xCopyRowText(j-1,str1);
 			}
 		}
 	}
@@ -336,7 +336,7 @@ void xcListboxTxt::xSetWidth(xWORD p_nWidth)
 
 }
 
-void xcListboxTxt::xCleanLbb()
+void xcListboxTxt::xReleaseExtraRowBlocks()
 {
 	xLISTBOXBLOCK *lbb,*lbbnext;
 
@@ -362,7 +362,7 @@ void xcListboxTxt::xCleanLbb()
 	return;
 }
 
-void xcListboxTxt::xAddLbb(char *p_str)
+void xcListboxTxt::xAppendRowText(char *p_str)
 {
 	xLISTBOXBLOCK *lbb,*lbbnext,*lbbnew;
 	short pos,lastmax,posind;
@@ -398,7 +398,7 @@ void xcListboxTxt::xAddLbb(char *p_str)
 
 }
 
-void xcListboxTxt::xSetLbb(int p_ind, char *p_str)
+void xcListboxTxt::xReplaceRowText(int p_ind, char *p_str)
 {
 	xLISTBOXBLOCK *lbb,*lbbnext;
 	short pos,posind;
@@ -422,7 +422,7 @@ void xcListboxTxt::xSetLbb(int p_ind, char *p_str)
 	return;
 }
 
-void xcListboxTxt::xGetLbb(int p_ind, char *p_str)
+void xcListboxTxt::xCopyRowText(int p_ind, char *p_str)
 {
 	xLISTBOXBLOCK *lbb,*lbbnext;
 	short pos,posind;
@@ -484,9 +484,9 @@ xBOOL xcListboxGfx::xLoad(xcFile *f)
 
 	m_iType = xk_VO_LBOXGFX;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -668,7 +668,7 @@ xcListbox *xGetListboxAt(xINT p_iX, xINT p_iY)
 	return NULL;
 }
 
-BOOL xIsListboxMouseMove(xINT p_iX, xINT p_iY)
+BOOL xHandleListboxMouseMove(xINT p_iX, xINT p_iY)
 {
 	// Nothing to do
 	//gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
@@ -676,7 +676,7 @@ BOOL xIsListboxMouseMove(xINT p_iX, xINT p_iY)
 	return FALSE;
 }
 
-BOOL xIsListboxMouseUp(xINT p_iX, xINT p_iY)
+BOOL xHandleListboxMouseUp(xINT p_iX, xINT p_iY)
 {
 	// Nothing to do
 	//gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
@@ -684,7 +684,7 @@ BOOL xIsListboxMouseUp(xINT p_iX, xINT p_iY)
 	return FALSE;
 }
 
-BOOL xIsListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick, xWORD p_nButton)
+BOOL xHandleListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick, xWORD p_nButton)
 {
 	xINT iX=p_iX,iY=p_iY;
 
@@ -707,7 +707,7 @@ BOOL xIsListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick, xWORD p_nBut
 			// Listbox double click
 			xcEvent evt;
 			evt.xCreate(xk_ET_LBDCLICK,plb->xGetID(),plb->xGetTop()+iRow,iX,iY,p_iX,p_iY);
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			return TRUE;
 		} else if (p_nButton != xk_RIGHTMOUSE) {
 			// Selection change
@@ -716,19 +716,19 @@ BOOL xIsListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick, xWORD p_nBut
 
 			xcEvent evt;
 			evt.xCreate(xk_ET_LISTBOX,plb->xGetID(),plb->xGetTop()+iRow,iX,iY,p_iX,p_iY);
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			return TRUE;
 		} else {
 			xcEvent evt;
 			evt.xCreate(xk_ET_LBRCLICK,plb->xGetID(),plb->xGetTop()+iRow,iX,iY,p_iX,p_iY);
-			evt.xAdd();
+			evt.xEnqueueEvent();
 			return TRUE;
 		}
 	}
 	return FALSE;
 }
 
-BOOL xIsListboxKey(xWORD p_nKey)
+BOOL xHandleListboxKey(xWORD p_nKey)
 {
 	// Nothing to do
 	return FALSE;

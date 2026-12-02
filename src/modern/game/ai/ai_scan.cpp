@@ -114,20 +114,20 @@ static short l_id;
 static short l_moveAllowance;
 static short l_alliedCandidates[MAXGROUP], l_mercCandidates[MAXGROUP], l_flyingCandidates[MAXGROUP];
 
-static void clearAData		(void);
+static void resetAGradeTaskCandidates		(void);
 static void formAGradeStack	(short p_hero);
 static void aScanForQuest	(short p_x, short p_y);
 static void aScanForRuin	(short p_x, short p_y);
 static void aScanForSite	(short p_x, short p_y);
-static void aScanForKing	(short p_x, short p_y);
+static void checkHillVictoryCityForDiagnostics	(short p_x, short p_y);
 static void aScanForEnemyHeros		(short p_isHero, short p_x, short p_y);
 static short aCountItemsHeroCarrying(short p_hero);
 static void aScanForNeutrals		(short p_isHero, short p_x, short p_y);
 static void aScanForEnemyCities		(short p_isHero, short p_x, short p_y);
-static void aScanForRaze			(short p_x, short p_y);
-static short checkRazedSite			(short p_cy, short p_owner);
-static short aValueAroundPoint		(short p_x, short p_y);
-static void aScanForFormCity		(short p_x, short p_y);
+static void scoreRazedCitiesForRebuilding			(short p_x, short p_y);
+static short canAIRebuildRazedCity			(short p_cy, short p_owner);
+static short scoreNearbyAGradeOpportunities		(short p_x, short p_y);
+static void selectAGradeAssemblyCity		(short p_x, short p_y);
 static void aScanForItems			(short p_x, short p_y);
 static short checkQuestZone			(short p_x, short p_y);
 
@@ -137,9 +137,9 @@ static short weAreBlockingAccess	(short p_cx, short p_cy, short p_number);
 
 
 /*------------------------------------------------------------*/
-/* 	clearAData : 970428
+/* 	resetAGradeTaskCandidates : 970428
 */
-static void clearAData(void)
+static void resetAGradeTaskCandidates(void)
 {
 	l_dag.leaderIsHero		= -1;
 	l_dag.locX				= l_dag.locY					= -1;
@@ -191,7 +191,7 @@ void evaluateAGradeTask(short p_id)
 	else if (myCities == 2) l_cityAdjust = 10;
 	else					l_cityAdjust = 0;
 
-	clearAData();
+	resetAGradeTaskCandidates();
 	// does this stack have a quest?
 	// XTBD - enemy hero location should be placed here also
 	if (g.AI_PD[g_currentPlayer].adata[p_id].questing && g.AI_PD[g_currentPlayer].adata[p_id].qx != -1) {
@@ -206,7 +206,7 @@ void evaluateAGradeTask(short p_id)
 	g_line = 2;
 
 	ncy = findClosestCity(x, y, INCLUDE_NO_RAZED, INCLUDE_ENEMY_ONLY);
-	dist = ncy == -1 ? 0 : lordsDistance(x, y, g.City[ncy].nX, g.City[ncy].nY);
+	dist = ncy == -1 ? 0 : truncatedEuclideanTileDistance(x, y, g.City[ncy].nX, g.City[ncy].nY);
 	sprintf(tempStr, "My Cities %d Enemy City Dist %d [%d: %s]", myCities, dist,
 		ncy, ncy == -1 ? "***" : g.City[ncy].szName); 
 	setupPrintMatrix(g_line++, tempStr);
@@ -214,12 +214,12 @@ void evaluateAGradeTask(short p_id)
 	//if (g.AI_PD[g_currentPlayer].adata.activity) scanValue = 3;
 	//else scanValue = 10;
 	scanValue = (dist < 30) ? 3 : 10;
-	setTestGroup(l_aid->armies);
+	activateArmyGroupForAIAction(l_aid->armies);
 	//scanArea = g.Army[hero].bMoveMax*100;
 	scanArea = 40 + g.AI_PD[g_currentPlayer].adata[l_id].level*5;
 	if (g.AI_PD[g_currentPlayer].adata[l_id].canFly)
 		scanArea += 20;
-	doCurrentBurst(scanArea);
+	computeSelectedGroupReachableCosts(scanArea);
 	//l_moveAllowance = g.Army[hero].bMoveMax;
 	for (k=1; k<MAXGROUP; k++) {
 		if (l_aid->armies[k])
@@ -231,15 +231,15 @@ void evaluateAGradeTask(short p_id)
 	// 2: search ruins - particularly clumps of ruins and nearby
 	if (leaderIsHero) aScanForSite(x, y);
 	// 3: if it is a 'King of the Hill' scenario
-	aScanForKing(x, y);
+	checkHillVictoryCityForDiagnostics(x, y);
 	// 4: go on enemy hero 'search and destroy'
 	aScanForEnemyHeros(leaderIsHero, x, y);
 	// 5: go to form city to pick up extras
-	aScanForFormCity(x, y);
+	selectAGradeAssemblyCity(x, y);
 	// 6: neutral cities
 	aScanForNeutrals(leaderIsHero, x, y);
 	// 7: rebuild a razed site?
-	aScanForRaze(x, y);
+	scoreRazedCitiesForRebuilding(x, y);
 	// 8: enemy cities
 	aScanForEnemyCities(leaderIsHero, x, y);
 	// 9: complete and act on hard quests - no EASY quests for these guys - build cities
@@ -300,7 +300,7 @@ static void aScanForRuin(short p_x, short p_y)
 		if (weAreBlockingAccess(rx, ry, l_dag.numberInGroup+1)) continue;
 
 		// now get a value for this ruin
-		pnum = aValueAroundPoint(rx, ry);
+		pnum = scoreNearbyAGradeOpportunities(rx, ry);
 		pnum += checkQuestZone(rx, ry);
 
 		if (g.AI_PD[g_currentPlayer].adata[l_id].aTask == AGRADE_RUIN &&
@@ -386,7 +386,7 @@ static void aScanForSite(short p_x, short p_y)
 		//if(dist > 30) continue;
 
 		// now get a value for this site
-		pnum = aValueAroundPoint(sx, sy);
+		pnum = scoreNearbyAGradeOpportunities(sx, sy);
 		pnum += checkQuestZone(sx, sy);
 
 		if (g.AI_PD[g_currentPlayer].adata[l_id].aTask == AGRADE_SITE &&
@@ -421,9 +421,9 @@ static void aScanForSite(short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	aScanForKing : 980203
+/* 	checkHillVictoryCityForDiagnostics : 980203
 */
-static void aScanForKing(short p_x, short p_y)
+static void checkHillVictoryCityForDiagnostics(short p_x, short p_y)
 {
 	// king of the hill stuff
 	if (g.nVictoryConditions != VIC_KINGOFTHEHILL || g.nKingCity < 0) return;
@@ -441,9 +441,9 @@ static void aScanForKing(short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	aValueAroundPoint : 970429
+/* 	scoreNearbyAGradeOpportunities : 970429
 */
-static short aValueAroundPoint(short p_x, short p_y)
+static short scoreNearbyAGradeOpportunities(short p_x, short p_y)
 {
 	short value = 0;
 	short pointCost = getMapCost(g_currentPlayer, p_x, p_y); 
@@ -464,7 +464,7 @@ static short aValueAroundPoint(short p_x, short p_y)
 		if (g.Options.fHiddenMap && !(pmap->bSideSeen & nFlag))		continue;
 		if (g.Options.fHiddenRuins && !(g.Ruin[tn].bSeen & nFlag))	continue;
 
-		dist = lordsDistance(p_x, p_y, tx, ty);
+		dist = truncatedEuclideanTileDistance(p_x, p_y, tx, ty);
 		if (dist <= 25) value++;
 		if (dist <= 15) value++;
 		//sprintf(tempStr, "**** Dist %2d Ruin %-15s", 
@@ -482,7 +482,7 @@ static short aValueAroundPoint(short p_x, short p_y)
 
 		if (! lowestMpAroundCity(ty, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 
-		dist = lordsDistance(g.City[ty].nX, g.City[ty].nY, p_x, p_y);
+		dist = truncatedEuclideanTileDistance(g.City[ty].nX, g.City[ty].nY, p_x, p_y);
 		if (dist <= 25) value++;
 		if (dist <= 15) value++;
 	}
@@ -528,7 +528,7 @@ static void aScanForEnemyHeros(short p_isHero, short p_x, short p_y)
 		if (g.nVictoryConditions == VIC_CAPTURETHEFLAG)
 			items = aCountItemsHeroCarrying(ar);
 
-		testCombat = testThisCombat(ax, ay);
+		testCombat = estimateCombatWinPercentage(ax, ay);
 		atWar = isHostileToCurrentAI(g.Army[ar].bOwner);
 		goForIt = testForTreachory(ar, TEST_HERO);
 		if (items) {
@@ -644,17 +644,17 @@ static void aScanForNeutrals(short p_isHero, short p_x, short p_y)
 				comValue = 80;
 		}
 
-		testCombat = testThisCombat(xp, yp);
+		testCombat = estimateCombatWinPercentage(xp, yp);
 		if (p_isHero && testCombat < comValue) continue;
 		if (! p_isHero && testCombat < comValue - 40) continue;
 
 
 		temp = 0;
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		pnum += checkQuestZone(xp, yp);
 		// if this city is closer to the human player then bias towards it
 		if (closeToHuman && cost < 30) {
-			pnum += closeHumanPoints(xp, yp);
+			pnum += scoreProximityToHumanHomeCity(xp, yp);
 		}
 
 		temp = 0;
@@ -725,7 +725,7 @@ static void aScanForEnemyCities(short p_isHero, short p_x, short p_y)
 		yp = g.City[cy].nY;
 		if (! lowestMpAroundCity(cy, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 
-		testCombat = testThisCombat(xp, yp);
+		testCombat = estimateCombatWinPercentage(xp, yp);
 		kingAdjust = 0;
 		if (g.nVictoryConditions == VIC_KINGOFTHEHILL && g.nKingCity == cy) {
 			testCombat += ((g.nKingCounter+1)*5);
@@ -738,7 +738,7 @@ static void aScanForEnemyCities(short p_isHero, short p_x, short p_y)
 		goForIt = testForTreachory(cy, TEST_CITY);
 		if (! atWar && ! goForIt) continue;
 
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		pnum += checkQuestZone(xp, yp);
 
 		temp = (testCombat == 100) ? 20 : 0;
@@ -777,9 +777,9 @@ static void aScanForEnemyCities(short p_isHero, short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	aScanForRaze : 980205
+/* 	scoreRazedCitiesForRebuilding : 980205
 */
-static void aScanForRaze(short p_x, short p_y)
+static void scoreRazedCitiesForRebuilding(short p_x, short p_y)
 {
 	short cy, xp, yp, cost, pnum, temp, bestRaze, bestValue, bestCost;
 	short k, dist, ncy, normOps, notClear, closeOps, closeDist;
@@ -795,7 +795,7 @@ static void aScanForRaze(short p_x, short p_y)
 		// look at razed cities only
 		if (g.City[cy].bLevel != 0) continue;
 
-		if (! checkRazedSite(cy, g_currentPlayer)) continue;
+		if (! canAIRebuildRazedCity(cy, g_currentPlayer)) continue;
 		xp = g.City[cy].nX;
 		yp = g.City[cy].nY;
 		if (! (cost = getMapCost(g_currentPlayer, xp, yp))) continue;
@@ -825,7 +825,7 @@ static void aScanForRaze(short p_x, short p_y)
 		dist = closestEnemyArmy(xp, yp, NULL);
 		if (dist < closeDist) continue;
 
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		pnum += checkQuestZone(xp, yp);
 
 		temp = 0;
@@ -854,7 +854,7 @@ static void aScanForRaze(short p_x, short p_y)
 	printWaitOrEvent(2000);
 }
 
-static short checkRazedSite(short p_cy, short p_owner)
+static short canAIRebuildRazedCity(short p_cy, short p_owner)
 {
 	// Check that only one side is here...
 	xWORD i;
@@ -875,9 +875,9 @@ static short checkRazedSite(short p_cy, short p_owner)
 }
 
 /*------------------------------------------------------------*/
-/* 	aScanForFormCity : 970429
+/* 	selectAGradeAssemblyCity : 970429
 */
-static void aScanForFormCity(short p_x, short p_y)
+static void selectAGradeAssemblyCity(short p_x, short p_y)
 {
 	short cy, xp, yp, cost, temp, pnum;
 	short bestCity, bestValue, bestCost, bestIndex;
@@ -896,7 +896,7 @@ static void aScanForFormCity(short p_x, short p_y)
 		if (! (cost = getMapCost(g_currentPlayer, xp, yp))) continue;
 
 		//temp = 0;
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		pnum += checkQuestZone(xp, yp);
 
 		temp = 0;
@@ -982,9 +982,9 @@ static void aScanForQuest(short p_x, short p_y)
 
 		// is this guy in a city or the open
 		if (ecy != -1) 
-			testCombat = testThisCombat(g.City[ecy].nX, g.City[ecy].nY);
+			testCombat = estimateCombatWinPercentage(g.City[ecy].nX, g.City[ecy].nY);
 		else 
-			testCombat = testThisCombat(xp, yp); // xrjk
+			testCombat = estimateCombatWinPercentage(xp, yp); // xrjk
 		sprintf(tempStr, "Kill Hero Quest Hero %d enemy %d Combat %d in %d", 
 			leader, enemy, testCombat, ecy); // == -1 ? "Open" : g.City[ecy].szName);
 		setupPrintMatrix(g_line++, tempStr);
@@ -992,7 +992,7 @@ static void aScanForQuest(short p_x, short p_y)
 	} else {
 		// this should never happen
 		if (! g.City[qcy].bLevel) return;
-		testCombat = testThisCombat(g.City[qcy].nX, g.City[qcy].nY);
+		testCombat = estimateCombatWinPercentage(g.City[qcy].nX, g.City[qcy].nY);
 	}
 	// only complete quest if it is worth it
 	if (testCombat < 90) return;
@@ -1050,7 +1050,7 @@ static void aScanForItems(short p_x, short p_y)
 			g.AI_PD[g_currentPlayer].adata[l_id].aTaskNum == it)
 				cost -= 15;
 
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		pnum += checkQuestZone(xp, yp);
 
 		temp = 0;
@@ -1099,9 +1099,9 @@ static short checkQuestZone(short p_x, short p_y)
 	//if (l_dag.questX == p_x && l_dag.questY == p_y) return 1000;
 
 	// within the 'envelope'
-	d1 = lordsDistance(l_dag.locX,	l_dag.locY, p_x,			p_y);
-	d2 = lordsDistance(p_x,			p_y,		l_dag.questX,	l_dag.questY);
-	d3 = lordsDistance(l_dag.locX,	l_dag.locY, l_dag.questX,	l_dag.questY);
+	d1 = truncatedEuclideanTileDistance(l_dag.locX,	l_dag.locY, p_x,			p_y);
+	d2 = truncatedEuclideanTileDistance(p_x,			p_y,		l_dag.questX,	l_dag.questY);
+	d3 = truncatedEuclideanTileDistance(l_dag.locX,	l_dag.locY, l_dag.questX,	l_dag.questY);
 
 	if (d1 + d2 <= d3 + 2) return 20;
 	if (d1 + d2 <= d3 + 4) return 10;

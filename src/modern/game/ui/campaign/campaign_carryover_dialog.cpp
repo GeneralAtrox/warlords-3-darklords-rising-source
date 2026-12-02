@@ -39,20 +39,20 @@ static void updateCampaignCarryoverControls(void);
 static void updateCampaignCarryoverCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCampaignCarryoverLifecycle(xWORD p_nFlag);
 static void drawCampaignCarryoverElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_campint(BOOL p_fDrawAll);
+static void drawCampaignCarryoverDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openCampint()
+// openCampaignCarryoverDialog()
 //
-void openCampint(void)
+void openCampaignCarryoverDialog(void)
 {
     gDisplay.xOpenDialog(DLG_CAMPINT, handleCampaignCarryoverEvent, updateCampaignCarryoverControls, updateCampaignCarryoverCursor, handleCampaignCarryoverLifecycle, drawCampaignCarryoverElement);
 
-    draw_campint(TRUE);
-    xLegalButtons();
+    drawCampaignCarryoverDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -77,7 +77,7 @@ static xWORD handleCampaignCarryoverEvent(xcEvent *p_e)
                     break;
                 case BUTT_QUIT:
                     //gDisplay.xCloseDialog();
-					if (myQuitFn())
+					if (confirmGameWindowClose())
 						gSage.xForceExit(FALSE);
                     break;
                 case BUTT_NEWGAME:
@@ -139,10 +139,10 @@ static xWORD handleCampaignCarryoverEvent(xcEvent *p_e)
 //
 static void updateCampaignCarryoverControls(void)
 {
-    xSetButton(BUTT_QUIT,xk_UP);
-    xSetButton(BUTT_NEWGAME,xk_UP);
-    xSetButton(BUTT_SAVE,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_QUIT,xk_UP);
+    xSetButtonState(BUTT_NEWGAME,xk_UP);
+    xSetButtonState(BUTT_SAVE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -186,7 +186,7 @@ static void handleCampaignCarryoverLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -235,9 +235,9 @@ static void drawCampaignCarryoverElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_
 
 /////////////////////////////////////////////////////////
 //
-// draw_campint()
+// drawCampaignCarryoverDialogContents()
 //
-static void draw_campint(BOOL p_fDrawAll)
+static void drawCampaignCarryoverDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,me;
 
@@ -250,15 +250,15 @@ static void draw_campint(BOOL p_fDrawAll)
 
 
 	if (gCampaignCarryOver.nHeroes == 1)
-		xSetStrvf(STRV_HEROMSG,wtTextId(k_TXT_CAMPINT_HEROCARRY,0),
+		xSetFormattedLabelText(STRV_HEROMSG,wtTextId(k_TXT_CAMPINT_HEROCARRY,0),
 					gCampaignCarryOver.nHeroes);
 	else
-		xSetStrvf(STRV_HEROMSG,wtTextId(k_TXT_CAMPINT_HEROCARRY,1),
+		xSetFormattedLabelText(STRV_HEROMSG,wtTextId(k_TXT_CAMPINT_HEROCARRY,1),
 					gCampaignCarryOver.nHeroes);
 
 	for (i=0;i<gCampaignCarryOver.nHeroes;i++) {
-		xSetStrv(STRV_NAME0+i,gCampaignCarryOver.hero[i].szName);
-		xSetStrvf(STRV_LEVEL0+i,"%s (%d)",
+		xSetLabelText(STRV_NAME0+i,gCampaignCarryOver.hero[i].szName);
+		xSetFormattedLabelText(STRV_LEVEL0+i,"%s (%d)",
 			g.ArmyData.Hero[me][gCampaignCarryOver.hero[i].nClass].szName,
 			gCampaignCarryOver.hero[i].nLevel+1);
 	}

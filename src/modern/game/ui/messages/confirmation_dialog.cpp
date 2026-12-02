@@ -23,9 +23,9 @@
 
 // Static function declarations
 static xWORD verifyEvent(xcEvent *p_e);
-static void verifyLegal(void);
+static void updateGameVersionVerificationControls(void);
 static void verifyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void verifyPrePost(xWORD p_nFlag);
+static void handleGameVersionVerificationLifecycle(xWORD p_nFlag);
 static void verifyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_verify(BOOL p_fDrawAll);
 
@@ -46,28 +46,28 @@ static void kickCallback(xBOOL p_fKick);
 
 /////////////////////////////////////////////////////////
 //
-// openVerify()
+// openGameVersionVerificationDialog()
 //
-void openVerify(void)
+void openGameVersionVerificationDialog(void)
 {
 	xWORD i;
 
-	l_nTimeout = xCommPlayerNumber()*10;
-	l_nCount = xCommMyNumber()*10;
+	l_nTimeout = xCommPlayerCount()*10;
+	l_nCount = xCommLocalPlayerSlot()*10;
 
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
 	// Initialize
 	strcpy(l_szMyVersion,VERSION_NUMBER);
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		l_aszVersion[i][0] = 0;
 		l_aCD[i] = FALSE;
 	}
 
-    gDisplay.xOpenDialog(DLG_VERIFY, verifyEvent, verifyLegal, verifyCursor, verifyPrePost, verifyDraw);
+    gDisplay.xOpenDialog(DLG_VERIFY, verifyEvent, updateGameVersionVerificationControls, verifyCursor, handleGameVersionVerificationLifecycle, verifyDraw);
 
     draw_verify(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	ccVerifyGameData(l_szMyVersion,gHasCD);
@@ -165,28 +165,28 @@ static xWORD verifyEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// verifyLegal()
+// updateGameVersionVerificationControls()
 //
-static void verifyLegal(void)
+static void updateGameVersionVerificationControls(void)
 {
 	xWORD i;
 
 	if (l_fCanBegin) {
-		if (xCommMyNumber() == 0)
-    		xSetButton(BUTT_OKAY,xk_UP);
+		if (xCommLocalPlayerSlot() == 0)
+    		xSetButtonState(BUTT_OKAY,xk_UP);
 		else
-    		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-    	xSetButton(BUTT_CANCEL,xk_UP);
+    		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+    	xSetButtonState(BUTT_CANCEL,xk_UP);
 	} else {
-    	xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-    	xSetButton(BUTT_CANCEL,xk_UP);
+    	xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+    	xSetButtonState(BUTT_CANCEL,xk_UP);
 	}
 
 	// Kickout buttons
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (i == 0) continue;
-		if (xCommMyNumber() != 0) continue;
-		xSetButton(BUTT_KICK1+i-1,xk_UP);
+		if (xCommLocalPlayerSlot() != 0) continue;
+		xSetButtonState(BUTT_KICK1+i-1,xk_UP);
 	}
 
     xRefresh();
@@ -209,9 +209,9 @@ static void verifyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// verifyPrePost()
+// handleGameVersionVerificationLifecycle()
 //
-static void verifyPrePost(xWORD p_nFlag)
+static void handleGameVersionVerificationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -234,7 +234,7 @@ static void verifyPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -273,61 +273,61 @@ static void draw_verify(BOOL p_fDrawAll)
 	BOOL fHaveAll=TRUE;
 
 	if (p_fDrawAll) {
-		if (xCommMyNumber() == 0) {
-			for (i=0;i<xCommPlayerNumber();i++) {
-				if (xCommMyNumber() == i)
-					xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,3),i+1,gPlayerNames[i]);
+		if (xCommLocalPlayerSlot() == 0) {
+			for (i=0;i<xCommPlayerCount();i++) {
+				if (xCommLocalPlayerSlot() == i)
+					xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,3),i+1,gPlayerNames[i]);
 				else
-					xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,2),i+1,gPlayerNames[i]);
+					xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,2),i+1,gPlayerNames[i]);
 			}
 		} else {
-			for (i=0;i<xCommPlayerNumber();i++) {
-				if (xCommMyNumber() == i)
-					xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,1),i+1);
+			for (i=0;i<xCommPlayerCount();i++) {
+				if (xCommLocalPlayerSlot() == i)
+					xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,1),i+1);
 				else
-					xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,0),i+1);
+					xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,0),i+1);
 			}
 		}
 		for (;i<MAX_PLAYERS;i++) {
-			xSetStrv(STRV_PLAYER0+i,"");
+			xSetLabelText(STRV_PLAYER0+i,"");
 		}
 
-		xSetStrvf(STRV_NUMBER,wtText(k_TXT_PLAYERID),xCommMyNumber()+1,xCommPlayerNumber());
+		xSetFormattedLabelText(STRV_NUMBER,wtText(k_TXT_PLAYERID),xCommLocalPlayerSlot()+1,xCommPlayerCount());
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (l_aszVersion[i][0] != 0) {
 
-			xSetStrv(STRV_VERSION0+i,l_aszVersion[i]);
+			xSetLabelText(STRV_VERSION0+i,l_aszVersion[i]);
 			if (strncmp(l_aszVersion[i],l_szMyVersion,4) == 0) {
-				xSetImageData(IM_VERIFY0+i,IMD_TICK);	
+				xSetIconImage(IM_VERIFY0+i,IMD_TICK);	
 			} else {
-				xSetImageData(IM_VERIFY0+i,IMD_VERSION);
+				xSetIconImage(IM_VERIFY0+i,IMD_VERSION);
 				
 				// Error check for 1.00
 				if (strncmp(l_aszVersion[i],"1.00",4) == 0) l_fError = TRUE;
 			}
 			if (l_aCD[i]) {
-				xSetImageData(IM_CD0+i,IMD_CD);	
+				xSetIconImage(IM_CD0+i,IMD_CD);	
 			} else {
-				xSetImageData(IM_CD0+i,IMD_NULL);	
+				xSetIconImage(IM_CD0+i,IMD_NULL);	
 			}
 		} else {
 			fHaveAll = FALSE;
 		}
 	}
 	for (;i<MAX_PLAYERS;i++) {
-		xSetImageData(IM_CD0+i,IMD_NULL);	
-		xSetImageData(IM_VERIFY0+i,IMD_NULL);	
-		xSetStrv(STRV_VERSION0+i,"");
+		xSetIconImage(IM_CD0+i,IMD_NULL);	
+		xSetIconImage(IM_VERIFY0+i,IMD_NULL);	
+		xSetLabelText(STRV_VERSION0+i,"");
 	}
 
 	if (!fHaveAll)
-		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,0));
+		xSetLabelText(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,0));
 	else if (l_fCanBegin)
-		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,1));
+		xSetLabelText(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,1));
 	else
-		xSetStrv(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,3));
+		xSetLabelText(STRV_VERIFIED,wtTextId(k_TXT_VERIFY_STATUS,3));
 
 	xRefresh();
 
@@ -336,7 +336,7 @@ static void draw_verify(BOOL p_fDrawAll)
 
 }
 
-void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
+void handlePeerGameVersion(xWORD p_nId, char *p_szData, xWORD cd)
 {
 	if (gDisplay.xGetCurrentView() != V_VERIFY) return;
 
@@ -349,7 +349,7 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 	BOOL fHaveAll=TRUE, fAllMatch=TRUE;
 
 	// Check if we have them all
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (l_aszVersion[i][0] == 0) {
 			fHaveAll = FALSE;
 			break;
@@ -358,7 +358,7 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 
 	if (fHaveAll) {
 		// Check if they match
-		for (i=0;i<xCommPlayerNumber();i++) {
+		for (i=0;i<xCommPlayerCount();i++) {
 			if (strncmp(l_aszVersion[i],l_szMyVersion,4) != 0) {
 				fAllMatch = FALSE;
 				break;
@@ -368,32 +368,32 @@ void msgVergameData(xWORD p_nId, char *p_szData, xWORD cd)
 	l_fCanBegin = fHaveAll && fAllMatch;
 
 	draw_verify(FALSE);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	static xBOOL l_fReport=TRUE;
-	if (verifyError() && l_fReport) {
+	if (showGameVerificationError() && l_fReport) {
 		l_fReport = FALSE;
 		openMessage(wtTextId(k_TXT_VERIFY_WARNING,0),wtTextId(k_TXT_VERIFY_WARNING,1));
 	}
 }
 
 
-void msgVerifyDropout(xWORD p_id)
+void handleGameVerificationPlayerDropout(xWORD p_id)
 {
 	if (gDisplay.xGetCurrentView() != V_VERIFY) return;
 
 	xWORD i;
 
-	for (i=p_id;i<xCommPlayerNumber();i++) {
+	for (i=p_id;i<xCommPlayerCount();i++) {
 		strcpy(l_aszVersion[i],l_aszVersion[i+1]);
 		l_aCD[i] = l_aCD[i+1];
 	}
 	draw_verify(TRUE);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
-	msgVergameData(0,NULL,0);
+	handlePeerGameVersion(0,NULL,0);
 }
 
 static void kickCallback(xBOOL p_fKick)
@@ -403,7 +403,7 @@ static void kickCallback(xBOOL p_fKick)
 	}
 }
 
-xBOOL verifyError(void)
+xBOOL showGameVerificationError(void)
 {
 	return l_fError;
 }

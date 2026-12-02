@@ -53,11 +53,11 @@ void openNetsave(void)
 
 	xSetScrollbar(SBAR_HORIZ,l_nBackupTurns);
 	xSetScrollbarPage(SBAR_HORIZ, 2);
-	xSetStre(EDIT_NAME,l_szName);
-	xActivateStre(EDIT_NAME);
+	xSetEditorText(EDIT_NAME,l_szName);
+	xActivateTextEditor(EDIT_NAME);
 
     draw_netsave(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -77,7 +77,7 @@ static xWORD handleNetworkSaveEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_DONE:
-					xGetStre(EDIT_NAME,l_szName);
+					xGetEditorText(EDIT_NAME,l_szName);
 					legalizeFilename(l_szName);
                     gDisplay.xCloseDialog();
 					ccNetsaveSettings(l_szName,l_nBackupTurns);
@@ -107,9 +107,9 @@ static xWORD handleNetworkSaveEvent(xcEvent *p_e)
             }
             break;
         case xk_ET_STRING:
- 			xGetStre(EDIT_NAME,l_szName);
+ 			xGetEditorText(EDIT_NAME,l_szName);
 			draw_netsave(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LISTBOX:
@@ -119,7 +119,7 @@ static xWORD handleNetworkSaveEvent(xcEvent *p_e)
         case xk_ET_SCROLLBAR:
 			l_nBackupTurns = (xWORD) p_e->xGetData();
 			draw_netsave(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_HELPON:
@@ -147,7 +147,7 @@ static void updateNetworkSaveControls(void)
 	xWORD i;
 
 	xEnableScrollbar(SBAR_HORIZ);
-	xSetButton(EDIT_NAME,xk_UP);
+	xSetButtonState(EDIT_NAME,xk_UP);
 
 	for (i=0;l_szName[i] != '\0';i++) {
 		if (l_szName[i] != ' ') {
@@ -157,9 +157,9 @@ static void updateNetworkSaveControls(void)
 	}
 
 	if (l_szName[0] && !fAllSpaces)
-		xSetButton(BUTT_DONE,xk_UP);
+		xSetButtonState(BUTT_DONE,xk_UP);
 	else
-		xSetButton(BUTT_DONE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DONE,xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -204,7 +204,7 @@ static void handleNetworkSaveLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -239,13 +239,13 @@ static void netsaveDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 //
 static void draw_netsave(BOOL p_fDrawAll)
 {
-	xSetStrvf(STRV_TURNS,"%d",l_nBackupTurns);
+	xSetFormattedLabelText(STRV_TURNS,"%d",l_nBackupTurns);
 
     return;
 }
 
 
-void setNetSaveGameStuff(void)
+void applyNetworkSaveSettings(void)
 {
 	gSaveGame.nBackupTurns = l_nBackupTurns;
 	strcpy(gSaveGame.szName,l_szName);
@@ -256,7 +256,7 @@ void msgNetsaveSettings(char *name, xWORD turns)
 {
 	l_nBackupTurns = turns;
 	strcpy(l_szName,name);
-	setNetSaveGameStuff();
+	applyNetworkSaveSettings();
 }
 
 

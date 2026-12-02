@@ -434,21 +434,21 @@ class xcButtonSys
 		void xClearRadioGroup(xWORD p_nGroup);
 		xID  xGetRadioGroup(xWORD p_nGroup);
 
-		xWORD xConvertFlags(xUWORD p_nFlags);
+		xWORD xTranslateWin32ModifierFlags(xUWORD p_nFlags);
 
 		void xDeactivateEditors(void);
 		void xActivateEditor(xID p_id);
-		void xClearCurrentEditors(void);
-		void xSetCurrentEditors(xcEditor *p_pe);
+		void xClearActiveEditor(void);
+		void xSetActiveEditor(xcEditor *p_pe);
 
 		xWORD xGetMouseX(void);
 		xWORD xGetMouseY(void);
 
-		void xClearEverything(void);
+		void xResetControlInteractionState(void);
 
 		void xSetGfxTextButtonOptions(xWORD p_nStyle, xWORD p_nOffset);
-		xWORD xGetGTBStyle(void);
-		xWORD xGetGTBOffset(void);
+		xWORD xGetGraphicsTextButtonStyle(void);
+		xWORD xGetGraphicsTextButtonOffset(void);
 
 	private:
 		xcButton *m_pHiliteButton;
@@ -476,8 +476,8 @@ class xcButtonSys
 inline xWORD xcButtonSys::xGetMouseX(void) {return (xWORD) m_iMouseX;}
 inline xWORD xcButtonSys::xGetMouseY(void) {return (xWORD) m_iMouseY;}
 inline void  xcButtonSys::xSetGfxTextButtonOptions(xWORD p_nStyle, xWORD p_nOffset) {m_nGTBStyle = p_nStyle;m_nGTBOffset = p_nOffset;}
-inline xWORD xcButtonSys::xGetGTBStyle(void) {return m_nGTBStyle;}
-inline xWORD xcButtonSys::xGetGTBOffset(void) {return m_nGTBOffset;}
+inline xWORD xcButtonSys::xGetGraphicsTextButtonStyle(void) {return m_nGTBStyle;}
+inline xWORD xcButtonSys::xGetGraphicsTextButtonOffset(void) {return m_nGTBOffset;}
 
 extern xcButtonSys gButtonSys;
 

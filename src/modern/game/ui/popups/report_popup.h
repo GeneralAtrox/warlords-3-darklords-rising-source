@@ -3,7 +3,7 @@
 // Header for file POPRPT.CPP (V_POPRPT)
 //
 
-extern void openPoprpt(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr=TRUE);
+extern void openReportPopup(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr=TRUE);
 
 typedef struct {
 	xBOOL fArmy;

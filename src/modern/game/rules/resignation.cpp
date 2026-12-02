@@ -59,12 +59,12 @@
 #include "engine/sage/core/debug.h"
 #define DL 0
 
-static void actualResign(xBOOL p_fDoIt)
+static void confirmLocalPlayerResignation(xBOOL p_fDoIt)
 {
 	if (!p_fDoIt) return;
 
 	ccResignSide(g.nThisPlayer,0);
-	if (xCommPlayerNumber() <= 1)
+	if (xCommPlayerCount() <= 1)
 		doEndTurn();
 }
 
@@ -75,7 +75,7 @@ void doResign(void)
 				wtTextId(k_TXT_RESIGN,1),
 				wtTextId(k_TXT_RESIGN,2),
 				NULL,
-				actualResign
+				confirmLocalPlayerResignation
 				);
 	return;
 }
@@ -123,11 +123,11 @@ void msgResignSide(xWORD p_nSide, xWORD p_nOption)
 	}
 	recalcMap();
 
-	if (xCommPlayerNumber() == 1) {
+	if (xCommPlayerCount() == 1) {
 		// Sinlge PC
 	} else {
 		// Net Game
-		if (g.Player[p_nSide].bPCid == xCommMyNumber())
-			doActualQuit(TRUE);
+		if (g.Player[p_nSide].bPCid == xCommLocalPlayerSlot())
+			handleQuitGameConfirmation(TRUE);
 	}
 }

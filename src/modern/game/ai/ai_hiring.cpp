@@ -48,13 +48,13 @@ AIHIRE.CPP	971201
 #define MAX_STACK_GROUP (MAXGROUP*6)
 static short l_stackCandidates[MAX_STACK_GROUP], l_stackValue[MAX_STACK_GROUP], l_numberCandidates;
 
-static short countAStackMen	(short p_x, short p_y, short p_flyersOnly, short p_move, short p_allowance);
+static short collectNearbyStackRecruitCandidates	(short p_x, short p_y, short p_flyersOnly, short p_move, short p_allowance);
 static short callInMembers	(short p_num, short p_x, short p_y, short p_stackInd, short p_hcy, short p_test);
 
 /*------------------------------------------------------------*/
-/* 	hireForAGradeStack : 971201
+/* 	assignAvailableAGradeStackMembers : 971201
 */
-short hireForAGradeStack(short p_stackId)
+short assignAvailableAGradeStackMembers(short p_stackId)
 {
 	short k, j, ar, pnum, armies[MAXGROUP], selectedArmies = 0;
 	short leader = g.AI_PD[g_currentPlayer].adata[p_stackId].armies[0];
@@ -98,9 +98,9 @@ short hireForAGradeStack(short p_stackId)
 }
 
 /*------------------------------------------------------------*/
-/* 	hireInCity : 971202
+/* 	fillAGradeStackFromCityGarrison : 971202
 */
-short hireInCity(short p_stackId, short p_cy, short p_atLeastOne)
+short fillAGradeStackFromCityGarrison(short p_stackId, short p_cy, short p_atLeastOne)
 {
 	short k, j, ar, cy, pnum, armies[MAXGROUP], selectedArmies = 0;
 	short leader = g.AI_PD[g_currentPlayer].adata[p_stackId].armies[0];
@@ -213,24 +213,24 @@ void recruitForAGradeStack(short p_stackId)
 	setupPrintMatrix(g_line++, tempStr);
 
 	sprintf(tempStr, "(%d, %d) fly %d move %d allow %d lgl %d", xp, yp, flyersOnly,
-		move, allowance, countAStackMen(xp, yp, flyersOnly, move, allowance));
+		move, allowance, collectNearbyStackRecruitCandidates(xp, yp, flyersOnly, move, allowance));
 	setupPrintMatrix(g_line++, tempStr);
-	if (! countAStackMen(xp, yp, flyersOnly, move, allowance)) return;
+	if (! collectNearbyStackRecruitCandidates(xp, yp, flyersOnly, move, allowance)) return;
 	// and call in the armies
 	callInMembers(callInNumber, xp, yp, p_stackId, hcy, FALSE);
 }
 
 /*------------------------------------------------------------*/
-/* 	recruitReinforcements : 971204
+/* 	skipUnimplementedCityReinforcementHook : 971204
 */
-static void recruitReinforcements(short p_x, short p_y)
+static void skipUnimplementedCityReinforcementHook(short p_x, short p_y)
 {
 }
 
 /*------------------------------------------------------------*/
-/* 	countAStackMen : 971204
+/* 	collectNearbyStackRecruitCandidates : 971204
 */
-static short countAStackMen(short p_x, short p_y, short p_flyersOnly, short p_move, short p_allowance)
+static short collectNearbyStackRecruitCandidates(short p_x, short p_y, short p_flyersOnly, short p_move, short p_allowance)
 {
 	short k, ar, x, y, type, maxDist, value, hcy;
 	short numberOfMerc	 = g.ArmyData.nMercs[g_currentPlayer];
@@ -261,7 +261,7 @@ static short countAStackMen(short p_x, short p_y, short p_flyersOnly, short p_mo
 			continue;
 		// not if they are a long way off
 		maxDist = g.Army[ar].bMoveMax/2 + g.Army[ar].bMoveMax/6;
-		if (lordsDistance(x, y, p_x, p_y) > maxDist) continue;
+		if (truncatedEuclideanTileDistance(x, y, p_x, p_y) > maxDist) continue;
 		// has to fit in the general move allowance
 		if (g.Army[ar].bMoveMax < p_move) continue;
 		if (g.Army[ar].bMoveMax > p_move + p_allowance) continue;
@@ -334,9 +334,9 @@ static short callInMembers(short p_num, short p_x, short p_y, short p_id, short 
 		cy = findCityAt(g.Army[ar].nX, g.Army[ar].nY, FALSE);
 
 		if (cy == -1 || cy != p_hcy) {
-			setTestArmy(ar);
+			selectSingleArmyForAIAction(ar);
 			scanArea = g.Army[ar].bMoveLeft;
-			doCurrentBurst(scanArea);
+			computeSelectedGroupReachableCosts(scanArea);
 			// check to see if the move routines tell you army can make it
 			if (! (cost = getMapCost(g_currentPlayer, p_x, p_y))) continue;
 			// send them on their way

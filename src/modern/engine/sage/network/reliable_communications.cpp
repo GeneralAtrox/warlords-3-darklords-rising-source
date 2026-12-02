@@ -72,7 +72,7 @@ void  xcReliableCommunications::xSend(xMESSAGE *p_msg, xWORD nSize, xBOOL fBypas
 		m_myLastId += 1;
 		myMsg.lMessageId = m_myLastId;
 	}
-	myMsg.nFromPlayer = xCommMyNumber();
+	myMsg.nFromPlayer = xCommLocalPlayerSlot();
 
 	// Get the CRC
 	xGetCRC(&myMsg,nSize);
@@ -115,7 +115,7 @@ void  xcReliableCommunications::xSend(xMESSAGE *p_msg, xWORD nSize, xBOOL fBypas
 	//debugMsg((DL+0,"xcReliableCommunications::xSend exit\n"));
 }
 
-void  xcReliableCommunications::xHousekeep(void)
+void  xcReliableCommunications::xServiceReliablePackets(void)
 {
 	xMESSAGE myMsg;
 	xWORD nSize,i;
@@ -178,7 +178,7 @@ void  xcReliableCommunications::xHousekeep(void)
 		}
 
 		// Act on the message
-		ActOnMessage(&myMsg, nSize);
+		dispatchNetworkPacket(&myMsg, nSize);
 
 
 		if (myMsg.lMessageId != xk_SYS_ID) {
@@ -194,7 +194,7 @@ void  xcReliableCommunications::xHousekeep(void)
 						//debugMsg((DL+1,"xcReliableCommunications::xHousekeep also found (id=%ld)\n",m_receiveBuff[nFrom][i].msg.lMessageId));
 						fDone = FALSE;
 						m_id[nFrom] = m_receiveBuff[nFrom][i].msg.lMessageId;
-						ActOnMessage(&(m_receiveBuff[nFrom][i].msg), m_receiveBuff[nFrom][i].nSize);
+						dispatchNetworkPacket(&(m_receiveBuff[nFrom][i].msg), m_receiveBuff[nFrom][i].nSize);
 						m_receiveBuff[nFrom][i].fUsed = FALSE;
 					}
 
@@ -359,7 +359,7 @@ void  xcReliableCommunications::xHandleSystemMessage(xBYTE *buffer)
 
 void  xcReliableCommunications::xDropout(xWORD p_id)
 {
-	xWORD i,np=xCommPlayerNumber();
+	xWORD i,np=xCommPlayerCount();
 	xWORD r,s,p;
 	xBOOL fThrowOut;
 
@@ -420,7 +420,7 @@ xWORD xcReliableCommunications::xAddMsgToSendBuffer(xMESSAGE *p_msg, xWORD nSize
 
 	// If there's no unused space... wait for one
 	while (id < 0)  {
-		xHousekeep();
+		xServiceReliablePackets();
 		for (i=0,id=-1;i<xk_MAX_RC_SENDBUFFER;i++) {
 			if (!m_sendBuff[i].fUsed) {
 				id = i;
@@ -435,7 +435,7 @@ xWORD xcReliableCommunications::xAddMsgToSendBuffer(xMESSAGE *p_msg, xWORD nSize
 	m_sendBuff[id].nSize = nSize;
 
 	// Set flags
-	xWORD me = xCommMyNumber();
+	xWORD me = xCommLocalPlayerSlot();
 	for (i=0;i<xk_MAX_PERGAME;i++) m_sendBuff[id].fACK[i] = (i == me) ? TRUE : FALSE;
 	m_sendBuff[id].lTimeStamp = gTimer.xGetTimer();
 
@@ -491,7 +491,7 @@ xWORD xcReliableCommunications::xAddMsgToReceiveBuffer(xMESSAGE *p_msg, xWORD nS
 void xcReliableCommunications::xHandleACK(xDWORD p_lId, xWORD p_nFrom)
 {
 	// ACK all messages <= this one
-	xWORD i,j,np=xCommPlayerNumber();
+	xWORD i,j,np=xCommPlayerCount();
 	xBOOL fThrowOut;
 
 	//debugMsg((DL+2,"xcReliableCommunications::xHandleACK entry (id=%ld from=%d)\n",p_lId,p_nFrom));
@@ -559,7 +559,7 @@ void xcReliableCommunications::xSendACK(xDWORD p_lId, xWORD p_nTo)
 	xWORD nSize = 12;
 
 	msg.nMessage = MSG_ACK;
-	msg.nFromPlayer = xCommMyNumber();
+	msg.nFromPlayer = xCommLocalPlayerSlot();
 	msg.lMessageId = p_lId;
 	xGetCRC(&msg,nSize);
 
@@ -586,7 +586,7 @@ void xcReliableCommunications::xSendNAK(xDWORD p_lId, xWORD p_nTo)
 	m_lDroppedPackets[p_nTo] += 1;
 
 	msg.nMessage = MSG_NAK;
-	msg.nFromPlayer = xCommMyNumber();
+	msg.nFromPlayer = xCommLocalPlayerSlot();
 	msg.lMessageId = p_lId;
 	xGetCRC(&msg,nSize);
 

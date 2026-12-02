@@ -3,14 +3,14 @@
 // Header for file HEROLST.CPP (V_HEROLST)
 //
 
-extern void openHerolst(void);
+extern void openHeroListDialog(void);
 
 extern void msgTakeItem(short p_hero, short p_item);
 extern void msgDropItem(short p_hero, short p_item, short p_x, short p_y);
 
 extern void msgAddHeroXP(short p_army, short p_xp);
 
-extern void msgNotifyHerolst(xWORD p_nX, xWORD p_nY);
+extern void handleHeroListCombatNotification(xWORD p_nX, xWORD p_nY);
 
 extern void checkToPickupItem(xWORD p_nX, xWORD p_nY, xWORD p_nHero, xBOOL p_fInfight=FALSE);
 

@@ -23,7 +23,7 @@ class cTurn {
 		xBOOL GetLock(void);
 		void  SetLock(xBOOL p_fLock);
 
-		void  NetFix(xWORD p_nMe);
+		void  RestoreNetworkTurnOrder(xWORD p_nMe);
 
 		void  DrawShields(xWORD p_nX, xWORD p_nY, xID p_idBmap=0);
 		void  DirtyShields(void);
@@ -34,7 +34,7 @@ class cTurn {
 		xBOOL HadHumanTurnYet(void);
 		void  SetHadHumanTurnYet(xBOOL yet);
 
-		xWORD GameElapsed(void);
+		xWORD GetGameOverReason(void);
 
 		xDWORD GetMinutesRemaining(void);
 
@@ -42,9 +42,9 @@ class cTurn {
 
 	private:
 
-		void Recalculate(void);
-		void CopyNext(void);
-		void CalculateNext(void);
+		void RebuildNextTurnOrder(void);
+		void ApplyNextTurnOrder(void);
+		void DetermineNextPlayer(void);
 
 		xBOOL m_fInitialized;
 		xBOOL m_fHadHumanTurnYet;

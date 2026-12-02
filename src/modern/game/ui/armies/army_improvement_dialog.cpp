@@ -39,19 +39,19 @@ static void updateArmyImprovementControls(void);
 static void updateArmyImprovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleArmyImprovementLifecycle(xWORD p_nFlag);
 static void drawArmyImprovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_armyimp(BOOL p_fDrawAll);
+static void drawArmyImprovementDialogContents(BOOL p_fDrawAll);
 
 static xBOOL isLegalToSpend(xWORD p_nArmy, xWORD p_nStat, xWORD p_nAdd);
-static void  convertLocalPointToData(xWORD p_nX, xWORD p_nY, xWORD *p_pnArmy, xWORD *p_pnStat);
+static void  getArmyImprovementCell(xWORD p_nX, xWORD p_nY, xWORD *p_pnArmy, xWORD *p_pnStat);
 
 static CAMPAIGN_REWARDS *l_pcr=NULL;
 static CAMPAIGN_CARRY_OVER *l_pcco=NULL;
 
 /////////////////////////////////////////////////////////
 //
-// openArmyimp()
+// openArmyImprovementDialog()
 //
-void openArmyimp(CAMPAIGN_REWARDS *pcr)
+void openArmyImprovementDialog(CAMPAIGN_REWARDS *pcr)
 {
 	xWORD arm,i,me;
 	xBOOL gotit;
@@ -97,8 +97,8 @@ void openArmyimp(CAMPAIGN_REWARDS *pcr)
 
     gDisplay.xOpenDialog(DLG_ARMYIMP, handleArmyImprovementEvent, updateArmyImprovementControls, updateArmyImprovementCursor, handleArmyImprovementLifecycle, drawArmyImprovementElement);
 
-    draw_armyimp(TRUE);
-    xLegalButtons();
+    drawArmyImprovementDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -152,20 +152,20 @@ static xWORD handleArmyImprovementEvent(xcEvent *p_e)
             break;
         case xk_ET_PADDOWN:
 			if (p_e->xGetMessage() == PAD_IMPROVE) {
-				convertLocalPointToData(p_e->xGetLocalX(),p_e->xGetLocalY(),
+				getArmyImprovementCell(p_e->xGetLocalX(),p_e->xGetLocalY(),
 										&nArmy,&nStat);
 				if (p_e->xGetData() & xk_RIGHTMOUSE) {
 					if (isLegalToSpend(nArmy,nStat,-1)) {
 						l_pcco->nArmyAdd[nArmy][nStat] -= 1;
-						draw_armyimp(FALSE);
-						xLegalButtons();
+						drawArmyImprovementDialogContents(FALSE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					} 
 				} else {
 					if (isLegalToSpend(nArmy,nStat,+1)) {
 						l_pcco->nArmyAdd[nArmy][nStat] += 1;
-						draw_armyimp(FALSE);
-						xLegalButtons();
+						drawArmyImprovementDialogContents(FALSE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					} 
 				}
@@ -239,14 +239,14 @@ static void updateArmyImprovementControls(void)
 
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (i < g.ArmyData.nRegulars[me]) {
-			xSetButton(BUTT_ARMY0+i,xk_UP);
+			xSetButtonState(BUTT_ARMY0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 		}
 	}
 
-    xSetButton(PAD_IMPROVE,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_IMPROVE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -264,7 +264,7 @@ static void updateArmyImprovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 		xcPad *ppad = GETPAD(idButt);
 		xWORD nArmy,nStat;
 		if (ppad) {
-			convertLocalPointToData(p_iX-ppad->xLeft(),p_iY-ppad->xTop(),
+			getArmyImprovementCell(p_iX-ppad->xLeft(),p_iY-ppad->xTop(),
 									&nArmy,&nStat);
 			if (isLegalToSpend(nArmy,nStat,0)) {
 				SETCURS(IDC_POINTER);
@@ -310,7 +310,7 @@ static void handleArmyImprovementLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -363,9 +363,9 @@ static void drawArmyImprovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iD
 
 /////////////////////////////////////////////////////////
 //
-// draw_armyimp()
+// drawArmyImprovementDialogContents()
 //
-static void draw_armyimp(BOOL p_fDrawAll)
+static void drawArmyImprovementDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,me,arm;
 	xWORD spend[CR_MAX];
@@ -385,7 +385,7 @@ static void draw_armyimp(BOOL p_fDrawAll)
 	if (p_fDrawAll) {
 		// Draw Armies
 		for (i=0;i<MAX_AS_REGULAR;i++)
-			xMarkIcon(IM_ARMY0+i);
+			xRequestIconRedraw(IM_ARMY0+i);
 	}
 
 	// Draw Stats
@@ -406,29 +406,29 @@ static void draw_armyimp(BOOL p_fDrawAll)
 				idStrv = STRV_STAT00+arm*5+i-1;
 				if (gCampaignCarryOver.nArmyAdd[arm][i] == l_pcco->nArmyAdd[arm][i]) {
 					if (gCampaignCarryOver.nArmyAdd[arm][i] == 0) {
-						xSetStrvColor(idStrv,kDarkBeige,0,0);
+						xSetLabelTextColors(idStrv,kDarkBeige,0,0);
 					} else {
-						xSetStrvColor(idStrv,kTextColor,0,0);
+						xSetLabelTextColors(idStrv,kTextColor,0,0);
 					}
 				} else {
-					xSetStrvColor(idStrv,kYellow,0,0);
+					xSetLabelTextColors(idStrv,kYellow,0,0);
 				}
 
 				switch (i) {
 				case 1:
-					xSetStrvf(idStrv,"%02d",at.bStrength+l_pcco->nArmyAdd[arm][i]);
+					xSetFormattedLabelText(idStrv,"%02d",at.bStrength+l_pcco->nArmyAdd[arm][i]);
 					break;
 				case 2:
-					xSetStrvf(idStrv,"%02d",at.bMoveMax+2*l_pcco->nArmyAdd[arm][i]);
+					xSetFormattedLabelText(idStrv,"%02d",at.bMoveMax+2*l_pcco->nArmyAdd[arm][i]);
 					break;
 				case 3:
-					xSetStrvf(idStrv,"%02d",at.bHits+l_pcco->nArmyAdd[arm][i]);
+					xSetFormattedLabelText(idStrv,"%02d",at.bHits+l_pcco->nArmyAdd[arm][i]);
 					break;
 				case 4:
-					xSetStrvf(idStrv,"%02d",at.bViewRange+l_pcco->nArmyAdd[arm][i]);
+					xSetFormattedLabelText(idStrv,"%02d",at.bViewRange+l_pcco->nArmyAdd[arm][i]);
 					break;
 				case 5:
-					xSetStrvf(idStrv,"%02d",at.bTime-l_pcco->nArmyAdd[arm][i]);
+					xSetFormattedLabelText(idStrv,"%02d",at.bTime-l_pcco->nArmyAdd[arm][i]);
 					break;
 				}
 			}
@@ -452,16 +452,16 @@ static void draw_armyimp(BOOL p_fDrawAll)
 		}
 	}
 
-	xSetStrvf(STRV_PTS_STRENGTH,"%d",spend[CR_STRENGTH]);
-	xSetStrvf(STRV_PTS_MOVE,    "%d",spend[CR_MOVE]);
-	xSetStrvf(STRV_PTS_HITS,    "%d",spend[CR_HITS]);
-	xSetStrvf(STRV_PTS_VIEW,    "%d",spend[CR_VIEW]);
-	xSetStrvf(STRV_PTS_TIME,    "%d",spend[CR_TIME]);
+	xSetFormattedLabelText(STRV_PTS_STRENGTH,"%d",spend[CR_STRENGTH]);
+	xSetFormattedLabelText(STRV_PTS_MOVE,    "%d",spend[CR_MOVE]);
+	xSetFormattedLabelText(STRV_PTS_HITS,    "%d",spend[CR_HITS]);
+	xSetFormattedLabelText(STRV_PTS_VIEW,    "%d",spend[CR_VIEW]);
+	xSetFormattedLabelText(STRV_PTS_TIME,    "%d",spend[CR_TIME]);
 
     return;
 }
 
-static void convertLocalPointToData(xWORD p_nX, xWORD p_nY, xWORD *p_pnArmy, xWORD *p_pnStat)
+static void getArmyImprovementCell(xWORD p_nX, xWORD p_nY, xWORD *p_pnArmy, xWORD *p_pnStat)
 {
 	*p_pnArmy = p_nX / 60;
 	*p_pnStat = 1 + p_nY / 33;

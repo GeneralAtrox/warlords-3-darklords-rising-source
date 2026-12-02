@@ -60,7 +60,7 @@ class Cities(Cases):
             if i < len(capitals):
                 self.write(player + (244 if self.retail else 240), "h", capitals[i])
         entry = 0x4340e0 if self.retail else self.address("loadKingOfTheHill@@")
-        refresh = 0x4318d0 if self.retail else self.address("adjustMapData@@")
+        refresh = 0x4318d0 if self.retail else self.address("rebuildScenarioMapOverlays@@", "adjustMapData@@")
         produce = 0x43a960 if self.retail else self.address("msgProdArmyXY@@")
         updates, redraw = self.capture_calls(refresh, 0)
         spawns, production = self.capture_calls(produce, 5)
@@ -112,7 +112,7 @@ class Cities(Cases):
             army = self.state+2+28*i
             self.write(army, "2h", 2,3)
             self.write(army+12, "3H", owner<<5,0,0x4000)
-        entry = 0x405310 if self.retail else self.address("msgBuild@@")
+        entry = 0x405310 if self.retail else self.address("applyCityConstruction@@", "msgBuild@@")
         notify = 0x4a0400 if self.retail else self.address("AddMessage@cMessageArea@@")
         undo = 0x4a2170 if self.retail else self.address("invalidateUndo@@")
         _, hook = self.capture_calls(undo, 0)

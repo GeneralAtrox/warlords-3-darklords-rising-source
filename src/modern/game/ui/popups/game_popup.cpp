@@ -41,13 +41,13 @@
 
 // Static function declarations
 static xWORD popgameEvent(xcEvent *p_e);
-static void popgameLegal(void);
+static void updateGamePopupControls(void);
 static void popgameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popgamePrePost(xWORD p_nFlag);
+static void handleGamePopupLifecycle(xWORD p_nFlag);
 static void popgameDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popgame(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
-static void doAction(xID id);
+static void handleGamePopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 
@@ -70,12 +70,12 @@ void openPopgame(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPARMY,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPGAME, popgameEvent, popgameLegal, popgameCursor, popgamePrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPGAME, popgameEvent, updateGamePopupControls, popgameCursor, handleGamePopupLifecycle, NULL, iX, iY);
 
  	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     draw_popgame(TRUE,iX,iY);
     xRefresh();
     return;
@@ -109,7 +109,7 @@ static xWORD popgameEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
- 			doAction(p_e->xGetMessage());
+ 			handleGamePopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -156,7 +156,7 @@ static xWORD popgameEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleGamePopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -171,60 +171,60 @@ static xWORD popgameEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popgameLegal()
+// updateGamePopupControls()
 //
-static void popgameLegal(void)
+static void updateGamePopupControls(void)
 {
 	xBOOL fLock = gTurn.GetLock();
 
 	if (fLock) {
-		xSetButton(PAD_CHAT,gIsNetworkGame?xk_UP:xk_NOTACTIVE);
-		xSetButton(PAD_SAVE,xk_NOTACTIVE);
-		xSetButton(PAD_LOAD,(!gIsNetworkGame)?xk_UP:xk_NOTACTIVE);
-		xSetButton(PAD_NEW,(!gIsNetworkGame||(xCommMyNumber()==0))?xk_UP:xk_NOTACTIVE);
-		xSetButton(PAD_EMAILSTATS,xk_NOTACTIVE);
-		xSetButton(PAD_HELP,xk_UP);
+		xSetButtonState(PAD_CHAT,gIsNetworkGame?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_SAVE,xk_NOTACTIVE);
+		xSetButtonState(PAD_LOAD,(!gIsNetworkGame)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_NEW,(!gIsNetworkGame||(xCommLocalPlayerSlot()==0))?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_EMAILSTATS,xk_NOTACTIVE);
+		xSetButtonState(PAD_HELP,xk_UP);
 		/*xSetButton(PAD_FIGHTORDER,xk_NOTACTIVE);*/
-		xSetButton(PAD_VIEWOPTIONS,xk_UP);
-		xSetButton(PAD_SETOPTIONS,xk_NOTACTIVE);
-		xSetButton(PAD_RESIGN,xk_NOTACTIVE);
-		xSetButton(PAD_ABOUT,xk_UP);
-		xSetButton(PAD_QUIT,xk_UP);
-		xSetButton(PAD_MINIMIZE,xk_NOTACTIVE);
+		xSetButtonState(PAD_VIEWOPTIONS,xk_UP);
+		xSetButtonState(PAD_SETOPTIONS,xk_NOTACTIVE);
+		xSetButtonState(PAD_RESIGN,xk_NOTACTIVE);
+		xSetButtonState(PAD_ABOUT,xk_UP);
+		xSetButtonState(PAD_QUIT,xk_UP);
+		xSetButtonState(PAD_MINIMIZE,xk_NOTACTIVE);
 		return;
 	}
 
 	if (gIsNetworkGame) {
-		xSetButton(PAD_CHAT,xk_UP);
-		xSetButton(PAD_SAVE,xk_NOTACTIVE);
-		xSetButton(PAD_LOAD,xk_NOTACTIVE);
-		if (xCommMyNumber() == 0) {
-			xSetButton(PAD_NEW,xk_UP);
+		xSetButtonState(PAD_CHAT,xk_UP);
+		xSetButtonState(PAD_SAVE,xk_NOTACTIVE);
+		xSetButtonState(PAD_LOAD,xk_NOTACTIVE);
+		if (xCommLocalPlayerSlot() == 0) {
+			xSetButtonState(PAD_NEW,xk_UP);
 		} else {
-			xSetButton(PAD_NEW,xk_NOTACTIVE);
+			xSetButtonState(PAD_NEW,xk_NOTACTIVE);
 		}
-		xSetButton(PAD_EMAILSTATS,xk_NOTACTIVE);
-		xSetButton(PAD_MINIMIZE,xk_NOTACTIVE);
+		xSetButtonState(PAD_EMAILSTATS,xk_NOTACTIVE);
+		xSetButtonState(PAD_MINIMIZE,xk_NOTACTIVE);
 	} else {
-			xSetButton(PAD_CHAT,xk_NOTACTIVE);
+			xSetButtonState(PAD_CHAT,xk_NOTACTIVE);
 			if (!g.Options.fEMail) {
-				xSetButton(PAD_EMAILSTATS,xk_NOTACTIVE);
-				xSetButton(PAD_SAVE,xk_UP);
+				xSetButtonState(PAD_EMAILSTATS,xk_NOTACTIVE);
+				xSetButtonState(PAD_SAVE,xk_UP);
 			} else {
-				xSetButton(PAD_EMAILSTATS,xk_UP);
-				xSetButton(PAD_SAVE,xk_NOTACTIVE);
+				xSetButtonState(PAD_EMAILSTATS,xk_UP);
+				xSetButtonState(PAD_SAVE,xk_NOTACTIVE);
 			}
-			xSetButton(PAD_LOAD,xk_UP);
-			xSetButton(PAD_NEW,xk_UP);
-			xSetButton(PAD_MINIMIZE,xk_UP);
+			xSetButtonState(PAD_LOAD,xk_UP);
+			xSetButtonState(PAD_NEW,xk_UP);
+			xSetButtonState(PAD_MINIMIZE,xk_UP);
 	}
-	xSetButton(PAD_HELP,xk_UP);
+	xSetButtonState(PAD_HELP,xk_UP);
 	/*xSetButton(PAD_FIGHTORDER,xk_UP);*/
-	xSetButton(PAD_VIEWOPTIONS,xk_UP);
-	xSetButton(PAD_SETOPTIONS,xk_UP);
-	xSetButton(PAD_RESIGN,xk_UP);
-	xSetButton(PAD_ABOUT,xk_UP);
-	xSetButton(PAD_QUIT,xk_UP);
+	xSetButtonState(PAD_VIEWOPTIONS,xk_UP);
+	xSetButtonState(PAD_SETOPTIONS,xk_UP);
+	xSetButtonState(PAD_RESIGN,xk_UP);
+	xSetButtonState(PAD_ABOUT,xk_UP);
+	xSetButtonState(PAD_QUIT,xk_UP);
 
 
     xRefresh();
@@ -248,9 +248,9 @@ static void popgameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popgamePrePost()
+// handleGamePopupLifecycle()
 //
-static void popgamePrePost(xWORD p_nFlag)
+static void handleGamePopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -271,7 +271,7 @@ static void popgamePrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -294,36 +294,36 @@ static void draw_popgame(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	xBOOL fOverride = TRUE;
 
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPGAME,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPGAME,1));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPGAME,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPGAME,1));
 		/*xSetStrv(STRV_TEXT2,"Fight Order");*/
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPGAME,2));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_POPGAME,3));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPGAME,4));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPGAME,5));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPGAME,6));
-		xSetStrv(STRV_TEXT8,wtTextId(k_TXT_POPGAME,7));
-		xSetStrv(STRV_TEXT9,wtTextId(k_TXT_POPGAME,8));
-		xSetStrv(STRV_TEXT10,wtTextId(k_TXT_POPGAME,9));
-		xSetStrv(STRV_TEXT11,wtTextId(k_TXT_POPGAME,10));
-		xSetStrv(STRV_TEXT12,wtTextId(k_TXT_POPGAME,11));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPGAME,2));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_POPGAME,3));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPGAME,4));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPGAME,5));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPGAME,6));
+		xSetLabelText(STRV_TEXT8,wtTextId(k_TXT_POPGAME,7));
+		xSetLabelText(STRV_TEXT9,wtTextId(k_TXT_POPGAME,8));
+		xSetLabelText(STRV_TEXT10,wtTextId(k_TXT_POPGAME,9));
+		xSetLabelText(STRV_TEXT11,wtTextId(k_TXT_POPGAME,10));
+		xSetLabelText(STRV_TEXT12,wtTextId(k_TXT_POPGAME,11));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// HELP
 	if (idButt == PAD_HELP)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 
 	// CHAT
 	if (idButt == PAD_CHAT)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (gIsNetworkGame)
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// FIGHTORDER
 	/*if (idButt == PAD_FIGHTORDER)
@@ -335,81 +335,81 @@ static void draw_popgame(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 
 	// VIEW OPT's
 	if (idButt == PAD_VIEWOPTIONS)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else   if (!fLock || fOverride)
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// SET OPT's
 	if (idButt == PAD_SETOPTIONS)
-		xSetStrvColor(STRV_TEXT4,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextHi,0,0);
 	else if (!fLock)
-		xSetStrvColor(STRV_TEXT4,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT4,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOff,0,0);
 
 	// RESIGN
 	if (idButt == PAD_RESIGN)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if (!fLock) 
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 	// ABOUT GAME
 	if (idButt == PAD_ABOUT)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
 	else if (!fLock || fOverride)  
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// SAVE GAME
  	if (idButt == PAD_SAVE)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
-	else if (!fLock && xCommPlayerNumber() <= 1 && !g.Options.fEMail)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
+	else if (!fLock && xCommPlayerCount() <= 1 && !g.Options.fEMail)
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 	// LOAD GAME
  	if (idButt == PAD_LOAD)
-		xSetStrvColor(STRV_TEXT8,kBrownTextHi,0,0);
-	else if ((!fLock || !gIsNetworkGame) && xCommPlayerNumber() <= 1)
-		xSetStrvColor(STRV_TEXT8,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextHi,0,0);
+	else if ((!fLock || !gIsNetworkGame) && xCommPlayerCount() <= 1)
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT8,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOff,0,0);
 
 	// NEW GAME
  	if (idButt == PAD_NEW)
-		xSetStrvColor(STRV_TEXT9,kBrownTextHi,0,0);
-	else if (!gIsNetworkGame||(xCommMyNumber()==0 && !fLock)||(xCommMyNumber()==0 && g.fEOG))
-		xSetStrvColor(STRV_TEXT9,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextHi,0,0);
+	else if (!gIsNetworkGame||(xCommLocalPlayerSlot()==0 && !fLock)||(xCommLocalPlayerSlot()==0 && g.fEOG))
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT9,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOff,0,0);
 
 	// QUIT!!!!!
  	if (idButt == PAD_QUIT)
-		xSetStrvColor(STRV_TEXT10,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextHi,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT10,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOn,0,0);
 
 	// EMAIL STATS
  	if (idButt == PAD_EMAILSTATS)
-		xSetStrvColor(STRV_TEXT11,kBrownTextHi,0,0);
-	else if (!fLock && xCommMyNumber() ==0 && g.Options.fEMail)
-		xSetStrvColor(STRV_TEXT11,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextHi,0,0);
+	else if (!fLock && xCommLocalPlayerSlot() ==0 && g.Options.fEMail)
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT11,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextOff,0,0);
 
 	// MINIMIZE
  	if (idButt == PAD_MINIMIZE)
-		xSetStrvColor(STRV_TEXT12,kBrownTextHi,0,0);
-	else if (!fLock && xCommPlayerNumber()==1)
-		xSetStrvColor(STRV_TEXT12,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT12,kBrownTextHi,0,0);
+	else if (!fLock && xCommPlayerCount()==1)
+		xSetLabelTextColors(STRV_TEXT12,kBrownTextOn,0,0);
 	else 
-		xSetStrvColor(STRV_TEXT12,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT12,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -417,7 +417,7 @@ static void draw_popgame(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleGamePopupCommand(xID id)
 {
 	switch (id) {
 	case PAD_HELP:
@@ -434,7 +434,7 @@ static void doAction(xID id)
 		//break;
 	case PAD_VIEWOPTIONS:
 		gDisplay.xCloseDialog();
-		openViewopt();
+		openViewOptions();
 		break;
 	case PAD_SETOPTIONS:
 		gDisplay.xCloseDialog();
@@ -466,7 +466,7 @@ static void doAction(xID id)
 		break;
 	case PAD_EMAILSTATS:
 		gDisplay.xCloseDialog();
-		openEmlstat();
+		openEmailStatusDialog();
 		break;
 	case PAD_MINIMIZE:
 		gDisplay.xCloseDialog();

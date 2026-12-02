@@ -38,7 +38,7 @@ static void updateChooseCapitalsControls(void);
 static void updateChooseCapitalsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleChooseCapitalsLifecycle(xWORD p_nFlag);
 static void drawChooseCapitalsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_chscaps(BOOL p_fDrawAll);
+static void drawChooseCapitalsDialogContents(BOOL p_fDrawAll);
 
 static xBOOL l_fAllDone[MAX_PLAYERS] = {0,0,0,0,0,0,0,0};
 
@@ -48,15 +48,15 @@ static xBOOL l_fHotSeat,l_fNetwork,l_fAllComputer,l_fDoingAI,l_fWaiting;
 static xWORD l_nCapitol[MAX_PLAYERS] = {-1,-1,-1,-1,-1,-1,-1,-1};
 static xBOOL l_fChoosingCapitols = FALSE;
 
-static xWORD myDice(xWORD b, xWORD c);
+static xWORD rollCapitalChoiceFromTimer(xWORD b, xWORD c);
 
-static void aiCapitol(xWORD side);
+static void chooseComputerSideCapital(xWORD side);
 
 /////////////////////////////////////////////////////////
 //
-// openChscaps()
+// openChooseCapitalsDialog()
 //
-void openChscaps(void)
+void openChooseCapitalsDialog(void)
 {
 	l_fChoosingCapitols = TRUE;
 
@@ -64,13 +64,13 @@ void openChscaps(void)
 	xWORD i;
 	l_nMe = -1;
 	l_fHotSeat = FALSE;
-	l_fNetwork = (xCommPlayerNumber() > 1);
+	l_fNetwork = (xCommPlayerCount() > 1);
 	l_fAllComputer = FALSE;
 	l_fDoingAI = FALSE;
 	l_fWaiting = FALSE;
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-			if (g.Player[i].bPCid == xCommMyNumber()) {
+			if (g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 				if (l_nMe == -1) {
 					l_nMe = i;
 				} else {
@@ -93,14 +93,14 @@ void openChscaps(void)
 	// Set up the strat map & the cities
 	WAITCURS;
 	loadMap();
-	adjustSides();
+	initializeScenarioPlayerState();
 	loadTerrain(FALSE);
 	loadArmies(TRUE);
 	loadCities(TRUE);
 	l_fChoosingCapitols = TRUE;
 
 	// Init the strat map
-	remapAll((gResolutionX>640)?TRUE:FALSE);
+	loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 	if (gResolutionX>640) {
 		xSetBmapName(BM_STRAT,"STRAT_L",kPathScenario);
 		xSetBmapName(BM_BIGSTRAT,"STRAT_L",kPathScenario);
@@ -122,8 +122,8 @@ void openChscaps(void)
 
     gDisplay.xOpenDialog(DLG_CHSCAPS, handleChooseCapitalsEvent, updateChooseCapitalsControls, updateChooseCapitalsCursor, handleChooseCapitalsLifecycle, drawChooseCapitalsElement);
 
-    draw_chscaps(TRUE);
-    xLegalButtons();
+    drawChooseCapitalsDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (l_fDoingAI) {
@@ -155,20 +155,20 @@ static xWORD handleChooseCapitalsEvent(xcEvent *p_e)
 						// Look for next player
 						for (i=l_nMe+1;i<MAX_PLAYERS;i++) {
 							if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-								if (g.Player[i].bPCid == xCommMyNumber()) {
+								if (g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 									l_nMe = i;
-									draw_chscaps(TRUE);
-									xLegalButtons();
+									drawChooseCapitalsDialogContents(TRUE);
+									xUpdateActiveControlStates();
 									xRefresh();
 									break;
 								}
 							}
 						}
 						if (i >= MAX_PLAYERS) {
-							ccChooseCapsDone(xCommMyNumber());
+							ccFinishPlayerCapitalSelection(xCommLocalPlayerSlot());
 						}
 					} else {
-						ccChooseCapsDone(xCommMyNumber());
+						ccFinishPlayerCapitalSelection(xCommLocalPlayerSlot());
 					}
                     break;
             }
@@ -186,11 +186,11 @@ static xWORD handleChooseCapitalsEvent(xcEvent *p_e)
 						c = (3*lx)/200 + 3*((3*ly)/250);
 						FORCERANGE(c,0,8);
 					} else {
-						gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+						gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 						c = getNearestCityAt(x,y,MAX_PLAYERS,TRUE);
 					}
 					if (c >= 0) {
-						ccChooseCapsRequest(l_nMe,c);
+						ccRequestStartingCapital(l_nMe,c);
 					}
                     break;
             }
@@ -239,15 +239,15 @@ static xWORD handleChooseCapitalsEvent(xcEvent *p_e)
 //
 static void updateChooseCapitalsControls(void)
 {
-	if (l_fDoingAI || l_fAllDone[xCommMyNumber()])
-		xSetButton(PAD_STRAT,xk_NOTACTIVE);
+	if (l_fDoingAI || l_fAllDone[xCommLocalPlayerSlot()])
+		xSetButtonState(PAD_STRAT,xk_NOTACTIVE);
 	else
-		xSetButton(PAD_STRAT,xk_UP);
+		xSetButtonState(PAD_STRAT,xk_UP);
 
-	if (l_fDoingAI || l_nCapitol[l_nMe] < 0 || l_fAllDone[xCommMyNumber()])
-		xSetButton(BUTT_DONE,xk_NOTACTIVE);
+	if (l_fDoingAI || l_nCapitol[l_nMe] < 0 || l_fAllDone[xCommLocalPlayerSlot()])
+		xSetButtonState(BUTT_DONE,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_DONE,xk_UP);
+		xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -291,7 +291,7 @@ static void handleChooseCapitalsLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -323,25 +323,25 @@ static void drawChooseCapitalsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iDa
 
 /////////////////////////////////////////////////////////
 //
-// draw_chscaps()
+// drawChooseCapitalsDialogContents()
 //
-static void draw_chscaps(BOOL p_fDrawAll)
+static void drawChooseCapitalsDialogContents(BOOL p_fDrawAll)
 {
 	if (gDisplay.xGetCurrentView() != V_CHSCAPS) return;
 
 	if (p_fDrawAll) {
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_STRAT);
 	}
 
 	if (l_nMe < 0 || (l_fWaiting && g.Player[l_nMe].nLevel==HUMAN)) {
-		xSetStrvColor(STRV_TEXT0,kTextColor,kBlack);
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,2));
+		xSetLabelTextColors(STRV_TEXT0,kTextColor,kBlack);
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,2));
 	} else if (l_fDoingAI) {
-		xSetStrvColor(STRV_TEXT0,g.Player[l_nMe].nColor[0],g.Player[l_nMe].nColor[1]);
-		xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,1),g.Player[l_nMe].szName);
+		xSetLabelTextColors(STRV_TEXT0,g.Player[l_nMe].nColor[0],g.Player[l_nMe].nColor[1]);
+		xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,1),g.Player[l_nMe].szName);
 	} else {
-		xSetStrvColor(STRV_TEXT0,g.Player[l_nMe].nColor[0],g.Player[l_nMe].nColor[1]);
-		xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,0),g.Player[l_nMe].szName);
+		xSetLabelTextColors(STRV_TEXT0,g.Player[l_nMe].nColor[0],g.Player[l_nMe].nColor[1]);
+		xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_CHOOSECAPS,0),g.Player[l_nMe].szName);
 	}
 
     return;
@@ -359,7 +359,7 @@ void msgChooseCapsRequest(xWORD side, xWORD choice)
 		}
 	}
 
-	ccChooseCapsReply(side,choice);
+	ccReplyToStartingCapitalRequest(side,choice);
 
 	return;
 }
@@ -376,8 +376,8 @@ void msgChooseCapsReply(xWORD side, xWORD choice)
 
 	if (gDisplay.xGetCurrentView() == V_CHSCAPS) {
 		gBigStratDisplay.ForceMode(STRATMODE_CHOOSECAPS,-1);
-		draw_chscaps(TRUE);
-		xLegalButtons();
+		drawChooseCapitalsDialogContents(TRUE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 	return;
@@ -393,8 +393,8 @@ void msgChooseCapsAI(xWORD side, xWORD choice)
 
 	if (gDisplay.xGetCurrentView() == V_CHSCAPS) {
 		gBigStratDisplay.ForceMode(STRATMODE_CHOOSECAPS,-1);
-		draw_chscaps(TRUE);
-		xLegalButtons();
+		drawChooseCapitalsDialogContents(TRUE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -411,17 +411,17 @@ void msgChooseCapsDone(xWORD id)
 		l_fAllDone[id] = TRUE;
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_fAllDone[i]) {
 			fAllDone = FALSE;
 			break;
 		}
 	}
 
-	if (id == xCommMyNumber()) l_fWaiting = TRUE;
+	if (id == xCommLocalPlayerSlot()) l_fWaiting = TRUE;
 
-	draw_chscaps(FALSE);
-	xLegalButtons();
+	drawChooseCapitalsDialogContents(FALSE);
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	if (!fAllDone) return;
@@ -429,25 +429,25 @@ void msgChooseCapsDone(xWORD id)
 
 	// Choose capitols for AI
 	l_fDoingAI = TRUE;
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].nLevel != HUMAN &&
 				g.Player[i].nLevel != PLAYEROFF) {
 
 				l_nMe = i;
-				draw_chscaps(FALSE);
-				xLegalButtons();
+				drawChooseCapitalsDialogContents(FALSE);
+				xUpdateActiveControlStates();
 				xRefresh();
 
-				aiCapitol(i);
-				ccChooseCapsAI(i,l_nCapitol[i]);
+				chooseComputerSideCapital(i);
+				ccSelectComputerStartingCapital(i,l_nCapitol[i]);
 				gTimer.xWait(10);
 			}
 		}
 		// Notify that we're ready to start
-		ccChooseCapsAllDone();
+		ccFinishAllCapitalSelections();
 	}
 
 
@@ -515,7 +515,7 @@ xBOOL getChosenCapitols(xWORD p_nCaps[MAX_PLAYERS])
 }
 
 
-static void aiCapitol(xWORD side)
+static void chooseComputerSideCapital(xWORD side)
 {
 	xWORD i,j,nearest,dist,bestdistance=0,bestcity=-1;
 	xBOOL fGotMe;
@@ -536,7 +536,7 @@ static void aiCapitol(xWORD side)
 			nArray[nCount++] = i;
 		}
 
-		l_nCapitol[side] = nArray[myDice(nCount,-1)];
+		l_nCapitol[side] = nArray[rollCapitalChoiceFromTimer(nCount,-1)];
 
 	} else {
 
@@ -582,7 +582,7 @@ xWORD *chosenCapitolsArray(void)
 	return l_nCapitol;
 }
 
-static xWORD myDice(xWORD b, xWORD c)
+static xWORD rollCapitalChoiceFromTimer(xWORD b, xWORD c)
 {
 	xDWORD lTime = gTimer.xGetTimer();
 

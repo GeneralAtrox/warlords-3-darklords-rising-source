@@ -34,9 +34,9 @@
 
 // Static function declarations
 static xWORD emailEvent(xcEvent *p_e);
-static void emailLegal(void);
+static void updateEmailControls(void);
 static void emailCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void emailPrePost(xWORD p_nFlag);
+static void handleEmailLifecycle(xWORD p_nFlag);
 static void emailDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_email(BOOL p_fDrawAll);
 
@@ -60,10 +60,10 @@ void openEmail(void)
 	}
 
 
-    gDisplay.xOpenDialog(DLG_EMAIL, emailEvent, emailLegal, emailCursor, emailPrePost, emailDraw);
+    gDisplay.xOpenDialog(DLG_EMAIL, emailEvent, updateEmailControls, emailCursor, handleEmailLifecycle, emailDraw);
 
     draw_email(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -88,7 +88,7 @@ static xWORD emailEvent(xcEvent *p_e)
 					legalizeFilename(g.EMail.szName);
                     gDisplay.xCloseDialog();
  					if (!loadScenario()) {
-						xLegalButtons();
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
                    break;
@@ -100,8 +100,8 @@ static xWORD emailEvent(xcEvent *p_e)
         case xk_ET_STRING:
             switch (p_e->xGetMessage()) {
 			case EDIT_GAME:
-				xGetStre(p_e->xGetMessage(),g.EMail.szName);
-				xLegalButtons();
+				xGetEditorText(p_e->xGetMessage(),g.EMail.szName);
+				xUpdateActiveControlStates();
 				xRefresh();
 				break;
 			case EDIT_NAME0:
@@ -113,8 +113,8 @@ static xWORD emailEvent(xcEvent *p_e)
 			case EDIT_NAME6:
 			case EDIT_NAME7:
 				id = p_e->xGetMessage() - EDIT_NAME0;
-				xGetStre(p_e->xGetMessage(),g.EMail.szPlayer[id]);
-				xLegalButtons();
+				xGetEditorText(p_e->xGetMessage(),g.EMail.szPlayer[id]);
+				xUpdateActiveControlStates();
 				xRefresh();
 				break;
 			case EDIT_ADDRESS0:
@@ -126,8 +126,8 @@ static xWORD emailEvent(xcEvent *p_e)
 			case EDIT_ADDRESS6:
 			case EDIT_ADDRESS7:
 				id = p_e->xGetMessage() - EDIT_ADDRESS0;
-				xGetStre(p_e->xGetMessage(),g.EMail.szAddress[id]);
-				xLegalButtons();
+				xGetEditorText(p_e->xGetMessage(),g.EMail.szAddress[id]);
+				xUpdateActiveControlStates();
 				xRefresh();
 				break;
 			}
@@ -176,33 +176,33 @@ static xWORD emailEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// emailLegal()
+// updateEmailControls()
 //
-static void emailLegal(void)
+static void updateEmailControls(void)
 {
 	xWORD i;
 	xBOOL fOkay = TRUE;
 
-    xSetButton(EDIT_GAME,xk_UP);
+    xSetButtonState(EDIT_GAME,xk_UP);
 	if (!g.EMail.szName[0]) fOkay = FALSE;
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-			xSetButton(EDIT_NAME0+i,xk_UP);
-			xSetButton(EDIT_ADDRESS0+i,xk_UP);
+			xSetButtonState(EDIT_NAME0+i,xk_UP);
+			xSetButtonState(EDIT_ADDRESS0+i,xk_UP);
 			if (!g.EMail.szPlayer[i][0]) fOkay = FALSE;
 			if (!g.EMail.szAddress[i][0]) fOkay = FALSE;
 		} else {
-			xSetButton(EDIT_NAME0+i,xk_NOTACTIVE);
-			xSetButton(EDIT_ADDRESS0+i,xk_NOTACTIVE);
+			xSetButtonState(EDIT_NAME0+i,xk_NOTACTIVE);
+			xSetButtonState(EDIT_ADDRESS0+i,xk_NOTACTIVE);
 		}
 	}
 
 	if (fOkay) 
-		xSetButton(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	else
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-    xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -223,9 +223,9 @@ static void emailCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// emailPrePost()
+// handleEmailLifecycle()
 //
-static void emailPrePost(xWORD p_nFlag)
+static void handleEmailLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -246,7 +246,7 @@ static void emailPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -286,14 +286,14 @@ static void draw_email(BOOL p_fDrawAll)
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive) {
 			if (g.Player[i].nLevel == HUMAN) {
-				xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+				xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
 			} else {
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_COMPUTER));
-				xSetStrvColor(STRV_SIDE0+i,kBrownTextOff,kBlack,0);
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_EMAIL_COMPUTER));
+				xSetLabelTextColors(STRV_SIDE0+i,kBrownTextOff,kBlack,0);
 			}
 		} else {
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_NOTUSED));
-				xSetStrvColor(STRV_SIDE0+i,kBrownTextOff,kBlack,0);
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_EMAIL_NOTUSED));
+				xSetLabelTextColors(STRV_SIDE0+i,kBrownTextOff,kBlack,0);
 		}
 	}
 
@@ -303,7 +303,7 @@ static void draw_email(BOOL p_fDrawAll)
 
 static int l_nHumans=0;
 
-void initDetectSwitches(void)
+void recordEmailHumanPlayerCount(void)
 {
 	xWORD i;
 
@@ -316,7 +316,7 @@ void initDetectSwitches(void)
 	return;
 }
 
-xBOOL detectSwitches(void)
+xBOOL hasEmailHumanPlayerCountChanged(void)
 {
 	xWORD i,nHumans;
 

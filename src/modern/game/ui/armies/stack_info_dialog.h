@@ -3,7 +3,7 @@
 // Header for file STAKINF.CPP (V_STAKINF)
 //
 
-extern void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy);
+extern void openStackInformationDialog(xWORD p_nX, xWORD p_nY, xWORD p_nArmy);
 
 typedef struct {
 	xBOOL fAdd;
@@ -14,6 +14,6 @@ typedef struct {
 	xBOOL fUngroupAll;
 } STAKINF_COMMANDS;
 
-extern void getPossibleStackinfCommands(STAKINF_COMMANDS *pc);
+extern void getAvailableStackInformationCommands(STAKINF_COMMANDS *pc);
 
 // End of STAKINF.H

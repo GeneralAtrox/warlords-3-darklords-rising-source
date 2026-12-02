@@ -39,12 +39,12 @@ static void updateMerchantControls(void);
 static void updateMerchantCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleMerchantLifecycle(xWORD p_nFlag);
 static void drawMerchantElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_merchnt(BOOL p_fDrawAll);
+static void drawMerchantDialogContents(BOOL p_fDrawAll);
 
 static MERCHANT l_merchant;
 
 #define CHANCE_MERCHANT (xDice(1,100,0)<=8)
-#define CHANCE_NET_MERCHANT (xDice(1,100,0)<=(6*xCommPlayerNumber()))
+#define CHANCE_NET_MERCHANT (xDice(1,100,0)<=(6*xCommPlayerCount()))
 //#define CHANCE_MERCHANT (1)
 #define BUY_VALUE(itm) (getItemValue(itm) + (xDice(1,33,0)*getItemValue(itm))/100)
 #define COMPUTER_BUY_VALUE(itm) ((2*getItemValue(itm))/3)
@@ -52,9 +52,9 @@ static MERCHANT l_merchant;
 
 /////////////////////////////////////////////////////////
 //
-// openMerchnt()
+// openMerchantDialog()
 //
-void openMerchnt(MERCHANT *p_pMerchant)
+void openMerchantDialog(MERCHANT *p_pMerchant)
 {
 	xWORD nSide;
 
@@ -73,8 +73,8 @@ void openMerchnt(MERCHANT *p_pMerchant)
 
     gDisplay.xOpenDialog(DLG_MERCHNT, handleMerchantEvent, updateMerchantControls, updateMerchantCursor, handleMerchantLifecycle, drawMerchantElement,-1,-1,-1,TRUE);
 
-    draw_merchnt(TRUE);
-    xLegalButtons();
+    drawMerchantDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -135,7 +135,7 @@ static xWORD handleMerchantEvent(xcEvent *p_e)
             break;
         case xk_ET_HELPON:
 			if (p_e->xGetMessage() == BUTT_MERCHANT) {
-				openIteminf(l_merchant.nItem,p_e->xGetX(),p_e->xGetY());
+				openItemInformationDialog(l_merchant.nItem,p_e->xGetX(),p_e->xGetY());
 			} 
 			else
             {
@@ -158,9 +158,9 @@ static xWORD handleMerchantEvent(xcEvent *p_e)
 //
 static void updateMerchantControls(void)
 {
-    xSetButton(BUTT_MERCHANT,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_MERCHANT,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -205,7 +205,7 @@ static void handleMerchantLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -235,7 +235,7 @@ static void drawMerchantElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
             break;
         case IM_ITEM:
 			picid = g.Item[l_merchant.nItem].bIconId;
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
             break;
@@ -248,19 +248,19 @@ static void drawMerchantElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_merchnt()
+// drawMerchantDialogContents()
 //
-static void draw_merchnt(BOOL p_fDrawAll)
+static void drawMerchantDialogContents(BOOL p_fDrawAll)
 {
-	xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_MERCHANT,0));
-	xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_MERCHANT,1),g.Hero[g.Army[l_merchant.nArmy].bHeroId].szName);
-	xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_MERCHANT,2),g.Item[l_merchant.nItem].szName);
-	xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_MERCHANT,3),goldString(l_merchant.nCost));
-	xSetStrvf(STRV_GOLD,wtText(k_TXT_MERCHANT_GOLD),goldString(g.Player[gTurn.GetCurrentPlayer()].lGold));
+	xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_MERCHANT,0));
+	xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_MERCHANT,1),g.Hero[g.Army[l_merchant.nArmy].bHeroId].szName);
+	xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_MERCHANT,2),g.Item[l_merchant.nItem].szName);
+	xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_MERCHANT,3),goldString(l_merchant.nCost));
+	xSetFormattedLabelText(STRV_GOLD,wtText(k_TXT_MERCHANT_GOLD),goldString(g.Player[gTurn.GetCurrentPlayer()].lGold));
     return;
 }
 
-xBOOL checkMerchant(MERCHANT *p_pMerchant)
+xBOOL prepareMerchantOffer(MERCHANT *p_pMerchant)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD i,arr[MAX_ITEMS],arr_tot=0;
@@ -270,8 +270,8 @@ xBOOL checkMerchant(MERCHANT *p_pMerchant)
 	if (gIsNetworkGame && !CHANCE_NET_MERCHANT) return FALSE;
 	else if (!gIsNetworkGame && !CHANCE_MERCHANT) return FALSE;
 
-	xWORD nPCs = xCommPlayerNumber();
-	xWORD myPC = xCommMyNumber();
+	xWORD nPCs = xCommPlayerCount();
+	xWORD myPC = xCommLocalPlayerSlot();
 	xWORD nTurn = gTurn.GetCurrentTurn();
 	if (nPCs > 1 && (myPC+nTurn)%nPCs != 0) return FALSE;
 

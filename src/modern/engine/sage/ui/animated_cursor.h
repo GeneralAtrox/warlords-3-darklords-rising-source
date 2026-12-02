@@ -38,12 +38,12 @@ public:
 
 // low level routines used by sage
 
-	void startUpd(int x, int y, int w, int h);	// call before drawing anything to screen
-	void endUpd();				// call after drawing to screen (update finished)
+	void BeginSurfaceUpdate(int x, int y, int w, int h);	// call before drawing anything to screen
+	void EndSurfaceUpdate();				// call after drawing to screen (update finished)
 
 // don't touch these: they need to be public for thread access, but they are
 // for internal use only
-	void xService(void);		// allow the cursor to do its work (drawing, animating etc)
+	void xUpdateCursorFrame(void);		// allow the cursor to do its work (drawing, animating etc)
 	CursorRec	*curCursor;		// currently used cursor
 	xBOOL		isInUpd;		// is in update mode
 

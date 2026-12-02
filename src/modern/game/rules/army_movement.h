@@ -25,7 +25,7 @@ extern void  msgMoveDropout(xWORD p_nId);
 extern short doMove(short p_side);
 extern short findMovePath(short p_side, MOVEPATH *p_mp);
 
-extern void  fixPreviousSquare(short p_x, short p_y);
+extern void  refreshVacatedTileArmyState(short p_x, short p_y);
 extern void  checkBoatsOnMove(short p_side, short p_oldx, short p_oldy, short p_x, short p_y);
 extern void  checkBlessingsOnMove(xWORD p_side, short p_x, short p_y);
 

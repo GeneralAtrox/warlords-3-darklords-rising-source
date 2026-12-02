@@ -40,21 +40,21 @@
 
 
 // Static function declarations
-static xWORD campnEvent(xcEvent *p_e);
-static void campnLegal(void);
-static void campnCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void campnPrePost(xWORD p_nFlag);
-static void campnDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_campn(BOOL p_fDrawAll);
+static xWORD handleCampaignEvent(xcEvent *p_e);
+static void updateCampaignControls(void);
+static void updateCampaignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCampaignLifecycle(xWORD p_nFlag);
+static void drawCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawCampaignDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nCode,l_nStage;
 
 
 /////////////////////////////////////////////////////////
 //
-// openCampn()
+// openCampaignDialog()
 //
-void openCampn(xWORD p_nCode)
+void openCampaignDialog(xWORD p_nCode)
 {
 	l_nCode = p_nCode;
 	l_nStage = -1;
@@ -92,21 +92,21 @@ void openCampn(xWORD p_nCode)
 
 	switch (gResolutionX) {
 	case 800:
-		xSetViewData(BM_CAMPAIGN_800, 800, 600);
+		xSetViewBackdropAndDimensions(BM_CAMPAIGN_800, 800, 600);
 		xSetViewModOffset(80, 60);
 		break;
 	case 1024:
-		xSetViewData(BM_CAMPAIGN_1024, 1024, 768);
+		xSetViewBackdropAndDimensions(BM_CAMPAIGN_1024, 1024, 768);
 		xSetViewModOffset(192, 144);
 		break;
 	default:
 		break;
 	}
-    gDisplay.xOpenScreen(SCR_CAMPN, campnEvent, campnLegal, campnCursor, campnPrePost, campnDraw);
+    gDisplay.xOpenScreen(SCR_CAMPN, handleCampaignEvent, updateCampaignControls, updateCampaignCursor, handleCampaignLifecycle, drawCampaignElement);
 
 
-    draw_campn(TRUE);
-    xLegalButtons();
+    drawCampaignDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 
@@ -118,9 +118,9 @@ void openCampn(xWORD p_nCode)
 
 /////////////////////////////////////////////////////////
 //
-// campnEvent()
+// handleCampaignEvent()
 //
-static xWORD campnEvent(xcEvent *p_e)
+static xWORD handleCampaignEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -167,9 +167,9 @@ static xWORD campnEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// campnLegal()
+// updateCampaignControls()
 //
-static void campnLegal(void)
+static void updateCampaignControls(void)
 {
     xRefresh();
     return;
@@ -178,9 +178,9 @@ static void campnLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// campnCursor()
+// updateCampaignCursor()
 //
-static void campnCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCampaignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -191,9 +191,9 @@ static void campnCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// campnPrePost()
+// handleCampaignLifecycle()
 //
-static void campnPrePost(xWORD p_nFlag)
+static void handleCampaignLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -214,7 +214,7 @@ static void campnPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -229,9 +229,9 @@ static void campnPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// campnDraw()
+// drawCampaignElement()
 //
-static void campnDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -245,9 +245,9 @@ static void campnDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_campn()
+// drawCampaignDialogContents()
 //
-static void draw_campn(BOOL p_fDrawAll)
+static void drawCampaignDialogContents(BOOL p_fDrawAll)
 {
     return;
 }
@@ -273,7 +273,7 @@ void nextCampaignStage(void)
 		case 0:
 			playMusic(MUSIC_THEME);
 			if (readCampaignData(&cmp)) {
-				openCamptxt(cmp.szName,"CAMPN.TXT",kPathCampaign,nextCampaignStage);
+				openCampaignTextDialog(cmp.szName,"CAMPN.TXT",kPathCampaign,nextCampaignStage);
 			} else {
 				openMessage(wtTextId(k_TXT_CAMPN_ERROR,0),
 					        wtTextId(k_TXT_CAMPN_ERROR,1));
@@ -311,7 +311,7 @@ void nextCampaignStage(void)
 				if (cmp.szTextStart[0][0]) {
 					sprintf(szFilename,"%s.txt",cmp.szTextStart[0]);
 					sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-					openCamptxt(szText,szFilename,kPathCampaign,nextCampaignStage);
+					openCampaignTextDialog(szText,szFilename,kPathCampaign,nextCampaignStage);
 				} else {
 					nextCampaignStage();
 				}
@@ -382,7 +382,7 @@ void nextCampaignStage(void)
 
 		case 1:
 			if (readRewardData(&rwd))	{
-				openArmyimp(&rwd);
+				openArmyImprovementDialog(&rwd);
 			} else {
 				nextCampaignStage();
 			}
@@ -398,7 +398,7 @@ void nextCampaignStage(void)
 				// Set up save game stuff & curr-game stuff
 				strcpy(gScenario,cmp.szScenario[g.nCampaignEpisode]);
 
-				openCampint();
+				openCampaignCarryoverDialog();
 			}  else {
 				// Error
 				openMessage(wtTextId(k_TXT_CAMPN_ERROR,0),
@@ -424,7 +424,7 @@ void nextCampaignStage(void)
 				if (cmp.szTextStart[g.nCampaignEpisode][0]) {
 					sprintf(szFilename,"%s.txt",cmp.szTextStart[g.nCampaignEpisode]);
 					sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-					openCamptxt(szText,szFilename,kPathCampaign,nextCampaignStage);
+					openCampaignTextDialog(szText,szFilename,kPathCampaign,nextCampaignStage);
 				} else {
 					nextCampaignStage();
 				}
@@ -482,7 +482,7 @@ void nextCampaignStage(void)
 				if (cmp.szTextStart[g.nCampaignEpisode][0]) {
 					sprintf(szFilename,"%s.txt",cmp.szTextStart[g.nCampaignEpisode]);
 					sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-					openCamptxt(szText,szFilename,kPathCampaign,nextCampaignStage);
+					openCampaignTextDialog(szText,szFilename,kPathCampaign,nextCampaignStage);
 				} else {
 					nextCampaignStage();
 				}
@@ -576,7 +576,7 @@ void nextCampaignStage(void)
 				if (cmp.szTextStart[g.nCampaignEpisode][0]) {
 					sprintf(szFilename,"%s.txt",cmp.szTextStart[g.nCampaignEpisode]);
 					sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-					openCamptxt(szText,szFilename,kPathCampaign,nextCampaignStage);
+					openCampaignTextDialog(szText,szFilename,kPathCampaign,nextCampaignStage);
 				} else {
 					nextCampaignStage();
 				}

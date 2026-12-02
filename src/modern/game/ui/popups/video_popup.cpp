@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD popvidEvent(xcEvent *p_e);
-static void popvidLegal(void);
+static void updateVideoPopupControls(void);
 static void popvidCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popvidPrePost(xWORD p_nFlag);
+static void handleVideoPopupLifecycle(xWORD p_nFlag);
 static void popvidDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popvid(BOOL p_fDrawAll);
 
@@ -45,10 +45,10 @@ static void draw_popvid(BOOL p_fDrawAll);
 //
 void openPopvid(void)
 {
-    gDisplay.xOpenDialog(DLG_POPVID, popvidEvent, popvidLegal, popvidCursor, popvidPrePost, popvidDraw);
+    gDisplay.xOpenDialog(DLG_POPVID, popvidEvent, updateVideoPopupControls, popvidCursor, handleVideoPopupLifecycle, popvidDraw);
 
     draw_popvid(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -100,9 +100,9 @@ static xWORD popvidEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popvidLegal()
+// updateVideoPopupControls()
 //
-static void popvidLegal(void)
+static void updateVideoPopupControls(void)
 {
     xRefresh();
     return;
@@ -124,9 +124,9 @@ static void popvidCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popvidPrePost()
+// handleVideoPopupLifecycle()
 //
-static void popvidPrePost(xWORD p_nFlag)
+static void handleVideoPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -147,7 +147,7 @@ static void popvidPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:

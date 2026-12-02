@@ -5,9 +5,9 @@
 
 extern void openStack(void);
 
-extern void msgApplyStackInfo(STACKINFO *p_si);
+extern void applyStackEditorGroupAssignments(STACKINFO *p_si);
 
-extern void checkStackDialog(void);
+extern void closeStaleStackDialog(void);
 
 extern void msgNotifyStack(xWORD p_nX, xWORD p_nY);
 

@@ -54,13 +54,13 @@
 
 // Static function declarations
 static xWORD combatEvent(xcEvent *p_e);
-static void combatLegal(void);
+static void updateCombatControls(void);
 static void combatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void combatPrePost(xWORD p_nFlag);
+static void handleCombatLifecycle(xWORD p_nFlag);
 static void combatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_combat(BOOL p_fDrawAll);
 
-static void do_command(xWORD p_nCmd);
+static void executeCombatAnimationCommand(xWORD p_nCmd);
 
 static void start_of_combat(void);
 static void end_of_combat(void);
@@ -153,11 +153,11 @@ void openCombat(xWORD p_nSide,
 	playFX(FX_COMBAT);
 
 	//debugMsg((DL+0,"openCombat: about to open dialog\n"));
-    gDisplay.xOpenDialog(DLG_COMBAT, combatEvent, combatLegal, combatCursor, combatPrePost, combatDraw);
+    gDisplay.xOpenDialog(DLG_COMBAT, combatEvent, updateCombatControls, combatCursor, handleCombatLifecycle, combatDraw);
 	//debugMsg((DL+0,"openCombat: opened dialog\n"));
 
     draw_combat(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	//debugMsg((DL+0,"openCombat: drawn dialog bits\n"));
@@ -166,24 +166,24 @@ void openCombat(xWORD p_nSide,
 	// Opening??
 	switch (gCombatOptions.GetOpening()) {
 	case CO_WAITFORCLICK:
-		if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-			if (xCommPlayerNumber() == 1) WAIT(10);
+		if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+			if (xCommPlayerCount() == 1) WAIT(10);
 			l_fOpened = TRUE;
 		} else {
 			l_fOpened = FALSE;
 		}
 		break;
 	case CO_LONGPAUSE:
-		if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-			if (xCommPlayerNumber() == 1) WAIT(10);
+		if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+			if (xCommPlayerCount() == 1) WAIT(10);
 		} else {
 			WAIT(30);
 		}
 		l_fOpened = TRUE;
 		break;
 	case CO_SHORTPAUSE:
-		if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-			if (xCommPlayerNumber() == 1) WAIT(5);
+		if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+			if (xCommPlayerCount() == 1) WAIT(5);
 		} else {
 			WAIT(15);
 		}
@@ -263,7 +263,7 @@ static xWORD combatEvent(xcEvent *p_e)
 						}
 
 						if (head[0]) {
-							openTextinf(head,str,p_e->xGetX(),p_e->xGetY());
+							openTextInformationDialog(head,str,p_e->xGetX(),p_e->xGetY());
 						}
 					}
 				}
@@ -280,7 +280,7 @@ static xWORD combatEvent(xcEvent *p_e)
 						end_of_combat();
 					}
 				} else {
-					openCombopt();
+					openCombatOptionsDialog();
 				}
 			}
             break;
@@ -353,7 +353,7 @@ static xWORD combatEvent(xcEvent *p_e)
 					done = TRUE;
 				}
 
-				do_command(l_pfr->bResult[l_nIndex]);
+				executeCombatAnimationCommand(l_pfr->bResult[l_nIndex]);
 				l_nIndex ++ ;
 			}
             break;
@@ -392,13 +392,13 @@ static xWORD combatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// combatLegal()
+// updateCombatControls()
 //
-static void combatLegal(void)
+static void updateCombatControls(void)
 {
 	//debugMsg((DL+0,"combatLegal: entry\n"));
 	xEnableButton(PAD_COMBAT);
-	xSetButton(PAD_COMBAT,xk_UP);
+	xSetButtonState(PAD_COMBAT,xk_UP);
     xRefresh();
 	//debugMsg((DL+0,"combatLegal: exit\n"));
     return;
@@ -422,9 +422,9 @@ static void combatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// combatPrePost()
+// handleCombatLifecycle()
 //
-static void combatPrePost(xWORD p_nFlag)
+static void handleCombatLifecycle(xWORD p_nFlag)
 {
  	//debugMsg((DL+0,"combatPrePost: entry - flag=%d\n",p_nFlag));
     switch (p_nFlag) {
@@ -448,7 +448,7 @@ static void combatPrePost(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			l_nSpeed = gCombatOptions.GetSpeed();
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -607,148 +607,148 @@ static void combatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 static void draw_combat(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
-		xSetStrv(STRV_SIDE0,g.Player[l_pfd->bAttSide].szName);
-		xSetStrv(STRV_SIDE1,g.Player[l_pfd->bDefSide].szName);
-		xSetImageData(IM_SHIELD0,IMD_BSHIELD0+l_pfd->bAttSide);
-		xSetImageData(IM_SHIELD1,IMD_BSHIELD0+l_pfd->bDefSide);
+		xSetLabelText(STRV_SIDE0,g.Player[l_pfd->bAttSide].szName);
+		xSetLabelText(STRV_SIDE1,g.Player[l_pfd->bDefSide].szName);
+		xSetIconImage(IM_SHIELD0,IMD_BSHIELD0+l_pfd->bAttSide);
+		xSetIconImage(IM_SHIELD1,IMD_BSHIELD0+l_pfd->bDefSide);
 
-		xSetStrv(STRV_ATTLDR0,"");
-		xSetStrv(STRV_ATTMRL0,"");
-		xSetStrv(STRV_ATTFORT0,"");
-		xSetStrv(STRV_ATTFEAR0,"");
-		xSetStrv(STRV_ATTCHAOS0,"");
-		xSetStrv(STRV_ATTSIEGE0,"");
+		xSetLabelText(STRV_ATTLDR0,"");
+		xSetLabelText(STRV_ATTMRL0,"");
+		xSetLabelText(STRV_ATTFORT0,"");
+		xSetLabelText(STRV_ATTFEAR0,"");
+		xSetLabelText(STRV_ATTCHAOS0,"");
+		xSetLabelText(STRV_ATTSIEGE0,"");
 
-		xSetStrv(STRV_DEFLDR0,"");
-		xSetStrv(STRV_DEFMRL0,"");
-		xSetStrv(STRV_DEFFORT0,"");
-		xSetStrv(STRV_DEFFEAR0,"");
-		xSetStrv(STRV_DEFCHAOS0,"");
-		xSetStrv(STRV_DEFSIEGE0,"");
+		xSetLabelText(STRV_DEFLDR0,"");
+		xSetLabelText(STRV_DEFMRL0,"");
+		xSetLabelText(STRV_DEFFORT0,"");
+		xSetLabelText(STRV_DEFFEAR0,"");
+		xSetLabelText(STRV_DEFCHAOS0,"");
+		xSetLabelText(STRV_DEFSIEGE0,"");
 
 		// Overall bonuses
 		if (l_pfbmerge->bAttStrength > 0)
-			xSetStrvf(STRV_ATTBONUS,"+%d",l_pfbmerge->bAttStrength);
+			xSetFormattedLabelText(STRV_ATTBONUS,"+%d",l_pfbmerge->bAttStrength);
 		else if (l_pfbmerge->bAttStrength < 0)
-			xSetStrvf(STRV_ATTBONUS,"%d",l_pfbmerge->bAttStrength);
+			xSetFormattedLabelText(STRV_ATTBONUS,"%d",l_pfbmerge->bAttStrength);
 		else
-			xSetStrv(STRV_ATTBONUS,"");
+			xSetLabelText(STRV_ATTBONUS,"");
 
 		if (l_pfbmerge->bDefStrength > 0)
-			xSetStrvf(STRV_DEFBONUS,"+%d",l_pfbmerge->bDefStrength);
+			xSetFormattedLabelText(STRV_DEFBONUS,"+%d",l_pfbmerge->bDefStrength);
 		else if (l_pfbmerge->bDefStrength < 0)
-			xSetStrvf(STRV_DEFBONUS,"%d",l_pfbmerge->bDefStrength);
+			xSetFormattedLabelText(STRV_DEFBONUS,"%d",l_pfbmerge->bDefStrength);
 		else
-			xSetStrv(STRV_DEFBONUS,"");
+			xSetLabelText(STRV_DEFBONUS,"");
 
 		// Individual bonuses (att)
 		if (l_pfba->bLeadership > 0) 
-			xSetStrvf(STRV_ATTLDR,"+%d",l_pfba->bLeadership);
+			xSetFormattedLabelText(STRV_ATTLDR,"+%d",l_pfba->bLeadership);
 		else
-			xSetStrv(STRV_ATTLDR,"-");
+			xSetLabelText(STRV_ATTLDR,"-");
 
 		if (l_pfba->bMorale > 0) 
-			xSetStrvf(STRV_ATTMRL,"+%d",l_pfba->bMorale);
+			xSetFormattedLabelText(STRV_ATTMRL,"+%d",l_pfba->bMorale);
 		else
-			xSetStrv(STRV_ATTMRL,"-");
+			xSetLabelText(STRV_ATTMRL,"-");
 
 		if (l_pfba->bFortify > 0) 
-			xSetStrvf(STRV_ATTFORT,"+%d",l_pfba->bFortify);
+			xSetFormattedLabelText(STRV_ATTFORT,"+%d",l_pfba->bFortify);
 		else
-			xSetStrv(STRV_ATTFORT,"-");
+			xSetLabelText(STRV_ATTFORT,"-");
 
 		if (l_pfbd->bChaos > 1) {
 			if (l_pfbd->bChaos - l_pfba->bLeadership > 1) {
-				xSetStrvf(STRV_ATTCHAOS,"-%d",l_pfba->bLeadership+1);
-				xSetStrvf(STRV_ATTCHAOS0,"(-%d)",l_pfbd->bChaos);
+				xSetFormattedLabelText(STRV_ATTCHAOS,"-%d",l_pfba->bLeadership+1);
+				xSetFormattedLabelText(STRV_ATTCHAOS0,"(-%d)",l_pfbd->bChaos);
 			} else {
-				xSetStrvf(STRV_ATTCHAOS,"-%d",l_pfbd->bChaos);
+				xSetFormattedLabelText(STRV_ATTCHAOS,"-%d",l_pfbd->bChaos);
 			}
 		} else if (l_pfbd->bChaos == 1) {
-			xSetStrvf(STRV_ATTCHAOS,"-%d",l_pfbd->bChaos);
+			xSetFormattedLabelText(STRV_ATTCHAOS,"-%d",l_pfbd->bChaos);
 		} else {
-			xSetStrv(STRV_ATTCHAOS,"-");
+			xSetLabelText(STRV_ATTCHAOS,"-");
 		}
 
 		if (l_pfbd->bFear > 1) {
 			if (l_pfbd->bFear - l_pfba->bMorale > 1) {
-				xSetStrvf(STRV_ATTFEAR,"-%d",l_pfba->bMorale+1);
-				xSetStrvf(STRV_ATTFEAR0,"(-%d)",l_pfbd->bFear);
+				xSetFormattedLabelText(STRV_ATTFEAR,"-%d",l_pfba->bMorale+1);
+				xSetFormattedLabelText(STRV_ATTFEAR0,"(-%d)",l_pfbd->bFear);
 			} else {
-				xSetStrvf(STRV_ATTFEAR,"-%d",l_pfbd->bFear);
+				xSetFormattedLabelText(STRV_ATTFEAR,"-%d",l_pfbd->bFear);
 			}
 		} else if (l_pfbd->bFear == 1) {
-			xSetStrvf(STRV_ATTFEAR,"-%d",l_pfbd->bFear);
+			xSetFormattedLabelText(STRV_ATTFEAR,"-%d",l_pfbd->bFear);
 		} else {
-			xSetStrv(STRV_ATTFEAR,"-");
+			xSetLabelText(STRV_ATTFEAR,"-");
 		}
 
 		if (l_pfbd->bSiege > 1) {
 			if (l_pfbd->bSiege - l_pfba->bFortify > 1) {
-				xSetStrvf(STRV_ATTSIEGE,"-%d",l_pfba->bFortify+1);
-				xSetStrvf(STRV_ATTSIEGE0,"(-%d)",l_pfbd->bSiege);
+				xSetFormattedLabelText(STRV_ATTSIEGE,"-%d",l_pfba->bFortify+1);
+				xSetFormattedLabelText(STRV_ATTSIEGE0,"(-%d)",l_pfbd->bSiege);
 			} else {
-				xSetStrvf(STRV_ATTSIEGE,"-%d",l_pfbd->bSiege);
+				xSetFormattedLabelText(STRV_ATTSIEGE,"-%d",l_pfbd->bSiege);
 			}
 		} else if (l_pfbd->bSiege == 1) {
-			xSetStrvf(STRV_ATTSIEGE,"-%d",l_pfbd->bSiege);
+			xSetFormattedLabelText(STRV_ATTSIEGE,"-%d",l_pfbd->bSiege);
 		} else {
-			xSetStrv(STRV_ATTSIEGE,"-");
+			xSetLabelText(STRV_ATTSIEGE,"-");
 		}
 
 		// Individual bonuses (def)
 		if (l_pfbd->bLeadership > 0) 
-			xSetStrvf(STRV_DEFLDR,"+%d",l_pfbd->bLeadership);
+			xSetFormattedLabelText(STRV_DEFLDR,"+%d",l_pfbd->bLeadership);
 		else
-			xSetStrv(STRV_DEFLDR,"-");
+			xSetLabelText(STRV_DEFLDR,"-");
 
 		if (l_pfbd->bMorale > 0) 
-			xSetStrvf(STRV_DEFMRL,"+%d",l_pfbd->bMorale);
+			xSetFormattedLabelText(STRV_DEFMRL,"+%d",l_pfbd->bMorale);
 		else
-			xSetStrv(STRV_DEFMRL,"-");
+			xSetLabelText(STRV_DEFMRL,"-");
 
 		if (l_pfbd->bFortify > 0) 
-			xSetStrvf(STRV_DEFFORT,"+%d",l_pfbd->bFortify);
+			xSetFormattedLabelText(STRV_DEFFORT,"+%d",l_pfbd->bFortify);
 		else
-			xSetStrv(STRV_DEFFORT,"-");
+			xSetLabelText(STRV_DEFFORT,"-");
 
 		if (l_pfba->bChaos > 1) {
 			if (l_pfba->bChaos - l_pfbd->bLeadership > 1) {
-				xSetStrv(STRV_DEFCHAOS,"-1");
-				xSetStrvf(STRV_DEFCHAOS0,"(-%d)",l_pfba->bChaos);
+				xSetLabelText(STRV_DEFCHAOS,"-1");
+				xSetFormattedLabelText(STRV_DEFCHAOS0,"(-%d)",l_pfba->bChaos);
 			} else {
-				xSetStrvf(STRV_DEFCHAOS,"-%d",l_pfba->bChaos);
+				xSetFormattedLabelText(STRV_DEFCHAOS,"-%d",l_pfba->bChaos);
 			}
 		} else if (l_pfba->bChaos == 1) {
-			xSetStrvf(STRV_DEFCHAOS,"-%d",l_pfba->bChaos);
+			xSetFormattedLabelText(STRV_DEFCHAOS,"-%d",l_pfba->bChaos);
 		} else {
-			xSetStrv(STRV_DEFCHAOS,"-");
+			xSetLabelText(STRV_DEFCHAOS,"-");
 		}
 
 		if (l_pfba->bFear > 1) {
 			if (l_pfba->bFear - l_pfbd->bMorale > 1) {
-				xSetStrv(STRV_DEFFEAR,"-1");
-				xSetStrvf(STRV_DEFFEAR0,"(-%d)",l_pfba->bFear);
+				xSetLabelText(STRV_DEFFEAR,"-1");
+				xSetFormattedLabelText(STRV_DEFFEAR0,"(-%d)",l_pfba->bFear);
 			} else {
-				xSetStrvf(STRV_DEFFEAR,"-%d",l_pfba->bFear);
+				xSetFormattedLabelText(STRV_DEFFEAR,"-%d",l_pfba->bFear);
 			}
 		} else if (l_pfba->bFear == 1) {
-			xSetStrvf(STRV_DEFFEAR,"-%d",l_pfba->bFear);
+			xSetFormattedLabelText(STRV_DEFFEAR,"-%d",l_pfba->bFear);
 		} else {
-			xSetStrv(STRV_DEFFEAR,"-");
+			xSetLabelText(STRV_DEFFEAR,"-");
 		}
 
 		if (l_pfba->bSiege > 1) {
 			if (l_pfba->bSiege - l_pfbd->bFortify > 1) {
-				xSetStrv(STRV_DEFSIEGE,"-1");
-				xSetStrvf(STRV_DEFSIEGE0,"(-%d)",l_pfba->bSiege);
+				xSetLabelText(STRV_DEFSIEGE,"-1");
+				xSetFormattedLabelText(STRV_DEFSIEGE0,"(-%d)",l_pfba->bSiege);
 			} else {
-				xSetStrvf(STRV_DEFSIEGE,"-%d",l_pfba->bSiege);
+				xSetFormattedLabelText(STRV_DEFSIEGE,"-%d",l_pfba->bSiege);
 			}
 		} else if (l_pfba->bSiege == 1) {
-			xSetStrvf(STRV_DEFSIEGE,"-%d",l_pfba->bSiege);
+			xSetFormattedLabelText(STRV_DEFSIEGE,"-%d",l_pfba->bSiege);
 		} else {
-			xSetStrv(STRV_DEFSIEGE,"-");
+			xSetLabelText(STRV_DEFSIEGE,"-");
 		}
 	}
     return;
@@ -764,7 +764,7 @@ static void start_of_combat(void)
 	g_fDrawMapDisplay = FALSE;
 
 	// Synchronize Multi-Player Computer players
-	if (xCommPlayerNumber() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN) {
+	if (xCommPlayerCount() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN) {
 		ccSyncStartCombat();
 		while(l_syncStartFlag) {
 			gSage.xOneLoop(FALSE);
@@ -779,7 +779,7 @@ static void start_of_combat(void)
 static void end_of_combat(void)
 {
 	// Synchronize Multi-Player Computer players
-	if (xCommPlayerNumber() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN) {
+	if (xCommPlayerCount() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN) {
 		ccSyncEndCombat();
 		while(l_syncEndFlag) {
 			gSage.xOneLoop(FALSE);
@@ -789,7 +789,7 @@ static void end_of_combat(void)
 
 
 	xBOOL fRemoteComputer = FALSE;
-	if (g.Player[g.nThisPlayer].nLevel != HUMAN && xCommMyNumber() != 0)
+	if (g.Player[g.nThisPlayer].nLevel != HUMAN && xCommLocalPlayerSlot() != 0)
 		fRemoteComputer = TRUE;
 
 	gAllowRemoteMessages = FALSE;
@@ -803,7 +803,7 @@ static void end_of_combat(void)
 	return;
 }
 
-static void draw_from(xBOOL p_fAtt, xWORD x, xWORD y, xWORD ind)
+static void drawCombatRosterRows(xBOOL p_fAtt, xWORD x, xWORD y, xWORD ind)
 {
 	xWORD total,i,side,units,tens,typ,tx;
 	FIGHTSTATS *fs;
@@ -854,12 +854,12 @@ void msgSyncCombatDropout(xWORD p_nFrom)
 {
 	xWORD i;
 
-	for (i=p_nFrom;i<xCommPlayerNumber();i++) {
+	for (i=p_nFrom;i<xCommPlayerCount();i++) {
 		l_syncStart[i] = l_syncStart[i+1];
 	}
 	msgSyncStartCombat(-1);
 
-	for (i=p_nFrom;i<xCommPlayerNumber();i++) {
+	for (i=p_nFrom;i<xCommPlayerCount();i++) {
 		l_syncEnd[i] = l_syncEnd[i+1];
 	}
 	msgSyncEndCombat(-1);
@@ -873,12 +873,12 @@ void msgSyncStartCombat(xWORD p_nFrom)
 		l_syncStart[p_nFrom] = TRUE;
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_syncStart[i]) return;
 	}
 
 	l_syncStartFlag = FALSE;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		l_syncStart[i] = FALSE;
 	}
 }
@@ -891,17 +891,17 @@ void msgSyncEndCombat(xWORD p_nFrom)
 		l_syncEnd[p_nFrom] = TRUE;
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_syncEnd[i]) return;
 	}
 
 	l_syncEndFlag = FALSE;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		l_syncEnd[i] = FALSE;
 	}
 }
 
-static void do_command(xWORD p_nCmd)
+static void executeCombatAnimationCommand(xWORD p_nCmd)
 {
 	xWORD x,y,vposn,steps,sx,sy,i,osx,dist,typ,ox,oy;
 	xcIcon *patticon,*pdeficon;
@@ -1244,7 +1244,7 @@ static void do_command(xWORD p_nCmd)
 				sx += dist;
 
 				// Draw Row
-				draw_from(TRUE,sx,sy,l_nAtt);
+				drawCombatRosterRows(TRUE,sx,sy,l_nAtt);
 			}
 
 			// Blank last row
@@ -1259,10 +1259,10 @@ static void do_command(xWORD p_nCmd)
 			sx = osx + HORIZONTAL_GAP;
 
 			// Draw last row
-			draw_from(TRUE,sx,sy,l_nAtt);
+			drawCombatRosterRows(TRUE,sx,sy,l_nAtt);
 
 			// Draw new row
-			draw_from(TRUE,osx,sy,l_nAtt+VERTICAL_NUM);
+			drawCombatRosterRows(TRUE,osx,sy,l_nAtt+VERTICAL_NUM);
 
 		}
 
@@ -1359,7 +1359,7 @@ static void do_command(xWORD p_nCmd)
 				sx -= dist;
 
 				// Draw Row
-				draw_from(FALSE,sx,sy,l_nDef);
+				drawCombatRosterRows(FALSE,sx,sy,l_nDef);
 			}
 
 			// Blank last row
@@ -1374,10 +1374,10 @@ static void do_command(xWORD p_nCmd)
 			sx = osx - HORIZONTAL_GAP;
 
 			// Draw last row
-			draw_from(FALSE,sx,sy,l_nDef);
+			drawCombatRosterRows(FALSE,sx,sy,l_nDef);
 
 			// Draw new row
-			draw_from(FALSE,osx,sy,l_nDef+VERTICAL_NUM);
+			drawCombatRosterRows(FALSE,osx,sy,l_nDef+VERTICAL_NUM);
 
 		}
 
@@ -1389,22 +1389,22 @@ static void do_command(xWORD p_nCmd)
 		//xSetStrv(STRV_MSG0,g.Player[l_pfd->bAttSide].szName);
 		if (p_nCmd == ATT_WON) {
 			if (l_pfd->bDefNumber == 0)
-				xSetStrv(STRV_MSG1,wtText(k_TXT_COMBAT_FLEE));
+				xSetLabelText(STRV_MSG1,wtText(k_TXT_COMBAT_FLEE));
 			else
-				xSetStrv(STRV_MSG1,wtText(k_TXT_COMBAT_VICTORY));
+				xSetLabelText(STRV_MSG1,wtText(k_TXT_COMBAT_VICTORY));
 			if (l_pfr->nLoot) {
-				xSetStrvf(STRV_MSG2,wtText(k_TXT_COMBAT_LOOT),goldString(l_pfr->nLoot));
+				xSetFormattedLabelText(STRV_MSG2,wtText(k_TXT_COMBAT_LOOT),goldString(l_pfr->nLoot));
 			}
 		} else {
-			xSetStrv(STRV_MSG1,wtText(k_TXT_COMBAT_DEFEAT));
+			xSetLabelText(STRV_MSG1,wtText(k_TXT_COMBAT_DEFEAT));
 		}
 		xRefresh();
 
 		// End of screen!
 		switch (gCombatOptions.GetClosing()) {
 		case CO_WAITFORCLICK:
-			if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-				if (xCommPlayerNumber() == 1) WAIT(10);
+			if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+				if (xCommPlayerCount() == 1) WAIT(10);
 				gDisplay.xCloseDialog();
 				end_of_combat();
 			} else {
@@ -1412,8 +1412,8 @@ static void do_command(xWORD p_nCmd)
 			}
 			break;
 		case CO_LONGPAUSE:
-			if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-				if (xCommPlayerNumber() == 1) WAIT(10);
+			if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+				if (xCommPlayerCount() == 1) WAIT(10);
 			} else {
 				WAIT(30);
 			}
@@ -1421,8 +1421,8 @@ static void do_command(xWORD p_nCmd)
 			end_of_combat();
 			break;
 		case CO_SHORTPAUSE:
-			if (xCommPlayerNumber() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
-				if (xCommPlayerNumber() == 1) WAIT(5);
+			if (xCommPlayerCount() > 1 || g.Player[g.nThisPlayer].nLevel != HUMAN) {
+				if (xCommPlayerCount() == 1) WAIT(5);
 			} else {
 				WAIT(15);
 			}
@@ -1600,7 +1600,7 @@ static void drawAnimation(xWORD typ, xWORD dx, xWORD dy)
 	for (i=0;i<frames;i++) {
 		gTimer.xSetFutureWait(delay,TIMER_100THS);
 		bgBitmap.xBlit(0,0,w,h, &tempBitmap,0,0);
-		pbm->xTrans(sx+i*w,sy,w,h, &tempBitmap,0,0);
+		pbm->xBlitTransparent(sx+i*w,sy,w,h, &tempBitmap,0,0);
 		tempBitmap.xBlitScr(0,0,w,h, dx,dy);
 		gTimer.xFutureWait();
 	}

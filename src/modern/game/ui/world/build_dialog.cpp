@@ -38,9 +38,9 @@
 
 // Static function declarations
 static xWORD buildEvent(xcEvent *p_e);
-static void buildLegal(void);
+static void updateCityConstructionControls(void);
 static void buildCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void buildPrePost(xWORD p_nFlag);
+static void handleCityConstructionLifecycle(xWORD p_nFlag);
 static void buildDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_build(BOOL p_fDrawAll);
 
@@ -69,7 +69,7 @@ void openBuild(xWORD p_nMapX, xWORD p_nMapY)
 	if (p_nMapX < 0 || p_nMapY < 0) {
 		// Use screen coords
 		xWORD nX,nY,nW,nH;
-		gMapDisplay.WhereIsMap(&nX,&nY,&nW,&nH);
+		gMapDisplay.GetMapViewportBounds(&nX,&nY,&nW,&nH);
 		p_nMapX = nX+nW/2;
 		p_nMapY = nY+nH/2;
 	}
@@ -110,10 +110,10 @@ void openBuild(xWORD p_nMapX, xWORD p_nMapY)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_CITYOWNERS,l_nCity);
 
-    gDisplay.xOpenDialog(DLG_BUILD, buildEvent, buildLegal, buildCursor, buildPrePost, buildDraw);
+    gDisplay.xOpenDialog(DLG_BUILD, buildEvent, updateCityConstructionControls, buildCursor, handleCityConstructionLifecycle, buildDraw);
 
     draw_build(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -135,10 +135,10 @@ static xWORD buildEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_LEVEL0:
-					ccBuild(l_nCity,2,buildingCosts(l_nCity,2));
+					ccRequestCityConstruction(l_nCity,2,buildingCosts(l_nCity,2));
                     break;
                 case BUTT_LEVEL1:
-					ccBuild(l_nCity,3,buildingCosts(l_nCity,3));
+					ccRequestCityConstruction(l_nCity,3,buildingCosts(l_nCity,3));
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -154,14 +154,14 @@ static xWORD buildEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 					if (c == l_nCity) break;
 					l_nCity = c;
 					gBigStratDisplay.SetMode(STRATMODE_CITYOWNERS,l_nCity);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_build(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -173,14 +173,14 @@ static xWORD buildEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 					if (c == l_nCity) break;
 					l_nCity = c;
 					gBigStratDisplay.SetMode(STRATMODE_CITYOWNERS,l_nCity);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_build(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -222,28 +222,28 @@ static xWORD buildEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// buildLegal()
+// updateCityConstructionControls()
 //
-static void buildLegal(void)
+static void updateCityConstructionControls(void)
 {
 	xEnableButton(PAD_STRAT);
-	xSetButton(PAD_STRAT,xk_UP);
+	xSetButtonState(PAD_STRAT,xk_UP);
 
 	if (buildingCosts(l_nCity,2) > 0 && 
 		buildingCosts(l_nCity,2) <= g.Player[gTurn.GetCurrentPlayer()].lGold) {
-		xSetButton(BUTT_LEVEL0,xk_UP);
+		xSetButtonState(BUTT_LEVEL0,xk_UP);
 	} else {
-		xSetButton(BUTT_LEVEL0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_LEVEL0,xk_NOTACTIVE);
 	}
 
 	if (buildingCosts(l_nCity,3) > 0 && 
 		buildingCosts(l_nCity,3) <= g.Player[gTurn.GetCurrentPlayer()].lGold) {
-		xSetButton(BUTT_LEVEL1,xk_UP);
+		xSetButtonState(BUTT_LEVEL1,xk_UP);
 	} else {
-		xSetButton(BUTT_LEVEL1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_LEVEL1,xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -265,9 +265,9 @@ static void buildCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// buildPrePost()
+// handleCityConstructionLifecycle()
 //
-static void buildPrePost(xWORD p_nFlag)
+static void handleCityConstructionLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -289,9 +289,9 @@ static void buildPrePost(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyBuild(l_nMissedNotifyData);
+				handleCityConstructionOwnershipChange(l_nMissedNotifyData);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -331,7 +331,7 @@ static void draw_build(BOOL p_fDrawAll)
 
 	if (p_fDrawAll) {
 		// Re-do the city
-		xSetStrvf(STRV_CURRENT, wtText(k_TXT_BUILD_CURRENT),
+		xSetFormattedLabelText(STRV_CURRENT, wtText(k_TXT_BUILD_CURRENT),
 			g.City[l_nCity].szName,
 			g.CitySet[g.City[l_nCity].bType].szName[g.City[l_nCity].bLevel],
 			g.City[l_nCity].bLevel);
@@ -341,26 +341,26 @@ static void draw_build(BOOL p_fDrawAll)
 
 		// Re-do the costs
 		if (g.City[l_nCity].bLevel==0) {
-			xSetStrv(STRV_COST0,wtText(k_TXT_BUILD_CANNOT));
-			xSetStrv(STRV_COST1,wtText(k_TXT_BUILD_CANNOT));
+			xSetLabelText(STRV_COST0,wtText(k_TXT_BUILD_CANNOT));
+			xSetLabelText(STRV_COST1,wtText(k_TXT_BUILD_CANNOT));
 		} else if (g.City[l_nCity].bLevel==1) {
-			xSetStrvf(STRV_COST0,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[2],goldString(nCost[0]));
-			xSetStrvf(STRV_COST1,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[3],goldString(nCost[1]));
+			xSetFormattedLabelText(STRV_COST0,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[2],goldString(nCost[0]));
+			xSetFormattedLabelText(STRV_COST1,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[3],goldString(nCost[1]));
 		} else if (g.City[l_nCity].bLevel==2) {
-			xSetStrv(STRV_COST0,wtText(k_TXT_BUILD_DONE));
-			xSetStrvf(STRV_COST1,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[3],goldString(nCost[1]));
+			xSetLabelText(STRV_COST0,wtText(k_TXT_BUILD_DONE));
+			xSetFormattedLabelText(STRV_COST1,wtText(k_TXT_BUILD_COST),g.CitySet[g.City[l_nCity].bType].szName[3],goldString(nCost[1]));
 		} else if (g.City[l_nCity].bLevel==3) {
-			xSetStrv(STRV_COST0,wtText(k_TXT_BUILD_DONE));
-			xSetStrv(STRV_COST1,wtText(k_TXT_BUILD_DONE));
+			xSetLabelText(STRV_COST0,wtText(k_TXT_BUILD_DONE));
+			xSetLabelText(STRV_COST1,wtText(k_TXT_BUILD_DONE));
 		}
 	}
 
 	xWORD nEngy = getEngineeringSkill(g.nThisPlayer);
 	if (nEngy > 0) {
-		xSetStrvf(STRV_ENGINEER,wtText(k_TXT_ENGINEER),nEngy);
+		xSetFormattedLabelText(STRV_ENGINEER,wtText(k_TXT_ENGINEER),nEngy);
 	}
 
-	xSetStrvf(STRV_GOLD,wtText(k_TXT_BUILD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
+	xSetFormattedLabelText(STRV_GOLD,wtText(k_TXT_BUILD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
 
     return;
 }
@@ -417,7 +417,7 @@ xWORD buildingCosts(xWORD p_nCity, xWORD p_nLevel)
 }
 
 
-void msgBuild(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
+void applyCityConstruction(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 {
 	xWORD nSide;
 	MAP *pmap;
@@ -486,14 +486,14 @@ void msgBuild(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 
 	if (gDisplay.xGetCurrentView() == V_BUILD && l_nCity == p_nCity) {
 		draw_build(TRUE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
 	return;
 }
 
-void msgNotifyBuild(xWORD p_city)
+void handleCityConstructionOwnershipChange(xWORD p_city)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyData = p_city;
@@ -504,8 +504,8 @@ void msgNotifyBuild(xWORD p_city)
 		writeScreenMessage(wtTextId(k_TXT_CITYCAPTURED,1));
 	} else if (gDisplay.xGetCurrentView() == V_BUILD) {
 		gBigStratDisplay.ForceMode(STRATMODE_CITYOWNERS,l_nCity);
-		xMarkIcon(IM_STRAT);
-		xLegalButtons();
+		xRequestIconRedraw(IM_STRAT);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -564,7 +564,7 @@ static void rebuildCallback(xBOOL p_fResult)
 		return;
 	}
 
-	ccBuild(l_nCity,1,buildingCosts(l_nCity,1));
+	ccRequestCityConstruction(l_nCity,1,buildingCosts(l_nCity,1));
 	return;
 }
 

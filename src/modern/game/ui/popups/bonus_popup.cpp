@@ -37,7 +37,7 @@ static void updateBonusPopupControls(void);
 static void updateBonusPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleBonusPopupLifecycle(xWORD p_nFlag);
 static void drawBonusPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_popbon(BOOL p_fDrawAll);
+static void drawBonusPopupContents(BOOL p_fDrawAll);
 
 
 static xWORD l_nMorale,l_nLeadership,l_nFortify,l_nSiege,l_nFear,l_nChaos;
@@ -45,9 +45,9 @@ static xWORD l_nMorale,l_nLeadership,l_nFortify,l_nSiege,l_nFear,l_nChaos;
 
 /////////////////////////////////////////////////////////
 //
-// openPopbon()
+// openBonusPopup()
 //
-void openPopbon(xWORD p_nX, xWORD p_nY)
+void openBonusPopup(xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -87,7 +87,7 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 			getPowerName(&power,FALSE,name);
 			sprintf(details + strlen(details), "\n%s %d%%", name, stack.slayer[i]*10);
 		}
-		openTextinf("Stack bonuses",details,p_nX,p_nY);
+		openTextInformationDialog("Stack bonuses",details,p_nX,p_nY);
 		return;
 	}
 #endif
@@ -97,8 +97,8 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 
     gDisplay.xOpenDialog(DLG_POPBON, handleBonusPopupEvent, updateBonusPopupControls, updateBonusPopupCursor, handleBonusPopupLifecycle, drawBonusPopupElement,iX,iY);
 
-    draw_popbon(TRUE);
-    xLegalButtons();
+    drawBonusPopupContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -221,7 +221,7 @@ static void handleBonusPopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -292,9 +292,9 @@ static void drawBonusPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_popbon()
+// drawBonusPopupContents()
 //
-static void draw_popbon(BOOL p_fDrawAll)
+static void drawBonusPopupContents(BOOL p_fDrawAll)
 {
     return;
 }

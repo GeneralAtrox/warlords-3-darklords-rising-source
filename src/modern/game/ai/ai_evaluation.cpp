@@ -61,7 +61,7 @@ typedef struct {
 } AI_Current_Player_Data;				// ****** for current turn info only
 #endif
 
-static void printOutCurrentData	(void);
+static void displayAIEvaluationSummary	(void);
 
 /*------------------------------------------------------------*/
 /* 	doCurrentAIEvaluation : 970109
@@ -117,7 +117,7 @@ void doCurrentAIEvaluation(short p_printout)
 	}
 
 	if (p_printout)
-		printOutCurrentData();
+		displayAIEvaluationSummary();
 	//gSage.xSystemTask();
 	//printWaitOrEvent(1);
 }
@@ -133,9 +133,9 @@ static void clearAIPlayerEvaluation(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	printOutCurrentData : 970109
+/* 	displayAIEvaluationSummary : 970109
 */
-static void printOutCurrentData(void)
+static void displayAIEvaluationSummary(void)
 {
 	short pnum = 0;
 
@@ -163,7 +163,7 @@ static void printOutCurrentData(void)
 /*------------------------------------------------------------*/
 /* 	checkOutRazedCities : 970519
 */
-void checkOutScenarioCities(void)
+void skipDisabledAIScenarioCityRefresh(void)
 {
 #if 0
 	short cy, razed = 0;

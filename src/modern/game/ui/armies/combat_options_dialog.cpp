@@ -37,7 +37,7 @@ static void updateCombatOptionsControls(void);
 static void updateCombatOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCombatOptionsLifecycle(xWORD p_nFlag);
 static void comboptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_combopt(BOOL p_fDrawAll);
+static void drawCombatOptionsDialogContents(BOOL p_fDrawAll);
 
 
 cCombatOptions gCombatOptions;
@@ -47,14 +47,14 @@ cCombatOptions gCombatOptions;
 
 /////////////////////////////////////////////////////////
 //
-// openCombopt()
+// openCombatOptionsDialog()
 //
-void openCombopt(void)
+void openCombatOptionsDialog(void)
 {
     gDisplay.xOpenDialog(DLG_COMBOPT, handleCombatOptionsEvent, updateCombatOptionsControls, updateCombatOptionsCursor, handleCombatOptionsLifecycle, NULL);
 
-    draw_combopt(TRUE);
-    xLegalButtons();
+    drawCombatOptionsDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -78,7 +78,7 @@ static xWORD handleCombatOptionsEvent(xcEvent *p_e)
                 case BUTT_OKAY:
 					gCombatOptions.Save();
                     gDisplay.xCloseDialog();
-					doSetNetPrefs();
+					broadcastHostGamePreferences();
                     break;
                 case BUTT_CANCEL:
 					gCombatOptions.Load();
@@ -110,22 +110,22 @@ static xWORD handleCombatOptionsEvent(xcEvent *p_e)
 					gCombatOptions.SetAnimation((xBOOL)p_e->xGetData());
                     break;
                 case BUTT_DISP0:
-					gCombatOptions.SetHvH((xBOOL)p_e->xGetData());
+					gCombatOptions.SetDisplayHumanVsHuman((xBOOL)p_e->xGetData());
                     break;
                 case BUTT_DISP1:
-					gCombatOptions.SetHvC((xBOOL)p_e->xGetData());
+					gCombatOptions.SetDisplayHumanVsComputer((xBOOL)p_e->xGetData());
                     break;
                 case BUTT_DISP2:
-					gCombatOptions.SetHvN((xBOOL)p_e->xGetData());
+					gCombatOptions.SetDisplayHumanVsNeutral((xBOOL)p_e->xGetData());
                     break;
                 case BUTT_DISP3:
- 					gCombatOptions.SetCvH((xBOOL)p_e->xGetData());
+ 					gCombatOptions.SetDisplayComputerVsHuman((xBOOL)p_e->xGetData());
                    break;
                 case BUTT_DISP4:
-					gCombatOptions.SetCvC((xBOOL)p_e->xGetData());
+					gCombatOptions.SetDisplayComputerVsComputer((xBOOL)p_e->xGetData());
                     break;
                 case BUTT_DISP5:
-					gCombatOptions.SetCvN((xBOOL)p_e->xGetData());
+					gCombatOptions.SetDisplayComputerVsNeutral((xBOOL)p_e->xGetData());
                     break;
             }
             break;
@@ -180,50 +180,50 @@ static xWORD handleCombatOptionsEvent(xcEvent *p_e)
 //
 static void updateCombatOptionsControls(void)
 {
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
  		xEnableScrollbar(SBAR_SPEED);
 
-		xSetButton(BUTT_OPEN0,xk_UP);
-		xSetButton(BUTT_OPEN1,xk_UP);
-		xSetButton(BUTT_OPEN2,xk_UP);
-		xSetButton(BUTT_OPEN3,xk_UP);
+		xSetButtonState(BUTT_OPEN0,xk_UP);
+		xSetButtonState(BUTT_OPEN1,xk_UP);
+		xSetButtonState(BUTT_OPEN2,xk_UP);
+		xSetButtonState(BUTT_OPEN3,xk_UP);
 
-		xSetButton(BUTT_CLOSE0,xk_UP);
-		xSetButton(BUTT_CLOSE1,xk_UP);
-		xSetButton(BUTT_CLOSE2,xk_UP);
-		xSetButton(BUTT_CLOSE3,xk_UP);
+		xSetButtonState(BUTT_CLOSE0,xk_UP);
+		xSetButtonState(BUTT_CLOSE1,xk_UP);
+		xSetButtonState(BUTT_CLOSE2,xk_UP);
+		xSetButtonState(BUTT_CLOSE3,xk_UP);
 
-		xSetButton(BUTT_DISP0,xk_UP);
-		xSetButton(BUTT_DISP1,xk_UP);
-		xSetButton(BUTT_DISP2,xk_UP);
-		xSetButton(BUTT_DISP3,xk_UP);
-		xSetButton(BUTT_DISP4,xk_UP);
-		xSetButton(BUTT_DISP5,xk_UP);
+		xSetButtonState(BUTT_DISP0,xk_UP);
+		xSetButtonState(BUTT_DISP1,xk_UP);
+		xSetButtonState(BUTT_DISP2,xk_UP);
+		xSetButtonState(BUTT_DISP3,xk_UP);
+		xSetButtonState(BUTT_DISP4,xk_UP);
+		xSetButtonState(BUTT_DISP5,xk_UP);
 	} else {
  		xDisableScrollbar(SBAR_SPEED);
 
-		xSetButton(BUTT_OPEN0,xk_NOTACTIVE);
-		xSetButton(BUTT_OPEN1,xk_NOTACTIVE);
-		xSetButton(BUTT_OPEN2,xk_NOTACTIVE);
-		xSetButton(BUTT_OPEN3,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPEN0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPEN1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPEN2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPEN3,xk_NOTACTIVE);
 
-		xSetButton(BUTT_CLOSE0,xk_NOTACTIVE);
-		xSetButton(BUTT_CLOSE1,xk_NOTACTIVE);
-		xSetButton(BUTT_CLOSE2,xk_NOTACTIVE);
-		xSetButton(BUTT_CLOSE3,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CLOSE0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CLOSE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CLOSE2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CLOSE3,xk_NOTACTIVE);
 
-		xSetButton(BUTT_DISP0,xk_NOTACTIVE);
-		xSetButton(BUTT_DISP1,xk_NOTACTIVE);
-		xSetButton(BUTT_DISP2,xk_NOTACTIVE);
-		xSetButton(BUTT_DISP3,xk_NOTACTIVE);
-		xSetButton(BUTT_DISP4,xk_NOTACTIVE);
-		xSetButton(BUTT_DISP5,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP3,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP4,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISP5,xk_NOTACTIVE);
 	}
 
     //xSetButton(BUTT_ANIMATION,xk_UP);
 
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -267,7 +267,7 @@ static void handleCombatOptionsLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -282,9 +282,9 @@ static void handleCombatOptionsLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_combopt()
+// drawCombatOptionsDialogContents()
 //
-static void draw_combopt(BOOL p_fDrawAll)
+static void drawCombatOptionsDialogContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
 		xSetRadioGroup(BUTT_OPEN0+gCombatOptions.GetOpening());
@@ -292,12 +292,12 @@ static void draw_combopt(BOOL p_fDrawAll)
 
 		//xSetCheckbox(BUTT_ANIMATION,gCombatOptions.GetAnimation());
 
-		xSetCheckbox(BUTT_DISP0,gCombatOptions.GetHvH());
-		xSetCheckbox(BUTT_DISP1,gCombatOptions.GetHvC());
-		xSetCheckbox(BUTT_DISP2,gCombatOptions.GetHvN());
-		xSetCheckbox(BUTT_DISP3,gCombatOptions.GetCvH());
-		xSetCheckbox(BUTT_DISP4,gCombatOptions.GetCvC());
-		xSetCheckbox(BUTT_DISP5,gCombatOptions.GetCvN());
+		xSetCheckbox(BUTT_DISP0,gCombatOptions.GetDisplayHumanVsHuman());
+		xSetCheckbox(BUTT_DISP1,gCombatOptions.GetDisplayHumanVsComputer());
+		xSetCheckbox(BUTT_DISP2,gCombatOptions.GetDisplayHumanVsNeutral());
+		xSetCheckbox(BUTT_DISP3,gCombatOptions.GetDisplayComputerVsHuman());
+		xSetCheckbox(BUTT_DISP4,gCombatOptions.GetDisplayComputerVsComputer());
+		xSetCheckbox(BUTT_DISP5,gCombatOptions.GetDisplayComputerVsNeutral());
 
 		xSetScrollbar(SBAR_SPEED,MAX_SPEED-gCombatOptions.GetSpeed());
 	}
@@ -336,7 +336,7 @@ xBOOL cCombatOptions::Save(void)
 {
 	xcFile f;
 
-	if (xCommMyNumber() != 0) return TRUE;
+	if (xCommLocalPlayerSlot() != 0) return TRUE;
 
 	if (!f.xOpen(COMBOPT_FILE,xk_MODE_WRITE)) return FALSE;
 
@@ -361,7 +361,7 @@ xBOOL cCombatOptions::Load(void)
 {
 	xcFile f;
 
-	if (xCommMyNumber() != 0) return TRUE;
+	if (xCommLocalPlayerSlot() != 0) return TRUE;
 
 	if (!f.xOpen(COMBOPT_FILE,xk_MODE_READ)) return FALSE;
 
@@ -384,7 +384,7 @@ xBOOL cCombatOptions::Load(void)
 
 void cCombatOptions::Edit(void)
 {
-	openCombopt();
+	openCombatOptionsDialog();
 	return;
 }
 

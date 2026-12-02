@@ -703,7 +703,7 @@ void  performSpellPower(xWORD p_army, SPELLDATA *p_sd)
 	}
 
 	if (fOpenTeleport) {
-		openTeleprt();
+		openTeleportDialog();
 	}
 
 	return;
@@ -715,7 +715,7 @@ void  performSpellPower(xWORD p_army, SPELLDATA *p_sd)
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
-xWORD findHeroFly(xWORD p_army)
+xWORD getHeroFlightCapability(xWORD p_army)
 {
 	xWORD best = HERO_CANT_FLY;
 	xWORD i,side,cla,hid,ind,j;
@@ -1063,7 +1063,7 @@ xWORD evaluateAbility(xWORD army, POWER *pwr, xWORD cost)
 			break;
 
 		case POWER_FLY:
-			if (findHeroFly(army)) nValue = 1;
+			if (getHeroFlightCapability(army)) nValue = 1;
 			else				   nValue = 25;
 			break;
 

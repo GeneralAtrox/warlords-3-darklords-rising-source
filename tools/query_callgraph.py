@@ -39,6 +39,7 @@ class Graph:
         self.nodes = {}
         self.names = defaultdict(set)
         self.aliases = defaultdict(set)
+        self.module_names = defaultdict(set)
         self.outgoing = defaultdict(list)
         self.incoming = defaultdict(list)
         if edition.startswith("retail-"):
@@ -102,7 +103,7 @@ class Graph:
             return
         view, config = edition.split("-", 1)
         for row in rows(index):
-            if row["decision"] != "rename" or config not in row["configs"].split(","):
+            if row["decision"] == "retain" or config not in row["configs"].split(","):
                 continue
             key = row["source_id"] if view == "source" else row["build_" + config]
             # Inlined routines can lack a standalone linker entry.
@@ -110,8 +111,11 @@ class Graph:
                 continue
             if key not in self.nodes:
                 raise ValueError(f"Stale naming index: {edition} {row['maintained']} at {key}")
-            self.add_alias(key, row["original"])
-            self.add_alias(key, row["original_signature"])
+            for alias in (row["original"], row["original_signature"], row["maintained"], row["signature"]):
+                self.add_alias(key, alias)
+                # A folded body can have a different primary module. Use the
+                # defining source module for file-private historical spellings.
+                self.module_names[row["module"], alias].add(key)
             if view == "source":
                 self.add_alias(key, row["original_id"])
 
@@ -127,9 +131,11 @@ class Graph:
             return key
         matches = sorted(self.names.get(selector, ()))
         if len(matches) > 1 and module:
-            local = [k for k in matches if self.nodes[k][1].rsplit(":", 1)[0] == module]
+            local = self.module_names.get((module, selector), set()).union(
+                k for k in matches if self.nodes[k][1].rsplit(":", 1)[0] == module
+            )
             if len(local) == 1:
-                return local[0]
+                return next(iter(local))
         if not matches:
             raise ValueError(f"No exact match for {selector!r}. Use find to search for part of a name.")
         if len(matches) > 1:

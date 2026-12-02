@@ -41,7 +41,7 @@ class xcEvent
 		xWORD  xGetType(void);
 		xID    xGetViewID(void);
 
-		void  xAdd(void);
+		void  xEnqueueEvent(void);
 		void  xCreate(xWORD p_nType, xDWORD p_lMessage, xDWORD p_lData=0,
 						xINT p_iWhereX=-1, xINT p_iWhereY=-1,
 						xINT p_iLocalX=-1, xINT p_iLocalY=-1);
@@ -77,6 +77,6 @@ inline xINT	  xcEvent::xGetLocalY(void) {return m_ptLocal.y;}
 
 extern void     xSetExtraEventFunction(short p_id, short (*p_extraeventfn)(xcEvent *e) );
 extern void     xFlushEvents(void);
-extern xcEvent *xNextEvent(void);
-extern xcEvent *xGetNextEvent(void);
+extern xcEvent *xPeekViewEvent(void);
+extern xcEvent *xDequeueViewEvent(void);
 extern xWORD    xEventPump(void);

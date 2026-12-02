@@ -76,7 +76,7 @@ void castAreaPower(xWORD casterId, const POWER& power)
             const ARMY& other = g.Army[spell.nArmy];
             if (other.bType == AT_HERO && g.Hero[other.bHeroId].bLevel < level &&
                 isWithinAreaPowerRadius(caster, other.nX, other.nY, radius)) {
-                msgCloseSpell(i);
+                deactivateActiveSpell(i);
                 ++count;
             }
         }
@@ -181,7 +181,7 @@ void drainMana(xWORD income[MAX_PLAYERS])
     }
 }
 
-xWORD rewardArmies(xWORD side, xWORD type, xWORD turns)
+xWORD questRewardArmyCount(xWORD side, xWORD type, xWORD turns)
 {
     int production = g.ArmyData.Army[side][type].bTime;
     return production ? max(1, turns / production) : 1;

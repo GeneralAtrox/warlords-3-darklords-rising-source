@@ -36,8 +36,8 @@ static xWORD handleScenarioVerificationEvent(xcEvent *p_e);
 static void updateScenarioVerificationControls(void);
 static void updateScenarioVerificationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioVerificationLifecycle(xWORD p_nFlag);
-static void verscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_verscen(BOOL p_fDrawAll);
+static void drawScenarioVerificationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawScenarioVerificationDialogContents(BOOL p_fDrawAll);
 
 
 #define k_WAITING  0
@@ -49,18 +49,18 @@ static xBOOL  l_fGotReply[MAX_PLAYERS] = {0,0,0,0,0,0,0,0};
 static xDWORD l_lCRC[MAX_PLAYERS]      = {0,0,0,0,0,0,0,0};
 static xWORD  l_nStatus = k_WAITING;
 
-static xDWORD getScenarioCRC(char *scen);
+static xDWORD computeScenarioFilesChecksum(char *scen);
 
 /////////////////////////////////////////////////////////
 //
-// openVerscen()
+// openScenarioVerificationDialog()
 //
-void openVerscen(void)
+void openScenarioVerificationDialog(void)
 {
-    gDisplay.xOpenDialog(DLG_VERSCEN, handleScenarioVerificationEvent, updateScenarioVerificationControls, updateScenarioVerificationCursor, handleScenarioVerificationLifecycle, verscenDraw);
+    gDisplay.xOpenDialog(DLG_VERSCEN, handleScenarioVerificationEvent, updateScenarioVerificationControls, updateScenarioVerificationCursor, handleScenarioVerificationLifecycle, drawScenarioVerificationElement);
 
-    draw_verscen(TRUE);
-    xLegalButtons();
+    drawScenarioVerificationDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	xBOOL fGotit = FALSE;
@@ -69,8 +69,8 @@ void openVerscen(void)
 	if (f.xOpen("SCENARIO.DAT",xk_MODE_READ,kPathScenario))
 		fGotit = TRUE;
 	if (fGotit)
-		crc = getScenarioCRC(gScenario);
-	ccVerscenCRC(fGotit,crc);
+		crc = computeScenarioFilesChecksum(gScenario);
+	ccSendScenarioVerificationChecksum(fGotit,crc);
 
     return;
 }
@@ -90,10 +90,10 @@ static xWORD handleScenarioVerificationEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
-                    ccVerscenOkay();
+                    ccAcceptScenarioVerification();
                     break;
                 case BUTT_CANCEL:
-					ccVerscenCancel();
+					ccCancelScenarioVerification();
                     break;
             }
             break;
@@ -147,16 +147,16 @@ static xWORD handleScenarioVerificationEvent(xcEvent *p_e)
 //
 static void updateScenarioVerificationControls(void)
 {
-	if (xCommMyNumber()==0 && l_nStatus == k_VERIFIED) {
-		xSetButton(BUTT_OKAY,xk_UP);
+	if (xCommLocalPlayerSlot()==0 && l_nStatus == k_VERIFIED) {
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	} else {
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 	}
 
-	if (xCommMyNumber()==0 && l_nStatus != k_WAITING) {
-		xSetButton(BUTT_CANCEL,xk_UP);
+	if (xCommLocalPlayerSlot()==0 && l_nStatus != k_WAITING) {
+		xSetButtonState(BUTT_CANCEL,xk_UP);
 	} else {
-	    xSetButton(BUTT_CANCEL,xk_NOTACTIVE);
+	    xSetButtonState(BUTT_CANCEL,xk_NOTACTIVE);
 	}
 
     xRefresh();
@@ -202,7 +202,7 @@ static void handleScenarioVerificationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -217,9 +217,9 @@ static void handleScenarioVerificationLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// verscenDraw()
+// drawScenarioVerificationElement()
 //
-static void verscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioVerificationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -233,47 +233,47 @@ static void verscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_verscen()
+// drawScenarioVerificationDialogContents()
 //
-static void draw_verscen(BOOL p_fDrawAll)
+static void drawScenarioVerificationDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
 	if (p_fDrawAll) {
-		for (i=0;i<xCommPlayerNumber();i++) {
-			if (i==xCommMyNumber())
-				xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,1),i+1);
+		for (i=0;i<xCommPlayerCount();i++) {
+			if (i==xCommLocalPlayerSlot())
+				xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,1),i+1);
 			else
-				xSetStrvf(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,0),i+1);
+				xSetFormattedLabelText(STRV_PLAYER0+i,wtTextId(k_TXT_VERIFY_PLAYER,0),i+1);
 		}
 	}
 
 	char str[80];
 	getScenarioName(str);
-	xSetStrvf(STRV_SCENNAME,wtText(k_TXT_VERIFY_SCENARIO),str);
+	xSetFormattedLabelText(STRV_SCENNAME,wtText(k_TXT_VERIFY_SCENARIO),str);
 
 	if (l_fGotReply[0]) {
-		for (i=0;i<xCommPlayerNumber();i++) {
+		for (i=0;i<xCommPlayerCount();i++) {
 			if (l_fGotReply[i]) {
 				if (!l_fGotIt[i])
-					xSetImageData(IM_TICK0+i,IMD_CROSS);
+					xSetIconImage(IM_TICK0+i,IMD_CROSS);
 				else if (l_lCRC[i] != l_lCRC[0])
-					xSetImageData(IM_TICK0+i,IMD_VERSION);
+					xSetIconImage(IM_TICK0+i,IMD_VERSION);
 				else
-					xSetImageData(IM_TICK0+i,IMD_TICK);
+					xSetIconImage(IM_TICK0+i,IMD_TICK);
 			}
 		}
 	}
 
 	switch (l_nStatus) {
 	case k_WAITING:
-		xSetStrv(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,0));
+		xSetLabelText(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,0));
 		break;
 	case k_INCOMPATIBLE:
-		xSetStrv(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,3));
+		xSetLabelText(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,3));
 		break;
 	case k_VERIFIED:
-		xSetStrv(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,1));
+		xSetLabelText(STRV_STATUS,wtTextId(k_TXT_VERIFY_STATUS,1));
 		break;
 	}
 
@@ -281,7 +281,7 @@ static void draw_verscen(BOOL p_fDrawAll)
 }
 
 
-void initVerscen(void)
+void resetScenarioVerificationReplies(void)
 {
 	xWORD i;
 
@@ -294,25 +294,25 @@ void initVerscen(void)
 }
 
 
-void msgVerscenOkay(void)
+void handleScenarioVerificationSuccess(void)
 {
 	gDisplay.xCloseDialog();
 	openSetup();
 }
 
-void msgVerscenCancel(void)
+void handleScenarioVerificationCancel(void)
 {
 	gDisplay.xCloseDialog();
 }
 
-void msgVerscenDropout(xWORD p_nData)
+void handleScenarioVerificationDropout(xWORD p_nData)
 {
 	if (gDisplay.xGetCurrentView() == V_VERSCEN) {
 		gDisplay.xCloseDialog();
 	}
 }
 
-void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
+void handlePeerScenarioChecksum(xWORD id, xWORD gotit, xDWORD crc)
 {
 	xWORD i;
 	xBOOL fGotAll = TRUE;
@@ -321,7 +321,7 @@ void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
 	l_fGotIt[id] = (xBOOL) gotit;
 	l_lCRC[id] = crc;
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_fGotReply[i]) {
 			fGotAll = FALSE;
 			break;
@@ -330,7 +330,7 @@ void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
 
 	if (fGotAll) {
 		xBOOL fCompatible = TRUE;
-		for (i=0;i<xCommPlayerNumber();i++) {
+		for (i=0;i<xCommPlayerCount();i++) {
 			if (!l_fGotIt[i] || l_lCRC[i] != l_lCRC[0]) {
 				fCompatible = FALSE;
 				break;
@@ -340,15 +340,15 @@ void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
 	}
 
 	if (gDisplay.xGetCurrentView() == V_VERSCEN) {
-		draw_verscen(FALSE);
-		xLegalButtons();
+		drawScenarioVerificationDialogContents(FALSE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
 
 
 #define MEMSIZE 4096
-static xDWORD getCRC(char *filename, xDWORD startCRC)
+static xDWORD accumulateScenarioFileChecksum(char *filename, xDWORD startCRC)
 {
 	char *pmem;
 	xDWORD crc = startCRC;
@@ -380,7 +380,7 @@ static xDWORD getCRC(char *filename, xDWORD startCRC)
 	return crc;
 }
 
-static xDWORD getScenarioCRC(char *scen)
+static xDWORD computeScenarioFilesChecksum(char *scen)
 {
 	xDWORD crc = 0L;
 
@@ -398,22 +398,22 @@ static xDWORD getScenarioCRC(char *scen)
 #endif
 #endif
 
-	crc = getCRC("SCENARIO.DAT",crc);
-	crc = getCRC("MAP.DAT",crc);
-	crc = getCRC("CITY.DAT",crc);
-	crc = getCRC("RUIN.DAT",crc);
-	crc = getCRC("SITE.DAT",crc);
-	crc = getCRC("SIDES.DAT",crc);
-	crc = getCRC("TERRAIN.DAT",crc);
-	crc = getCRC("ITEM.DAT",crc);
-	crc = getCRC("MISC.DAT",crc);
-	crc = getCRC("AREA.DAT",crc);
+	crc = accumulateScenarioFileChecksum("SCENARIO.DAT",crc);
+	crc = accumulateScenarioFileChecksum("MAP.DAT",crc);
+	crc = accumulateScenarioFileChecksum("CITY.DAT",crc);
+	crc = accumulateScenarioFileChecksum("RUIN.DAT",crc);
+	crc = accumulateScenarioFileChecksum("SITE.DAT",crc);
+	crc = accumulateScenarioFileChecksum("SIDES.DAT",crc);
+	crc = accumulateScenarioFileChecksum("TERRAIN.DAT",crc);
+	crc = accumulateScenarioFileChecksum("ITEM.DAT",crc);
+	crc = accumulateScenarioFileChecksum("MISC.DAT",crc);
+	crc = accumulateScenarioFileChecksum("AREA.DAT",crc);
 
-	crc = getCRC("ARMY.INI",crc);
-	crc = getCRC("CITY.INI",crc);
-	crc = getCRC("HERO.INI",crc);
-	crc = getCRC("DIPLOM.INI",crc);
-	crc = getCRC("MISC.DAT",crc);
+	crc = accumulateScenarioFileChecksum("ARMY.INI",crc);
+	crc = accumulateScenarioFileChecksum("CITY.INI",crc);
+	crc = accumulateScenarioFileChecksum("HERO.INI",crc);
+	crc = accumulateScenarioFileChecksum("DIPLOM.INI",crc);
+	crc = accumulateScenarioFileChecksum("MISC.DAT",crc);
 
 	return crc;
 }

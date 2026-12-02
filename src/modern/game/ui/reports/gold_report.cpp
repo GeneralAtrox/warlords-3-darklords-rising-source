@@ -71,7 +71,7 @@ void openRptgold(void)
 	xSetRadioGroup(BUTT_TYPE0);
 
     draw_rptgold(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -91,7 +91,7 @@ static xWORD handleGoldReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -102,20 +102,20 @@ static xWORD handleGoldReportEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_TYPE0:
 					gfHistory = FALSE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_GOLDREPORT,-1);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptgold(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_TYPE1:
 					gfHistory = TRUE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_GOLDREPORT,l_nCurrentTurn);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptgold(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -136,10 +136,10 @@ static xWORD handleGoldReportEvent(xcEvent *p_e)
 						l_nCurrentTurn = nValue+1;
 
 						gBigStratDisplay.SetMode(STRATMODE_GOLDREPORT,l_nCurrentTurn);
-						xMarkIcon(IM_STRAT);
+						xRequestIconRedraw(IM_STRAT);
 
 						draw_rptgold(TRUE);
-						xLegalButtons();
+						xUpdateActiveControlStates();
 						xRefresh();
 
 						xcIcon *picon=GETICON(IM_REPORT);
@@ -195,20 +195,20 @@ static xWORD handleGoldReportEvent(xcEvent *p_e)
 //
 static void updateGoldReportControls(void)
 {
-	xSetButton(BUTT_TYPE0,xk_UP);
+	xSetButtonState(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plGoldHistory)
-		xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_TYPE1,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_TYPE1,xk_UP);
+		xSetButtonState(BUTT_TYPE1,xk_UP);
 
 	if (!gfHistory)
-		xSetButton(PAD_REPORT,xk_NOTACTIVE);
+		xSetButtonState(PAD_REPORT,xk_NOTACTIVE);
 	else
-		xSetButton(PAD_REPORT,xk_UP);
+		xSetButtonState(PAD_REPORT,xk_UP);
 
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -258,7 +258,7 @@ static void handleGoldReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -290,7 +290,7 @@ static void drawGoldReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			} else {
 				for (i=0;i<MAX_PLAYERS;i++)
 					lArray[i] = g.Player[i].lGold;
-				drawReport(p_iX,p_iY,lArray);
+				drawSideComparisonBars(p_iX,p_iY,lArray);
 			}
             break;
         default:
@@ -307,16 +307,16 @@ static void drawGoldReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 static void draw_rptgold(BOOL p_fDrawAll)
 {
 	if (!gfHistory) {
-		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_RPTGOLD),goldString(g.Player[g.nThisPlayer].lGold));
+		xSetFormattedLabelText(STRV_MESSAGE,wtText(k_TXT_RPTGOLD),goldString(g.Player[g.nThisPlayer].lGold));
 	} else {
-		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_HISTGOLD),l_nCurrentTurn,goldString(GETTURNDATA(l_plGoldHistory,l_nCurrentTurn-1,g.nThisPlayer)));
+		xSetFormattedLabelText(STRV_MESSAGE,wtText(k_TXT_HISTGOLD),l_nCurrentTurn,goldString(GETTURNDATA(l_plGoldHistory,l_nCurrentTurn-1,g.nThisPlayer)));
 	}
     return;
 }
 
 
 
-void drawReport(xWORD p_nX, xWORD p_nY, xDWORD p_lArray[MAX_PLAYERS])
+void drawSideComparisonBars(xWORD p_nX, xWORD p_nY, xDWORD p_lArray[MAX_PLAYERS])
 {
 	xWORD i,sx,sy,dx,dy;
 	xDWORD lBest=2L;
@@ -337,9 +337,9 @@ void drawReport(xWORD p_nX, xWORD p_nY, xDWORD p_lArray[MAX_PLAYERS])
 	xLine(p_nX+145,p_nY+240, p_nX+145,p_nY+240+4, kWhite);
 	xLine(p_nX+270,p_nY+240, p_nX+270,p_nY+240+4, kWhite);
 
-	xStringC(p_nX+20,p_nY+240+6,"0");
-	sprintf(str,"%ld",lBest/2L); xStringC(p_nX+145,p_nY+240+6,str);
-	sprintf(str,"%ld",lBest); xStringC(p_nX+260,p_nY+240+6,str);
+	xDrawTextCentered(p_nX+20,p_nY+240+6,"0");
+	sprintf(str,"%ld",lBest/2L); xDrawTextCentered(p_nX+145,p_nY+240+6,str);
+	sprintf(str,"%ld",lBest); xDrawTextCentered(p_nX+260,p_nY+240+6,str);
 
 	// Draw the vertical axis
 	xLine(p_nX+20,p_nY+10, p_nX+20,p_nY+240, kWhite);
@@ -411,9 +411,9 @@ xDWORD drawHistory(xWORD p_nX, xWORD p_nY, xDWORD *p_lArray, xBOOL p_fUpdate, xW
 		xLine(p_nX+38,p_nY+240, p_nX+40,p_nY+240, kWhite);
 
 		// Write the values
-		sprintf(str,"%ld",lValueBest); xStringR(p_nX+36,p_nY+10-7,str);
-		sprintf(str,"%ld",lValueBest/2L); xStringR(p_nX+36,p_nY+125-7,str);
-		xStringR(p_nX+36,p_nY+240-7,"0");
+		sprintf(str,"%ld",lValueBest); xDrawTextRightAligned(p_nX+36,p_nY+10-7,str);
+		sprintf(str,"%ld",lValueBest/2L); xDrawTextRightAligned(p_nX+36,p_nY+125-7,str);
+		xDrawTextRightAligned(p_nX+36,p_nY+240-7,"0");
 	}
 
 	if (p_fUpdate) {
@@ -428,20 +428,20 @@ xDWORD drawHistory(xWORD p_nX, xWORD p_nY, xDWORD *p_lArray, xBOOL p_fUpdate, xW
 	xLine(p_nX+265,p_nY+240, p_nX+265,p_nY+242, kWhite);
 
 	// Write the values
-	xStringC(p_nX+40,p_nY+240+4,"1");
-	sprintf(str,"%ld",lTurnBest+1L); xStringC(p_nX+260,p_nY+240+4,str);
+	xDrawTextCentered(p_nX+40,p_nY+240+4,"1");
+	sprintf(str,"%ld",lTurnBest+1L); xDrawTextCentered(p_nX+260,p_nY+240+4,str);
 
 	// Draw the cursor
 	lMaxPix = MAX_HISTORYTURNS;
 	lPix = (lMaxPix * p_nCurrentTurn)/lTurnBest;
 	x = p_nX + 40 + (xWORD)lPix - 12;
 	y = p_nY + 240 + 4;
-	xTransScr(BM_STDBUTT,128,96,24,16, x,y);
+	xBlitTransparentToScreen(BM_STDBUTT,128,96,24,16, x,y);
 
 
 	// Turn number on the cursor
 	xSetFont(FO_TINY,kBlack,kBlack,kBlack,0x00);
-	sprintf(str,"%d",p_nCurrentTurn+1); xStringC(x+12,y+5,str);
+	sprintf(str,"%d",p_nCurrentTurn+1); xDrawTextCentered(x+12,y+5,str);
 
 
 	if (!p_fUpdate) {

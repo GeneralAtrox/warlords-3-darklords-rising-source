@@ -464,7 +464,7 @@ xBOOL getPossibleQuest(xWORD p_nArmy, xWORD p_nDiff, QUEST *pq, xWORD *got/*=NUL
 				nCount = 0;
 				for (i=0;i<g.nMaxSites;i++) {
 					if (g.Site[i].fRazed) continue;
-					nSiteCity = getSiteCity(i);
+					nSiteCity = findNearestCityForSite(i);
 					if (nSiteCity >= 0 && !isSideEnemy(g.City[nSiteCity].bOwner)) continue;
 					nDist = APPROX_DIST(nX,nY,g.Site[i].nX,g.Site[i].nY);
 					if (nDist >= NEARBY && nDist <= FARAWAY) {
@@ -1072,7 +1072,7 @@ xBOOL checkQuests(xWORD p_nType, xWORD p_nHero, xWORD p_nX, xWORD p_nY,
 
 	// Should only be checking on the computer which owns the hero
 	if (!g.Quest[nCurr].fUsed) return fSet;
-	if (p_nType > CQ_NULL && (xCommPlayerNumber()>1 && g.Player[nCurr].bPCid != xCommMyNumber())) 
+	if (p_nType > CQ_NULL && (xCommPlayerCount()>1 && g.Player[nCurr].bPCid != xCommLocalPlayerSlot())) 
 		fSetMessage = FALSE;
 	q = &(g.Quest[nCurr]);
 
@@ -1265,12 +1265,12 @@ xBOOL checkQuestMessage(void)
 	g.QuestMessage[nCurr] = QM_NULL;
 	if (g.Player[nCurr].nLevel != HUMAN) {
 		// Computer has completed quest
-		compDoneSucessfulQuest(nCurr);
+		grantCompletedAIQuestReward(nCurr);
 		ccCancelQuest(nCurr,TRUE);
 		return TRUE;
 	}
 
-	openRwdqst();
+	openQuestRewardDialog();
 
 	ccCancelQuest(nCurr,TRUE);
 
@@ -1453,7 +1453,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr);
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,5);
 #else
 				rwd.nAmount = 1;
 #endif
@@ -1479,7 +1479,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr);
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,5);
 #else
 				rwd.nAmount = xDice(1,3,0);
 #endif
@@ -1603,7 +1603,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,12);
 #else
 				rwd.nAmount = xDice(1,4,0);
 #endif
@@ -1631,7 +1631,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,12);
 #else
 				rwd.nAmount = xDice(2,4,0);
 #endif
@@ -1756,7 +1756,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,16);
 #else
 				rwd.nAmount = xDice(1,4,3);
 #endif
@@ -1784,7 +1784,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,16);
 #else
 				rwd.nAmount = xDice(3,6,0);
 #endif
@@ -1854,7 +1854,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,5);
 #else
 				rwd.nAmount = 1;
 #endif
@@ -1883,7 +1883,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,5);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,5);
 #else
 				rwd.nAmount = xDice(1,3,0);
 #endif
@@ -1938,7 +1938,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,12);
 #else
 				rwd.nAmount = xDice(1,3,2);
 #endif
@@ -1968,7 +1968,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,12);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,12);
 #else
 				rwd.nAmount = xDice(2,6,0);
 #endif
@@ -2035,7 +2035,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_ALLY;
 				rwd.nData = ALLY_OFFSET(nCurr) + nTemp - 1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,16);
 #else
 				rwd.nAmount = xDice(1,4,2);
 #endif
@@ -2065,7 +2065,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 				rwd.nType = QUESTREWARD_MERC;
 				rwd.nData = MERC_OFFSET(nCurr) + nTemp-1;
 #ifdef WARLORDS_3_DELUXE
-				rwd.nAmount = darklords101::rewardArmies(nCurr,rwd.nData,16);
+				rwd.nAmount = darklords101::questRewardArmyCount(nCurr,rwd.nData,16);
 #else
 				rwd.nAmount = xDice(3,6,0);
 #endif

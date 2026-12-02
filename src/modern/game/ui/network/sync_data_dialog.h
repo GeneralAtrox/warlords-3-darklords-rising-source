@@ -3,16 +3,16 @@
 // Header for file SYNCDAT.CPP (V_SYNCDAT)
 //
 
-extern void openSyncdat(void);
+extern void openSyncDataDialog(void);
 
-extern void msgSyncdatCrc(xWORD from, xDWORD crc, xWORD type);
-extern void msgSyncdatCrcOK(void);
-extern void msgSyncdatCrcBad(xWORD num, xWORD *idlist);
-extern void msgSyncdatClose(void);
-extern void msgSyncdatChunk(xWORD state, xWORD size, xWORD number, xBYTE *data);
-extern void msgSyncdatDropout(xWORD p_nFrom);
+extern void handlePeerGameStateChecksum(xWORD from, xDWORD crc, xWORD type);
+extern void handleMatchingGameStateChecksums(void);
+extern void handleMismatchedGameStateChecksums(xWORD num, xWORD *idlist);
+extern void closeGameStateSyncDialog(void);
+extern void receiveGameStateSyncChunk(xWORD state, xWORD size, xWORD number, xBYTE *data);
+extern void handleGameStateSyncPlayerDropout(xWORD p_nFrom);
 
-extern xDWORD calculateSyncdatCrc(void);
+extern xDWORD computeGameStateSyncChecksum(void);
 
 #define SDSTATE_IDLE -1
 #define SDSTATE_ARMY  0

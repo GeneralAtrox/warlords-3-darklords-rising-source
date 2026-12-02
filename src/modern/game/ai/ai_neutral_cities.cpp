@@ -55,7 +55,7 @@ static short l_neutralArmies[MAXGROUP], l_neutralFliers[MAXGROUP];
 static short neutralPhase		(short phase, char movingTo[MAX_CITIES], char tough[MAX_CITIES]);
 static void assignCityToNeutralArmies	(char p_strengthInCities[MAX_CITIES]);
 static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[MAX_CITIES]);
-static short testForArmies		(short p_cy, short *p_fly, short *p_norm);
+static short gatherNeutralCityAttackers		(short p_cy, short *p_fly, short *p_norm);
 static void sortNeutralArmies	(void);
 static void goForNeutralCities	(short p_cy, char p_movingTo[MAX_CITIES]);
 
@@ -149,7 +149,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 
 		// there must be armies in the Attack spot
 		// this also sets up l_neutralArmies[MAXGROUP] & l_neutralFliers[MAXGROUP]
-		if (! testForArmies(cy, &flyingArmies, &normalArmies)) continue;
+		if (! gatherNeutralCityAttackers(cy, &flyingArmies, &normalArmies)) continue;
 
 		clearPrintMatrix();
 		sprintf(tempStr, "neutral City Phase %2d '%s' Armies Fly %d Norm %d", 
@@ -166,7 +166,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 		//waitPrint(tempStr);
 
 		// TBD TEST ONLY ********
-		setTestArmy(l_neutralArmies[0]);
+		selectSingleArmyForAIAction(l_neutralArmies[0]);
 		// set up local matrices for consideration of search and neutral phase
 		if (! testForLinkedCities(cy, flyingArmies, p_tough)) {
 			if (g.AI_PD[g_currentPlayer].cityStatus[cy] < CYS_ACTIVE)
@@ -204,7 +204,7 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 		if ((ny = g_AIMatrix.link[p_cy][k].linkCity) == MAX_CITIES) continue;
 		if (g.City[ny].bLevel == 0) continue;
 		if (g.City[ny].bOwner == g_currentPlayer) continue;
-		if (! myNeutralLinkCity(p_cy, k, FALSE)) continue;
+		if (! isLinkedNeutralCityEligible(p_cy, k, FALSE)) continue;
 
 		normOps = g_AIMatrix.link[p_cy][k].linkPt[LINK_NORMAL].ops;
 		flyOps = g_AIMatrix.link[p_cy][k].linkPt[LINK_FLY].ops;
@@ -228,7 +228,7 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 			l_neutralFlyOnly[num] = TRUE;
 
 		// TBD - TEST ONLY
-		testCombat = testThisCombat(g.City[ny].nX, g.City[ny].nY);
+		testCombat = estimateCombatWinPercentage(g.City[ny].nX, g.City[ny].nY);
 
 		sprintf(tempStr, "'%s' => %d '%s' [N %d / F %d] ops %d com %s %s", 
 			g.City[p_cy].szName, ny, g.City[ny].szName, normOps, flyOps, testCombat,
@@ -243,7 +243,7 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 /*------------------------------------------------------------*/
 /* 	testForArmies : 970110
 */
-static short testForArmies(short p_cy, short *p_fly, short *p_norm)
+static short gatherNeutralCityAttackers(short p_cy, short *p_fly, short *p_norm)
 {
 	short k, num;
 
@@ -313,7 +313,7 @@ static void sortNeutralArmies(void)
 /* 	neutralCityCapture : 970110
 	return FALSE : continue or TRUE : search for them
 */
-static short AI_NeutralCity(short cy, char movingTo[MAX_CITIES])
+static short shouldSearchForHiddenNeutralCities(short cy, char movingTo[MAX_CITIES])
 {
 	short goSearch = g.Options.fHiddenMap ? TRUE : FALSE;
 	return goSearch;
@@ -322,7 +322,7 @@ static short AI_NeutralCity(short cy, char movingTo[MAX_CITIES])
 /*------------------------------------------------------------*/
 /* 	myNeutralLinkCity : 970116
 */				 
-short myNeutralLinkCity(short p_ny, short p_index, short p_search)
+short isLinkedNeutralCityEligible(short p_ny, short p_index, short p_search)
 {
 	short normOps = g_AIMatrix.link[p_ny][p_index].linkPt[LINK_NORMAL].ops;
 	short flyOps  = g_AIMatrix.link[p_ny][p_index].linkPt[LINK_FLY].ops;
@@ -446,8 +446,8 @@ static void goForNeutralCities(short p_cy, char p_movingTo[MAX_CITIES])
 			if (g.Army[ar].bType == AT_HERO)
 				heroInGroup = TRUE;
 			//setTestArmy(l_neutralArmies[0]);
-			setTestGroup(strikeArmies);
-			testCombat = testThisCombat(g.City[ncy].nX, g.City[ncy].nY);
+			activateArmyGroupForAIAction(strikeArmies);
+			testCombat = estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY);
 			// SCREW_POINT knights must have 3 men to take a neutral city
 			if (g.Player[g_currentPlayer].nLevel == KNIGHT) testCombat = 0;
 
@@ -458,11 +458,11 @@ static void goForNeutralCities(short p_cy, char p_movingTo[MAX_CITIES])
 				strikeNum, testCombat, heroInGroup, g.City[ncy].szName,
 				sendEmOut,
 				! (testCombat < 75 || (testCombat < 95 && heroInGroup)),
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY));
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY));
 			setupPrintMatrix(15+strikeNum, tempStr);
 			printWaitOrEvent(2000);
 
@@ -537,10 +537,10 @@ static short l_neutralArmies[MAXGROUP], l_neutralFliers[MAXGROUP];
 static short neutralPhase		(short phase, char movingTo[MAX_CITIES], char tough[MAX_CITIES]);
 static void assignCityToNeutralArmies	(char p_strengthInCities[MAX_CITIES]);
 static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[MAX_CITIES]);
-static short testForArmies		(short p_cy, short *p_fly, short *p_norm);
+static short gatherNeutralCityAttackers		(short p_cy, short *p_fly, short *p_norm);
 static void sortNeutralArmies	(void);
 static void goForNeutralCities	(short p_cy, char p_movingTo[MAX_CITIES]);
-static void goForSearchingCities(short p_cy);
+static void sendSearchArmiesToHiddenCities(short p_cy);
 
 /*------------------------------------------------------------*/
 /* 	neutralCityScan : 970109
@@ -632,7 +632,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 
 		// there must be armies in the Attack spot
 		// this also sets up l_neutralArmies[MAXGROUP] & l_neutralFliers[MAXGROUP]
-		if (! testForArmies(cy, &flyingArmies, &normalArmies)) continue;
+		if (! gatherNeutralCityAttackers(cy, &flyingArmies, &normalArmies)) continue;
 
 		clearPrintMatrix();
 		sprintf(tempStr, "neutral City Phase %2d '%s' Armies Fly %d Norm %d", 
@@ -649,7 +649,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 		//waitPrint(tempStr);
 
 		// TBD TEST ONLY ********
-		setTestArmy(l_neutralArmies[0]);
+		selectSingleArmyForAIAction(l_neutralArmies[0]);
 		// set up local matrices for consideration of search and neutral phase
 		if (! testForLinkedCities(cy, flyingArmies, p_tough)) {
 			if (g.AI_PD[g_currentPlayer].cityStatus[cy] < CYS_ACTIVE)
@@ -659,7 +659,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 		// yep! something has happened so flag at least one more phase to occur
 		count++;
 		goForNeutralCities(cy, p_movingTo);
-		if (g.Options.fHiddenMap) goForSearchingCities(cy);
+		if (g.Options.fHiddenMap) sendSearchArmiesToHiddenCities(cy);
 		printWaitOrEvent(2000);
 	}
 
@@ -688,7 +688,7 @@ static short neutralPhase(short p_phase, char p_movingTo[MAX_CITIES], char p_tou
 				continue;
 			}
 		count++;
-		neut = AI_NeutralCity(cy, movingTo);
+		neut = shouldSearchForHiddenNeutralCities(cy, movingTo);
 		if (gBailOut)
 			return 0;
 		if (neut) {
@@ -730,7 +730,7 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 		if ((ny = g_AIMatrix.link[p_cy][k].linkCity) == MAX_CITIES) continue;
 		if (g.City[ny].bLevel == 0) continue;
 		if (g.City[ny].bOwner == g_currentPlayer) continue;
-		if (! myNeutralLinkCity(p_cy, k, FALSE)) continue;
+		if (! isLinkedNeutralCityEligible(p_cy, k, FALSE)) continue;
 
 		normOps = g_AIMatrix.link[p_cy][k].linkPt[LINK_NORMAL].ops;
 		flyOps = g_AIMatrix.link[p_cy][k].linkPt[LINK_FLY].ops;
@@ -754,7 +754,7 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 			l_neutralFlyOnly[num] = TRUE;
 
 		// TBD - TEST ONLY
-		testCombat = testThisCombat(g.City[ny].nX, g.City[ny].nY);
+		testCombat = estimateCombatWinPercentage(g.City[ny].nX, g.City[ny].nY);
 
 		sprintf(tempStr, "'%s' => %d '%s' [N %d / F %d] ops %d com %s %s", 
 			g.City[p_cy].szName, ny, g.City[ny].szName, normOps, flyOps, testCombat,
@@ -767,9 +767,9 @@ static short testForLinkedCities(short p_cy, short p_flyingArmies, char p_tough[
 }
 
 /*------------------------------------------------------------*/
-/* 	testForArmies : 970110
+/* 	gatherNeutralCityAttackers : 970110
 */
-static short testForArmies(short p_cy, short *p_fly, short *p_norm)
+static short gatherNeutralCityAttackers(short p_cy, short *p_fly, short *p_norm)
 {
 	short k, num;
 
@@ -839,7 +839,7 @@ static void sortNeutralArmies(void)
 /* 	neutralCityCapture : 970110
 	return FALSE : continue or TRUE : search for them
 */
-static short AI_NeutralCity(short cy, char movingTo[MAX_CITIES])
+static short shouldSearchForHiddenNeutralCities(short cy, char movingTo[MAX_CITIES])
 {
 	short goSearch = g.Options.fHiddenMap ? TRUE : FALSE;
 #if 0
@@ -919,9 +919,9 @@ static short AI_NeutralCity(short cy, char movingTo[MAX_CITIES])
 }
 
 /*------------------------------------------------------------*/
-/* 	myNeutralLinkCity : 970116
+/* 	isLinkedNeutralCityEligible : 970116
 */				 
-short myNeutralLinkCity(short p_ny, short p_index, short p_search)
+short isLinkedNeutralCityEligible(short p_ny, short p_index, short p_search)
 {
 	short normOps = g_AIMatrix.link[p_ny][p_index].linkPt[LINK_NORMAL].ops;
 	short flyOps  = g_AIMatrix.link[p_ny][p_index].linkPt[LINK_FLY].ops;
@@ -1045,8 +1045,8 @@ static void goForNeutralCities(short p_cy, char p_movingTo[MAX_CITIES])
 			if (g.Army[ar].bType == AT_HERO)
 				heroInGroup = TRUE;
 			//setTestArmy(l_neutralArmies[0]);
-			setTestGroup(strikeArmies);
-			testCombat = testThisCombat(g.City[ncy].nX, g.City[ncy].nY);
+			activateArmyGroupForAIAction(strikeArmies);
+			testCombat = estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY);
 			// SCREW_POINT knights must have 3 men to take a neutral city
 			if (g.Player[g_currentPlayer].nLevel == KNIGHT) testCombat = 0;
 
@@ -1057,11 +1057,11 @@ static void goForNeutralCities(short p_cy, char p_movingTo[MAX_CITIES])
 				strikeNum, testCombat, heroInGroup, g.City[ncy].szName,
 				sendEmOut,
 				! (testCombat < 75 || (testCombat < 95 && heroInGroup)),
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY), 
-				testThisCombat(g.City[ncy].nX, g.City[ncy].nY));
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY), 
+				estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY));
 			setupPrintMatrix(15+strikeNum, tempStr);
 			printWaitOrEvent(2000);
 
@@ -1116,9 +1116,9 @@ static void goForNeutralCities(short p_cy, char p_movingTo[MAX_CITIES])
 }
 
 /*------------------------------------------------------------*/
-/* 	goForSearchingCities : 970123
+/* 	sendSearchArmiesToHiddenCities : 970123
 */				 
-static void goForSearchingCities(short p_cy)
+static void sendSearchArmiesToHiddenCities(short p_cy)
 {
 //static xBOOL l_hiddenTargets[MAX_LINKS];
 //static xBOOL l_neutralTargets[MAX_LINKS];
@@ -1133,7 +1133,7 @@ static void goForSearchingCities(short p_cy)
 	for (k=0; k<MAX_LINKS; k++) {
 		if ((ncy = l_targets[k]) == -1) continue;
 		if (! l_hiddenTargets[k]) continue;
-		if (! myNeutralLinkCity(p_cy, k, TRUE)) continue;
+		if (! isLinkedNeutralCityEligible(p_cy, k, TRUE)) continue;
 
 		numHiddenCities++;
 	}	

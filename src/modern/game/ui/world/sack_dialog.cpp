@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD sackEvent(xcEvent *p_e);
-static void sackLegal(void);
+static void updateSackControls(void);
 static void sackCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sackPrePost(xWORD p_nFlag);
+static void handleSackLifecycle(xWORD p_nFlag);
 static void sackDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sack(BOOL p_fDrawAll);
 
@@ -51,10 +51,10 @@ void openSack(SACKINFO *p_si)
 	if (!l_si) return;
 	*l_si = *p_si;
 
-    gDisplay.xOpenDialog(DLG_SACK, sackEvent, sackLegal, sackCursor, sackPrePost, sackDraw);
+    gDisplay.xOpenDialog(DLG_SACK, sackEvent, updateSackControls, sackCursor, handleSackLifecycle, sackDraw);
 
     draw_sack(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -80,7 +80,7 @@ static xWORD sackEvent(xcEvent *p_e)
 					nSide = l_si->nSide;
                     gDisplay.xCloseDialog();
 					if (g.City[nCity].bOwner == (xBYTE) nSide) {
-						openProdcty(g.City[nCity].nX,g.City[nCity].nY);
+						openCityProductionDialog(g.City[nCity].nX,g.City[nCity].nY);
 					}
                     break;
             }
@@ -132,11 +132,11 @@ static xWORD sackEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sackLegal()
+// updateSackControls()
 //
-static void sackLegal(void)
+static void updateSackControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -158,9 +158,9 @@ static void sackCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sackPrePost()
+// handleSackLifecycle()
 //
-static void sackPrePost(xWORD p_nFlag)
+static void handleSackLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -182,7 +182,7 @@ static void sackPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -216,7 +216,7 @@ static void sackDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 				drawArmy(p_iX,p_iY,-1,l_si->nSide,IMD_FRAME0+l_si->nSide);
 
 				xSetBmapName(BM_ARMYTEMP,l_si->szArmyCode[id],kPathArmy);
-				xTransScr(BM_ARMYTEMP,ARMY_ORIGINAL_X,ARMY_ORIGINAL_Y,ARMY_WIDTH,ARMY_HEIGHT,
+				xBlitTransparentToScreen(BM_ARMYTEMP,ARMY_ORIGINAL_X,ARMY_ORIGINAL_Y,ARMY_WIDTH,ARMY_HEIGHT,
 							p_iX,p_iY);
 			} else {
 				drawArmy(p_iX,p_iY,-1,l_si->nSide,IMD_FRAME0+l_si->nSide);
@@ -242,21 +242,21 @@ static void draw_sack(BOOL p_fDrawAll)
 
 	// Title & Text
 	if (l_si->nType == PILLAGE) {
-		xSetStrv(STRV_TITLE,wtTextId(k_TXT_PS_PILLAGE,0));
-		xSetStrvf(STRV_MSG0,wtTextId(k_TXT_PS_PILLAGE,1),g.City[l_si->nCity].szName);
+		xSetLabelText(STRV_TITLE,wtTextId(k_TXT_PS_PILLAGE,0));
+		xSetFormattedLabelText(STRV_MSG0,wtTextId(k_TXT_PS_PILLAGE,1),g.City[l_si->nCity].szName);
 	} else {
-		xSetStrv(STRV_TITLE,wtTextId(k_TXT_PS_SACK,0));
-		xSetStrvf(STRV_MSG0,wtTextId(k_TXT_PS_SACK,1),g.City[l_si->nCity].szName);
+		xSetLabelText(STRV_TITLE,wtTextId(k_TXT_PS_SACK,0));
+		xSetFormattedLabelText(STRV_MSG0,wtTextId(k_TXT_PS_SACK,1),g.City[l_si->nCity].szName);
 	}
-	xSetStrvf(STRV_MSG1,wtText(k_TXT_PS_GOLD),goldString(l_si->nAmount));
+	xSetFormattedLabelText(STRV_MSG1,wtText(k_TXT_PS_GOLD),goldString(l_si->nAmount));
 	if (l_si->nArmiesDestroyed == 1)
-		xSetStrv(STRV_MSG2,	wtTextId(k_TXT_PS_DAMAGE,0));
+		xSetLabelText(STRV_MSG2,	wtTextId(k_TXT_PS_DAMAGE,0));
 	else
-		xSetStrvf(STRV_MSG2,wtTextId(k_TXT_PS_DAMAGE,1),l_si->nArmiesDestroyed);
+		xSetFormattedLabelText(STRV_MSG2,wtTextId(k_TXT_PS_DAMAGE,1),l_si->nArmiesDestroyed);
 	if (l_si->nArmiesRemain == 1)
-		xSetStrv(STRV_MSG3,	wtTextId(k_TXT_PS_DAMAGE,2));
+		xSetLabelText(STRV_MSG3,	wtTextId(k_TXT_PS_DAMAGE,2));
 	else
-		xSetStrvf(STRV_MSG3,wtTextId(k_TXT_PS_DAMAGE,3),l_si->nArmiesRemain);
+		xSetFormattedLabelText(STRV_MSG3,wtTextId(k_TXT_PS_DAMAGE,3),l_si->nArmiesRemain);
 
 
 	// Army Amounts & Names
@@ -270,8 +270,8 @@ static void draw_sack(BOOL p_fDrawAll)
 		if (f.xOpen(szFilename,xk_MODE_READ,kPathArmy)) {
 			f.xRead(&at,sizeof(ARMYTYPE));
 			f.xClose();
-			xSetStrv(STRV_ARMY0+i,at.szName);
-			xSetStrv(STRV_GOLD0+i,goldString(l_si->nArmyGold[i]));
+			xSetLabelText(STRV_ARMY0+i,at.szName);
+			xSetLabelText(STRV_GOLD0+i,goldString(l_si->nArmyGold[i]));
 		}
 
 	}

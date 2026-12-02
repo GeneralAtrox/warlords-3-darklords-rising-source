@@ -23,7 +23,7 @@ typedef struct {
 	VIEWSPELL ViewSpell[MAXVIEWSPELL];
 } VIEWSPELLDATA;
 
-extern void openViewspl(void);
+extern void openViewSpellDialog(void);
 
 extern VIEWSPELLDATA gViewSpellData; 
 

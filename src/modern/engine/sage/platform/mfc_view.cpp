@@ -175,8 +175,8 @@ void CMfcdemoView::OnLButtonDown(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (xIsScrollbarMouseDown(point.x,point.y)) return;
-		if (xIsListboxMouseDown(point.x,point.y,doubleclick,xk_LEFTMOUSE)) return;
+		if (xHandleScrollbarMouseDown(point.x,point.y)) return;
+		if (xHandleListboxMouseDown(point.x,point.y,doubleclick,xk_LEFTMOUSE)) return;
 		if (doubleclick) {
 			if (gButtonSys.xHandleLButtonDblClick(point.x,point.y,nFlags)) return;
 		} else {
@@ -186,7 +186,7 @@ void CMfcdemoView::OnLButtonDown(UINT nFlags, CPoint point)
 		// Left down!
 		xcEvent evt;
 		evt.xCreate(xk_ET_LEFTBUTTON,TRUE,0,point.x,point.y,point.x,point.y);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 	
 	CView::OnLButtonDown(nFlags, point);
@@ -221,11 +221,11 @@ void CMfcdemoView::OnTimer(UINT nIDEvent)
 
 		xINT iX = l_iMouseX;
 		xINT iY = l_iMouseY;
-		xWORD nFlags = gButtonSys.xConvertFlags(l_uiKeyFlags);
+		xWORD nFlags = gButtonSys.xTranslateWin32ModifierFlags(l_uiKeyFlags);
 		gDisplay.xModifyForOffsetNeg(&iX, &iY);
 		gDisplay.xCursorFn(iX, iY, nFlags);
 
-		if (xIsScrollbarTime()) return;
+		if (xHandleScrollbarRepeatTimer()) return;
 		gButtonSys.xHandleTime(l_uiKeyFlags);
 		gTimer.xHandleTimerEvents();
 	}
@@ -245,14 +245,14 @@ void CMfcdemoView::OnRButtonUp(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (xIsScrollbarMouseUp(point.x,point.y)) return;
-		if (xIsListboxMouseUp(point.x,point.y)) return;
+		if (xHandleScrollbarMouseUp(point.x,point.y)) return;
+		if (xHandleListboxMouseUp(point.x,point.y)) return;
 		if (gButtonSys.xHandleRButtonUp(point.x,point.y,nFlags)) return;
 
 		// Right up!
 		xcEvent evt;
 		evt.xCreate(xk_ET_RIGHTBUTTON,FALSE,0,point.x,point.y,point.x,point.y);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 	
 	CView::OnRButtonUp(nFlags, point);
@@ -270,14 +270,14 @@ void CMfcdemoView::OnRButtonDown(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (xIsScrollbarMouseDown(point.x,point.y)) return;
-		if (xIsListboxMouseDown(point.x,point.y,FALSE,xk_RIGHTMOUSE)) return;
+		if (xHandleScrollbarMouseDown(point.x,point.y)) return;
+		if (xHandleListboxMouseDown(point.x,point.y,FALSE,xk_RIGHTMOUSE)) return;
 		if (gButtonSys.xHandleRButtonDown(point.x,point.y,nFlags)) return;
 
 		// Right down!
 		xcEvent evt;
 		evt.xCreate(xk_ET_RIGHTBUTTON,TRUE,0,point.x,point.y,point.x,point.y);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 	
 	CView::OnRButtonDown(nFlags, point);
@@ -313,8 +313,8 @@ void CMfcdemoView::OnMouseMove(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (!xIsScrollbarMouseMove(point.x,point.y)){
-			if (!xIsListboxMouseMove(point.x,point.y)) {
+		if (!xHandleScrollbarMouseMove(point.x,point.y)){
+			if (!xHandleListboxMouseMove(point.x,point.y)) {
 				if (!gButtonSys.xHandleMouseMove(point.x,point.y,nFlags)) {
 					// No more to do...
 				}
@@ -337,14 +337,14 @@ void CMfcdemoView::OnLButtonUp(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (xIsScrollbarMouseUp(point.x,point.y)) return;
-		if (xIsListboxMouseUp(point.x,point.y)) return;
+		if (xHandleScrollbarMouseUp(point.x,point.y)) return;
+		if (xHandleListboxMouseUp(point.x,point.y)) return;
 		if (gButtonSys.xHandleLButtonUp(point.x,point.y,nFlags)) return;
 
 		// Left up!
 		xcEvent evt;
 		evt.xCreate(xk_ET_LEFTBUTTON,FALSE,0,point.x,point.y,point.x,point.y);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 	
 	CView::OnLButtonUp(nFlags, point);
@@ -364,14 +364,14 @@ void CMfcdemoView::OnLButtonDblClk(UINT nFlags, CPoint point)
 	l_iMouseY = point.y;
 	l_uiKeyFlags = nFlags;
 	if (m_fSageMainDone) {
-		if (xIsScrollbarMouseDown(point.x,point.y)) return;
-		if (xIsListboxMouseDown(point.x,point.y,doubleclick,xk_LEFTMOUSE)) return;
+		if (xHandleScrollbarMouseDown(point.x,point.y)) return;
+		if (xHandleListboxMouseDown(point.x,point.y,doubleclick,xk_LEFTMOUSE)) return;
 		if (gButtonSys.xHandleLButtonDblClick(point.x,point.y,nFlags)) return;
 
 		// Left down!
 		xcEvent evt;
 		evt.xCreate(xk_ET_LEFTBUTTON,TRUE,0,point.x,point.y,point.x,point.y);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 	
 	CView::OnLButtonDblClk(nFlags, point);
@@ -500,7 +500,7 @@ BOOL CMfcdemoView::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
 	// TODO: Add your message handler code here and/or call default
 
-	if (m_fSageMainDone && gCursor.xActiveCursor()) {
+	if (m_fSageMainDone && gCursor.xActivateCursorHandle()) {
 		return TRUE;
 	}
 	

@@ -35,7 +35,7 @@ static void updateIncomingControls(void);
 static void updateIncomingCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleIncomingLifecycle(xWORD p_nFlag);
 static void drawIncomingElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_incomng(BOOL p_fDrawAll);
+static void drawIncomingDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nCity;
 
@@ -43,16 +43,16 @@ static xWORD l_nCity;
 
 /////////////////////////////////////////////////////////
 //
-// openIncomng()
+// openIncomingDialog()
 //
-void openIncomng(xWORD p_nCity)
+void openIncomingDialog(xWORD p_nCity)
 {
 	l_nCity = p_nCity;
 
     gDisplay.xOpenDialog(DLG_INCOMNG, handleIncomingEvent, updateIncomingControls, updateIncomingCursor, handleIncomingLifecycle, drawIncomingElement);
 
-    draw_incomng(TRUE);
-    xLegalButtons();
+    drawIncomingDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -127,7 +127,7 @@ static xWORD handleIncomingEvent(xcEvent *p_e)
 //
 static void updateIncomingControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -172,7 +172,7 @@ static void handleIncomingLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -245,9 +245,9 @@ static void drawIncomingElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_incomng()
+// drawIncomingDialogContents()
 //
-static void draw_incomng(BOOL p_fDrawAll)
+static void drawIncomingDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

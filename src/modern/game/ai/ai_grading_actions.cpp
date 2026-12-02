@@ -53,21 +53,21 @@ static AI_A_GRADE_DATA *l_aid;
 
 static void doContinuedAGradeSweep	(short p_id, short p_testing);
 static void clearAGradeTask	(void);
-static short anotherAGrade	(short p_x, short p_y);
+static short rebuildAGradeStackAfterTask	(short p_x, short p_y);
 static short moveAStack		(short p_x, short p_y);
 static short aGotoRuin		(short p_rn);
 static short aGotoItem		(short p_it);
 static short aGotoSite		(short p_sn, short p_andDoWhat);
 static short aGotoEnemyCity	(short p_cy, short p_type);
-static short aGotoFormCity	(short p_cy);
+static short moveAGradeStackToAssemblyCity	(short p_cy);
 static short aGotoRebuild	(short p_cy);
 static short aGotoEnemyHero	(short p_hero);
 static short aGotoQuest		(void);
 
 static void pickUpItemsInOpen		(short p_hero, short p_x, short p_y);
-static short checkNewAGradeArmies	(short p_x, short p_y, short p_armies[MAXGROUP]);
-static short killHumanOnSquare		(short p_x, short p_y, short p_toX, short p_toY);
-static void checkItemsOnGround		(short p_id);
+static short collectNearbyAGradeRecruits	(short p_x, short p_y, short p_armies[MAXGROUP]);
+static short tryAttackHumanArmyOnTile		(short p_x, short p_y, short p_toX, short p_toY);
+static void tryCollectItemsAtArmyLocation		(short p_id);
 
 /*------------------------------------------------------------*/
 /* 	doAGradePhase : 970428
@@ -174,19 +174,19 @@ static short aGotoRuin(short p_rn)
 	// are we 1 away and held up by an army sitting over the ruin
 	x = g.Army[leader].nX;
 	y = g.Army[leader].nY;
-	if (! killHumanOnSquare(x, y, rx, ry)) return FALSE;
+	if (! tryAttackHumanArmyOnTile(x, y, rx, ry)) return FALSE;
 
 	// and if we are there then let's explore it
 	if (g.Army[leader].nX != rx || g.Army[leader].nY != ry) return FALSE;
 	if (! g.Army[leader].bMoveLeft) return FALSE;
 
-	setTestArmy(leader);
+	selectSingleArmyForAIAction(leader);
 	clearPrintMatrix();
 	g_line = 2;
 	sprintf(tempStr, "Hero at ruin %s - now explore", g.Ruin[p_rn].szName);
 	setupPrintMatrix(g_line++, tempStr);
 	printWaitOrEvent(2000);
-	aiSearch(p_rn);
+	searchRuinByIndexForAI(p_rn);
 	deselectGroup();
 	if (! g.Army[leader].fUsed) {
 		clearAGradeTask();
@@ -198,21 +198,21 @@ static short aGotoRuin(short p_rn)
 	l_aid->aTaskNum = 0;
 	clearAGradeTask();
 
-	anotherAGrade(rx, ry);
+	rebuildAGradeStackAfterTask(rx, ry);
 	return TRUE;
 }
 
 /*------------------------------------------------------------*/
-/* 	anotherAGrade : 971203
+/* 	rebuildAGradeStackAfterTask : 971203
 */
-static short anotherAGrade(short p_x, short p_y)
+static short rebuildAGradeStackAfterTask(short p_x, short p_y)
 {
 	short pnum, armies[MAXGROUP];
 
 	// see if the hero can make use of these first
 	recruitForAGradeStack(l_id);
 
-	pnum = checkNewAGradeArmies(p_x, p_y, armies);
+	pnum = collectNearbyAGradeRecruits(p_x, p_y, armies);
 	sprintf(tempStr, "New Armies? Should we now reinforce/reform [%d] %d %d %d %d - %d %d %d %d", 
 		pnum, armies[0], armies[1], armies[2], armies[3], armies[4], armies[5], armies[6], armies[7]);
 	setupPrintMatrix(g_line++, tempStr);
@@ -249,7 +249,7 @@ static short aGotoSite(short p_sn, short p_andDoWhat)
 	// are we 1 away and held up by an army sitting over the site
 	x = g.Army[leader].nX;
 	y = g.Army[leader].nY;
-	if (! killHumanOnSquare(x, y, sx, sy)) return FALSE;
+	if (! tryAttackHumanArmyOnTile(x, y, sx, sy)) return FALSE;
 
 	// and if we are there then let's explore it
 	if (g.Army[leader].nX != sx || g.Army[leader].nY != sy) return FALSE;
@@ -298,7 +298,7 @@ static short aGotoItem(short p_it)
 	// are we 1 away and held up by an army sitting over the ruin
 	xp = g.Army[leader].nX;
 	yp = g.Army[leader].nY;
-	if (! killHumanOnSquare(xp, yp, ix, iy)) return FALSE;
+	if (! tryAttackHumanArmyOnTile(xp, yp, ix, iy)) return FALSE;
 
 	// and if we are there then let's explore it
 	if (g.Army[leader].nX != ix || g.Army[leader].nY != iy) return FALSE;
@@ -346,7 +346,7 @@ static short aGotoQuest(void)
 			if (aGotoEnemyCity(num, AGRADE_QUEST)) {
 				sprintf(tempStr, "Check A Grade Stack"); 
 				setupPrintMatrix(g_line++, tempStr);
-				anotherAGrade(xp, yp);
+				rebuildAGradeStackAfterTask(xp, yp);
 				return TRUE;
 			} else {
 				sprintf(tempStr, "Don't check A Grade Stack"); 
@@ -401,7 +401,7 @@ static short aGotoEnemyCity(short p_cy, short p_type)
 		toX++;
 		toY++;
 	} else {
-		modifyCityXY(xp, yp, &toX, &toY);
+		adjustCityTargetForApproach(xp, yp, &toX, &toY);
 	}
 	hcy = findCityAt(xp, yp, FALSE);
 	if (hcy == p_cy) return TRUE;
@@ -419,7 +419,7 @@ static short aGotoEnemyCity(short p_cy, short p_type)
 /*------------------------------------------------------------*/
 /* 	aGotoFormCity : 970429
 */
-static short aGotoFormCity(short p_cy)
+static short moveAGradeStackToAssemblyCity(short p_cy)
 {
 	short toX, toY, xp, yp, toCy;
 	short leader = l_aid->armies[0];
@@ -464,7 +464,7 @@ static short aGotoRebuild(short p_cy)
 	xp = g.Army[leader].nX;
 	yp = g.Army[leader].nY;
 	// and modify to the closest corner
-	modifyCityXY(xp, yp, &toX, &toY);
+	adjustCityTargetForApproach(xp, yp, &toX, &toY);
 	if (! moveAStack(toX, toY)) return FALSE;
 	// are we there yet
 	toCy = findCityAt(g.Army[leader].nX, g.Army[leader].nY, TRUE);
@@ -472,7 +472,7 @@ static short aGotoRebuild(short p_cy)
 	if (toCy == p_cy) {
 		//sprintf(tempStr, "Has rebuilt city %s", g.City[p_cy].szName);
 		//xErrorBox(tempStr);
-		ccBuild(p_cy, 1, buildingCosts(p_cy,1));
+		ccRequestCityConstruction(p_cy, 1, buildingCosts(p_cy,1));
 		cleanUpCity(p_cy, FALSE);
 		clearAGradeTask();
 	}
@@ -507,7 +507,7 @@ static short aGotoEnemyHero(short p_hero)
 		xp = g.Army[leader].nX;
 		yp = g.Army[leader].nY;
 		// and modify to the closest corner
-		modifyCityXY(xp, yp, &toX, &toY);
+		adjustCityTargetForApproach(xp, yp, &toX, &toY);
 		if (! moveAStack(toX, toY)) return FALSE;
 		// are we there yet
 		if (g.City[inCy].bOwner != g_currentPlayer) return FALSE;
@@ -525,7 +525,7 @@ static short aGotoEnemyHero(short p_hero)
 		if (! isHostileToCurrentAI(g.Army[p_hero].bOwner) && g.Army[leader].fUsed) {
 			xp = g.Army[leader].nX;
 			yp = g.Army[leader].nY;
-			if (! killHumanOnSquare(xp, yp, toX, toY)) return FALSE;
+			if (! tryAttackHumanArmyOnTile(xp, yp, toX, toY)) return FALSE;
 		}
 
 		// have we kia'd the hero
@@ -557,16 +557,16 @@ static void doContinuedAGradeSweep(short p_id, short p_testing)
 			hy = g.Army[leader].nY;
 			hcy = findCityAt(hx, hy, FALSE);
 			if (hcy != -1 && hcy == g.nKingCity) {
-				hireInCity(p_id, hcy, TRUE);
+				fillAGradeStackFromCityGarrison(p_id, hcy, TRUE);
 				return;
 			}
 		}
 		// if there is no quest and this is a hero in a city then go get a quest
 		tryToAllocateAQuest(p_id);
 		// and see if there are any items around
-		checkItemsOnGround(p_id);
+		tryCollectItemsAtArmyLocation(p_id);
 
-		setTestGroup(l_aid->armies);
+		activateArmyGroupForAIAction(l_aid->armies);
 		if (! p_testing) evaluateAGradeTask(p_id);
 		if (! p_testing) chooseAGradeTask(&thisTask, &thisNumber);
 		else {
@@ -578,7 +578,7 @@ static void doContinuedAGradeSweep(short p_id, short p_testing)
 		if (firstTime && thisTask == AGRADE_NULL) {
 			sprintf(tempStr, "Stack %d Nothing to do - we could disband", p_id); 
 			setupPrintMatrix(g_line++, tempStr);
-			if (! checkFormCondition(g.Army[leader].nX, g.Army[leader].nY, g.Army[leader].bType == AT_HERO)) {
+			if (! isNearAGradeFormationTarget(g.Army[leader].nX, g.Army[leader].nY, g.Army[leader].bType == AT_HERO)) {
 				// yes we do disband
 				sprintf(tempStr, "Stack %d Nothing to do - we could disband", p_id); 
 				setupPrintMatrix(g_line++, tempStr);
@@ -596,7 +596,7 @@ static void doContinuedAGradeSweep(short p_id, short p_testing)
 				setupPrintMatrix(g_line++, tempStr);
 				break;
 			case AGRADE_FORM:
-				continueMove = aGotoFormCity(thisNumber);
+				continueMove = moveAGradeStackToAssemblyCity(thisNumber);
 				sprintf(tempStr, "Ctd - Form to City %s", g.City[thisNumber].szName); 
 				setupPrintMatrix(g_line++, tempStr);
 				break;
@@ -677,15 +677,15 @@ static void doContinuedAGradeSweep(short p_id, short p_testing)
 		if (! (ar =  l_aid->armies[k])) continue;
 
 		g.Army[ar].nOrderToY = g.Army[ar].nOrderToX = -1;
-		doUpdateArmy(ar);
+		sendAIArmyRecordUpdate(ar);
 	}
 
 }
 
 /*------------------------------------------------------------*/
-/* 	checkItemsOnGround : 980203
+/* 	tryCollectItemsAtArmyLocation : 980203
 */				 
-static void checkItemsOnGround(short p_id)
+static void tryCollectItemsAtArmyLocation(short p_id)
 {
 	short hx, hy, hcy;
 	short hero = l_aid->armies[0];
@@ -723,9 +723,9 @@ static void pickUpItemsInOpen(short p_hero, short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	checkNewAGradeArmies : 971202
+/* 	collectNearbyAGradeRecruits : 971202
 */				 
-static short checkNewAGradeArmies(short p_x, short p_y, short p_armies[MAXGROUP])
+static short collectNearbyAGradeRecruits(short p_x, short p_y, short p_armies[MAXGROUP])
 {
 	short k, ar, x, y, type, maxMove, tempArmies[MAXGROUP], flyersOnly, flyers = 0, pnum = 0;
 	short numberOfMerc = g.ArmyData.nMercs[g_currentPlayer];
@@ -746,7 +746,7 @@ static short checkNewAGradeArmies(short p_x, short p_y, short p_armies[MAXGROUP]
 		x = g.Army[ar].nX;
 		y = g.Army[ar].nY;
 		if (x < 0 || y < 0) continue;
-		if (lordsDistance(x, y, p_x, p_y) > 2) continue;
+		if (truncatedEuclideanTileDistance(x, y, p_x, p_y) > 2) continue;
 
 		if (g.Army[ar].aiGrade || g.Army[ar].aiTask) {
 			sprintf(tempStr, "**NO Form Army %d %s grade %d task %d",  
@@ -803,11 +803,11 @@ static short checkNewAGradeArmies(short p_x, short p_y, short p_armies[MAXGROUP]
 }
 
 /*------------------------------------------------------------*/
-/* 	killHumanOnSquare : 971211
+/* 	tryAttackHumanArmyOnTile : 971211
 */				 
-static short killHumanOnSquare(short p_x, short p_y, short p_toX, short p_toY)
+static short tryAttackHumanArmyOnTile(short p_x, short p_y, short p_toX, short p_toY)
 {
-	if (lordsDistance(p_x, p_y, p_toX, p_toY) == 1) {
+	if (truncatedEuclideanTileDistance(p_x, p_y, p_toX, p_toY) == 1) {
 		xWORD arr[MAX_ARMIESPERSQUARE];
 		xWORD armyNum = countArmy(p_toX, p_toY, arr);
 		short testCombat, enemy, fightMessage;
@@ -816,7 +816,7 @@ static short killHumanOnSquare(short p_x, short p_y, short p_toX, short p_toY)
 		enemy = g.Army[arr[0]].bOwner;
 		if (enemy == g_currentPlayer) return FALSE;
 		if (g.Player[enemy].nLevel != HUMAN) return FALSE;
-		testCombat = testThisCombat(p_toX, p_toY);
+		testCombat = estimateCombatWinPercentage(p_toX, p_toY);
 
 		sprintf(tempStr, "Player %d occupies ruin - cause for war combat %d (%d, %d)", 
 			enemy, testCombat, p_toX, p_toY);
@@ -826,7 +826,7 @@ static short killHumanOnSquare(short p_x, short p_y, short p_toX, short p_toY)
 		ccDiplomacyStanding(g_currentPlayer,enemy,WAR,TRUE);
 		ccDiplomacyStanding(enemy,g_currentPlayer,WAR,FALSE);
 		////checkKIAsInAGradeStack();
-		setTestGroup(l_aid->armies);
+		activateArmyGroupForAIAction(l_aid->armies);
 		fightMessage = doFight(g_currentPlayer,p_toX, p_toY);	
 		////checkKIAsInAGradeStack();
 	}
@@ -845,7 +845,7 @@ static short moveAStack		(short p_x, short p_y);
 static short aGotoRuin		(short p_rn);
 static short aGotoItem		(short p_it);
 static short aGotoEnemyCity	(short p_cy, short p_type);
-static short aGotoFormCity	(short p_cy);
+static short moveAGradeStackToAssemblyCity	(short p_cy);
 static short aGotoEnemyHero	(short p_hero);
 
 static void pickUpItemsInOpen	(short p_hero, short p_x, short p_y);
@@ -969,7 +969,7 @@ static short aGotoRuin(short p_rn)
 	// are we 1 away and held up by an army sitting over the ruin
 	x = g.Army[hero].nX;
 	y = g.Army[hero].nY;
-	if (lordsDistance(x, y, rx, ry) == 1) {
+	if (truncatedEuclideanTileDistance(x, y, rx, ry) == 1) {
 		xWORD arr[MAX_ARMIESPERSQUARE];
 		xWORD armyNum = countArmy(rx, ry, arr);
 		short testCombat, enemy, fightMessage;
@@ -977,7 +977,7 @@ static short aGotoRuin(short p_rn)
 		if (! armyNum || ! arr[0]) return FALSE;
 		enemy = g.Army[arr[0]].bOwner;
 		if (enemy == g_currentPlayer) return FALSE;
-		testCombat = testThisCombat(rx, ry);
+		testCombat = estimateCombatWinPercentage(rx, ry);
 
 		sprintf(tempStr, "Player %d occupies ruin - cause for war combat %d (%d, %d)", 
 			enemy, testCombat, rx, ry);
@@ -987,7 +987,7 @@ static short aGotoRuin(short p_rn)
 		ccDiplomacyStanding(g_currentPlayer,enemy,WAR,TRUE);
 		ccDiplomacyStanding(enemy,g_currentPlayer,WAR,FALSE);
 		checkKIAsInAGradeStack();
-		setTestGroup(g.AI_PD[g_currentPlayer].adata.armies);
+		activateArmyGroupForAIAction(g.AI_PD[g_currentPlayer].adata.armies);
 		fightMessage = doFight(g_currentPlayer,rx, ry);	
 		checkKIAsInAGradeStack();
 	}
@@ -996,10 +996,10 @@ static short aGotoRuin(short p_rn)
 	if (g.Army[hero].nX != rx || g.Army[hero].nY != ry) return FALSE;
 	if (! g.Army[hero].bMoveLeft) return FALSE;
 
-	setTestArmy(hero);
+	selectSingleArmyForAIAction(hero);
 	sprintf(tempStr, "Hero at ruin %s - now explore", g.Ruin[p_rn].szName);
 	setupPrintMatrix(l_line++, tempStr);
-	aiSearch(p_rn);
+	searchRuinByIndexForAI(p_rn);
 	deselectGroup();
 	if (! g.Army[hero].fUsed) {
 		clearAGradeTask();
@@ -1035,7 +1035,7 @@ static short aGotoSite(short p_sn)
 	// are we 1 away and held up by an army sitting over the site
 	x = g.Army[hero].nX;
 	y = g.Army[hero].nY;
-	if (lordsDistance(x, y, sx, sy) == 1) {
+	if (truncatedEuclideanTileDistance(x, y, sx, sy) == 1) {
 		xWORD arr[MAX_ARMIESPERSQUARE];
 		xWORD armyNum = countArmy(sx, sy, arr);
 		short testCombat, enemy, fightMessage;
@@ -1043,7 +1043,7 @@ static short aGotoSite(short p_sn)
 		if (! armyNum || ! arr[0]) return FALSE;
 		enemy = g.Army[arr[0]].bOwner;
 		if (enemy == g_currentPlayer) return FALSE;
-		testCombat = testThisCombat(sx, sy);
+		testCombat = estimateCombatWinPercentage(sx, sy);
 
 		sprintf(tempStr, "Player %d occupies site - cause for war combat %d (%d, %d)", 
 			enemy, testCombat, sx, sy);
@@ -1053,7 +1053,7 @@ static short aGotoSite(short p_sn)
 		ccDiplomacyStanding(g_currentPlayer,enemy,WAR,TRUE);
 		ccDiplomacyStanding(enemy,g_currentPlayer,WAR,FALSE);
 		checkKIAsInAGradeStack();
-		setTestGroup(g.AI_PD[g_currentPlayer].adata.armies);
+		activateArmyGroupForAIAction(g.AI_PD[g_currentPlayer].adata.armies);
 		fightMessage = doFight(g_currentPlayer, sx, sy);	
 		checkKIAsInAGradeStack();
 	}
@@ -1105,9 +1105,9 @@ static short aGotoItem(short p_it)
 }
 
 /*------------------------------------------------------------*/
-/* 	aGotoHero : 970507
+/* 	pursueTargetHeroWithAGradeStack : 970507
 */
-static short aGotoHero(short p_enemy)
+static short pursueTargetHeroWithAGradeStack(short p_enemy)
 {
 	short ex, ey, xp, yp;
 	short hero = g.AI_PD[g_currentPlayer].adata.armies[0];
@@ -1154,7 +1154,7 @@ static short aGotoEnemyCity(short p_cy, short p_type)
 	yp = g.Army[hero].nY;
 
 	// and modify to the closest corner
-	modifyCityXY(xp, yp, &toX, &toY);
+	adjustCityTargetForApproach(xp, yp, &toX, &toY);
 	if (! moveAStack(toX, toY)) return FALSE;
 	// are we there yet
 	if (g.City[p_cy].bLevel && g.City[p_cy].bOwner != g_currentPlayer) return FALSE;
@@ -1166,9 +1166,9 @@ static short aGotoEnemyCity(short p_cy, short p_type)
 }
 
 /*------------------------------------------------------------*/
-/* 	aGotoFormCity : 970429
+/* 	moveAGradeStackToAssemblyCity : 970429
 */
-static short aGotoFormCity(short p_cy)
+static short moveAGradeStackToAssemblyCity(short p_cy)
 {
 	short toX, toY, xp, yp, toCy;
 	short hero = g.AI_PD[g_currentPlayer].adata.armies[0];
@@ -1183,7 +1183,7 @@ static short aGotoFormCity(short p_cy)
 	xp = g.Army[hero].nX;
 	yp = g.Army[hero].nY;
 	// and modify to the closest corner
-	modifyCityXY(xp, yp, &toX, &toY);
+	adjustCityTargetForApproach(xp, yp, &toX, &toY);
 	if (! moveAStack(toX, toY)) return FALSE;
 	// are we there yet
 	toCy = findCityAt(g.Army[hero].nX, g.Army[hero].nY, FALSE);
@@ -1219,7 +1219,7 @@ static short aGotoEnemyHero(short p_hero)
 		xp = g.Army[hero].nX;
 		yp = g.Army[hero].nY;
 		// and modify to the closest corner
-		modifyCityXY(xp, yp, &toX, &toY);
+		adjustCityTargetForApproach(xp, yp, &toX, &toY);
 		if (! moveAStack(toX, toY)) return FALSE;
 		// are we there yet
 		if (g.City[inCy].bOwner != g_currentPlayer) return FALSE;
@@ -1251,7 +1251,7 @@ static void doContinuedAGradeSweep(void)
 
 	checkKIAsInAGradeStack();
 	for (;;) {
-		setTestGroup(g.AI_PD[g_currentPlayer].adata.armies);
+		activateArmyGroupForAIAction(g.AI_PD[g_currentPlayer].adata.armies);
 		evaluateAGradeTask();
 		chooseAGradeTask(&thisTask, &thisNumber);
 
@@ -1262,7 +1262,7 @@ static void doContinuedAGradeSweep(void)
 				setupPrintMatrix(l_line++, tempStr);
 				break;
 			case AGRADE_FORM:
-				continueMove = aGotoFormCity(thisNumber);
+				continueMove = moveAGradeStackToAssemblyCity(thisNumber);
 				sprintf(tempStr, "Ctd - Form to City %s", g.City[thisNumber].szName); 
 				setupPrintMatrix(l_line++, tempStr);
 				break;
@@ -1294,7 +1294,7 @@ static void doContinuedAGradeSweep(void)
 				}
 				break;
 			case AGRADE_QUEST_HERO:
-				continueMove = aGotoHero(thisNumber);
+				continueMove = pursueTargetHeroWithAGradeStack(thisNumber);
 				sprintf(tempStr, "Ctd - Hero chase %d", thisNumber); 
 				setupPrintMatrix(l_line++, tempStr);
 				break;
@@ -1346,15 +1346,15 @@ static void doContinuedAGradeSweep(void)
 		if (! (ar =  g.AI_PD[g_currentPlayer].adata.armies[k])) continue;
 
 		g.Army[ar].nOrderToY = g.Army[ar].nOrderToX = -1;
-		doUpdateArmy(ar);
+		sendAIArmyRecordUpdate(ar);
 	}
 
 }
 
 /*------------------------------------------------------------*/
-/* 	doTaskForAGradeStack : 970428
+/* 	skipUnimplementedAGradeTaskHook : 970428
 */
-void doTaskForAGradeStack(void)
+void skipUnimplementedAGradeTaskHook(void)
 {
 	// 1: search ruins - particularly clumps of ruins and nearby
 	//aGotoRuin(l_dag.ruin);

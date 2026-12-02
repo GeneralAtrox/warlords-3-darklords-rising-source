@@ -54,7 +54,7 @@ void printMatrixOnMap(void)
 	for (k=MAX_STRINGS; k--;) {
 		if (! l_printTemp[k][0]) continue;
 
-		xStringLBM(BM_OSBM, dx, dy + 15*k, l_printTemp[k]);
+		xDrawBitmapTextLeftAligned(BM_OSBM, dx, dy + 15*k, l_printTemp[k]);
 		printed = TRUE;
 	}
 	if (printed)

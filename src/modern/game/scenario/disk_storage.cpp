@@ -54,7 +54,7 @@ static void loadAreaFile(xcFile *pf);
 
 xBOOL doSave(xBOOL p_fBetweenCampaign/*=FALSE*/)
 {
-	if (xCommPlayerNumber() > 1) return FALSE;
+	if (xCommPlayerCount() > 1) return FALSE;
 
 	if (!gSaveGame.fSaved) {
 		return doSaveAs();
@@ -81,7 +81,7 @@ xBOOL doSave(xBOOL p_fBetweenCampaign/*=FALSE*/)
 
 xBOOL doSaveAs(xBOOL p_fBetweenCampaign/*=FALSE*/)
 {
-	if (xCommPlayerNumber() > 1) return FALSE;
+	if (xCommPlayerCount() > 1) return FALSE;
 
 	openSaveas(p_fBetweenCampaign);
 	return TRUE;
@@ -89,7 +89,7 @@ xBOOL doSaveAs(xBOOL p_fBetweenCampaign/*=FALSE*/)
 
 xBOOL doLoad(void)
 {
-	openLoadgm();
+	openLoadGameDialog();
 	return TRUE;
 }
 
@@ -183,7 +183,7 @@ void msgSave(char *p_szFile, xBOOL p_fBetweenCampaign/*=FALSE*/)
 	// Map Data
 	xWORD x,y,w,h,exx,exy,nCurr = gTurn.GetCurrentPlayer();
 	if (gSaveGame.nType == SAVE_EMAIL ) {
-		gMapDisplay.WhereIsMap(&x,&y,&w,&h,&exx,&exy);
+		gMapDisplay.GetMapViewportBounds(&x,&y,&w,&h,&exx,&exy);
 		gMapDisplay.Centre(g.City[g.Player[nCurr].nHomeCity].nX,g.City[g.Player[nCurr].nHomeCity].nY);
 	}
 	gMapDisplay.Save(&f);
@@ -352,7 +352,7 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 		nCurr = gTurn.GetCurrentPlayer();
 		setNewPassword();
 		w3AddEMailRegistry(g.EMail.szName,g.lUniqueIdentifier,nCurr,EMAILREG_LOAD);
-		initDetectSwitches();
+		recordEmailHumanPlayerCount();
 	}
 
 	// Turn off current army
@@ -366,7 +366,7 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 	strcpy(gCampaign,g.szCampaign);
 
 	//setTerrain(g.nThisPlayer, TRUE);   // Old move system stuff
-	setRedoInitMovement();
+	invalidateMovementGridCache();
 
 	// Network Save Name (remove '_?' from the end of it)
 	if (p_nType  == SAVE_NETWORK) {
@@ -384,7 +384,7 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 		updateProgress(wtTextId(k_TXT_LOADING,3),100);
 		closeProgress();
 
-		openCampn(CAMPAIGN_BETWEEN);
+		openCampaignDialog(CAMPAIGN_BETWEEN);
 
 	} else if (!fSame || p_nType == SAVE_EMAIL) {
 
@@ -461,16 +461,16 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 
 		if (gCampaign[0] && gSaveGame.fCampaignBetween) {
 
-			openCampn(CAMPAIGN_BETWEEN);
+			openCampaignDialog(CAMPAIGN_BETWEEN);
 
 		} else if (p_nType == SAVE_EMAIL) {
 
 			if (!gMainScreenOn) {
 				initDisplay();
-				remapAll((gResolutionX>640)?TRUE:FALSE);
-				openMainscr(TRUE);
+				loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
+				openMainScreen(TRUE);
 			} else {
-				remapAll((gResolutionX>640)?TRUE:FALSE);
+				loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 			}
 			gMessageArea.ResetData();
 
@@ -497,21 +497,21 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 		} else if (gIsNetworkGame) {
 
 			// Let players choose their sides
-			openNetchos();
+			openNetworkChoiceDialog();
 			return;
 
 		} else if (!gMainScreenOn) {
 
 			initDisplay();
-			remapAll((gResolutionX>640)?TRUE:FALSE);
+			loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 			//recalcFog(gTurn.GetCurrentPlayer());
 			//initSeenTurn(gTurn.GetCurrentPlayer());
-			openMainscr(TRUE);
+			openMainScreen(TRUE);
 			//gStratDisplay.Redraw(); //try
 
 			if (g.Options.bTimeLimit) {
 				//startTheCountdown((xDWORD)g.Options.bTimeLimit);
-				startTheCountdownTarget(lRemain);
+				restoreTurnCountdownDeadline(lRemain);
 			}
 			calculateTurnType();
 
@@ -520,20 +520,20 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 			// Redraw everything
 			//recalcFog(gTurn.GetCurrentPlayer());
 			//initSeenTurn(gTurn.GetCurrentPlayer());
-			remapAll((gResolutionX>640)?TRUE:FALSE);
+			loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 			gMapDisplay.Redraw();
 			gStratDisplay.ForceMode(STRATMODE_STRAT);
 			gStratDisplay.Redraw();
 			gInfoDisplay.SetMode(ID_BLANK);
 			gInfoDisplay.Redraw();
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
 
 			gMessageArea.ResetData();
 
 			if (g.Options.bTimeLimit) {
 				//startTheCountdown((xDWORD)g.Options.bTimeLimit);
-				startTheCountdownTarget(lRemain);
+				restoreTurnCountdownDeadline(lRemain);
 			}
 			calculateTurnType();
 		}
@@ -551,14 +551,14 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 		gStratDisplay.Redraw();
 		gInfoDisplay.SetMode(ID_BLANK);
 		gInfoDisplay.Redraw();
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 
 		gMessageArea.ResetData();
 
 		if (g.Options.bTimeLimit) {
 				//startTheCountdown((xDWORD)g.Options.bTimeLimit);
-				startTheCountdownTarget(lRemain);
+				restoreTurnCountdownDeadline(lRemain);
 		}
 		calculateTurnType();
 	}

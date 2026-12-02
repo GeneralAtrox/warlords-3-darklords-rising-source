@@ -46,7 +46,7 @@ static void createBridges(xWORD nBridges, xWORD p_tl[MAX_TERRAIN]);
 static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN]);
 static xBOOL hasMapStructureAt(xWORD x, xWORD y);
 static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN]);
-static void cityToCoord(xWORD x, xWORD y, xWORD *px, xWORD *py, xWORD p_tl[MAX_TERRAIN]);
+static void copyRoadEndpointCoordinates(xWORD x, xWORD y, xWORD *px, xWORD *py, xWORD p_tl[MAX_TERRAIN]);
 
 void setupRandomCities(xWORD num, xWORD p_tl[MAX_TERRAIN],char *p_szPath,char *p_szNamePath)
 {
@@ -220,7 +220,7 @@ void setupRandomSites(xWORD num, xWORD p_tl[MAX_TERRAIN],char *p_szPath,char *p_
 	}
 }
 
-void setupRandomSides(void)
+void skipUnimplementedRandomSideSetup(void)
 {
 	// File is already there
 }
@@ -1090,7 +1090,7 @@ static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN])
 		g.City[c].bOwner = 0;
 	}
 	recalcMap();
-	setRedoInitMovement();
+	invalidateMovementGridCache();
 	//debugMsg((DL+0,"createRoadsAround: reset movement system (maxroad=%d)\n",nMaxRoads));
 
 	// For each city, 
@@ -1107,9 +1107,9 @@ static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN])
  
 		//debugMsg((DL+1,"createRoadsAround: checking city %d at (%d,%d)\n",c,g.City[c].nX, g.City[c].nY));
 		// Can I connect to central???
-		cityToCoord(g.City[c].nX, g.City[c].nY,&fromX,&fromY,p_tl);
-		cityToCoord(g.City[p_nCentral].nX, g.City[p_nCentral].nY,&toX,&toY,p_tl);
-		if (doMoveXY(0, fromX, fromY, 
+		copyRoadEndpointCoordinates(g.City[c].nX, g.City[c].nY,&fromX,&fromY,p_tl);
+		copyRoadEndpointCoordinates(g.City[p_nCentral].nX, g.City[p_nCentral].nY,&toX,&toY,p_tl);
+		if (computeMovementPathBetweenTiles(0, fromX, fromY, 
 					 toX, toY, 
 					 BONUS_CONTAINS_LAND, GROUP_NORMAL) != ERROR) {
 			//debugMsg((DL+1,"createRoadsAround: i can get there\n",c));
@@ -1125,10 +1125,10 @@ static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN])
 		//debugMsg((DL+1,"createRoadsAround: try connect to city %d at (%d,%d)\n",nConnect,g.City[nConnect].nX, g.City[nConnect].nY));
 
 		// Get a movement path (AI)
-		cityToCoord(g.City[c].nX, g.City[c].nY,&fromX,&fromY,p_tl);
-		cityToCoord(g.City[nConnect].nX, g.City[nConnect].nY,&toX,&toY,p_tl);
+		copyRoadEndpointCoordinates(g.City[c].nX, g.City[c].nY,&fromX,&fromY,p_tl);
+		copyRoadEndpointCoordinates(g.City[nConnect].nX, g.City[nConnect].nY,&toX,&toY,p_tl);
 		setRandomMapAI(TRUE);
-		if (doMoveXY(0, fromX, fromY, 
+		if (computeMovementPathBetweenTiles(0, fromX, fromY, 
 					 toX, toY, 
 					 BONUS_CONTAINS_LAND, GROUP_NORMAL) == ERROR) {
 			setRandomMapAI(FALSE);
@@ -1155,13 +1155,13 @@ static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN])
 		fromCity = xDice(1,g.nMaxCities,-1);
 		toCity = xDice(1,g.nMaxCities,-1);
 		if (fromCity == toCity) continue;
-		setRedoInitMovement();
+		invalidateMovementGridCache();
 
 		//debugMsg((DL+1,"createRoadsAround: try from %d to %d\n",fromCity,toCity));
 		// Get a movement path
-		cityToCoord(g.City[fromCity].nX, g.City[fromCity].nY,&fromX,&fromY,p_tl);
-		cityToCoord(g.City[toCity].nX, g.City[toCity].nY,&toX,&toY,p_tl);
-		if (doMoveXY(0, fromX, fromY, 
+		copyRoadEndpointCoordinates(g.City[fromCity].nX, g.City[fromCity].nY,&fromX,&fromY,p_tl);
+		copyRoadEndpointCoordinates(g.City[toCity].nX, g.City[toCity].nY,&toX,&toY,p_tl);
+		if (computeMovementPathBetweenTiles(0, fromX, fromY, 
 					 toX, toY,
 					 BONUS_CONTAINS_LAND, GROUP_NORMAL) == ERROR) {
 			//debugMsg((DL+1,"createRoadsAround: can't get there\n"));
@@ -1396,7 +1396,7 @@ static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN])
 	} // End while
 }
 
-static void cityToCoord(xWORD x, xWORD y, xWORD *px, xWORD *py, xWORD p_tl[MAX_TERRAIN])
+static void copyRoadEndpointCoordinates(xWORD x, xWORD y, xWORD *px, xWORD *py, xWORD p_tl[MAX_TERRAIN])
 {
 #define NPAC 12
 	static xWORD npacX[] = {-1,0,1,2,2,2,2,1,0,-1,-1,-1};

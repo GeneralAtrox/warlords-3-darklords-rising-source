@@ -35,15 +35,15 @@ static void updateStartOptionsControls(void);
 static void updateStartOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleStartOptionsLifecycle(xWORD p_nFlag);
 static void optstrtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_optstrt(BOOL p_fDrawAll);
+static void drawStartOptionsContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openOptstrt()
+// openStartOptions()
 //
-void openOptstrt(xWORD x, xWORD y)
+void openStartOptions(xWORD x, xWORD y)
 {
 	xINT iX=-1, iY=-1;
 
@@ -52,8 +52,8 @@ void openOptstrt(xWORD x, xWORD y)
 
     gDisplay.xOpenDialog(DLG_OPTSTRT, handleStartOptionsEvent, updateStartOptionsControls, updateStartOptionsCursor, handleStartOptionsLifecycle, NULL, iX, iY);
 
-    draw_optstrt(TRUE);
-    xLegalButtons();
+    drawStartOptionsContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -84,15 +84,15 @@ static xWORD handleStartOptionsEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_MYCITIES:
 					gPreferences.fStratMyCities = (xBOOL) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_ENEMYCITIES:
 					gPreferences.fStratEnemyCities = (xBOOL) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_RUINS:
 					gPreferences.fStratRuins = (xBOOL) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
             }
             break;
@@ -143,10 +143,10 @@ static xWORD handleStartOptionsEvent(xcEvent *p_e)
 //
 static void updateStartOptionsControls(void)
 {
-    xSetButton(BUTT_MYCITIES,xk_UP);
-    xSetButton(BUTT_ENEMYCITIES,xk_UP);
-    xSetButton(BUTT_RUINS,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_MYCITIES,xk_UP);
+    xSetButtonState(BUTT_ENEMYCITIES,xk_UP);
+    xSetButtonState(BUTT_RUINS,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -191,7 +191,7 @@ static void handleStartOptionsLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -206,9 +206,9 @@ static void handleStartOptionsLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_optstrt()
+// drawStartOptionsContents()
 //
-static void draw_optstrt(BOOL p_fDrawAll)
+static void drawStartOptionsContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
 		xSetCheckbox(BUTT_MYCITIES,gPreferences.fStratMyCities);

@@ -37,9 +37,9 @@
 
 // Static function declarations
 static xWORD medalEvent(xcEvent *p_e);
-static void medalLegal(void);
+static void updateMedalControls(void);
 static void medalCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void medalPrePost(xWORD p_nFlag);
+static void handleMedalLifecycle(xWORD p_nFlag);
 static void medalDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_medal(BOOL p_fDrawAll);
 
@@ -58,10 +58,10 @@ void openMedal(xWORD p_nArmy)
 
 	xSetBmapName(BM_ARMYTEMP,g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szCode,kPathArmy);
 
-    gDisplay.xOpenDialog(DLG_MEDAL, medalEvent, medalLegal, medalCursor, medalPrePost, medalDraw);
+    gDisplay.xOpenDialog(DLG_MEDAL, medalEvent, updateMedalControls, medalCursor, handleMedalLifecycle, medalDraw);
 
     draw_medal(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -132,11 +132,11 @@ static xWORD medalEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// medalLegal()
+// updateMedalControls()
 //
-static void medalLegal(void)
+static void updateMedalControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -158,9 +158,9 @@ static void medalCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// medalPrePost()
+// handleMedalLifecycle()
 //
-static void medalPrePost(xWORD p_nFlag)
+static void handleMedalLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -181,7 +181,7 @@ static void medalPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -217,13 +217,13 @@ static void medalDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 //
 static void draw_medal(BOOL p_fDrawAll)
 {
-	xSetStrv(STRV_TEXT0,wtTextId(k_TXT_MEDAL0,xk_TEXT_RANDOM));
+	xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_MEDAL0,xk_TEXT_RANDOM));
 	if (ISVOWEL(g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szName[0])) {
-		xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_MEDAL1,1),g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szName);
+		xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_MEDAL1,1),g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szName);
 	} else {
-		xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_MEDAL1,0),g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szName);
+		xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_MEDAL1,0),g.ArmyData.Army[g.Army[l_nArmy].bOwner][g.Army[l_nArmy].bType].szName);
 	}
-	xSetStrv(STRV_TEXT2,wtText(k_TXT_MEDAL2));
+	xSetLabelText(STRV_TEXT2,wtText(k_TXT_MEDAL2));
     return;
 }
 
@@ -244,7 +244,7 @@ static void draw_medal(BOOL p_fDrawAll)
 
 xBOOL checkMedals(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 {
-	if (xCommMyNumber() != 0) return FALSE;
+	if (xCommLocalPlayerSlot() != 0) return FALSE;
 	if (p_fr->nWinner != ATTACKER) return FALSE;
 
 #ifndef WARLORDS_3_DELUXE

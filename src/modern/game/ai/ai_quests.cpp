@@ -334,8 +334,8 @@ short checkHeroQuest(short p_id, short *p_combat)
 		if (g.City[data].bLevel == 0)				return FALSE;
 		if (g.City[data].bOwner == g_currentPlayer) return FALSE;
 		if (! isHostileToCurrentAI(g.City[data].bOwner))	return FALSE;
-		setTestGroup(p_aid->armies);
-		testCombat = testThisCombat(g.City[data].nX, g.City[data].nY);
+		activateArmyGroupForAIAction(p_aid->armies);
+		testCombat = estimateCombatWinPercentage(g.City[data].nX, g.City[data].nY);
 		*p_combat = testCombat;
 		if (testCombat < 90) return FALSE;
 		return TRUE;
@@ -348,7 +348,7 @@ short checkHeroQuest(short p_id, short *p_combat)
 		if (! armyNum || ! arr[0])	  return TRUE;
 		enemy = g.Army[arr[0]].bOwner;
 		if (enemy == g_currentPlayer) return TRUE;
-		testCombat = testThisCombat(xp, yp);
+		testCombat = estimateCombatWinPercentage(xp, yp);
 		*p_combat = testCombat;
 		if (testCombat < 90) return FALSE;
 		return TRUE;
@@ -411,7 +411,7 @@ static short l_line;
 
 static short assignComputerQuest	(short p_army, short p_type, short p_AGrade);
 static short goOnEasyQuest			(void);
-static short hardQuestCity			(short p_hcy, short p_qcy);
+static short selectStagingCityForHardQuest			(short p_hcy, short p_qcy);
 static void setQuestCity			(short p_toCy, short p_fromCy);
 static short overwhelmingCityStatus	(void);
 
@@ -430,7 +430,7 @@ void doHeroQuest(void)
 	if (g.Player[g_currentPlayer].nLevel != WARLORD) return; 
 
 	// always check quest city at this point just in case a hero dies
-	checkQuestCity();
+	releaseInactiveQuestCityReservations();
 
 	// do I have at least 2 cities else NO quests
 	myCities = 0;
@@ -581,9 +581,9 @@ static short goOnEasyQuest(void)
 	setupPrintMatrix(l_line++, tempStr);
 
 	// can we move to the city directly
-	setTestArmy(hero);
+	selectSingleArmyForAIAction(hero);
 	scanArea = g.Army[hero].bMoveLeft;
-	doCurrentBurst(scanArea);
+	computeSelectedGroupReachableCosts(scanArea);
 
 	// now is the city movement capable
 	lx = ly = -1;
@@ -644,14 +644,14 @@ void carryOutHardQuest(void)
 
 	if (fail) {
 		ccCancelQuest(g_currentPlayer, FALSE);
-		checkQuestCity();
+		releaseInactiveQuestCityReservations();
 		sprintf(tempStr, "Failed Hard Quest [%d]" , fail);
 		setupPrintMatrix(l_line++, tempStr);
 		return ;
 	}
 
 	hcy = findCityAt(g.Army[hero].nX, g.Army[hero].nY, FALSE);
-	vcy = hardQuestCity(hcy, qcy);
+	vcy = selectStagingCityForHardQuest(hcy, qcy);
 	g.AI_PD[g_currentPlayer].questCity = (xBYTE)qcy;
 
 	// are we on our way to the target
@@ -680,8 +680,8 @@ void carryOutHardQuest(void)
 		// something has gone seriously wrong - let's not work it out
 		if (! heroOk) return;
 
-		setTestGroup(armies);
-		testCombat = testThisCombat(g.City[qcy].nX, g.City[qcy].nY);
+		activateArmyGroupForAIAction(armies);
+		testCombat = estimateCombatWinPercentage(g.City[qcy].nX, g.City[qcy].nY);
 		sprintf(tempStr, "Armies %d Combat %d" , pnum, testCombat);
 		setupPrintMatrix(l_line++, tempStr);
 	}
@@ -697,7 +697,7 @@ void carryOutHardQuest(void)
 	} else {
 		short xq, yq, sea, ops, scanArea = 60;
 
-		doCurrentBurst(scanArea);
+		computeSelectedGroupReachableCosts(scanArea);
 		if (lowestMpAroundCity(qcy, &xq, &yq, &sea, &ops, g_currentPlayer)) {
 			cityOk = TRUE;
 		}
@@ -712,9 +712,9 @@ void carryOutHardQuest(void)
 		nx = g.City[qcy].nX;
 		ny = g.City[qcy].nY;
 		// and modify to the closest corner
-		modifyCityXY(g.City[hcy].nX, g.City[hcy].nY, &nx, &ny);
+		adjustCityTargetForApproach(g.City[hcy].nX, g.City[hcy].nY, &nx, &ny);
 		moveArmy(nx, ny, FALSE);
-		checkQuestCity();
+		releaseInactiveQuestCityReservations();
 		return;
 	}
 
@@ -745,9 +745,9 @@ void carryOutHardQuest(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	hardQuestCity : 970423
+/* 	selectStagingCityForHardQuest : 970423
 */
-static short hardQuestCity(short p_hcy, short p_qcy)
+static short selectStagingCityForHardQuest(short p_hcy, short p_qcy)
 {
 	short k, lcy, normOps, vcy = -1, vTotal = 10000;
 
@@ -789,7 +789,7 @@ static void setQuestCity(short p_fromCy, short p_toCy)
 /*------------------------------------------------------------*/
 /* 	setQuestCity : 970423
 */
-void checkQuestCity(void)
+void releaseInactiveQuestCityReservations(void)
 {
 	short cy, cancelQuest = FALSE;
 

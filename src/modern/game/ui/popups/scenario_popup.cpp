@@ -44,10 +44,10 @@ static xWORD handleScenarioPopupEvent(xcEvent *p_e);
 static void updateScenarioPopupControls(void);
 static void updateScenarioPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioPopupLifecycle(xWORD p_nFlag);
-static void popscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_popscen(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawScenarioPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawScenarioPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
-static void doAction(xID id);
+static void handleScenarioPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 
@@ -58,9 +58,9 @@ static  xWORD l_nTol;
 
 /////////////////////////////////////////////////////////
 //
-// openPopscen()
+// openScenarioPopup()
 //
-void openPopscen(xWORD p_nX, xWORD p_nY)
+void openScenarioPopup(xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -71,13 +71,13 @@ void openPopscen(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPSCEN,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPSCEN, handleScenarioPopupEvent, updateScenarioPopupControls, updateScenarioPopupCursor, handleScenarioPopupLifecycle, popscenDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPSCEN, handleScenarioPopupEvent, updateScenarioPopupControls, updateScenarioPopupCursor, handleScenarioPopupLifecycle, drawScenarioPopupElement, iX, iY);
 
  	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
-    draw_popscen(TRUE,iX,iY);
+    xUpdateActiveControlStates();
+    drawScenarioPopupContents(TRUE,iX,iY);
     xRefresh();
     return;
 }
@@ -96,7 +96,7 @@ static xWORD handleScenarioPopupEvent(xcEvent *p_e)
         case xk_ET_MOUSEMOVE:
 			if (l_nTol < TOL) break;
  			l_fReadyToClose = TRUE;
-			draw_popscen(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawScenarioPopupContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -109,7 +109,7 @@ static xWORD handleScenarioPopupEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
- 			doAction(p_e->xGetMessage());
+ 			handleScenarioPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -156,7 +156,7 @@ static xWORD handleScenarioPopupEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleScenarioPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -178,15 +178,15 @@ static void updateScenarioPopupControls(void)
 	xBOOL fLock = gTurn.GetLock();
 	xBOOL fOverride = TRUE;
 
-	xSetButton(PAD_ABOUTSCEN,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_ARMYLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_HEROLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_ITEMLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SIDELIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ABOUTSCEN,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ARMYLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_HEROLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ITEMLIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SIDELIST,	 (!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
 	//xSetButton(PAD_FIGHTORDER,	 (!fLock) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_CAMPAIGNBRIEF,((!fLock || fOverride) && g.fCampaign) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_CAMPAIGNINTRO,((!fLock || fOverride) && g.fCampaign) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_INTRO,		 ((!fLock || fOverride) && getIntroString()) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_CAMPAIGNBRIEF,((!fLock || fOverride) && g.fCampaign) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_CAMPAIGNINTRO,((!fLock || fOverride) && g.fCampaign) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_INTRO,		 ((!fLock || fOverride) && hasScenarioIntroTextFile()) ? xk_UP : xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -232,7 +232,7 @@ static void handleScenarioPopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -247,9 +247,9 @@ static void handleScenarioPopupLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// popscenDraw()
+// drawScenarioPopupElement()
 //
-static void popscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -263,66 +263,66 @@ static void popscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_popscen()
+// drawScenarioPopupContents()
 //
-static void draw_popscen(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawScenarioPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
 	xBOOL fLock = gTurn.GetLock();
 	xBOOL fOverride = TRUE;
 
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPSCN,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPSCN,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_POPSCN,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPSCN,3));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPSCN,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPSCN,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_POPSCN,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPSCN,3));
 		//xSetStrv(STRV_TEXT4,"Fight Order");
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPSCN,4));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPSCN,5));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPSCN,6));
-		xSetStrv(STRV_TEXT8,wtTextId(k_TXT_POPSCN,7));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPSCN,4));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPSCN,5));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPSCN,6));
+		xSetLabelText(STRV_TEXT8,wtTextId(k_TXT_POPSCN,7));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// About scenario
 	if (idButt == PAD_ABOUTSCEN)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else if (!fLock || fOverride)
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT0,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOff,0,0);
 
 	// Army List
 	if (idButt == PAD_ARMYLIST)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (!fLock || fOverride) 
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// Hero List
 	if (idButt == PAD_HEROLIST)
-		xSetStrvColor(STRV_TEXT2,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextHi,0,0);
 	else if (!fLock || fOverride)  
-		xSetStrvColor(STRV_TEXT2,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT2,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOff,0,0);
 
 	// Item List
 	if (idButt == PAD_ITEMLIST)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else if (!fLock || fOverride)  
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// Side List
 	if (idButt == PAD_SIDELIST)
-		xSetStrvColor(STRV_TEXT8,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextHi,0,0);
 	else if (!fLock || fOverride) 
-		xSetStrvColor(STRV_TEXT8,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT8,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOff,0,0);
 
 	// Fight Order
 	/*if (idButt == PAD_FIGHTORDER)
@@ -334,27 +334,27 @@ static void draw_popscen(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 
 	// Briefing
 	if (idButt == PAD_CAMPAIGNBRIEF)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if ((!fLock || fOverride) && g.fCampaign)
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 	// Intro
 	if (idButt == PAD_INTRO)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
-	else if ((!fLock || fOverride) && getIntroString())
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
+	else if ((!fLock || fOverride) && hasScenarioIntroTextFile())
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// Campaign Intro
 	if (idButt == PAD_CAMPAIGNINTRO)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
 	else if ((!fLock || fOverride) && g.fCampaign)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -362,26 +362,26 @@ static void draw_popscen(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleScenarioPopupCommand(xID id)
 {
 	CAMPAIGN cmp;
 
 	switch (id) {
 	case PAD_ABOUTSCEN:
 		gDisplay.xCloseDialog();
-		openSceninf();
+		openScenarioInformationDialog();
 		break;
 	case PAD_ARMYLIST:
 		gDisplay.xCloseDialog();
-		openScnarmy();
+		openScenarioArmyDialog();
 		break;
 	case PAD_HEROLIST:
 		gDisplay.xCloseDialog();
-		openScnhero();
+		openScenarioHeroDialog();
 		break;
 	case PAD_ITEMLIST:
 		gDisplay.xCloseDialog();
-		openScnitem();
+		openScenarioItemDialog();
 		break;
 	case PAD_SIDELIST:
 		gDisplay.xCloseDialog();
@@ -398,19 +398,19 @@ static void doAction(xID id)
 				char szFilename[80],szText[80];
 				sprintf(szFilename,"%s.txt",cmp.szTextStart[g.nCampaignEpisode]);
 				sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-				openCamptxt(szText,szFilename,kPathCampaign,NULL);
+				openCampaignTextDialog(szText,szFilename,kPathCampaign,NULL);
 			}
 		}
 		break;
 	case PAD_INTRO:
 		gDisplay.xCloseDialog();
-		if (getIntroString())
+		if (hasScenarioIntroTextFile())
 			doIntro();
 		break;
 	case PAD_CAMPAIGNINTRO:
 		gDisplay.xCloseDialog();
 		if (readCampaignData(&cmp)) {
-			openCamptxt(cmp.szName,"CAMPN.TXT",kPathCampaign,NULL);
+			openCampaignTextDialog(cmp.szName,"CAMPN.TXT",kPathCampaign,NULL);
 		}
 		break;
 	default:
@@ -422,7 +422,7 @@ static void doAction(xID id)
 
 
 
-xBOOL getIntroString(void)
+xBOOL hasScenarioIntroTextFile(void)
 {
 	xcFile f;
 

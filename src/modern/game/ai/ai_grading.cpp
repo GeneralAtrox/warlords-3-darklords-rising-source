@@ -41,7 +41,7 @@ AIGRADE.CPP	970428
 #ifdef WARLORDS_3_DELUXE
 
 
-static short currentCities	(short p_owner);
+static short countCitiesOwnedBySide	(short p_owner);
 
 /*------------------------------------------------------------*/
 /* 	singleHumanPlayerGame : 971211
@@ -75,14 +75,14 @@ short closeToHumanPlayer(short p_thisPlayer)
 	cy = g.City[g.Player[p_thisPlayer].nHomeCity].nY;
 	hx = g.City[g.Player[humanPlayer].nHomeCity].nX;
 	hy = g.City[g.Player[humanPlayer].nHomeCity].nY;
-	dist = lordsDistance(cx, cy, hx, hy);
+	dist = truncatedEuclideanTileDistance(cx, cy, hx, hy);
 
 	for (k=0; k<MAX_PLAYERS; k++) {
 		if (k == p_thisPlayer) continue;
 		if (! g.Player[k].fAlive || ! g.Player[k].fUsed) continue;
 		if (g.Player[k].nLevel == HUMAN) continue;
 
-		tempDist = lordsDistance(g.City[g.Player[k].nHomeCity].nX, g.City[g.Player[k].nHomeCity].nY, hx, hy);
+		tempDist = truncatedEuclideanTileDistance(g.City[g.Player[k].nHomeCity].nX, g.City[g.Player[k].nHomeCity].nY, hx, hy);
 
 		//sprintf(tempStr, "%d dist %d [%d] Close to Human %d\n", p_thisPlayer, dist, k, tempDist);
 		//debugMsg((0, tempStr));
@@ -94,9 +94,9 @@ short closeToHumanPlayer(short p_thisPlayer)
 }
 
 /*------------------------------------------------------------*/
-/* 	closeHumanPoints : 971211
+/* 	scoreProximityToHumanHomeCity : 971211
 */
-short closeHumanPoints(short p_x, short p_y)
+short scoreProximityToHumanHomeCity(short p_x, short p_y)
 {
 	short humanPlayer, hx, hy, dist;
 
@@ -104,7 +104,7 @@ short closeHumanPoints(short p_x, short p_y)
 
 	hx = g.City[g.Player[humanPlayer].nHomeCity].nX;
 	hy = g.City[g.Player[humanPlayer].nHomeCity].nY;
-	dist = lordsDistance(p_x, p_y, hx, hy);
+	dist = truncatedEuclideanTileDistance(p_x, p_y, hx, hy);
 
 	if (dist < 10) return 20;
 	if (dist < 15) return 15;
@@ -138,23 +138,23 @@ short testForTreachory(short p_num, short p_type)
 		return TRUE;
 
 		// if he is in a city then how many cities does he have
-		cities = currentCities(owner);
+		cities = countCitiesOwnedBySide(owner);
 		return cities <= 2 ? TRUE : FALSE;
 	} else if (p_type == TEST_CITY) {
 		owner = g.City[p_num].bOwner;
 		if (g.Player[owner].nLevel != HUMAN) return FALSE;
 		if (g.Diplomacy[g_currentPlayer].bStanding[owner] == ALLIED) return FALSE;
 
-		cities = currentCities(owner);
+		cities = countCitiesOwnedBySide(owner);
 		return cities <= 2 ? TRUE : FALSE;
 	}
 	return FALSE;
 }
 
 /*------------------------------------------------------------*/
-/* 	currentCities : 971211
+/* 	countCitiesOwnedBySide : 971211
 */
-static short currentCities(short p_owner)
+static short countCitiesOwnedBySide(short p_owner)
 {
 	short k, numCities = 0;
 
@@ -226,7 +226,7 @@ static short l_numberAllies, l_numberMercs, l_numberArmies;
 static short l_alliedCandidates[MAXGROUP], l_mercCandidates[MAXGROUP], l_flyingCandidates[MAXGROUP];
 
 static void initAGradeData	(void);
-static void clearAData		(void);
+static void resetAGradeTaskCandidates		(void);
 static void formAGradeStack	(short p_hero);
 static void aScanForQuest	(short p_x, short p_y);
 static void aScanForRuin	(short p_x, short p_y);
@@ -234,11 +234,11 @@ static void aScanForSite	(short p_x, short p_y);
 static void aScanForEnemyHeros		(short p_x, short p_y);
 static void aScanForNeutrals		(short p_x, short p_y);
 static void aScanForEnemyCities		(short p_x, short p_y);
-static short aValueAroundPoint		(short p_x, short p_y);
-static void aScanForFormCity		(short p_x, short p_y);
+static short scoreNearbyAGradeOpportunities		(short p_x, short p_y);
+static void selectAGradeAssemblyCity		(short p_x, short p_y);
 static void aScanForItems			(short p_x, short p_y);
 
-static short countAGradeMen			(short p_x, short p_y, short p_cy, short p_heroCanFly, short p_notInA, short p_dist);
+static short collectAGradeArmyCandidates			(short p_x, short p_y, short p_cy, short p_heroCanFly, short p_notInA, short p_dist);
 static short callInMember			(short p_ar, short p_x, short p_y);
 //static void isAGradePossible		(void);
 
@@ -254,7 +254,7 @@ short isAGradePossible(void)
 	clearPrintMatrix();
 	l_line = 2;
 
-	ok = countAGradeMen(-1, -1, -1, FALSE, FALSE, -1);
+	ok = collectAGradeArmyCandidates(-1, -1, -1, FALSE, FALSE, -1);
 	sprintf(tempStr, "Flying Allies %d - Mercs %d - Armies %d in play [ok %d]", 
 		l_numberAllies, l_numberMercs, l_numberArmies, ok);
 	setupPrintMatrix(l_line++, tempStr);
@@ -267,7 +267,7 @@ short isAGradePossible(void)
 
 		sprintf(tempStr, "Stack Hero %d at (%d, %d) %s flying %d [%d]", 
 			hero, x, y, hcy == -1 ? "[Open]" : g.City[hcy].szName, 
-			g.AI_PD[g_currentPlayer].adata.heroCanFly, findHeroFly(hero));
+			g.AI_PD[g_currentPlayer].adata.heroCanFly, getHeroFlightCapability(hero));
 		setupPrintMatrix(l_line++, tempStr);
 
 	}
@@ -314,9 +314,9 @@ static void initAGradeData(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	doWeFormAnAGradeStack : 970428
+/* 	tryFormAGradeStackForHero : 970428
 */
-short doWeFormAnAGradeStack(short p_hero)
+short tryFormAGradeStackForHero(short p_hero)
 {
 	short heroGroupCanFly, AGradeFormed = FALSE;
 	short x = g.Army[p_hero].nX;
@@ -345,9 +345,9 @@ short doWeFormAnAGradeStack(short p_hero)
 	// not possible to form an 'A' grade stack
 	if (g.AI_PD[g_currentPlayer].adata.notPossible) return FALSE;
 
-	heroGroupCanFly = findHeroFly(p_hero);
+	heroGroupCanFly = getHeroFlightCapability(p_hero);
 	// find the number of possibilities at this location
-	if (! countAGradeMen(x, y, hcy, heroGroupCanFly, FALSE, -1)) return FALSE;
+	if (! collectAGradeArmyCandidates(x, y, hcy, heroGroupCanFly, FALSE, -1)) return FALSE;
 
 	printWaitOrEvent(2000);
 	clearPrintMatrix();
@@ -364,16 +364,16 @@ short doWeFormAnAGradeStack(short p_hero)
 	evaluateAGradeTask();
 	printWaitOrEvent(2000);
 	// and now do one of them
-	doTaskForAGradeStack();
+	skipUnimplementedAGradeTaskHook();
 
 	printWaitOrEvent(2000);
 	return AGradeFormed;
 }
 
 /*------------------------------------------------------------*/
-/* 	countAGradeMen : 970428
+/* 	collectAGradeArmyCandidates : 970428
 */
-static short countAGradeMen(short p_x, short p_y, short p_cy, short p_heroCanFly, short p_notInA, short p_dist)
+static short collectAGradeArmyCandidates(short p_x, short p_y, short p_cy, short p_heroCanFly, short p_notInA, short p_dist)
 {
 	short k, ar, x, y, type;
 	short numberOfMerc = g.ArmyData.nMercs[g_currentPlayer];
@@ -414,7 +414,7 @@ static short countAGradeMen(short p_x, short p_y, short p_cy, short p_heroCanFly
 		// is it on the grid (x, y) or general
 		if (p_dist != -1) {
 			short maxDist = g.Army[ar].bMoveMax/2 + g.Army[ar].bMoveMax/6;
-			if (lordsDistance(x, y, p_x, p_y) > maxDist) continue;
+			if (truncatedEuclideanTileDistance(x, y, p_x, p_y) > maxDist) continue;
 		} else if (p_cy != -1) {
 			// is it in this city
 			if (PMAPXY(x,y)->bOvrType != OVR_CITY) continue;
@@ -480,9 +480,9 @@ void clearAGradeStack(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	clearAData : 970428
+/* 	resetAGradeTaskCandidates : 970428
 */
-static void clearAData(void)
+static void resetAGradeTaskCandidates(void)
 {
 	l_dag.neutralCity		= -1;
 	l_dag.neutralCityCost	= l_dag.neutralCityValue		= 0;
@@ -551,7 +551,7 @@ static void formAGradeStack(short p_hero)
 			g.AI_PD[g_currentPlayer].adata.armies[pnum++] = ar;
 	}
 	// does the hero fly
-	g.AI_PD[g_currentPlayer].adata.heroCanFly = findHeroFly(p_hero);
+	g.AI_PD[g_currentPlayer].adata.heroCanFly = getHeroFlightCapability(p_hero);
 	// and the stack bias
 	dice = xDice(1, 4, 0);
 	switch (dice) {
@@ -605,13 +605,13 @@ void evaluateAGradeTask(void)
 	else if (myCities == 2) l_cityAdjust = 10;
 	else					l_cityAdjust = 0;
 
-	clearAData();
+	resetAGradeTaskCandidates();
 
 	clearPrintMatrix();
 	l_line = 2;
 
 	ncy = findClosestCity(x, y, FALSE, TRUE);
-	dist = ncy == -1 ? 0 : lordsDistance(x, y, g.City[ncy].nX, g.City[ncy].nY);
+	dist = ncy == -1 ? 0 : truncatedEuclideanTileDistance(x, y, g.City[ncy].nX, g.City[ncy].nY);
 	sprintf(tempStr, "Closest Enemy Dist %d City %d: %s", dist,
 		ncy, ncy == -1 ? "***" : g.City[ncy].szName); 
 	setupPrintMatrix(l_line++, tempStr);
@@ -619,10 +619,10 @@ void evaluateAGradeTask(void)
 	//if (g.AI_PD[g_currentPlayer].adata.activity) scanValue = 3;
 	//else scanValue = 10;
 	scanValue = (dist < 30) ? 3 : 10;
-	setTestGroup(g.AI_PD[g_currentPlayer].adata.armies);
+	activateArmyGroupForAIAction(g.AI_PD[g_currentPlayer].adata.armies);
 	//scanArea = g.Army[hero].bMoveMax*100;
 	scanArea = g.Army[hero].bMoveMax*scanValue;
-	doCurrentBurst(scanArea);
+	computeSelectedGroupReachableCosts(scanArea);
 	//l_moveAllowance = g.Army[hero].bMoveMax;
 
 	// tasks for 'A' grade stack
@@ -633,7 +633,7 @@ void evaluateAGradeTask(void)
 	// 3: go on enemy hero 'search and destroy'
 	aScanForEnemyHeros(x, y);
 	// 4: go to form city to pick up extras
-	aScanForFormCity(x, y);
+	selectAGradeAssemblyCity(x, y);
 	// 5: neutral cities
 	aScanForNeutrals(x, y);
 	// 6: enemy cities
@@ -650,7 +650,7 @@ void evaluateAGradeTask(void)
 		if (g.AI_PD[g_currentPlayer].adata.armies[k])
 			l_dag.numberInGroup++;
 	}
-	countAGradeMen(-1, -1, -1, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, -1);
+	collectAGradeArmyCandidates(-1, -1, -1, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, -1);
 	l_dag.numberOfReplacements = l_numberAllies + l_numberMercs + l_numberArmies;
 
 	sprintf(tempStr, "%d Armies in 'A' grade stack", l_dag.numberInGroup); 
@@ -688,7 +688,7 @@ static void aScanForRuin(short p_x, short p_y)
 		//if(dist > 30) continue;
 
 		// now get a value for this ruin
-		pnum = aValueAroundPoint(rx, ry);
+		pnum = scoreNearbyAGradeOpportunities(rx, ry);
 
 		if (g.AI_PD[g_currentPlayer].adata.aTask == AGRADE_RUIN &&
 			g.AI_PD[g_currentPlayer].adata.aTaskNum == rn)
@@ -766,7 +766,7 @@ static void aScanForSite(short p_x, short p_y)
 		//if(dist > 30) continue;
 
 		// now get a value for this site
-		pnum = aValueAroundPoint(sx, sy);
+		pnum = scoreNearbyAGradeOpportunities(sx, sy);
 
 		if (g.AI_PD[g_currentPlayer].adata.aTask == AGRADE_SITE &&
 			g.AI_PD[g_currentPlayer].adata.aTaskNum == sn)
@@ -800,9 +800,9 @@ static void aScanForSite(short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	aValueAroundPoint : 970429
+/* 	scoreNearbyAGradeOpportunities : 970429
 */
-static short aValueAroundPoint(short p_x, short p_y)
+static short scoreNearbyAGradeOpportunities(short p_x, short p_y)
 {
 	short value = 0;
 	short pointCost = getMapCost(g_currentPlayer, p_x, p_y); 
@@ -823,7 +823,7 @@ static short aValueAroundPoint(short p_x, short p_y)
 		if (g.Options.fHiddenMap && !(pmap->bSideSeen & nFlag))		continue;
 		if (g.Options.fHiddenRuins && !(g.Ruin[tn].bSeen & nFlag))	continue;
 
-		dist = lordsDistance(p_x, p_y, tx, ty);
+		dist = truncatedEuclideanTileDistance(p_x, p_y, tx, ty);
 		if (dist <= 25) value++;
 		if (dist <= 15) value++;
 		//sprintf(tempStr, "**** Dist %2d Ruin %-15s", 
@@ -841,7 +841,7 @@ static short aValueAroundPoint(short p_x, short p_y)
 
 		if (! lowestMpAroundCity(ty, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 
-		dist = lordsDistance(g.City[ty].nX, g.City[ty].nY, p_x, p_y);
+		dist = truncatedEuclideanTileDistance(g.City[ty].nX, g.City[ty].nY, p_x, p_y);
 		if (dist <= 25) value++;
 		if (dist <= 15) value++;
 	}
@@ -876,7 +876,7 @@ static void aScanForEnemyHeros(short p_x, short p_y)
 			short xq, yq, sea;
 			if (! lowestMpAroundCity(acy, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 		}
-		testCombat = testThisCombat(ax, ay);
+		testCombat = estimateCombatWinPercentage(ax, ay);
 		atWar = isHostileToCurrentAI(g.Army[ar].bOwner);
 
 		temp = max(0, 30 - cost) + xDice(1,6,0);
@@ -935,7 +935,7 @@ static void aScanForNeutrals(short p_x, short p_y)
 		yp = g.City[cy].nY;
 		if (! lowestMpAroundCity(cy, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 
-		testCombat = testThisCombat(xp, yp);
+		testCombat = estimateCombatWinPercentage(xp, yp);
 		if (testCombat != 100) continue;
 
 		if (g.AI_PD[g_currentPlayer].adata.aTask == AGRADE_NEUTRAL &&
@@ -943,7 +943,7 @@ static void aScanForNeutrals(short p_x, short p_y)
 				cost -= 15;
 
 		temp = 0;
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 
 		temp = 0;
 		temp = max(0, 50 - cost);
@@ -1008,11 +1008,11 @@ static void aScanForEnemyCities(short p_x, short p_y)
 		yp = g.City[cy].nY;
 		if (! lowestMpAroundCity(cy, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 
-		testCombat = testThisCombat(xp, yp);
+		testCombat = estimateCombatWinPercentage(xp, yp);
 		if (testCombat < 90) continue;
 
 		temp = 0;
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 
 		temp = (testCombat == 100) ? 20 : 0;
 		temp = max(0, 50 - cost);
@@ -1049,9 +1049,9 @@ static void aScanForEnemyCities(short p_x, short p_y)
 }
 
 /*------------------------------------------------------------*/
-/* 	aScanForFormCity : 970429
+/* 	selectAGradeAssemblyCity : 970429
 */
-static void aScanForFormCity(short p_x, short p_y)
+static void selectAGradeAssemblyCity(short p_x, short p_y)
 {
 	short cy, xp, yp, cost, temp, pnum;
 	short bestCity, bestValue, bestCost, bestIndex;
@@ -1069,7 +1069,7 @@ static void aScanForFormCity(short p_x, short p_y)
 		if (! (cost = getMapCost(g_currentPlayer, xp, yp))) continue;
 
 		temp = 0;
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 
 		temp = 0;
 		temp = max(0, 50 - cost);
@@ -1130,9 +1130,9 @@ static void aScanForQuest(short p_x, short p_y)
 
 		// is this guy in a city or the open
 		if (ecy != -1) 
-			testCombat = testThisCombat(g.City[ecy].nX, g.City[ecy].nY);
+			testCombat = estimateCombatWinPercentage(g.City[ecy].nX, g.City[ecy].nY);
 		else 
-			testCombat = testThisCombat(xp, yp); // xrjk
+			testCombat = estimateCombatWinPercentage(xp, yp); // xrjk
 		sprintf(tempStr, "Kill Hero Quest Hero %d enemy %d Combat %d in %d", 
 			hero, enemy, testCombat, ecy); // == -1 ? "Open" : g.City[ecy].szName);
 		setupPrintMatrix(l_line++, tempStr);
@@ -1140,7 +1140,7 @@ static void aScanForQuest(short p_x, short p_y)
 	} else {
 		// this should never happen
 		if (! g.City[qcy].bLevel) return;
-		testCombat = testThisCombat(g.City[qcy].nX, g.City[qcy].nY);
+		testCombat = estimateCombatWinPercentage(g.City[qcy].nX, g.City[qcy].nY);
 	}
 	// only complete quest if it is worth it
 	if (testCombat < 90) return;
@@ -1198,7 +1198,7 @@ static void aScanForItems(short p_x, short p_y)
 			g.AI_PD[g_currentPlayer].adata.aTaskNum == it)
 				cost -= 15;
 
-		pnum = aValueAroundPoint(xp, yp);
+		pnum = scoreNearbyAGradeOpportunities(xp, yp);
 		temp = 0;
 		temp = max(0, 50 - cost);
 		temp += 2*pnum;
@@ -1433,7 +1433,7 @@ void callForReinforcements(short p_x, short p_y)
 	sprintf(tempStr, "*** Call for reinforcements hero fly [%d] to (%d, %d) ***", 
 		g.AI_PD[g_currentPlayer].adata.heroCanFly, p_x, p_y);
 	setupPrintMatrix(l_line++, tempStr);
-	countAGradeMen(p_x, p_y, -1, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, 20);
+	collectAGradeArmyCandidates(p_x, p_y, -1, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, 20);
 
 	sprintf(tempStr, "Flying Allies %d - Mercs %d - Armies %d available", 
 		l_numberAllies, l_numberMercs, l_numberArmies);
@@ -1476,9 +1476,9 @@ static short callInMember(short p_ar, short p_x, short p_y)
 	short k, scanArea, cost;
 
 	if (p_x != -1) {
-		setTestArmy(p_ar);
+		selectSingleArmyForAIAction(p_ar);
 		scanArea = g.Army[p_ar].bMoveLeft;
-		doCurrentBurst(scanArea);
+		computeSelectedGroupReachableCosts(scanArea);
 
 		if (! (cost = getMapCost(g_currentPlayer, p_x, p_y))) return FALSE;
 
@@ -1517,7 +1517,7 @@ void recruitReinforcements(short p_x, short p_y)
 	sprintf(tempStr, "*** Check City reinforcements hero fly [%d] ***", 
 		g.AI_PD[g_currentPlayer].adata.heroCanFly);
 	setupPrintMatrix(l_line++, tempStr);
-	countAGradeMen(-1, -1, hcy, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, -1);
+	collectAGradeArmyCandidates(-1, -1, hcy, g.AI_PD[g_currentPlayer].adata.heroCanFly, TRUE, -1);
 
 	sprintf(tempStr, "Flying Allies %d - Mercs %d - Armies %d available", 
 		l_numberAllies, l_numberMercs, l_numberArmies);
@@ -1558,7 +1558,7 @@ void tryToFormAnGradeStack(void)
 	if (g.AI_PD[g_currentPlayer].adata.active) {
 		short hero = g.AI_PD[g_currentPlayer].adata.armies[0];
 
-		if (! findHeroFly(hero))
+		if (! getHeroFlightCapability(hero))
 			g.AI_PD[g_currentPlayer].adata.heroCanFly = 0;
 		return;
 	}
@@ -1605,9 +1605,9 @@ void tryToFormAnGradeStack(void)
 	sprintf(tempStr, "Test hero %d in city %s", hero, g.City[hcy].szName); 
 	setupPrintMatrix(l_line++, tempStr);
 
-	heroGroupCanFly = findHeroFly(hero);
+	heroGroupCanFly = getHeroFlightCapability(hero);
 	// find the number of possibilities at this location
-	countAGradeMen(-1, -1, hcy, heroGroupCanFly, FALSE, -1);
+	collectAGradeArmyCandidates(-1, -1, hcy, heroGroupCanFly, FALSE, -1);
 
 	// ok let's form one
 	sprintf(tempStr, "Hero %d attmepts to form an 'A' grade stack", hero); 
@@ -1625,7 +1625,7 @@ void tryToFormAnGradeStack(void)
 	// evaluate the possible tasks are
 	evaluateAGradeTask();
 	// and now do one of them
-	doTaskForAGradeStack();
+	skipUnimplementedAGradeTaskHook();
 }
 
 #endif

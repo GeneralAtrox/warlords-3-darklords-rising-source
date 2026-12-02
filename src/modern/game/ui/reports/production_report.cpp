@@ -39,16 +39,16 @@ static void updateProductionReportControls(void);
 static void updateProductionReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleProductionReportLifecycle(xWORD p_nFlag);
 static void drawProductionReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_rptprod(BOOL p_fDrawAll);
+static void drawProductionReportContents(BOOL p_fDrawAll);
 
 static xWORD l_nPage;
 
 
 /////////////////////////////////////////////////////////
 //
-// openRptprod()
+// openProductionReport()
 //
-void openRptprod(void)
+void openProductionReport(void)
 {
 	l_nPage = 0;
 
@@ -57,8 +57,8 @@ void openRptprod(void)
 
     gDisplay.xOpenDialog(DLG_RPTPROD, handleProductionReportEvent, updateProductionReportControls, updateProductionReportCursor, handleProductionReportLifecycle, drawProductionReportElement,-1,-1,-1,TRUE);
 
-    draw_rptprod(TRUE);
-    xLegalButtons();
+    drawProductionReportContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -80,7 +80,7 @@ static xWORD handleProductionReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                  case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -89,15 +89,15 @@ static xWORD handleProductionReportEvent(xcEvent *p_e)
 				    nMaxPage = max(1 , ((g.ProdData.nNumber-1)/MAXSCR+1) );
 					l_nPage -= 1;
 					if (l_nPage < 0) l_nPage = nMaxPage-1;
-					draw_rptprod(FALSE);
-					xLegalButtons();
+					drawProductionReportContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                case BUTT_NEXT:
 				    nMaxPage = max(1 , ((g.ProdData.nNumber-1)/MAXSCR+1) );
 					l_nPage = (l_nPage+1)%nMaxPage;
-					draw_rptprod(FALSE);
-					xLegalButtons();
+					drawProductionReportContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -154,15 +154,15 @@ static xWORD handleProductionReportEvent(xcEvent *p_e)
 static void updateProductionReportControls(void)
 {
 	if (g.ProdData.nNumber > 1) {
-		xSetButton(BUTT_PREV,xk_UP);
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	} else {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -208,7 +208,7 @@ static void handleProductionReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -256,52 +256,52 @@ static void drawProductionReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_i
 
 /////////////////////////////////////////////////////////
 //
-// draw_rptprod()
+// drawProductionReportContents()
 //
-static void draw_rptprod(BOOL p_fDrawAll)
+static void drawProductionReportContents(BOOL p_fDrawAll)
 {
 	xWORD i,rid,nMaxPage;
 
 	nMaxPage = max(1 , ((g.ProdData.nNumber-1)/MAXSCR+1) );
 
 	if (p_fDrawAll) {
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_STRAT);
 		if (g.ProdData.nNumber == 1)
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTPROD,0),g.ProdData.nNumber);
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTPROD,0),g.ProdData.nNumber);
 		else
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTPROD,1),g.ProdData.nNumber);
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTPROD,1),g.ProdData.nNumber);
 	}
 
 	for (i=0;i<MAXSCR;i++) {
 
 		rid = l_nPage*MAXSCR + i;
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 
 		if (rid >= g.ProdData.nNumber) {
-			xSetStrv(STRV_NUMBER0+i,"");
-			xSetStrv(STRV_PROD0+i,"");
+			xSetLabelText(STRV_NUMBER0+i,"");
+			xSetLabelText(STRV_PROD0+i,"");
 			continue;
 		}
 
-		xSetStrvf(STRV_NUMBER0+i,"%d.",rid+1);
+		xSetFormattedLabelText(STRV_NUMBER0+i,"%d.",rid+1);
 		if (g.ProdData.ProdRec[rid].bData < 0 || g.ProdData.ProdRec[rid].bData >= g.nMaxCities) {
-			xSetStrvf(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,3),
+			xSetFormattedLabelText(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,3),
 					g.City[g.ProdData.ProdRec[rid].bCity].szName);
 		} else if (g.ProdData.ProdRec[rid].bType == PR_PROD) {
-			xSetStrvf(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,0),
+			xSetFormattedLabelText(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,0),
 					g.City[g.ProdData.ProdRec[rid].bCity].szName);
 		} else if (g.ProdData.ProdRec[rid].bType == PR_TO) {
-			xSetStrvf(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,1),
+			xSetFormattedLabelText(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,1),
 					g.City[g.ProdData.ProdRec[rid].bCity].szName,
 					g.City[g.ProdData.ProdRec[rid].bData].szName);
 		} else if (g.ProdData.ProdRec[rid].bType == PR_FROM) {
-			xSetStrvf(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,2),
+			xSetFormattedLabelText(STRV_PROD0+i,wtTextId(k_TXT_RPTPRODTYPE,2),
 					g.City[g.ProdData.ProdRec[rid].bCity].szName,
 					g.City[g.ProdData.ProdRec[rid].bData].szName);
 		}
 	}
 
-	xSetStrvf(STRV_PAGE,wtText(k_TXT_PAGE),l_nPage+1,nMaxPage);
+	xSetFormattedLabelText(STRV_PAGE,wtText(k_TXT_PAGE),l_nPage+1,nMaxPage);
 
     return;
 }

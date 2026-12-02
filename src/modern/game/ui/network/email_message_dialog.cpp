@@ -37,15 +37,15 @@ static void updateEmailMessageControls(void);
 static void updateEmailMessageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleEmailMessageLifecycle(xWORD p_nFlag);
 static void emlmsgDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_emlmsg(BOOL p_fDrawAll);
+static void drawEmailMessageDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openEmlmsg()
+// openEmailMessageDialog()
 //
-void openEmlmsg(xWORD p_nSide, char *p_szFile)
+void openEmailMessageDialog(xWORD p_nSide, char *p_szFile)
 {
 	char instrFile[80],gameFile[80],realFile[80];
 	xcTextFile f;
@@ -71,13 +71,13 @@ void openEmlmsg(xWORD p_nSide, char *p_szFile)
 
     gDisplay.xOpenDialog(DLG_EMLMSG, handleEmailMessageEvent, updateEmailMessageControls, updateEmailMessageCursor, handleEmailMessageLifecycle, NULL);
 
-	xSetStrv(STRV_NAME,g.EMail.szPlayer[p_nSide]);
-	xSetStrv(STRV_ADDRESS,g.EMail.szAddress[p_nSide]);
-	xSetStrv(STRV_FILE,gameFile);
-	xSetStrv(STRV_INSTRUCTIONS,instrFile);
+	xSetLabelText(STRV_NAME,g.EMail.szPlayer[p_nSide]);
+	xSetLabelText(STRV_ADDRESS,g.EMail.szAddress[p_nSide]);
+	xSetLabelText(STRV_FILE,gameFile);
+	xSetLabelText(STRV_INSTRUCTIONS,instrFile);
 
-    draw_emlmsg(TRUE);
-    xLegalButtons();
+    drawEmailMessageDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -152,7 +152,7 @@ static xWORD handleEmailMessageEvent(xcEvent *p_e)
 //
 static void updateEmailMessageControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -196,7 +196,7 @@ static void handleEmailMessageLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -211,9 +211,9 @@ static void handleEmailMessageLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_emlmsg()
+// drawEmailMessageDialogContents()
 //
-static void draw_emlmsg(BOOL p_fDrawAll)
+static void drawEmailMessageDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

@@ -74,11 +74,11 @@ class xcDoc : public xcViewObj
 		xWORD xGetPage(void);
 		xWORD xGetNumPages(void);
 		void xNextPage(void);
-		void xLastPage(void);
+		void xGoToPreviousPage(void);
 
 		xWORD xCalculateNumPages(void);
 		void  xDrawPage(xWORD p_nPage);
-		void  xSetupTS(void);
+		void  xInitializePaginatedText(void);
 
 	protected:	
 		xWORD m_nStyle;
@@ -100,7 +100,7 @@ class xcDoc : public xcViewObj
 inline xWORD xcDoc::xGetPage(void) {return m_nPage;}
 inline xWORD xcDoc::xGetNumPages(void) {return m_nNumPages;}
 inline void  xcDoc::xNextPage(void) {xSetPage(xGetPage()+1);}
-inline void  xcDoc::xLastPage(void) {xSetPage(xGetPage()-1);}
+inline void  xcDoc::xGoToPreviousPage(void) {xSetPage(xGetPage()-1);}
 
 extern void xPrintDocString(int x, int y, int w, int h,  
 					char *p_str,int   p_fontid,

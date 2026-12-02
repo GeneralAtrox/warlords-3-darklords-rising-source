@@ -109,9 +109,9 @@ xBOOL xcDoc::xLoad(xcFile *f)
 	m_fUpdate = TRUE;
 	xDraw();
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -145,7 +145,7 @@ void xcDoc::xSetFile(char *pname, xID p_idPath)
 	m_pData[iLen-1] = 0;
 	m_nPage = 0;
 	m_idPath = p_idPath;
-	xSetupTS();
+	xInitializePaginatedText();
 	m_nNumPages = xCalculateNumPages();
 	m_fUpdate = TRUE;
 	xDraw();
@@ -174,7 +174,7 @@ void xcDoc::xSetString(char *pdata)
 	CopyMemory(m_pData,pdata,iLen);
 	m_nPage = 0;
 	m_idPath = 0;
-	xSetupTS();
+	xInitializePaginatedText();
 	m_nNumPages = xCalculateNumPages();
 	m_fUpdate = TRUE;
 	xDraw();
@@ -205,7 +205,7 @@ void xcDoc::xSetPage(xWORD p_nPage)
 //...................................................................................
 //...................................................................................
 
-void xcDoc::xSetupTS(void)
+void xcDoc::xInitializePaginatedText(void)
 {
 	if (!createTextSource(&m_ts, m_iX1, m_iY1, m_iWidth, m_iHeight, 
 					m_pData, m_idPath, 
@@ -328,7 +328,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 		for (j=0;j<3;j++)
 			fmt[i][j] = data[i][j] = 0;
 	p_ts->LastLine = 0;
-	spacewidth = xStringLengthId(" ", p_ts->FontId);
+	spacewidth = xMeasureTextWidthForFont(" ", p_ts->FontId);
 
 	//DEBUG2("writeTextLine - x=%d y=%d\n",p_ts->Left,p_ts->CurrentRow);
 
@@ -373,7 +373,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 
 			if (code == k_TSI_NEWFONT) {
 				fontid = d;
-				spacewidth = xStringLengthId(" ", fontid);
+				spacewidth = xMeasureTextWidthForFont(" ", fontid);
 			}
 
 
@@ -383,7 +383,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 				strcat(tempstr," ");
 				spacenum += 1;
 			}
-			len = xStringLengthId(tempstr, fontid);
+			len = xMeasureTextWidthForFont(tempstr, fontid);
 			newlen += len;
 			//DEBUG("writeTextLine - LENGTH len=%d sofar=%d withthis=%d\n",len,totallen,newlen);
 			//DEBUG("writeTextLine - SPACE  r=%d l=%d w=%d\n",p_ts->Right,p_ts->Left,p_ts->Right - p_ts->Left + 1);
@@ -458,8 +458,8 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 
 		// Now write the word
 		if (p_ts->drawText) {
-			xStringL(x,y,words[i]);
-			w = xStringLengthId(words[i], p_ts->FontId);
+			xDrawTextLeftAligned(x,y,words[i]);
+			w = xMeasureTextWidthForFont(words[i], p_ts->FontId);
 			//DEBUG("  writing - <%s> At x=%d y=%d\n",words[i],x,y);
 		}
 
@@ -468,18 +468,18 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 	}
 
 	// Update the data
-	p_ts->CurrentRow += xStringHeightId("MAgy", p_ts->FontId) + 2;
+	p_ts->CurrentRow += xMeasureTextHeightForFont("MAgy", p_ts->FontId) + 2;
 	switch (p_ts->Skip) {
 		case k_TS_SKIPNONE:
 			break;
 		case k_TS_SKIPQUARTER:
-			p_ts->CurrentRow += xStringHeightId("MAgy", p_ts->FontId)/4;
+			p_ts->CurrentRow += xMeasureTextHeightForFont("MAgy", p_ts->FontId)/4;
 			break;
 		case k_TS_SKIPHALF:
-			p_ts->CurrentRow += xStringHeightId("MAgy", p_ts->FontId)/2;
+			p_ts->CurrentRow += xMeasureTextHeightForFont("MAgy", p_ts->FontId)/2;
 			break;
 		case k_TS_SKIPWHOLE:
-			p_ts->CurrentRow += xStringHeightId("MAgy", p_ts->FontId);
+			p_ts->CurrentRow += xMeasureTextHeightForFont("MAgy", p_ts->FontId);
 			break;
 		case k_TS_SKIPPAGE:
 			p_ts->CurrentRow += p_ts->H;
@@ -497,7 +497,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 	p_ts->Skip = k_TS_SKIPNONE;
 
 	// Check bottom
-	if (p_ts->CurrentRow + xStringHeightId("MAgy", p_ts->FontId) > p_ts->Y + p_ts->H - 1)
+	if (p_ts->CurrentRow + xMeasureTextHeightForFont("MAgy", p_ts->FontId) > p_ts->Y + p_ts->H - 1)
 		return k_TS_ERROR_NOROOM;
 
 	return ret;
@@ -655,7 +655,7 @@ static int applyTextFormatDirective(TEXTSOURCE *p_ts, char *p_word, int p_code, 
 						xcBmap bm;
 						//bm.xInit(0,fullname,p_ts->filePath,TRUE,0,0,0);
 						bm.xInit(0,fullname,0,TRUE,0,0,0);
-						bm.xTransScr(0,0,-1,-1, p_ts->Left, p_ts->CurrentRow);
+						bm.xBlitTransparentToScreen(0,0,-1,-1, p_ts->Left, p_ts->CurrentRow);
 					} else {
 						///xShowPCX(fullname, xk_pcxCurrentPalette|xk_pcxDisplayAtCursor);
 						if (strlen(fullname) >= 4)
@@ -688,7 +688,7 @@ static int applyTextFormatDirective(TEXTSOURCE *p_ts, char *p_word, int p_code, 
 							fullname[strlen(fullname)-4] = 0;
 						xcBmap bm;
 						bm.xInit(0,fullname,0,TRUE,0,0,0);
-						bm.xTransScr(0,0,-1,-1, (p_ts->Left+p_ts->Right)/2 - w/2, p_ts->CurrentRow);
+						bm.xBlitTransparentToScreen(0,0,-1,-1, (p_ts->Left+p_ts->Right)/2 - w/2, p_ts->CurrentRow);
 					} else {
 						//xShowPCX(fullname, xk_pcxCurrentPalette|xk_pcxDisplayAtCursor);
 						if (strlen(fullname) >= 4)
@@ -728,7 +728,7 @@ static int applyTextFormatDirective(TEXTSOURCE *p_ts, char *p_word, int p_code, 
 							fullname[strlen(fullname)-4] = 0;
 						xcBmap bm;
 						bm.xInit(0,fullname,0,TRUE,0,0,0);
-						bm.xTransScr(0,0,-1,-1, p_ts->Right-(w)+3, p_ts->CurrentRow);
+						bm.xBlitTransparentToScreen(0,0,-1,-1, p_ts->Right-(w)+3, p_ts->CurrentRow);
 					} else {
 						///xShowPCX(fullname, xk_pcxCurrentPalette|xk_pcxDisplayAtCursor);
 						if (strlen(fullname) >= 4)

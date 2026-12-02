@@ -45,14 +45,14 @@
 
 // Static function declarations
 static xWORD popheroEvent(xcEvent *p_e);
-static void popheroLegal(void);
+static void updateHeroPopupControls(void);
 static void popheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popheroPrePost(xWORD p_nFlag);
+static void handleHeroPopupLifecycle(xWORD p_nFlag);
 static void popheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_pophero(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
-static void doAction(xID id);
+static void handleHeroPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 
@@ -76,12 +76,12 @@ void openPophero(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPARMY,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPHERO, popheroEvent, popheroLegal, popheroCursor, popheroPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPHERO, popheroEvent, updateHeroPopupControls, popheroCursor, handleHeroPopupLifecycle, NULL, iX, iY);
 
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     draw_pophero(TRUE,iX,iY);
     xRefresh();
 
@@ -115,7 +115,7 @@ static xWORD popheroEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
- 			doAction(p_e->xGetMessage());
+ 			handleHeroPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -162,7 +162,7 @@ static xWORD popheroEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleHeroPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -177,25 +177,25 @@ static xWORD popheroEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popheroLegal()
+// updateHeroPopupControls()
 //
-static void popheroLegal(void)
+static void updateHeroPopupControls(void)
 {
  	HERO_COMMANDS hc;
 
 	getPossibleHeroCommands(&hc);
 	
-	xSetButton(PAD_SEARCH,    (hc.fSearch)     ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_GETQUEST,  (hc.fGetQuest)   ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SPELL,     (hc.fCastSpell)  ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_ITEMS,     (hc.fGetItems)   ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_DEEDS,     (hc.fDeeds)      ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_LEVELS,    (hc.fLevels)     ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SHOWQUEST, (hc.fShowQuest)  ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_HEROREPORT,(hc.fHeroReport) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_VIEWSPELLS,(hc.fViewSpells) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SELLITEMS, (hc.fSellItems)  ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_ABILITYPOINTS, (hc.fAbilityPoints)  ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SEARCH,    (hc.fSearch)     ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_GETQUEST,  (hc.fGetQuest)   ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SPELL,     (hc.fCastSpell)  ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ITEMS,     (hc.fGetItems)   ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_DEEDS,     (hc.fDeeds)      ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_LEVELS,    (hc.fLevels)     ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SHOWQUEST, (hc.fShowQuest)  ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_HEROREPORT,(hc.fHeroReport) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_VIEWSPELLS,(hc.fViewSpells) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SELLITEMS, (hc.fSellItems)  ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ABILITYPOINTS, (hc.fAbilityPoints)  ? xk_UP : xk_NOTACTIVE);
 
 
     xRefresh();
@@ -219,9 +219,9 @@ static void popheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popheroPrePost()
+// handleHeroPopupLifecycle()
 //
-static void popheroPrePost(xWORD p_nFlag)
+static void handleHeroPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -242,7 +242,7 @@ static void popheroPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -267,109 +267,109 @@ static void draw_pophero(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	getPossibleHeroCommands(&hc);
 	
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPHERO,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPHERO,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_POPHERO,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPHERO,3));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_POPHERO,4));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPHERO,5));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPHERO,6));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPHERO,7));
-		xSetStrv(STRV_TEXT8,wtTextId(k_TXT_POPHERO,8));
-		xSetStrv(STRV_TEXT9,wtTextId(k_TXT_POPHERO,9));
-		xSetStrv(STRV_TEXT10,wtTextId(k_TXT_POPHERO,10));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPHERO,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPHERO,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_POPHERO,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPHERO,3));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_POPHERO,4));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPHERO,5));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPHERO,6));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPHERO,7));
+		xSetLabelText(STRV_TEXT8,wtTextId(k_TXT_POPHERO,8));
+		xSetLabelText(STRV_TEXT9,wtTextId(k_TXT_POPHERO,9));
+		xSetLabelText(STRV_TEXT10,wtTextId(k_TXT_POPHERO,10));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// Search
 	if (idButt == PAD_SEARCH)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else if (hc.fSearch)
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT0,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOff,0,0);
 
 	// Get Quest
 	if (idButt == PAD_GETQUEST)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (hc.fGetQuest)
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// Cast Spell
 	if (idButt == PAD_SPELL)
-		xSetStrvColor(STRV_TEXT2,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextHi,0,0);
 	else if (hc.fCastSpell)
-		xSetStrvColor(STRV_TEXT2,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT2,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOff,0,0);
 
 	// Get Items
 	if (idButt == PAD_ITEMS)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else if (hc.fGetItems)
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// Hero Deeds
 	if (idButt == PAD_DEEDS)
-		xSetStrvColor(STRV_TEXT4,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextHi,0,0);
 	else if (hc.fDeeds)
-		xSetStrvColor(STRV_TEXT4,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT4,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOff,0,0);
 
 	// Hero Levels
 	if (idButt == PAD_LEVELS)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if (hc.fLevels)
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 
 	// Quest Report
 	if (idButt == PAD_SHOWQUEST)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
 	else if (hc.fShowQuest)
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// Hero Report
 	if (idButt == PAD_HEROREPORT)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
 	else if (hc.fHeroReport)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 	// Hero Report
 	if (idButt == PAD_VIEWSPELLS)
-		xSetStrvColor(STRV_TEXT8,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextHi,0,0);
 	else if (hc.fViewSpells)
-		xSetStrvColor(STRV_TEXT8,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT8,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOff,0,0);
 
 	// Sell Items
 	if (idButt == PAD_SELLITEMS)
-		xSetStrvColor(STRV_TEXT9,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextHi,0,0);
 	else if (hc.fSellItems)
-		xSetStrvColor(STRV_TEXT9,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT9,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOff,0,0);
 
 	// Ability Points
 	if (idButt == PAD_ABILITYPOINTS)
-		xSetStrvColor(STRV_TEXT10,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextHi,0,0);
 	else if (hc.fAbilityPoints)
-		xSetStrvColor(STRV_TEXT10,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT10,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -377,7 +377,7 @@ static void draw_pophero(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleHeroPopupCommand(xID id)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD h = gCurrent[nCurr].nHero;
@@ -389,15 +389,15 @@ static void doAction(xID id)
 		break;
 	case PAD_GETQUEST:
 		gDisplay.xCloseDialog();
-		openGetqst(h);
+		openGetQuestDialog(h);
 		break;
 	case PAD_SPELL:
 		gDisplay.xCloseDialog();
-		openCastspl(h);
+		openCastSpellDialog(h);
 		break;
 	case PAD_ITEMS:
 		gDisplay.xCloseDialog();
-		openHerolst();
+		openHeroListDialog();
 		break;
 	case PAD_DEEDS:
 		gDisplay.xCloseDialog();
@@ -405,27 +405,27 @@ static void doAction(xID id)
 		break;
 	case PAD_LEVELS:
 		gDisplay.xCloseDialog();
-		openHerornk();
+		openHeroRankDialog();
 		break;
 	case PAD_SHOWQUEST:
 		gDisplay.xCloseDialog();
-		openShowqst();
+		openShowQuestDialog();
 		break;
 	case PAD_HEROREPORT:
 		gDisplay.xCloseDialog();
-		openHerolst();
+		openHeroListDialog();
 		break;
 	case PAD_VIEWSPELLS:
 		gDisplay.xCloseDialog();
-		openViewspl();
+		openViewSpellDialog();
 		break;
 	case PAD_SELLITEMS:
 		gDisplay.xCloseDialog();
-		openSellitm();
+		openSellItemDialog();
 		break;
 	case PAD_ABILITYPOINTS:
 		gDisplay.xCloseDialog();
-		openAbilpts(h,FALSE);
+		openAbilityPointsDialog(h,FALSE);
 		break;
 	default:
 		gDisplay.xCloseDialog();

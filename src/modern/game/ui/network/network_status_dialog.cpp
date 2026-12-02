@@ -45,12 +45,12 @@ static void draw_netstat(BOOL p_fDrawAll);
 //
 void openNetstat(void)
 {
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
     gDisplay.xOpenDialog(DLG_NETSTAT, handleNetworkStatusEvent, updateNetworkStatusControls, updateNetworkStatusCursor, handleNetworkStatusLifecycle, netstatDraw);
 
     draw_netstat(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -124,7 +124,7 @@ static xWORD handleNetworkStatusEvent(xcEvent *p_e)
 //
 static void updateNetworkStatusControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -168,7 +168,7 @@ static void handleNetworkStatusLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -225,11 +225,11 @@ static void draw_netstat(BOOL p_fDrawAll)
 		xSetDocFile(DOC_TEXT,"DATA\\NETSTAT.TXT");	
 	}
 
-	nPlayers = xCommPlayerNumber()-1;
+	nPlayers = xCommPlayerCount()-1;
 
 	// Get the values
-	for (i=0,cnt=0;i<xCommPlayerNumber();i++) {
-		if (i == xCommMyNumber()) continue;
+	for (i=0,cnt=0;i<xCommPlayerCount();i++) {
+		if (i == xCommLocalPlayerSlot()) continue;
 
 		nId[cnt] = i;
 		strcpy(szName[cnt],gPlayerNames[i]);
@@ -271,29 +271,29 @@ static void draw_netstat(BOOL p_fDrawAll)
 
 	// Print them all out
 	for (i=0;i<nPlayers;i++) {
-		xSetStrvf(STRV_PLAYER0+i,wtText(k_TXT_NETSTAT_PLAYER),nId[i]+1,szName[i]);
+		xSetFormattedLabelText(STRV_PLAYER0+i,wtText(k_TXT_NETSTAT_PLAYER),nId[i]+1,szName[i]);
 
 		if (nResponseIndex[i] == 0) {
-			xSetStrvColor(STRV_RESP0+i,kGreen);
+			xSetLabelTextColors(STRV_RESP0+i,kGreen);
 		} else if (nResponseIndex[i] == 1) {
-			xSetStrvColor(STRV_RESP0+i,kLightBlue);
+			xSetLabelTextColors(STRV_RESP0+i,kLightBlue);
 		} else if (nResponseIndex[i] == 2) {
-			xSetStrvColor(STRV_RESP0+i,kYellow);
+			xSetLabelTextColors(STRV_RESP0+i,kYellow);
 		} else {
-			xSetStrvColor(STRV_RESP0+i,kRed);
+			xSetLabelTextColors(STRV_RESP0+i,kRed);
 		}
-		xSetStrvf(STRV_RESP0+i,wtTextId(k_TXT_NETSTAT_RESPONSE,nResponseIndex[i]),lResponseTime[i]);
+		xSetFormattedLabelText(STRV_RESP0+i,wtTextId(k_TXT_NETSTAT_RESPONSE,nResponseIndex[i]),lResponseTime[i]);
 
 		if (nReliabilityIndex[i] == 0) {
-			xSetStrvColor(STRV_REL0+i,kGreen);
+			xSetLabelTextColors(STRV_REL0+i,kGreen);
 		} else if (nReliabilityIndex[i] == 1) {
-			xSetStrvColor(STRV_REL0+i,kLightBlue);
+			xSetLabelTextColors(STRV_REL0+i,kLightBlue);
 		} else if (nReliabilityIndex[i] == 2) {
-			xSetStrvColor(STRV_REL0+i,kYellow);
+			xSetLabelTextColors(STRV_REL0+i,kYellow);
 		} else {
-			xSetStrvColor(STRV_REL0+i,kRed);
+			xSetLabelTextColors(STRV_REL0+i,kRed);
 		}
-		xSetStrvf(STRV_REL0+i,wtTextId(k_TXT_NETSTAT_RELIABILITY,nReliabilityIndex[i]),rPercentageDropped[i]);
+		xSetFormattedLabelText(STRV_REL0+i,wtTextId(k_TXT_NETSTAT_RELIABILITY,nReliabilityIndex[i]),rPercentageDropped[i]);
 	}
 
     return;

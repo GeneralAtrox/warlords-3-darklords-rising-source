@@ -2,7 +2,7 @@
 
 extern void initTalkingHead(void);
 
-extern xBOOL checkTalkingHead(xWORD p_nSide);
+extern xBOOL tryPlayTurnStartAdvisorMessage(xWORD p_nSide);
 
 #define TH_NULL			0
 #define TH_GOT5			1

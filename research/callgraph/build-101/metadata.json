@@ -1,10 +1,10 @@
 {
   "address_format": "8-digit lowercase RVA",
-  "exe_sha256": "fb4ac32ae23187379378dbfedf094bf60517850d07d4d878a0f52a14e4f1b217",
-  "map_sha256": "be15c59a11fbf529d3a5914e4242ab5f171c56810ab937637371bc07867f14b8",
-  "text_sha256": "a5200521e9508cc01d1c40222d46355b77b9862369b8d61e78f8b70b212e3c83",
+  "exe_sha256": "bf15d22fdd26869c867a8bf8b40638583e90e1c7b112d1508bae7fdef3330f32",
+  "map_sha256": "f6ec651a9307c13457880c5e30ed3ab49610230931d563fbe87a39cc1b10b5f0",
+  "text_sha256": "b3cb16b56f393575d6a25297b38505c0ddd8d5e4e2e3c20de6d978f439e213a6",
   "image_base": "00400000",
-  "entry_rva": "000dbeec",
+  "entry_rva": "000dbf2c",
   "pe_has_codeview_record": false,
   "capstone_version": "5.0.7",
   "pefile_version": "2024.8.26",
@@ -25,10 +25,10 @@
     "tail_jump_candidate": 943
   },
   "source_module_paths": 246,
-  "executable_section_bytes": 911796,
+  "executable_section_bytes": 911860,
   "decoded_instruction_bytes": 874588,
   "recognized_switch_table_bytes_in_code": 11260,
-  "other_executable_section_bytes_including_padding": 25948,
+  "other_executable_section_bytes_including_padding": 26012,
   "switch_dispatch_sites_with_local_targets": 377,
   "decoder_stops_before_range_end": []
 }

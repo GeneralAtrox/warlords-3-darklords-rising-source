@@ -35,7 +35,7 @@ static void updateArmyInformationControls(void);
 static void updateArmyInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleArmyInformationLifecycle(xWORD p_nFlag);
 static void drawArmyInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_armyinf(BOOL p_fDrawAll);
+static void drawArmyInformationDialogContents(BOOL p_fDrawAll);
 
 
 static ARMYINF l_ai;
@@ -70,7 +70,7 @@ void popupArmy(xWORD p_nX, xWORD p_nY, xWORD p_nSide, xWORD p_nType, PRODSTATS *
 	l_ai.fPoisoned = FALSE;
 	l_ai.fInvisible = FALSE;
 
-	openArmyinf(p_nX,p_nY);
+	openArmyInformationDialog(p_nX,p_nY);
 }
 
 void popupArmy(xWORD p_nX, xWORD p_nY, xWORD p_nIndex)
@@ -116,7 +116,7 @@ void popupArmy(xWORD p_nX, xWORD p_nY, xWORD p_nIndex)
 	l_ai.fPoisoned = (xBOOL) g.Army[p_nIndex].fPoison;
 	l_ai.fInvisible = (xBOOL) g.Army[p_nIndex].fInvisible;
 
-	openArmyinf(p_nX,p_nY);
+	openArmyInformationDialog(p_nX,p_nY);
 }
 
 void popupArmy(xWORD p_nX, xWORD p_nY, xWORD p_nSide, xWORD p_nType)
@@ -145,7 +145,7 @@ void popupArmy(xWORD p_nX, xWORD p_nY, xWORD p_nSide, xWORD p_nType)
 	l_ai.fPoisoned = FALSE;
 	l_ai.fInvisible = FALSE;
 
-	openArmyinf(p_nX,p_nY);
+	openArmyInformationDialog(p_nX,p_nY);
 }
 
 void popupArmy(xWORD p_nX, xWORD p_nY, char *p_szCode)
@@ -180,14 +180,14 @@ void popupHero(xWORD p_nX, xWORD p_nY, xWORD p_nSide, xWORD p_nType, xWORD p_nSe
 	l_ai.fPoisoned = FALSE;
 	l_ai.fInvisible = FALSE;
 
-	openArmyinf(p_nX,p_nY);
+	openArmyInformationDialog(p_nX,p_nY);
 }
 
 /////////////////////////////////////////////////////////
 //
-// openArmyinf()
+// openArmyInformationDialog()
 //
-void openArmyinf(xWORD p_nX, xWORD p_nY)
+void openArmyInformationDialog(xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -196,8 +196,8 @@ void openArmyinf(xWORD p_nX, xWORD p_nY)
 
     gDisplay.xOpenDialog(DLG_ARMYINF, handleArmyInformationEvent, updateArmyInformationControls, updateArmyInformationCursor, handleArmyInformationLifecycle, drawArmyInformationElement, iX, iY);
 
-    draw_armyinf(TRUE);
-    xLegalButtons();
+    drawArmyInformationDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -315,7 +315,7 @@ static void handleArmyInformationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -361,20 +361,20 @@ static void drawArmyInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iD
 
 /////////////////////////////////////////////////////////
 //
-// draw_armyinf()
+// drawArmyInformationDialogContents()
 //
-static void draw_armyinf(BOOL p_fDrawAll)
+static void drawArmyInformationDialogContents(BOOL p_fDrawAll)
 {
 	char str[80],tstr[40];
 
-	xSetStrv(STRV_TITLE,l_ai.szName);
+	xSetLabelText(STRV_TITLE,l_ai.szName);
 
 	if (l_ai.Power.nType == POWER_NULL) {
 		strcpy(str,wtText(k_TXT_NOSPECIALABILITIES));
 	} else {
 		getPowerName(&(l_ai.Power),TRUE,str);
 	}
-	xSetStrv(STRV_POWER,str);
+	xSetLabelText(STRV_POWER,str);
 
  	getCombatBonus(l_ai.szCombatTerrainCode,l_ai.bCombatTerrainBonus,str);
 	if (l_ai.nTime > 0) {
@@ -388,23 +388,23 @@ static void draw_armyinf(BOOL p_fDrawAll)
 		sprintf(tstr,wtText(k_TXT_ADDUPKEEP),goldString(l_ai.nUpkeep));
 		strcat(str,tstr);
 	}
-	xSetStrv(STRV_COMBAT,str);
+	xSetLabelText(STRV_COMBAT,str);
 
 	switch (l_ai.bMoveBonus) {
 		case TB_NONE:
-			xSetImageData(IM_MB,IMD_NULL);
+			xSetIconImage(IM_MB,IMD_NULL);
 			break;
 		case TB_BONUS1:
-			xSetImageData(IM_MB,IMD_MOVEBONUS1);
+			xSetIconImage(IM_MB,IMD_MOVEBONUS1);
 			break;
 		case TB_BONUS2:
-			xSetImageData(IM_MB,IMD_MOVEBONUS2);
+			xSetIconImage(IM_MB,IMD_MOVEBONUS2);
 			break;
 		case TB_BONUS12:
-			xSetImageData(IM_MB,IMD_MOVEBONUS12);
+			xSetIconImage(IM_MB,IMD_MOVEBONUS12);
 			break;
 		case TB_FLIER:
-			xSetImageData(IM_MB,IMD_FLYING);
+			xSetIconImage(IM_MB,IMD_FLYING);
 			break;
 	}
 

@@ -47,10 +47,10 @@ AISTACK.CPP	970930
 
 static short l_stack;
 
-static void selectLegalStack			(short p_hero);
-static short checkStackIntegrity		(void);
-static void doCheckOnQuests				(short p_id);
-static void doLegalCheckOnStacks		(void);
+static void displayEligibleAIStackMembers			(short p_hero);
+static short acceptStackWithoutIntegrityCheck		(void);
+static void tryObtainQuestForHeroGroup				(short p_id);
+static void skipUnimplementedAIStackValidation		(void);
 static short getFreeStack				(void);
 
 static void printStackLeader			(short p_stk);
@@ -58,9 +58,9 @@ static void printStackArmies			(short p_stk);
 static short notAtSameLocation			(short p_stk);
 
 /*------------------------------------------------------------*/
-/* 	doStacks : 971202
+/* 	runAIStackManagementPhase : 971202
 */
-void doStacks(void)
+void runAIStackManagementPhase(void)
 {
 	// this is a WARLORD only routine
 	if (g.Player[g_currentPlayer].nLevel != WARLORD) return;
@@ -152,7 +152,7 @@ void continueStacks(void)
 
 		if (notAtSameLocation(index)) continue;
 		
-		if (checkStackIntegrity()) {
+		if (acceptStackWithoutIntegrityCheck()) {
 			doAGradePhase(index, FALSE);
 		}
 		recruitForAGradeStack(index);
@@ -192,7 +192,7 @@ void tryToAllocateAQuest(short p_id)
 
 	if (hcy == -1) return;
 	// and try to get a quest
-	doCheckOnQuests(p_id);
+	tryObtainQuestForHeroGroup(p_id);
 }
 
 /*------------------------------------------------------------*/
@@ -220,27 +220,27 @@ void formFreeHeroStacks(void)
 		if ((cy =findCityAt(xp, yp, FALSE)) == -1) continue;
 		// do we treat as regular army
 		sprintf(tempStr, "Hero %d aiTask %d in city %2d [%-20s] Legal [%d]", 
-			ar, g.Army[ar].aiTask, cy, g.City[cy].szName, checkFormCondition(xp, yp, TRUE));
+			ar, g.Army[ar].aiTask, cy, g.City[cy].szName, isNearAGradeFormationTarget(xp, yp, TRUE));
 		setupPrintMatrix(g_line++, tempStr);
 
-		if (! checkFormCondition(xp, yp, TRUE)) continue;
+		if (! isNearAGradeFormationTarget(xp, yp, TRUE)) continue;
 
 		// create a legal stack with this hero as the 'leader'
 		if ((id = createAGradeStack(ar, NULL)) != -1) {
-			hireInCity(id, cy, TRUE);
+			fillAGradeStackFromCityGarrison(id, cy, TRUE);
 			//selectLegalStack(id);
 		}
 		printStackArmies(id);
 		printWaitOrEvent(2000);
 		//evaluateAGradeTask(id);
-		doCheckOnQuests(id);
+		tryObtainQuestForHeroGroup(id);
  	}
 }
 
 /*------------------------------------------------------------*/
-/* 	checkStackIntegrity : 971202
+/* 	acceptStackWithoutIntegrityCheck : 971202
 */
-static short checkStackIntegrity(void)
+static short acceptStackWithoutIntegrityCheck(void)
 {
 	return TRUE;
 }
@@ -305,9 +305,9 @@ short createAGradeStack(short p_leader, short p_armies[MAXGROUP])
 }
 
 /*------------------------------------------------------------*/
-/* 	selectLegalStack : 971001
+/* 	displayEligibleAIStackMembers : 971001
 */
-static void selectLegalStack(short p_stackId)
+static void displayEligibleAIStackMembers(short p_stackId)
 {
 	short k, ar;
 	short armies[MAXGROUP], pnum = 1;
@@ -343,7 +343,7 @@ static void selectLegalStack(short p_stackId)
 #if 0
 	{
 	short scanArea;
-	setTestGroup(armies);
+	activateArmyGroupForAIAction(armies);
 	if (g.Hero[g.Army[p_hero].bHeroId].bLevel < 2)
 		scanArea = g.Army[p_hero].bMoveMax;
 	else if (g.Hero[g.Army[p_hero].bHeroId].bLevel < 5)
@@ -352,7 +352,7 @@ static void selectLegalStack(short p_stackId)
 		scanArea = g.Army[p_hero].bMoveMax*5;
 	//scanArea = g.Army[hero].bMoveMax*100;
 	//scanArea = g.Army[p_hero].bMoveMax*3;
-	doCurrentBurst(scanArea);
+	computeSelectedGroupReachableCosts(scanArea);
 	setupPrintMatrix(g_line++, "And select quest");
 	doHeroQuest(p_hero);
 	}
@@ -360,16 +360,16 @@ static void selectLegalStack(short p_stackId)
 }
 
 /*------------------------------------------------------------*/
-/* 	doCheckOnQuests : 971201
+/* 	tryObtainQuestForHeroGroup : 971201
 */
-static void doCheckOnQuests(short p_id)
+static void tryObtainQuestForHeroGroup(short p_id)
 {
 	short scanArea, hero = g.AI_PD[g_currentPlayer].adata[p_id].armies[0];
 	QuestInfo qi = {0};
 
 	if (g.Army[hero].bType != AT_HERO) return;
 
-	setTestGroup(g.AI_PD[g_currentPlayer].adata[p_id].armies);
+	activateArmyGroupForAIAction(g.AI_PD[g_currentPlayer].adata[p_id].armies);
 	if (g.Hero[g.Army[hero].bHeroId].bLevel < 2)
 		scanArea = g.Army[hero].bMoveMax*2;
 	else if (g.Hero[g.Army[hero].bHeroId].bLevel < 5)
@@ -378,7 +378,7 @@ static void doCheckOnQuests(short p_id)
 		scanArea = g.Army[hero].bMoveMax*5;
 	//scanArea = g.Army[hero].bMoveMax*100;
 	//scanArea = g.Army[p_hero].bMoveMax*3;
-	doCurrentBurst(scanArea);
+	computeSelectedGroupReachableCosts(scanArea);
 	if (doHeroQuest(hero, &qi)) {
 		g.AI_PD[g_currentPlayer].adata[p_id].questing = TRUE;
 		g.AI_PD[g_currentPlayer].adata[p_id].qx = qi.x;
@@ -391,9 +391,9 @@ static void doCheckOnQuests(short p_id)
 }
 
 /*------------------------------------------------------------*/
-/* 	doLegalCheckOnStacks : 970930
+/* 	skipUnimplementedAIStackValidation : 970930
 */
-static void doLegalCheckOnStacks(void)
+static void skipUnimplementedAIStackValidation(void)
 {
 	short k;
 
@@ -473,7 +473,7 @@ short performLegalCheckOnThisStack(short p_stk)
 	y = g.Army[leader].nY;
 	hcy = findCityAt(x, y, FALSE);
 
-	if (leaderIsHero && findHeroFly(leader))
+	if (leaderIsHero && getHeroFlightCapability(leader))
 		g.AI_PD[g_currentPlayer].adata[p_stk].heroCanFly = TRUE;
 	atLeastOneFlyer = atLeastOneNoneFlyer = FALSE;
 	g.AI_PD[g_currentPlayer].adata[p_stk].level = leaderIsHero ? g.Hero[g.Army[leader].bHeroId].bLevel : 0;
@@ -778,16 +778,16 @@ static void printStackArmies(short p_stk)
 }
 
 /*------------------------------------------------------------*/
-/* 	checkFormCondition : 971204
+/* 	isNearAGradeFormationTarget : 971204
 */
-short checkFormCondition(short p_x, short p_y, short p_hero)
+short isNearAGradeFormationTarget(short p_x, short p_y, short p_hero)
 {
 	short ncy = findClosestCity(p_x, p_y, INCLUDE_NO_RAZED, INCLUDE_ENEMY_ONLY);
 	short rn, rx, ry, temp, closeDist;
 	short nFlag = 0x01 << g_currentPlayer;
 	MAP *pmap;
 
-	closeDist = lordsDistance(p_x, p_y, g.City[ncy].nX, g.City[ncy].nY);
+	closeDist = truncatedEuclideanTileDistance(p_x, p_y, g.City[ncy].nX, g.City[ncy].nY);
 	//sprintf(tempStr, "Form Check city %s dist %d hero %d", 
 	//	ncy == -1 ? "-" : g.City[ncy].szName, closeDist, p_hero); 
 	//setupPrintMatrix(g_line++, tempStr);
@@ -804,7 +804,7 @@ short checkFormCondition(short p_x, short p_y, short p_hero)
 		if (g.Options.fHiddenMap && !(pmap->bSideSeen & nFlag)) continue;
 		if (g.Options.fHiddenRuins && !(g.Ruin[rn].bSeen & nFlag)) continue;
 
-		temp = lordsDistance(p_x, p_y, rx, ry);
+		temp = truncatedEuclideanTileDistance(p_x, p_y, rx, ry);
 		closeDist = min(closeDist, temp);
 	}
 

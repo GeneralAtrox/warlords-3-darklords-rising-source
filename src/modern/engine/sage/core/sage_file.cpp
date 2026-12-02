@@ -451,11 +451,11 @@ void xFileFindClose(void)
 
 //...........................................................................
 //
-//      xFileBelowPath(void)
+//      xGetRecursiveSearchDirectory(void)
 //
 //              Find the path of a file (below)
 //
-char *xFileBelowPath(void)
+char *xGetRecursiveSearchDirectory(void)
 {
   return l_belowPath;
 }

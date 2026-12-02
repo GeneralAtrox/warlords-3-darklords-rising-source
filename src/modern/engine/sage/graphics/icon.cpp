@@ -43,9 +43,9 @@ xBOOL xcIcon::xLoad(xcFile *f)
 
 	m_iType = xk_VO_ICON;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 

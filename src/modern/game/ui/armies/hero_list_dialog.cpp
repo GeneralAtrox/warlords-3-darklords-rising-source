@@ -39,7 +39,7 @@ static void updateHeroListControls(void);
 static void updateHeroListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleHeroListLifecycle(xWORD p_nFlag);
 static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_herolst(BOOL p_fDrawAll);
+static void drawHeroListDialogContents(BOOL p_fDrawAll);
 
 #define MAX_HEROLIST 6
 #define MAX_GROUND   2
@@ -63,10 +63,10 @@ typedef struct {
 
 static HEROLST *l_h;
 
-static void applyListInfo(void);
-static void setupListInfo(void);
+static void populateHeroItemListControls(void);
+static void collectHeroAndItemLists(void);
 static void findHeroes(void);
-static xWORD findNearest(xWORD p_x, xWORD p_y);
+static xWORD findNearestHeroListIndex(xWORD p_x, xWORD p_y);
 
 static xBOOL l_fMissedNotify;
 static xWORD l_nMissedNotifyX;
@@ -76,9 +76,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openHerolst()
+// openHeroListDialog()
 //
-void openHerolst(void)
+void openHeroListDialog(void)
 {
 	xWORD l,t,w,h;
 
@@ -92,9 +92,9 @@ void openHerolst(void)
 		xFreeMem(l_h);
 		return;
 	}
-	gMapDisplay.WhereIsMap(&l,&t,&w,&h);
-	l_h->curr = findNearest(l+w/2, t+h/2);
-	setupListInfo();
+	gMapDisplay.GetMapViewportBounds(&l,&t,&w,&h);
+	l_h->curr = findNearestHeroListIndex(l+w/2, t+h/2);
+	collectHeroAndItemLists();
 
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	//gBigStratDisplay.SetMode(STRATMODE_CITYOWNERS);
@@ -103,9 +103,9 @@ void openHerolst(void)
     gDisplay.xOpenDialog(DLG_HEROLST, handleHeroListEvent, updateHeroListControls, updateHeroListCursor, handleHeroListLifecycle, drawHeroListElement,
 		-1,-1,-1,TRUE);
 
-	applyListInfo();
-    draw_herolst(TRUE);
-    xLegalButtons();
+	populateHeroItemListControls();
+    drawHeroListDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -132,19 +132,19 @@ static xWORD handleHeroListEvent(xcEvent *p_e)
                     break;
 				case BUTT_NEXT:
 					l_h->curr = (l_h->curr+1) % l_h->numheroes;
-					setupListInfo();
-					applyListInfo();
-					draw_herolst(FALSE);
-					xLegalButtons();
+					collectHeroAndItemLists();
+					populateHeroItemListControls();
+					drawHeroListDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 
 				case BUTT_PREV:
 					l_h->curr = (l_h->curr+l_h->numheroes-1) % l_h->numheroes;
-					setupListInfo();
-					applyListInfo();
-					draw_herolst(FALSE);
-					xLegalButtons();
+					collectHeroAndItemLists();
+					populateHeroItemListControls();
+					drawHeroListDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 
@@ -168,12 +168,12 @@ static xWORD handleHeroListEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
-					l_h->curr = findNearest(x,y);
-					setupListInfo();
-					applyListInfo();
-					draw_herolst(TRUE);
-					xLegalButtons();
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
+					l_h->curr = findNearestHeroListIndex(x,y);
+					collectHeroAndItemLists();
+					populateHeroItemListControls();
+					drawHeroListDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -185,12 +185,12 @@ static xWORD handleHeroListEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
-					l_h->curr = findNearest(x,y);
-					setupListInfo();
-					applyListInfo();
-					draw_herolst(TRUE);
-					xLegalButtons();
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
+					l_h->curr = findNearestHeroListIndex(x,y);
+					collectHeroAndItemLists();
+					populateHeroItemListControls();
+					drawHeroListDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -232,13 +232,13 @@ static xWORD handleHeroListEvent(xcEvent *p_e)
 				ix = p_e->xGetX();
 				iy = p_e->xGetY();
 				gDisplay.xModifyForOffsetNeg(&ix,&iy);
-				openIteminf(l_h->carried[p_e->xGetData()],ix,iy);
+				openItemInformationDialog(l_h->carried[p_e->xGetData()],ix,iy);
 				break;
 			case LB_GROUND:
 				ix = p_e->xGetX();
 				iy = p_e->xGetY();
 				gDisplay.xModifyForOffsetNeg(&ix,&iy);
-				openIteminf(l_h->ground[p_e->xGetData()],ix,iy);
+				openItemInformationDialog(l_h->ground[p_e->xGetData()],ix,iy);
 				break;
 			}
             break;
@@ -281,25 +281,25 @@ static void updateHeroListControls(void)
 	// ARMY INFO
 	for (i=0;i<MAXGROUP;i++) {
 		if (i < l_h->numarmies)
-			xSetButton(BUTT_ARMY0+i,xk_UP);
+			xSetButtonState(BUTT_ARMY0+i,xk_UP);
 		else
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 	}
 
 
 	// STRAT MAP
 	xEnableButton(PAD_STRAT);
-	xSetButton(PAD_STRAT,xk_UP);
+	xSetButtonState(PAD_STRAT,xk_UP);
 
 	// REGULAR BUTTONS
 	if (l_h->numheroes > 1) {
-		xSetButton(BUTT_PREV,xk_UP);
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	} else {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	}
-	xSetButton(BUTT_DONE,xk_UP);
+	xSetButtonState(BUTT_DONE,xk_UP);
 	xRefresh();
 	return;
 }
@@ -347,9 +347,9 @@ static void handleHeroListLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
  			if (l_fMissedNotify) {
-				msgNotifyHerolst(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleHeroListCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -451,14 +451,14 @@ static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			id = l_h->carried[p_iData];
 			picid = g.Item[id].bIconId;
 			xFillRect(p_iX,p_iY,ITEM_WIDTH,ITEM_HEIGHT,xk_BLACK);
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
 			if (fCurr)
 				xSetFont(FO_SMALL,kWhite,0,0,0x00);
 			else
 				xSetFont(FO_SMALL,kLightBrowm,0,0,0x00);
-			xStringL(p_iX+ITEM_WIDTH+4, p_iY+9,
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+4, p_iY+9,
 					 g.Item[id].szName);
 			break;
 
@@ -471,14 +471,14 @@ static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			id = l_h->ground[p_iData];
 			picid = g.Item[id].bIconId;
 			xFillRect(p_iX,p_iY,ITEM_WIDTH,ITEM_HEIGHT,xk_BLACK);
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
 			if (fCurr)
 				xSetFont(FO_SMALL,kWhite,0,0,0x00);
 			else
 				xSetFont(FO_SMALL,kLightBrowm,0,0,0x00);
-			xStringL(p_iX+ITEM_WIDTH+8, p_iY+8,
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+8, p_iY+8,
 					 g.Item[id].szName);
 			break;
 
@@ -491,9 +491,9 @@ static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_herolst()
+// drawHeroListDialogContents()
 //
-static void draw_herolst(BOOL p_fDrawAll)
+static void drawHeroListDialogContents(BOOL p_fDrawAll)
 {
 	xWORD id,hid,s,ldr,i,nSex;
 	POWER pwr;
@@ -508,22 +508,22 @@ static void draw_herolst(BOOL p_fDrawAll)
 	else
 		ldr = 0;
 
-	xMarkIcon(IM_STRENGTH);
-	xMarkIcon(IM_HITS);
-	xMarkIcon(IM_VIEWRANGE);
-	xMarkIcon(IM_MOVE);
-	xMarkIcon(IM_LEADERSHIP);
+	xRequestIconRedraw(IM_STRENGTH);
+	xRequestIconRedraw(IM_HITS);
+	xRequestIconRedraw(IM_VIEWRANGE);
+	xRequestIconRedraw(IM_MOVE);
+	xRequestIconRedraw(IM_LEADERSHIP);
 
 	gBigStratDisplay.SetMode(STRATMODE_HEROES,l_h->curr);
-	xMarkIcon(IM_STRAT);
+	xRequestIconRedraw(IM_STRAT);
 	for (i=0;i<MAXGROUP;i++)
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 
-	xSetStrv(STRV_NAME,g.Hero[hid].szName);
-	xSetStrvf(STRV_LEVEL,"%s (%d)",g.ArmyData.Hero[s][g.Hero[hid].bClass].szLevelNames[nSex][g.Hero[hid].bLevel],g.Hero[hid].bLevel+1);
-	xSetStrvf(STRV_CLASS,"%s",g.ArmyData.Hero[s][g.Hero[hid].bClass].szName);
+	xSetLabelText(STRV_NAME,g.Hero[hid].szName);
+	xSetFormattedLabelText(STRV_LEVEL,"%s (%d)",g.ArmyData.Hero[s][g.Hero[hid].bClass].szLevelNames[nSex][g.Hero[hid].bLevel],g.Hero[hid].bLevel+1);
+	xSetFormattedLabelText(STRV_CLASS,"%s",g.ArmyData.Hero[s][g.Hero[hid].bClass].szName);
 
-	xSetStrvf(STRV_NUMBER,wtText(k_TXT_HEROID),l_h->curr+1, l_h->numheroes);
+	xSetFormattedLabelText(STRV_NUMBER,wtText(k_TXT_HEROID),l_h->curr+1, l_h->numheroes);
 
 	xRefresh();
 
@@ -556,7 +556,7 @@ static void findHeroes(void)
 	return;
 }
 
-static xWORD findNearest(short p_x, short p_y)
+static xWORD findNearestHeroListIndex(short p_x, short p_y)
 {
 	short id = 0;
 	short dist,best = 10000;
@@ -573,7 +573,7 @@ static xWORD findNearest(short p_x, short p_y)
 	return id;
 }
 
-static void applyListInfo(void)
+static void populateHeroItemListControls(void)
 {
 	xcListboxGfx *plb;
 
@@ -592,7 +592,7 @@ static void applyListInfo(void)
 }
 
 
-static void setupListInfo(void)
+static void collectHeroAndItemLists(void)
 {
 	xWORD id,i,x,y,anum,hid;
 
@@ -603,7 +603,7 @@ static void setupListInfo(void)
 
 	// Armies with him...
 	if (x >= 0 && y >= 0) {
-		findArmy(x,y,&anum);
+		findHighestDisplayPriorityArmyAt(x,y,&anum);
 		sortFindGroup(anum, FALSE);
 		for (i=0;i<anum;i++)
 			l_h->armyid[i] = gFindGroup[i];
@@ -691,10 +691,10 @@ void msgTakeItem(short p_hero, short p_item)
 	checkQuests(CQ_GOTITEM,aid,0,0,p_item);
 
 	if (gDisplay.xGetCurrentView() == V_HEROLST && l_h->heroid[l_h->curr] == aid) {
-		setupListInfo();
-		applyListInfo();
-		draw_herolst(FALSE);
-		xLegalButtons();
+		collectHeroAndItemLists();
+		populateHeroItemListControls();
+		drawHeroListDialogContents(FALSE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	} 
  
@@ -741,10 +741,10 @@ void msgDropItem(short p_hero, short p_item, short p_x, short p_y)
 			gDisplay.xCloseDialog();
 			return;
 		}
-		setupListInfo();
-		applyListInfo();
-		draw_herolst(FALSE);
-		xLegalButtons();
+		collectHeroAndItemLists();
+		populateHeroItemListControls();
+		drawHeroListDialogContents(FALSE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	} 
 	//else if (observeSquare(g.Army[aid].bOwner,p_x,p_y)) {
@@ -768,7 +768,7 @@ void msgAddHeroXP(xWORD p_army, xWORD p_xp)
 }
 
 
-void msgNotifyHerolst(xWORD p_nX, xWORD p_nY)
+void handleHeroListCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;
@@ -791,9 +791,9 @@ void msgNotifyHerolst(xWORD p_nX, xWORD p_nY)
 			if (fGotOne) {
 				if (l_h->curr > i) l_h->curr -= 1;
 				findHeroes();
-				applyListInfo();
-				draw_herolst(TRUE);
-				xLegalButtons();
+				populateHeroItemListControls();
+				drawHeroListDialogContents(TRUE);
+				xUpdateActiveControlStates();
 				xRefresh();
 			}
 		}

@@ -407,7 +407,7 @@ void msgExposeRuin(xWORD p_nSide, xWORD p_nRuin,
 			writeScreenMessage(p_szMessage);
 		} else {
 			if (g.Player[p_nSide].nLevel == HUMAN)
-				openExpruin(p_nRuin,p_szMessage);
+				openExploreRuinDialog(p_nRuin,p_szMessage);
 		}
 	}
 

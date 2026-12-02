@@ -38,20 +38,20 @@ static void updateEmailStatusControls(void);
 static void updateEmailStatusCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleEmailStatusLifecycle(xWORD p_nFlag);
 static void emlstatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_emlstat(BOOL p_fDrawAll);
+static void drawEmailStatusDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openEmlstat()
+// openEmailStatusDialog()
 //
-void openEmlstat(void)
+void openEmailStatusDialog(void)
 {
     gDisplay.xOpenDialog(DLG_EMAILSTAT, handleEmailStatusEvent, updateEmailStatusControls, updateEmailStatusCursor, handleEmailStatusLifecycle, NULL);
 
-    draw_emlstat(TRUE);
-    xLegalButtons();
+    drawEmailStatusDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -84,14 +84,14 @@ static xWORD handleEmailStatusEvent(xcEvent *p_e)
 #ifdef WARLORDS_3_DELUXE
 					{
 						char name[sizeof(g.EMail.szPlayer[id])];
-						char* entry = openString("Email player", "Player name", NULL, g.EMail.szPlayer[id], sizeof(name)-1);
+						char* entry = openTextEntryDialog("Email player", "Player name", NULL, g.EMail.szPlayer[id], sizeof(name)-1);
 						if (!entry || !*entry) break;
 						strcpy(name, entry);
-						entry = openString("Email player", "Email address", NULL, g.EMail.szAddress[id], sizeof(g.EMail.szAddress[id])-1);
+						entry = openTextEntryDialog("Email player", "Email address", NULL, g.EMail.szAddress[id], sizeof(g.EMail.szAddress[id])-1);
 						if (entry && *entry) {
 							strcpy(g.EMail.szPlayer[id], name);
 							strcpy(g.EMail.szAddress[id], entry);
-							draw_emlstat(FALSE);
+							drawEmailStatusDialogContents(FALSE);
 						}
 					}
 #else
@@ -165,13 +165,13 @@ static void updateEmailStatusControls(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-			xSetButton(BUTT_SIDE0+i,xk_UP);
+			xSetButtonState(BUTT_SIDE0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 		}
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -216,7 +216,7 @@ static void handleEmailStatusLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -231,23 +231,23 @@ static void handleEmailStatusLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_emlstat()
+// drawEmailStatusDialogContents()
 //
-static void draw_emlstat(BOOL p_fDrawAll)
+static void drawEmailStatusDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
-	xSetStrvf(STRV_TURN,wtText(k_TXT_EMAIL_TURN),gTurn.GetCurrentTurn());
+	xSetFormattedLabelText(STRV_TURN,wtText(k_TXT_EMAIL_TURN),gTurn.GetCurrentTurn());
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-			xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
-			xSetStrvf(STRV_LOAD0+i,"%d",g.EMail.nLoads[i]);
-			xSetStrvf(STRV_SWITCH0+i,"%d",g.EMail.nSwitches[i]);
+			xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
+			xSetFormattedLabelText(STRV_LOAD0+i,"%d",g.EMail.nLoads[i]);
+			xSetFormattedLabelText(STRV_SWITCH0+i,"%d",g.EMail.nSwitches[i]);
 		} else if (g.Player[i].fUsed) {
-			xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_COMPUTER));
+			xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_EMAIL_COMPUTER));
 		} else {
-			xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_NOTUSED));
+			xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_EMAIL_NOTUSED));
 		}
 	}
 

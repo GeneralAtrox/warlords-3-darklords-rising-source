@@ -37,24 +37,24 @@ static void updateScenarioHeroControls(void);
 static void updateScenarioHeroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioHeroLifecycle(xWORD p_nFlag);
 static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_scnhero(BOOL p_fDrawAll);
+static void drawScenarioHeroDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nSide,l_nHero;
 
 
 /////////////////////////////////////////////////////////
 //
-// openScnhero()
+// openScenarioHeroDialog()
 //
-void openScnhero(void)
+void openScenarioHeroDialog(void)
 {
 	l_nSide = g.nThisPlayer;
 	l_nHero = 0;
 
     gDisplay.xOpenDialog(DLG_SCNHERO, handleScenarioHeroEvent, updateScenarioHeroControls, updateScenarioHeroCursor, handleScenarioHeroLifecycle, drawScenarioHeroElement, -1, -1, -1, TRUE);
 
-    draw_scnhero(TRUE);
-    xLegalButtons();
+    drawScenarioHeroDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -88,11 +88,11 @@ static xWORD handleScenarioHeroEvent(xcEvent *p_e)
                 case BUTT_SIDE7:
 					id = p_e->xGetMessage() - BUTT_SIDE0;
 					if (id == l_nSide) break;
-					xMarkIcon(IM_SHIELD0+l_nSide);
-					xMarkIcon(IM_SHIELD0+id);
+					xRequestIconRedraw(IM_SHIELD0+l_nSide);
+					xRequestIconRedraw(IM_SHIELD0+id);
 					l_nSide = id;
-					draw_scnhero(TRUE);
-					xLegalButtons();
+					drawScenarioHeroDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
 				case BUTT_HERO0:
@@ -102,8 +102,8 @@ static xWORD handleScenarioHeroEvent(xcEvent *p_e)
 					id = p_e->xGetMessage() - BUTT_HERO0;
 					if (id == l_nHero) break;
 					l_nHero = id;
-					draw_scnhero(FALSE);
-					xLegalButtons();
+					drawScenarioHeroDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
             }
@@ -163,16 +163,16 @@ static void updateScenarioHeroControls(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && i != l_nSide) {
-			xSetButton(BUTT_SIDE0+i,xk_UP);
+			xSetButtonState(BUTT_SIDE0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 		}
 	}
 
 	for (i=0;i<MAX_AS_HERO;i++) 
-		xSetButton(BUTT_HERO0+i,xk_UP);
+		xSetButtonState(BUTT_HERO0+i,xk_UP);
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -218,7 +218,7 @@ static void handleScenarioHeroLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -290,20 +290,20 @@ static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 		case IM_HEROLEVELS:
 			xDrawImageData(IMD_LEVELTABLE,p_iX,p_iY);
 			xSetFont(FO_SMALL,kWhite,kBlack,0,0x00);
-			xStringC(p_iX+TEXTLX0,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,0));
-			xStringL(p_iX+TEXTLX1,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,1));
-			xStringC(p_iX+TEXTLX2,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,2));
-			xStringC(p_iX+TEXTLX3,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,3));
+			xDrawTextCentered(p_iX+TEXTLX0,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,0));
+			xDrawTextLeftAligned(p_iX+TEXTLX1,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,1));
+			xDrawTextCentered(p_iX+TEXTLX2,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,2));
+			xDrawTextCentered(p_iX+TEXTLX3,p_iY+TEXTY,wtTextId(k_TXT_SH_HEADINGS,3));
 
 			xSetFont(FO_SMALL,kWhite,kBlack,0,0x00);
 			for (i=0;i<MAX_HEROLEVEL-1;i++) {
 				sprintf(str,"%d",i+1);
-				xStringC(p_iX+TEXTLX0,p_iY+TEXTY0+i*TEXTH,str);
-				xStringL(p_iX+TEXTLX1,p_iY+TEXTY0+i*TEXTH,g.ArmyData.Hero[l_nSide][l_nHero].szLevelNames[0][i]);
+				xDrawTextCentered(p_iX+TEXTLX0,p_iY+TEXTY0+i*TEXTH,str);
+				xDrawTextLeftAligned(p_iX+TEXTLX1,p_iY+TEXTY0+i*TEXTH,g.ArmyData.Hero[l_nSide][l_nHero].szLevelNames[0][i]);
 				sprintf(str,"%d",g.ArmyData.Hero[l_nSide][l_nHero].nLevelXP[i]);
-				xStringC(p_iX+TEXTLX2,p_iY+TEXTY0+i*TEXTH,str);
+				xDrawTextCentered(p_iX+TEXTLX2,p_iY+TEXTY0+i*TEXTH,str);
 				sprintf(str,"%d",g.ArmyData.Hero[l_nSide][l_nHero].nLevelAbilityPoints[i]);
-				xStringC(p_iX+TEXTLX3,p_iY+TEXTY0+i*TEXTH,str);
+				xDrawTextCentered(p_iX+TEXTLX3,p_iY+TEXTY0+i*TEXTH,str);
 			}
 			break;
 
@@ -314,9 +314,9 @@ static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 			for (i=0;i<MAX_HEROABILITY;i++) {
 				if (!g.ArmyData.Hero[l_nSide][l_nHero].HeroPower[i].nType) continue;
 				getPowerName(&(g.ArmyData.Hero[l_nSide][l_nHero].HeroPower[i]),TRUE,str);
-				xStringL(p_iX+TEXTAX0,p_iY+TEXTY+i*TEXTH,str);
+				xDrawTextLeftAligned(p_iX+TEXTAX0,p_iY+TEXTY+i*TEXTH,str);
 				sprintf(str,"%d",g.ArmyData.Hero[l_nSide][l_nHero].nHeroPowerCost[i]);
-				xStringC(p_iX+TEXTAX1,p_iY+TEXTY+i*TEXTH,str);
+				xDrawTextCentered(p_iX+TEXTAX1,p_iY+TEXTY+i*TEXTH,str);
 			}
 			break;
 
@@ -329,9 +329,9 @@ static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 /////////////////////////////////////////////////////////
 //
-// draw_scnhero()
+// drawScenarioHeroDialogContents()
 //
-static void draw_scnhero(BOOL p_fDrawAll)
+static void drawScenarioHeroDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
@@ -342,21 +342,21 @@ static void draw_scnhero(BOOL p_fDrawAll)
 	// Class Strings
 	for (i=0;i<MAX_AS_HERO;i++) {
 		if (i == l_nHero)
-			xSetStrvColor(STRV_HERO0+i,kWhite,kBlack);
+			xSetLabelTextColors(STRV_HERO0+i,kWhite,kBlack);
 		else
-			xSetStrvColor(STRV_HERO0+i,kBrownTextOff,kBlack);
-		xSetStrv(STRV_HERO0+i,g.ArmyData.Hero[l_nSide][i].szName[0]);
+			xSetLabelTextColors(STRV_HERO0+i,kBrownTextOff,kBlack);
+		xSetLabelText(STRV_HERO0+i,g.ArmyData.Hero[l_nSide][i].szName[0]);
 	}
 		
-	xMarkIcon(IM_HERO0);
-	xMarkIcon(IM_HERO1);
-	xMarkIcon(IM_STRENGTH);
-	xMarkIcon(IM_HITS);
-	xMarkIcon(IM_MOVE);
-	xMarkIcon(IM_VIEWRANGE);
+	xRequestIconRedraw(IM_HERO0);
+	xRequestIconRedraw(IM_HERO1);
+	xRequestIconRedraw(IM_STRENGTH);
+	xRequestIconRedraw(IM_HITS);
+	xRequestIconRedraw(IM_MOVE);
+	xRequestIconRedraw(IM_VIEWRANGE);
 
-	xMarkIcon(IM_HEROLEVELS);
-	xMarkIcon(IM_HEROABILITIES);
+	xRequestIconRedraw(IM_HEROLEVELS);
+	xRequestIconRedraw(IM_HEROABILITIES);
 
     return;
 }

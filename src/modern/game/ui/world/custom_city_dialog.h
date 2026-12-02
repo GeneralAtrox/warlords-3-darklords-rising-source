@@ -3,6 +3,6 @@
 // Header for file CUSTCIT.CPP (V_CUSTCIT)
 //
 
-extern void openCustcit(OPTIONS *p_pOpt);
+extern void openCustomCityDialog(OPTIONS *p_pOpt);
 
 // End of CUSTCIT.H

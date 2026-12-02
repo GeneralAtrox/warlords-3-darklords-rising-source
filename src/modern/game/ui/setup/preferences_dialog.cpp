@@ -34,9 +34,9 @@
 
 // Static function declarations
 static xWORD prefsEvent(xcEvent *p_e);
-static void prefsLegal(void);
+static void updatePreferencesControls(void);
 static void prefsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void prefsPrePost(xWORD p_nFlag);
+static void handlePreferencesLifecycle(xWORD p_nFlag);
 static void prefsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_prefs(BOOL p_fDrawAll);
 
@@ -61,12 +61,12 @@ void openPrefs(void)
 {
 	l_savePrefs = gPreferences;
 
-    gDisplay.xOpenDialog(DLG_PREFS, prefsEvent, prefsLegal, prefsCursor, prefsPrePost, prefsDraw);
+    gDisplay.xOpenDialog(DLG_PREFS, prefsEvent, updatePreferencesControls, prefsCursor, handlePreferencesLifecycle, prefsDraw);
 
 	
 
     draw_prefs(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -98,7 +98,7 @@ static xWORD prefsEvent(xcEvent *p_e)
 					setPreferences(&gPreferences);
                     break;
 				case BUTT_COMBATSCREEN:
-					openCombopt();
+					openCombatOptionsDialog();
 					break;
             }
             break;
@@ -109,7 +109,7 @@ static xWORD prefsEvent(xcEvent *p_e)
                 case BUTT_MVANIM2:
                 case BUTT_MVANIM3:
 					gPreferences.fAnimation = (unsigned char) (p_e->xGetMessage() - BUTT_MVANIM0);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -203,55 +203,55 @@ static xWORD prefsEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// prefsLegal()
+// updatePreferencesControls()
 //
-static void prefsLegal(void)
+static void updatePreferencesControls(void)
 {
 	// Music
 	if (hasMusic()) {
-		xSetButton(BUTT_MUSICHI,xk_UP);
-		xSetButton(BUTT_MUSICBG,xk_UP);
+		xSetButtonState(BUTT_MUSICHI,xk_UP);
+		xSetButtonState(BUTT_MUSICBG,xk_UP);
 		xEnableScrollbar(SBAR_MUSIC);
 	} else {
-		xSetButton(BUTT_MUSICHI,xk_NOTACTIVE);
-		xSetButton(BUTT_MUSICBG,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MUSICHI,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MUSICBG,xk_NOTACTIVE);
 		xDisableScrollbar(SBAR_MUSIC);
 	}
 
 	// FX
-	if (xCommMyNumber() == 0) {
-		xSetButton(BUTT_FXTALK,xk_UP);
+	if (xCommLocalPlayerSlot() == 0) {
+		xSetButtonState(BUTT_FXTALK,xk_UP);
 	} else {
-		xSetButton(BUTT_FXTALK,xk_NOTACTIVE);
+		xSetButtonState(BUTT_FXTALK,xk_NOTACTIVE);
 	}
-	xSetButton(BUTT_FXCOMBAT,xk_UP);
-	xSetButton(BUTT_FXMOVE,xk_UP);
-	xSetButton(BUTT_FXMISC,xk_UP);
+	xSetButtonState(BUTT_FXCOMBAT,xk_UP);
+	xSetButtonState(BUTT_FXMOVE,xk_UP);
+	xSetButtonState(BUTT_FXMISC,xk_UP);
 	xEnableScrollbar(SBAR_FX);
 
 	// Animation
-	if (xCommMyNumber() == 0) {
-		xSetButton(BUTT_MVANIM0,xk_UP);
-		xSetButton(BUTT_MVANIM1,xk_UP);
-		xSetButton(BUTT_MVANIM2,xk_UP);
-		xSetButton(BUTT_MVANIM3,xk_UP);
-		xSetButton(BUTT_FASTCOMPUTER,xk_UP);
+	if (xCommLocalPlayerSlot() == 0) {
+		xSetButtonState(BUTT_MVANIM0,xk_UP);
+		xSetButtonState(BUTT_MVANIM1,xk_UP);
+		xSetButtonState(BUTT_MVANIM2,xk_UP);
+		xSetButtonState(BUTT_MVANIM3,xk_UP);
+		xSetButtonState(BUTT_FASTCOMPUTER,xk_UP);
 	} else {
-		xSetButton(BUTT_MVANIM0,xk_NOTACTIVE);
-		xSetButton(BUTT_MVANIM1,xk_NOTACTIVE);
-		xSetButton(BUTT_MVANIM2,xk_NOTACTIVE);
-		xSetButton(BUTT_MVANIM3,xk_NOTACTIVE);
-		xSetButton(BUTT_FASTCOMPUTER,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MVANIM0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MVANIM1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MVANIM2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MVANIM3,xk_NOTACTIVE);
+		xSetButtonState(BUTT_FASTCOMPUTER,xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_FASTSCROLL,xk_UP);
-    xSetButton(BUTT_AUTOSCROLL,xk_UP);
-    xSetButton(BUTT_ANIMWATER,xk_UP);
+    xSetButtonState(BUTT_FASTSCROLL,xk_UP);
+    xSetButtonState(BUTT_AUTOSCROLL,xk_UP);
+    xSetButtonState(BUTT_ANIMWATER,xk_UP);
 
 	// Misc
-    xSetButton(BUTT_COMBATSCREEN,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_COMBATSCREEN,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -273,9 +273,9 @@ static void prefsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// prefsPrePost()
+// handlePreferencesLifecycle()
 //
-static void prefsPrePost(xWORD p_nFlag)
+static void handlePreferencesLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -296,7 +296,7 @@ static void prefsPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -367,7 +367,7 @@ void setPreferences(PREFERENCES *pref)
 		}
 	}
 
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		switch (pref->fAnimation) {
 		case 0:
 			//g.fDiscreteMovement = TRUE;
@@ -393,26 +393,26 @@ void setPreferences(PREFERENCES *pref)
 		}
 	}
 
-	doSetNetPrefs();
+	broadcastHostGamePreferences();
 }
 
-void doSetNetPrefs(void)
+void broadcastHostGamePreferences(void)
 {
 	// Only player 1 gets to set these preferences
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 	// And only in a multi-player game
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
 	NETPREFS np;
 
 	np.fAnimation = gPreferences.fAnimation;
 	np.fFastComputer = gPreferences.fFastComputer;
-	np.fHumanVsHuman = gCombatOptions.GetHvH();
-	np.fHumanVsComputer = gCombatOptions.GetHvC();
-	np.fHumanVsNeutral = gCombatOptions.GetHvN();
-	np.fComputerVsHuman = gCombatOptions.GetCvH();
-	np.fComputerVsComputer = gCombatOptions.GetCvC();
-	np.fComputerVsNeutral = gCombatOptions.GetCvN();
+	np.fHumanVsHuman = gCombatOptions.GetDisplayHumanVsHuman();
+	np.fHumanVsComputer = gCombatOptions.GetDisplayHumanVsComputer();
+	np.fHumanVsNeutral = gCombatOptions.GetDisplayHumanVsNeutral();
+	np.fComputerVsHuman = gCombatOptions.GetDisplayComputerVsHuman();
+	np.fComputerVsComputer = gCombatOptions.GetDisplayComputerVsComputer();
+	np.fComputerVsNeutral = gCombatOptions.GetDisplayComputerVsNeutral();
 	np.nOpening = gCombatOptions.GetOpening();
 	np.nClosing = gCombatOptions.GetClosing();
 	np.nSpeed = gCombatOptions.GetSpeed();
@@ -450,12 +450,12 @@ void msgSetNetPrefs(NETPREFS *pnp)
 	}
 
 	// Combat
-	gCombatOptions.SetHvH(pnp->fHumanVsHuman);
-	gCombatOptions.SetHvC(pnp->fHumanVsComputer);
-	gCombatOptions.SetHvN(pnp->fHumanVsNeutral);
-	gCombatOptions.SetCvH(pnp->fComputerVsHuman);
-	gCombatOptions.SetCvC(pnp->fComputerVsComputer);
-	gCombatOptions.SetCvN(pnp->fComputerVsNeutral);
+	gCombatOptions.SetDisplayHumanVsHuman(pnp->fHumanVsHuman);
+	gCombatOptions.SetDisplayHumanVsComputer(pnp->fHumanVsComputer);
+	gCombatOptions.SetDisplayHumanVsNeutral(pnp->fHumanVsNeutral);
+	gCombatOptions.SetDisplayComputerVsHuman(pnp->fComputerVsHuman);
+	gCombatOptions.SetDisplayComputerVsComputer(pnp->fComputerVsComputer);
+	gCombatOptions.SetDisplayComputerVsNeutral(pnp->fComputerVsNeutral);
 	gCombatOptions.SetOpening(pnp->nOpening);
 	gCombatOptions.SetClosing(pnp->nClosing);
 	gCombatOptions.SetSpeed(pnp->nSpeed);

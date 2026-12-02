@@ -34,29 +34,29 @@ static xWORD handleTutorialEvent(xcEvent *p_e);
 static void updateTutorialControls(void);
 static void updateTutorialCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleTutorialLifecycle(xWORD p_nFlag);
-static void tuteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_tute(BOOL p_fDrawAll);
+static void drawTutorialElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawTutorialDialogContents(BOOL p_fDrawAll);
 
 static void (*l_pfnCallback)(void);
 
 
 /////////////////////////////////////////////////////////
 //
-// openTute()
+// openTutorialDialog()
 //
-void openTute(char *p_szTitle, 
+void openTutorialDialog(char *p_szTitle, 
 			  char *p_szFile, xID p_idPath/*=0*/,
 			  void (*p_pfnCallback)(void)/*=NULL*/ )
 {
 	l_pfnCallback = p_pfnCallback;
 
-    gDisplay.xOpenDialog(DLG_TUTE, handleTutorialEvent, updateTutorialControls, updateTutorialCursor, handleTutorialLifecycle, tuteDraw);
+    gDisplay.xOpenDialog(DLG_TUTE, handleTutorialEvent, updateTutorialControls, updateTutorialCursor, handleTutorialLifecycle, drawTutorialElement);
 
-	xSetStrv(STRV_TITLE,p_szTitle);
+	xSetLabelText(STRV_TITLE,p_szTitle);
 	xSetDocFile(DOC_TEXT,p_szFile,p_idPath);
 
-    draw_tute(TRUE);
-    xLegalButtons();
+    drawTutorialDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	gSage.xMainLoop();
@@ -135,7 +135,7 @@ static xWORD handleTutorialEvent(xcEvent *p_e)
 //
 static void updateTutorialControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -179,7 +179,7 @@ static void handleTutorialLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -194,9 +194,9 @@ static void handleTutorialLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// tuteDraw()
+// drawTutorialElement()
 //
-static void tuteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawTutorialElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -210,9 +210,9 @@ static void tuteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_tute()
+// drawTutorialDialogContents()
 //
-static void draw_tute(BOOL p_fDrawAll)
+static void drawTutorialDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

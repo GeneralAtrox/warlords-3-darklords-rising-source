@@ -34,9 +34,9 @@
 
 // Static function declarations
 static xWORD advisorEvent(xcEvent *p_e);
-static void advisorLegal(void);
+static void updateAdvisorControls(void);
 static void advisorCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void advisorPrePost(xWORD p_nFlag);
+static void handleAdvisorLifecycle(xWORD p_nFlag);
 static void advisorDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_advisor(BOOL p_fDrawAll, xWORD res);
 
@@ -68,16 +68,16 @@ void openAdvisor(xWORD p_x, xWORD p_y)
 	f.xRead(l_adv,sizeof(ADVISOR));
 	f.xClose();
 
-    gDisplay.xOpenDialog(DLG_ADVISOR, advisorEvent, advisorLegal, advisorCursor, advisorPrePost, advisorDraw);
+    gDisplay.xOpenDialog(DLG_ADVISOR, advisorEvent, updateAdvisorControls, advisorCursor, handleAdvisorLifecycle, advisorDraw);
 
 	res = 0;
 	for (i=0;i<numberOfTimes;i++) {
-		res += findAdvisorData(g.nThisPlayer, p_x, p_y);
+		res += countAdvisorSimulationWins(g.nThisPlayer, p_x, p_y);
 	}
 	res /= numberOfTimes;
 
 	draw_advisor(TRUE,res);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -148,11 +148,11 @@ static xWORD advisorEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// advisorLegal()
+// updateAdvisorControls()
 //
-static void advisorLegal(void)
+static void updateAdvisorControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -174,9 +174,9 @@ static void advisorCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// advisorPrePost()
+// handleAdvisorLifecycle()
 //
-static void advisorPrePost(xWORD p_nFlag)
+static void handleAdvisorLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -198,7 +198,7 @@ static void advisorPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:

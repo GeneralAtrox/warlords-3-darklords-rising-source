@@ -91,7 +91,7 @@ void openNewmerc(NEWMERC *p_nm)
 		-1,-1,-1,TRUE);
 
     draw_newmerc(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -185,9 +185,9 @@ static xWORD handleNewMercenaryEvent(xcEvent *p_e)
 //
 static void updateNewMercenaryControls(void)
 {
-    xSetButton(BUTT_MERC,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-	xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_MERC,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+	xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -239,7 +239,7 @@ static void handleNewMercenaryLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -302,22 +302,22 @@ static void draw_newmerc(BOOL p_fDrawAll)
 	at = &(g.ArmyData.Army[l_nm->nSide][l_nm->nType]);
 
 	if (l_nm->nCost <= 0) {
-		xSetStrv (STRV_TEXT0,wtTextId(k_TXT_NEWMERC_FREE,0));
+		xSetLabelText (STRV_TEXT0,wtTextId(k_TXT_NEWMERC_FREE,0));
 		if (ISVOWEL(at->szName[0]))
-			xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_NEWMERC_FREE,4),l_nm->nNumber,at->szName);
+			xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWMERC_FREE,4),l_nm->nNumber,at->szName);
 		else
-			xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_NEWMERC_FREE,1),l_nm->nNumber,at->szName);
-		xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_NEWMERC_FREE,2),g.City[l_nm->nCity].szName);
-		xSetStrv (STRV_TEXT3,wtTextId(k_TXT_NEWMERC_FREE,3));
+			xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWMERC_FREE,1),l_nm->nNumber,at->szName);
+		xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_NEWMERC_FREE,2),g.City[l_nm->nCity].szName);
+		xSetLabelText (STRV_TEXT3,wtTextId(k_TXT_NEWMERC_FREE,3));
 	} else {
 		if (ISVOWEL(at->szName[0])) 
-			xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWMERC_COST,3),l_nm->nNumber,at->szName);
+			xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWMERC_COST,3),l_nm->nNumber,at->szName);
 		else
-			xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWMERC_COST,0),l_nm->nNumber,at->szName);
-		xSetStrv(STRV_TEXT1, g.City[l_nm->nCity].szName);
-		xSetStrv(STRV_TEXT2, wtTextId(k_TXT_NEWMERC_COST,1));
-		xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_NEWMERC_COST,2),goldString(l_nm->nCost));
-		xSetStrvf(STRV_TEXT4,wtText(k_TXT_NEWMERC_GOLD),goldString(g.Player[l_nm->nSide].lGold));
+			xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWMERC_COST,0),l_nm->nNumber,at->szName);
+		xSetLabelText(STRV_TEXT1, g.City[l_nm->nCity].szName);
+		xSetLabelText(STRV_TEXT2, wtTextId(k_TXT_NEWMERC_COST,1));
+		xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_NEWMERC_COST,2),goldString(l_nm->nCost));
+		xSetFormattedLabelText(STRV_TEXT4,wtText(k_TXT_NEWMERC_GOLD),goldString(g.Player[l_nm->nSide].lGold));
 	}
 
 	xRefresh();
@@ -325,7 +325,7 @@ static void draw_newmerc(BOOL p_fDrawAll)
     return;
 }
 
-xBOOL checkNewMerc(NEWMERC *p_nm)
+xBOOL prepareMercenaryOffer(NEWMERC *p_nm)
 {
 	xWORD s,t,cost,n;
 	xWORD mercCity=-1,roll,counter,j;

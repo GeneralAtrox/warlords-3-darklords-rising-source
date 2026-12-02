@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD textEvent(xcEvent *p_e);
-static void textLegal(void);
+static void updateTextControls(void);
 static void textCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void textPrePost(xWORD p_nFlag);
+static void handleTextLifecycle(xWORD p_nFlag);
 static void textDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_text(BOOL p_fDrawAll);
 
@@ -49,13 +49,13 @@ void openText(char *p_szTitle,
 {
 	l_pfnCallback = p_pfnCallback;
 
-    gDisplay.xOpenDialog(DLG_TEXT, textEvent, textLegal, textCursor, textPrePost, textDraw);
+    gDisplay.xOpenDialog(DLG_TEXT, textEvent, updateTextControls, textCursor, handleTextLifecycle, textDraw);
 
-	xSetStrv(STRV_TEXT,p_szTitle);
+	xSetLabelText(STRV_TEXT,p_szTitle);
 	xSetDocFile(DOC_TEXT,p_szFile,p_idPath);
 
     draw_text(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -82,13 +82,13 @@ static xWORD textEvent(xcEvent *p_e)
                 case BUTT_NEXT:
                     xDocNextPage(DOC_TEXT);
 					draw_text(FALSE);
- 					xLegalButtons();
+ 					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_PREV:
                     xDocPrevPage(DOC_TEXT);
 					draw_text(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -140,9 +140,9 @@ static xWORD textEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// textLegal()
+// updateTextControls()
 //
-static void textLegal(void)
+static void updateTextControls(void)
 {
 	xcDoc *pdoc;
 	xWORD nPage=0,nNumPages=0;
@@ -154,18 +154,18 @@ static void textLegal(void)
 	}
 
 	if (nNumPages > 0 && nPage > 0) {
-		xSetButton(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
 	} else {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
 	}
 
 	if (nNumPages > 0 && nPage < nNumPages-1) {
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	} else {
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -187,9 +187,9 @@ static void textCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// textPrePost()
+// handleTextLifecycle()
 //
-static void textPrePost(xWORD p_nFlag)
+static void handleTextLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -210,7 +210,7 @@ static void textPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -254,7 +254,7 @@ static void draw_text(BOOL p_fDrawAll)
 		nNumPages = pdoc->xGetNumPages();
 	}
 
-	xSetStrvf(STRV_PAGE,wtText(k_TXT_PAGE),nPage+1,nNumPages);
+	xSetFormattedLabelText(STRV_PAGE,wtText(k_TXT_PAGE),nPage+1,nNumPages);
 
 	xRefresh();
 

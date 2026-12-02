@@ -32,9 +32,9 @@
 
 // Static function declarations
 static xWORD newheroEvent(xcEvent *p_e);
-static void newheroLegal(void);
+static void updateNewHeroControls(void);
 static void newheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newheroPrePost(xWORD p_nFlag);
+static void handleNewHeroLifecycle(xWORD p_nFlag);
 static void newheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newhero(BOOL p_fDrawAll);
 
@@ -84,16 +84,16 @@ void openNewhero(NEWHERO *p_nh)
 	gBigStratDisplay.SetMode(STRATMODE_NEWHERO,l_nh->nCity);
 	xSetBmapName(BM_ARMYTEMP,g.ArmyData.Hero[nCurr][p_nh->nClass].szPictureCode[p_nh->nSex],kPathHero);
 
-    gDisplay.xOpenDialog(DLG_NEWHERO, newheroEvent, newheroLegal, newheroCursor, newheroPrePost, newheroDraw,
+    gDisplay.xOpenDialog(DLG_NEWHERO, newheroEvent, updateNewHeroControls, newheroCursor, handleNewHeroLifecycle, newheroDraw,
 						-1,-1,-1,TRUE);
 
     draw_newhero(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (g.fTutorial && !g.tutorialFlags.fNewHero) {
 		g.tutorialFlags.fNewHero = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,2),"T_HERO.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,2),"T_HERO.TXT",kPathScenario);
 	}
 
     return;
@@ -118,25 +118,25 @@ static xWORD newheroEvent(xcEvent *p_e)
 				case BUTT_SEX0:
 					l_nh->nSex = 0;
 					getRandomHeroName(l_nh->nSide, l_nh->nClass, l_nh->nSex,str);
-					xSetStre(EDIT_NAME, str);
+					xSetEditorText(EDIT_NAME, str);
 					strcpy(l_nh->szName,str);
  					xSetBmapName(BM_ARMYTEMP,g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szPictureCode[l_nh->nSex],kPathHero);
-					xMarkIcon(IM_HERO);
-					xMarkIcon(IM_ARMY0);
+					xRequestIconRedraw(IM_HERO);
+					xRequestIconRedraw(IM_ARMY0);
 					draw_newhero(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 				case BUTT_SEX1:
 					l_nh->nSex = 1;
  					getRandomHeroName(l_nh->nSide, l_nh->nClass, l_nh->nSex,str);
-					xSetStre(EDIT_NAME, str);
+					xSetEditorText(EDIT_NAME, str);
 					strcpy(l_nh->szName,str);
 					xSetBmapName(BM_ARMYTEMP,g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szPictureCode[l_nh->nSex],kPathHero);
-					xMarkIcon(IM_HERO);
-					xMarkIcon(IM_ARMY0);
+					xRequestIconRedraw(IM_HERO);
+					xRequestIconRedraw(IM_ARMY0);
 					draw_newhero(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 				default:
@@ -175,7 +175,7 @@ static xWORD newheroEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case EDIT_NAME:
 					strcpy(l_nh->szName,(char *)p_e->xGetData());
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -209,22 +209,22 @@ static xWORD newheroEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newheroLegal()
+// updateNewHeroControls()
 //
-static void newheroLegal(void)
+static void updateNewHeroControls(void)
 {
-	xSetButton(BUTT_SEX1,xk_UP);
-	xSetButton(BUTT_SEX0,xk_UP);
+	xSetButtonState(BUTT_SEX1,xk_UP);
+	xSetButtonState(BUTT_SEX0,xk_UP);
 
 	if (l_nh->nCost <= 0) {
-		xSetButton(BUTT_CANCEL,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CANCEL,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_CANCEL,xk_UP);
 	}
-	xSetButton(BUTT_OKAY,xk_UP);
-	xSetButton(EDIT_NAME,xk_UP);
-	xSetButton(BUTT_HERO,xk_UP);
-	xSetButton(BUTT_ALLIES,(l_nh->nNumAllies==0)?xk_NOTACTIVE:xk_UP);
+	xSetButtonState(BUTT_OKAY,xk_UP);
+	xSetButtonState(EDIT_NAME,xk_UP);
+	xSetButtonState(BUTT_HERO,xk_UP);
+	xSetButtonState(BUTT_ALLIES,(l_nh->nNumAllies==0)?xk_NOTACTIVE:xk_UP);
     xRefresh();
     return;
 }
@@ -245,9 +245,9 @@ static void newheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newheroPrePost()
+// handleNewHeroLifecycle()
 //
-static void newheroPrePost(xWORD p_nFlag)
+static void handleNewHeroLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -270,7 +270,7 @@ static void newheroPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -295,7 +295,7 @@ static void newheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
         case IM_ARMY0:
 			xDrawImageData(IMD_FRAME0+l_nh->nSide,p_iX,p_iY);
 			type = AT_HERO + l_nh->nClass * 2 + l_nh->nSex;
-			xTransScr(BM_ARMY0+l_nh->nSide, (type%12)*ARMY_WIDTH, (type/12)*ARMY_HEIGHT,
+			xBlitTransparentToScreen(BM_ARMY0+l_nh->nSide, (type%12)*ARMY_WIDTH, (type/12)*ARMY_HEIGHT,
 					  ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
             break;
         case IM_ARMY1:
@@ -305,7 +305,7 @@ static void newheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			xDrawImageData(IMD_FRAME0+l_nh->nSide,p_iX,p_iY);
 			if (id < l_nh->nNumAllies) {
 				type = l_nh->nAllyType;
-				xTransScr(BM_ARMY0+l_nh->nSide, (type%12)*ARMY_WIDTH, (type/12)*ARMY_HEIGHT,
+				xBlitTransparentToScreen(BM_ARMY0+l_nh->nSide, (type%12)*ARMY_WIDTH, (type/12)*ARMY_HEIGHT,
 						  ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
 			}
             break;
@@ -335,7 +335,7 @@ static void draw_newhero(BOOL p_fDrawAll)
 	ht = &(g.ArmyData.Hero[l_nh->nSide][l_nh->nClass]);
 
 	if (p_fDrawAll) {
-		xSetStre(EDIT_NAME,l_nh->szName);
+		xSetEditorText(EDIT_NAME,l_nh->szName);
 		xSetRadioGroup(BUTT_SEX0+l_nh->nSex);
 	}
 
@@ -347,19 +347,19 @@ static void draw_newhero(BOOL p_fDrawAll)
 
 	if (l_nh->nCost <= 0) {
 		if (l_nh->nSex == 0 || fSame)
-			xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_NEWHERO_FREE,0),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[0]);
+			xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWHERO_FREE,0),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[0]);
 		else
-			xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_NEWHERO_FREE,2),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[1]);
-		xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_NEWHERO_FREE,1),g.City[l_nh->nCity].szName);
+			xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWHERO_FREE,2),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[1]);
+		xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_NEWHERO_FREE,1),g.City[l_nh->nCity].szName);
 	} else {
 		if (l_nh->nSex == 0 || fSame)
-			xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWHERO,0),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[0]);
+			xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWHERO,0),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[0]);
 		else
-			xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWHERO,5),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[1]);
-		xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_NEWHERO,1),g.City[l_nh->nCity].szName);
-		xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_NEWHERO,2));
-		xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_NEWHERO,3),goldString(l_nh->nCost));
-		xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_NEWHERO,4),goldString(g.Player[l_nh->nSide].lGold));
+			xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWHERO,5),g.ArmyData.Hero[l_nh->nSide][l_nh->nClass].szName[1]);
+		xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWHERO,1),g.City[l_nh->nCity].szName);
+		xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_NEWHERO,2));
+		xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_NEWHERO,3),goldString(l_nh->nCost));
+		xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_NEWHERO,4),goldString(g.Player[l_nh->nSide].lGold));
 	}
 
 	xRefresh();
@@ -449,7 +449,7 @@ static void findHeroIdentity(NEWHERO *p_nh)
 }
 
 
-xBOOL checkHero(NEWHERO *p_nh)
+xBOOL prepareNewHeroOffer(NEWHERO *p_nh)
 {
 	xWORD counter, j, a, roll,gothero;
 	xWORD heroMaxNumber,herocost;
@@ -508,7 +508,7 @@ xBOOL checkHero(NEWHERO *p_nh)
 		herocost /= 2;
 	}
 
-	if (!gothero && xCommPlayerNumber() > 1) {
+	if (!gothero && xCommPlayerCount() > 1) {
 		herocost /= 4;
 	}
 
@@ -518,7 +518,7 @@ xBOOL checkHero(NEWHERO *p_nh)
 	xBOOL fChanceHero=CHANCE_HERO(g.Player[p_nh->nSide].lGold,numberOfYourHeros);
 
 	if (!gothero) fChanceHero=CHANCE_HERO_0(g.Player[p_nh->nSide].lGold);
-	if (!gothero && xCommPlayerNumber() > 1) fChanceHero=CHANCE_HERO_0_NET(g.Player[p_nh->nSide].lGold);
+	if (!gothero && xCommPlayerCount() > 1) fChanceHero=CHANCE_HERO_0_NET(g.Player[p_nh->nSide].lGold);
 
 	if (fChanceHero) {
 

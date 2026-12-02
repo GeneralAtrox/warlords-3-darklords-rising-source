@@ -3,6 +3,6 @@
 // Header for file HERORNK.CPP (V_HERORNK)
 //
 
-extern void openHerornk(void);
+extern void openHeroRankDialog(void);
 
 // End of HERORNK.H

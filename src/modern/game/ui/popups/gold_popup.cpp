@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD popgoldEvent(xcEvent *p_e);
-static void popgoldLegal(void);
+static void updateGoldPopupControls(void);
 static void popgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popgoldPrePost(xWORD p_nFlag);
+static void handleGoldPopupLifecycle(xWORD p_nFlag);
 static void popgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popgold(BOOL p_fDrawAll);
 
@@ -50,10 +50,10 @@ void openPopgold(xWORD nX, xWORD nY)
 	if (nX >= 0 && nY >= 0)
 		xGetDialogCentreCoords(DLG_POPGOLD,nX,nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_POPGOLD, popgoldEvent, popgoldLegal, popgoldCursor, popgoldPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPGOLD, popgoldEvent, updateGoldPopupControls, popgoldCursor, handleGoldPopupLifecycle, NULL, iX, iY);
 
     draw_popgold(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -128,9 +128,9 @@ static xWORD popgoldEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popgoldLegal()
+// updateGoldPopupControls()
 //
-static void popgoldLegal(void)
+static void updateGoldPopupControls(void)
 {
     xRefresh();
     return;
@@ -153,9 +153,9 @@ static void popgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popgoldPrePost()
+// handleGoldPopupLifecycle()
 //
-static void popgoldPrePost(xWORD p_nFlag)
+static void handleGoldPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -176,7 +176,7 @@ static void popgoldPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -198,9 +198,9 @@ static void draw_popgold(BOOL p_fDrawAll)
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	recalcIncome();
 	recalcUpkeep();
-	xSetStrvf(STRV_INCOME,wtText(k_TXT_GOLDINCOME),goldString(gIncome[nCurr]));
-	xSetStrvf(STRV_UPKEEP,wtText(k_TXT_GOLDUPKEEP),goldString(gUpkeep[nCurr]));
-	xSetStrvf(STRV_TOTAL,wtText(k_TXT_GOLDTOTAL), goldString(g.Player[nCurr].lGold));
+	xSetFormattedLabelText(STRV_INCOME,wtText(k_TXT_GOLDINCOME),goldString(gIncome[nCurr]));
+	xSetFormattedLabelText(STRV_UPKEEP,wtText(k_TXT_GOLDUPKEEP),goldString(gUpkeep[nCurr]));
+	xSetFormattedLabelText(STRV_TOTAL,wtText(k_TXT_GOLDTOTAL), goldString(g.Player[nCurr].lGold));
     return;
 }
 

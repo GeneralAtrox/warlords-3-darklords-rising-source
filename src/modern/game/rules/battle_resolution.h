@@ -169,7 +169,7 @@ typedef struct {
 } FIGHTRESULT;
 
 
-extern xWORD findAdvisorData(xWORD p_side, xWORD p_x, xWORD p_y);
+extern xWORD countAdvisorSimulationWins(xWORD p_side, xWORD p_x, xWORD p_y);
 
 extern xBOOL findFightData(xWORD p_side, xWORD p_x, xWORD p_y, FIGHTDATA *p_fd);
 extern xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly);
@@ -186,9 +186,9 @@ extern void  msgNotifyCombat(xWORD p_x, xWORD p_y);
 extern void  msgNotifyCityWon(xWORD p_city);
 extern void  msgFightRequest(xWORD p_side, xWORD p_x, xWORD p_y, xUINT p_uiSeed=0);
 extern void  msgFightDone(xWORD p_side);
-extern void  msgFightActual(xWORD p_side, xWORD p_x, xWORD p_y);
+extern void  resolveSynchronizedBattle(xWORD p_side, xWORD p_x, xWORD p_y);
 extern void  initFightManager(void);
-extern xBOOL fightManager(xWORD p_side, MOVECHUNK *p_mc);
+extern xBOOL emitPendingCombatMovementChunk(xWORD p_side, MOVECHUNK *p_mc);
 
 extern void  findArmyStats(xWORD p_army, xBOOL p_groupOnly, ARMYSTATS *p_as);
 

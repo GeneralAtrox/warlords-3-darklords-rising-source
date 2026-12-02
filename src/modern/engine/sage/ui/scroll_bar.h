@@ -58,7 +58,7 @@ class xcScrollbar : public xcViewObj
 		BOOL xIsArrowKeys(void);
 		BOOL xIsHomeEndKeys(void);
 		BOOL xIsPageKeys(void);
-		BOOL xIsListBox(void);
+		BOOL xHasLinkedListbox(void);
 
 		xWORD xGetPage(void);
 		xWORD xGetMin(void);
@@ -67,7 +67,7 @@ class xcScrollbar : public xcViewObj
 		void  xSetState(xWORD p_nState);
 		void  xSetLbox(xcListbox *plb);
 
-		virtual xWORD xPart(xINT p_iX, xINT p_iY);
+		virtual xWORD xHitTestScrollRegion(xINT p_iX, xINT p_iY);
 		virtual void  xGetBgArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 		virtual void  xGetSliderArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 
@@ -106,7 +106,7 @@ inline xWORD xcScrollbar::xGetValue(void)  {return m_nValue;}
 inline BOOL  xcScrollbar::xIsArrowKeys(void) {return m_fArrowKeys;}
 inline BOOL  xcScrollbar::xIsHomeEndKeys(void) {return m_fHomeEndKeys;}
 inline BOOL  xcScrollbar::xIsPageKeys(void) {return m_fPageKeys;}
-inline BOOL  xcScrollbar::xIsListBox(void) {return (m_pLbox) ? TRUE : FALSE;}
+inline BOOL  xcScrollbar::xHasLinkedListbox(void) {return (m_pLbox) ? TRUE : FALSE;}
 inline xWORD xcScrollbar::xGetPage(void) {return m_nPage;}
 inline xWORD xcScrollbar::xGetMin(void) {return m_nMin;}
 inline xWORD xcScrollbar::xGetMax(void) {return m_nMax;}
@@ -123,7 +123,7 @@ class xcHScrollbar : public xcScrollbar
 		xBOOL xLoad(xcFile *f);
 		void xDraw(void);
 
-		xWORD xPart(xINT p_iX, xINT p_iY);
+		xWORD xHitTestScrollRegion(xINT p_iX, xINT p_iY);
 		void  xGetBgArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 		void  xGetSliderArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 
@@ -150,7 +150,7 @@ class xcVScrollbar : public xcScrollbar
 		xBOOL xLoad(xcFile *f);
 		void xDraw(void);
 
-		xWORD xPart(xINT p_iX, xINT p_iY);
+		xWORD xHitTestScrollRegion(xINT p_iX, xINT p_iY);
 		void  xGetBgArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 		void  xGetSliderArea(xINT *p_iX, xINT *p_iY, xINT *p_iW, xINT *p_iH);
 
@@ -168,9 +168,9 @@ class xcVScrollbar : public xcScrollbar
 };
 
 extern xcScrollbar *xGetScrollbarAt(xINT p_iX, xINT p_iY);
-extern BOOL xIsScrollbarMouseMove(xINT p_iX, xINT p_iY);
-extern BOOL xIsScrollbarMouseUp(xINT p_iX, xINT p_iY);
-extern BOOL xIsScrollbarMouseDown(xINT p_iX, xINT p_iY);
-extern BOOL xIsScrollbarKey(xWORD p_nKey);
-extern BOOL xIsScrollbarTime(void);
+extern BOOL xHandleScrollbarMouseMove(xINT p_iX, xINT p_iY);
+extern BOOL xHandleScrollbarMouseUp(xINT p_iX, xINT p_iY);
+extern BOOL xHandleScrollbarMouseDown(xINT p_iX, xINT p_iY);
+extern BOOL xHandleScrollbarKey(xWORD p_nKey);
+extern BOOL xHandleScrollbarRepeatTimer(void);
 extern void xInterruptScrollbar(void);

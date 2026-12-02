@@ -39,9 +39,9 @@ static short l_line;
 
 static void updateHiddenCityFlag	(short p_cy, short p_side);
 #ifndef WARLORDS_3_DELUXE
-static short actOnThisSearchArmy	(short p_ar, short p_cy, short p_extend);
+static short issueSearchArmyMoveOrAttack	(short p_ar, short p_cy, short p_extend);
 static short scanSearchMap			(short p_ar, short *p_xp, short *p_yp, short *p_isNeutral, short *p_nx, short *p_ny, short p_extend);
-static short distanceCurrentSearchers(short p_x, short p_y);
+static short scoreNearbySearchArmyConcentration(short p_x, short p_y);
 static short attackThisCity			(short p_ar);
 #endif
 /*------------------------------------------------------------*/
@@ -129,7 +129,7 @@ void updateCityStatus(void)
 			if ((ty = g_AIMatrix.link[cy][k].linkCity) == MAX_CITIES) continue;
 			if (g.City[ty].bLevel == 0) continue;
 			// only look for those cities that we are planning to capture
-			if (! myNeutralLinkCity(cy, k, TRUE)) continue;
+			if (! isLinkedNeutralCityEligible(cy, k, TRUE)) continue;
 			//sprintf(tempStr, "City %d '%s' (%d) and hidden %d neutral %d",
 			//	ty, g.City[ty].szName, myNeutralLinkCity(cy, k, TRUE),
 			//	g.AI_PD[g_currentPlayer].cityFlags[ty] & CF_HIDDEN,
@@ -175,14 +175,14 @@ void moveThisSearchArmy(short p_ar, short p_cy)
 
 	return;
 
-	setTestArmy(p_ar);
-	if (! actOnThisSearchArmy(p_ar, p_cy, FALSE)) {
+	selectSingleArmyForAIAction(p_ar);
+	if (! issueSearchArmyMoveOrAttack(p_ar, p_cy, FALSE)) {
 		// lets extend the move and if that fails then hand to rescue
-		if (! actOnThisSearchArmy(p_ar, p_cy, TRUE)) {
+		if (! issueSearchArmyMoveOrAttack(p_ar, p_cy, TRUE)) {
 			// hand over to the rescue routines
 			setGroupTask(ATASK_WAITING, NULL, NULL, NULL);
 			if (gCurrent[g_currentPlayer].nArmy)
-				ccDeselect(g_currentPlayer);
+				ccDeselectCurrentGroup(g_currentPlayer);
 		}
 	}
 
@@ -213,9 +213,9 @@ void moveThisSearchArmy(short p_ar, short p_cy)
 }
 
 /*------------------------------------------------------------*/
-/* 	actOnThisSearchArmy : 970124
+/* 	issueSearchArmyMoveOrAttack : 970124
 */				 
-static short actOnThisSearchArmy(short p_ar, short p_cy, short p_extend)
+static short issueSearchArmyMoveOrAttack(short p_ar, short p_cy, short p_extend)
 {
 	short xp, yp, isNeutral, nx, ny;
 	short acy = g.Army[p_ar].aiCity;
@@ -299,7 +299,7 @@ static short scanSearchMap(short p_ar, short *p_xp, short *p_yp, short *p_isNeut
 	// and burst it out to the units maximum movement (or 10 whichever is greater)
 	// XTBD - should this be player '0' to conserve memory - what about the move routines
 	//doBurst(g_currentPlayer, fX, fY, moveMax, status, bonus);
-	doCurrentBurst(burstOPs);
+	computeSelectedGroupReachableCosts(burstOPs);
 	fX = g.Army[gCurrent[g_currentPlayer].nArmy].nX;
 	fY = g.Army[gCurrent[g_currentPlayer].nArmy].nY;
 
@@ -333,11 +333,11 @@ static short scanSearchMap(short p_ar, short *p_xp, short *p_yp, short *p_isNeut
 				hiddenNum++;
 		}
 		if (hiddenNum < 2) continue;
-		dist1 = lordsDistance(xq, yq, fX, fY);
-		dist2 = lordsDistance(xq, yq, fromX, fromY);
+		dist1 = truncatedEuclideanTileDistance(xq, yq, fX, fY);
+		dist2 = truncatedEuclideanTileDistance(xq, yq, fromX, fromY);
 		temp = xDice(1, 10, 0) + dist1*2 + dist2 + hiddenNum*1;
 		// if (cost <= armysMaxMove + 10) temp += 20;
-		temp += 100 - 2*min(50, (xxx = distanceCurrentSearchers(xq, yq)));
+		temp += 100 - 2*min(50, (xxx = scoreNearbySearchArmyConcentration(xq, yq)));
 		if (value < temp)
 			{ value = temp; *p_xp = xq; *p_yp = yq; goForIt = TRUE; }
 
@@ -422,8 +422,8 @@ static short scanSearchMap(short p_ar, short *p_xp, short *p_yp, short *p_isNeut
 					}
 				}
 			// get a value for this point
-			dist1 = lordsDistance(xq, yq, x, y);
-			dist2 = lordsDistance(xq, yq, fromx, fromy);
+			dist1 = truncatedEuclideanTileDistance(xq, yq, x, y);
+			dist2 = truncatedEuclideanTileDistance(xq, yq, fromx, fromy);
 			temp = xDice(1, 10, 0) + dist1*2 + dist2 + temp1*10 + bonus;
 			// naval craft get a stronger go away from home value
 			if (goNaval && bonus) temp += min(50, dist2)*10;
@@ -435,9 +435,9 @@ static short scanSearchMap(short p_ar, short *p_xp, short *p_yp, short *p_isNeut
 }
 
 /*------------------------------------------------------------*/
-/* 	distanceCurrentSearchers : 970124
+/* 	scoreNearbySearchArmyConcentration : 970124
 */				 
-static short distanceCurrentSearchers(short p_x, short p_y)
+static short scoreNearbySearchArmyConcentration(short p_x, short p_y)
 {
 	short ar, temp, value = 0;
 
@@ -446,7 +446,7 @@ static short distanceCurrentSearchers(short p_x, short p_y)
 		if (g.Army[ar].bOwner != g_currentPlayer) continue;
 		if (g.Army[ar].aiTask != ATASK_SEARCHING) continue;
 
-		temp = lordsDistance(g.Army[ar].nX, g.Army[ar].nY, p_x, p_y);
+		temp = truncatedEuclideanTileDistance(g.Army[ar].nX, g.Army[ar].nY, p_x, p_y);
 		if (temp >= 15) continue;
 		value += (30 - 2*temp);
 		//if (temp < dist) dist = temp;
@@ -476,7 +476,7 @@ static short attackThisCity(short p_ar)
 		yp = g.City[cy].nY;
 		if (! lowestMpAroundCity(cy, &xq, &yq, &sea, &ops, g_currentPlayer)) continue;
 
-		testCombat = testThisCombat(g.City[cy].nX, g.City[cy].nY);
+		testCombat = estimateCombatWinPercentage(g.City[cy].nX, g.City[cy].nY);
 		if (testCombat >= 75 && 100 - testCombat + ops < bestOps) {
 			bestOps = 100 - testCombat + ops;
 			tx = xq;
@@ -499,7 +499,7 @@ static short attackThisCity(short p_ar)
 	short toX = g.City[bestCity].nX;
 	short toY = g.City[bestCity].nY;
 	// and modify to the closest corner
-	modifyCityXY(g.Army[p_ar].nX, g.Army[p_ar].nY, &toX, &toY);
+	adjustCityTargetForApproach(g.Army[p_ar].nX, g.Army[p_ar].nY, &toX, &toY);
 	moveArmy(toX, toY, FALSE);
 	return TRUE;
 }

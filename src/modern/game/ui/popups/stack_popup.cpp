@@ -52,10 +52,10 @@ static void updateStackPopupControls(void);
 static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleStackPopupLifecycle(xWORD p_nFlag);
 static void drawStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_popstak(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawStackPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
-static void doAction(xID id);
+static void handleStackPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 static xWORD l_nX, l_nY;
@@ -64,9 +64,9 @@ static xID   l_idPad;
 
 /////////////////////////////////////////////////////////
 //
-// openPopstak()
+// openStackPopup()
 //
-void openPopstak(xWORD p_nX, xWORD p_nY)
+void openStackPopup(xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -85,8 +85,8 @@ void openPopstak(xWORD p_nX, xWORD p_nY)
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
-    draw_popstak(TRUE,iX,iY);
+    xUpdateActiveControlStates();
+    drawStackPopupContents(TRUE,iX,iY);
     xRefresh();
     return;
 }
@@ -104,7 +104,7 @@ static xWORD handleStackPopupEvent(xcEvent *p_e)
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
 			l_fReadyToClose = TRUE;
-			draw_popstak(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawStackPopupContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -117,7 +117,7 @@ static xWORD handleStackPopupEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
-			doAction(p_e->xGetMessage());
+			handleStackPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
  			l_fReadyToClose = TRUE;
@@ -162,7 +162,7 @@ static xWORD handleStackPopupEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleStackPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -187,19 +187,19 @@ static void updateStackPopupControls(void)
 	getPossibleHeroCommands(&hc);
 	getPossibleArmyCommands(&ac);
 	
-	xSetButton(PAD_STACK,    (ac.fStack) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RAZE,     (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_VECTOR,   (ac.fVector) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_STACK,    (ac.fStack) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RAZE,     (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_VECTOR,   (ac.fVector) ? xk_UP : xk_NOTACTIVE);
 
- 	xSetButton(PAD_SEARCH,    (hc.fSearch) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_GETQUEST,  (hc.fGetQuest) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_CASTSPELL, (hc.fCastSpell) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_VIEWSPELLS, (hc.fViewSpells) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_GETITEMS,  (hc.fGetItems) ? xk_UP : xk_NOTACTIVE);
+ 	xSetButtonState(PAD_SEARCH,    (hc.fSearch) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_GETQUEST,  (hc.fGetQuest) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_CASTSPELL, (hc.fCastSpell) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_VIEWSPELLS, (hc.fViewSpells) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_GETITEMS,  (hc.fGetItems) ? xk_UP : xk_NOTACTIVE);
 
-	xSetButton(PAD_BUILD,     (ac.fBuild) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_BUILD,     (ac.fBuild) ? xk_UP : xk_NOTACTIVE);
 
-	xSetButton(PAD_MAPINFO,   xk_UP);
+	xSetButtonState(PAD_MAPINFO,   xk_UP);
 
     xRefresh();
     return;
@@ -231,7 +231,7 @@ static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 
 			if (l_idPad) {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 			}
 
 			if ((idButt >= PAD_STACK &&
@@ -239,16 +239,16 @@ static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 				 idButt == PAD_BUILD ||
 				 idButt == PAD_VIEWSPELLS) {
 					l_idPad = idButt;
-					xMarkButton(l_idPad);
+					xRequestButtonRedraw(l_idPad);
 					xcButton *pbutt = GETBUTT(l_idPad);
 					char shorthelp[32],longhelp[64];
 					pbutt->xGetHelp(shorthelp,longhelp);
-					xSetStrvColor(STRV_HELP,kWhite,kBlack);
-					xSetStrv(STRV_HELP,longhelp);
+					xSetLabelTextColors(STRV_HELP,kWhite,kBlack);
+					xSetLabelText(STRV_HELP,longhelp);
 			} else {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 				l_idPad = 0;
-				xSetStrv(STRV_HELP,"");
+				xSetLabelText(STRV_HELP,"");
 			}
 			xRefresh();
 
@@ -258,9 +258,9 @@ static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 	} else {
 
 		if (l_idPad) {
-			xMarkButton(l_idPad);
+			xRequestButtonRedraw(l_idPad);
 			l_idPad = 0;
-			xSetStrv(STRV_HELP,"");
+			xSetLabelText(STRV_HELP,"");
 			xRefresh();
 		}
 
@@ -268,8 +268,8 @@ static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 			xcButton *pbutt = GETBUTT(idButt2);
 			char shorthelp[32],longhelp[64];
 			pbutt->xGetHelp(shorthelp,longhelp);
-			xSetStrvColor(STRV_HELP,kTextColor,kBlack);
-			xSetStrv(STRV_HELP,longhelp);
+			xSetLabelTextColors(STRV_HELP,kTextColor,kBlack);
+			xSetLabelText(STRV_HELP,longhelp);
 			xRefresh();
 		}
 
@@ -304,7 +304,7 @@ static void handleStackPopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -384,13 +384,13 @@ static void drawStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_popstak()
+// drawStackPopupContents()
 //
-static void draw_popstak(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawStackPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
 	
 	if (p_fDrawAll) {
-		xSetStrvf(STRV_MOVE,wtText(k_TXT_GROUPMOVE),gCurrent[g.nThisPlayer].nMove);
+		xSetFormattedLabelText(STRV_MOVE,wtText(k_TXT_GROUPMOVE),gCurrent[g.nThisPlayer].nMove);
 	}
 
 	xRefresh();
@@ -398,7 +398,7 @@ static void draw_popstak(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleStackPopupCommand(xID id)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD h = gCurrent[nCurr].nHero;
@@ -415,18 +415,18 @@ static void doAction(xID id)
 		if (!a) break;
 		nData = getCityAt(g.Army[a].nX,g.Army[a].nY);
 		if (nData >= 0) {
-			openChkraze(RAZE_CITY,nData);
+			openRazeConfirmation(RAZE_CITY,nData);
 		} else {
 			nData = getSiteAt(g.Army[a].nX,g.Army[a].nY);
 			if (nData >= 0) {
-				openChkraze(RAZE_SITE,nData);
+				openRazeConfirmation(RAZE_SITE,nData);
 			}
 		}
 		break;
 	case PAD_VECTOR:
 		gDisplay.xCloseDialog();
 		//doVectorGroup();
-		openVectmap();
+		openVectorMapDialog();
 		break;
 	case PAD_SEARCH:
 		gDisplay.xCloseDialog();
@@ -434,19 +434,19 @@ static void doAction(xID id)
 		break;
 	case PAD_GETQUEST:
 		gDisplay.xCloseDialog();
-		openGetqst(h);
+		openGetQuestDialog(h);
 		break;
 	case PAD_CASTSPELL:
 		gDisplay.xCloseDialog();
-		openCastspl(h);
+		openCastSpellDialog(h);
 		break;
 	case PAD_VIEWSPELLS:
 		gDisplay.xCloseDialog();
-		openViewspl();
+		openViewSpellDialog();
 		break;
 	case PAD_GETITEMS:
 		gDisplay.xCloseDialog();
-		openHerolst();
+		openHeroListDialog();
 		break;
 	case PAD_BUILD:
 		gDisplay.xCloseDialog();
@@ -456,7 +456,7 @@ static void doAction(xID id)
 		} else {
 			nData = getSiteAt(g.Army[a].nX,g.Army[a].nY);
 			if (nData >= 0) {
-				openBldsite(nData);
+				openBuildSiteDialog(nData);
 			}
 		}
 		break;

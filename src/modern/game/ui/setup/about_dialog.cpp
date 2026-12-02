@@ -29,9 +29,9 @@
 
 // Static function declarations
 static xWORD aboutEvent(xcEvent *p_e);
-static void aboutLegal(void);
+static void updateAboutControls(void);
 static void aboutCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void aboutPrePost(xWORD p_nFlag);
+static void handleAboutLifecycle(xWORD p_nFlag);
 static void aboutDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_about(BOOL p_fDrawAll);
 
@@ -43,10 +43,10 @@ static void draw_about(BOOL p_fDrawAll);
 //
 void openAbout(void)
 {
-    gDisplay.xOpenDialog(DLG_ABOUT, aboutEvent, aboutLegal, aboutCursor, aboutPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_ABOUT, aboutEvent, updateAboutControls, aboutCursor, handleAboutLifecycle, NULL);
 
     draw_about(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -117,11 +117,11 @@ static xWORD aboutEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// aboutLegal()
+// updateAboutControls()
 //
-static void aboutLegal(void)
+static void updateAboutControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -143,9 +143,9 @@ static void aboutCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// aboutPrePost()
+// handleAboutLifecycle()
 //
-static void aboutPrePost(xWORD p_nFlag)
+static void handleAboutLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -166,7 +166,7 @@ static void aboutPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -192,31 +192,31 @@ static void draw_about(BOOL p_fDrawAll)
 	xMemAvail(&mem);
 
 #ifdef WARLORDS3_DEMO
-	xSetStrv(STRV_TITLE,"Warlords 3 - Demo");
+	xSetLabelText(STRV_TITLE,"Warlords 3 - Demo");
 #else
-	xSetStrvf(STRV_TITLE,wtText(k_TXT_WARLORDS3));
+	xSetFormattedLabelText(STRV_TITLE,wtText(k_TXT_WARLORDS3));
 #endif
 
-	xSetStrvf(STRV_VERSION,wtText(k_TXT_VERSION),VERSION_NUMBER);
+	xSetFormattedLabelText(STRV_VERSION,wtText(k_TXT_VERSION),VERSION_NUMBER);
 
 	lUsed = (mem.lTotalPhysical - mem.lAvailPhysical)/MEGDIV;
 	lTotal = mem.lTotalPhysical/MEGDIV;
-	xSetStrvf(STRV_PMEM,wtText(k_TXT_MEM),lUsed,lTotal);
+	xSetFormattedLabelText(STRV_PMEM,wtText(k_TXT_MEM),lUsed,lTotal);
 
 	lUsed = (mem.lTotalPageFile - mem.lAvailPageFile)/MEGDIV;
 	lTotal = mem.lTotalPageFile/MEGDIV;
-	xSetStrvf(STRV_PGMEM,wtText(k_TXT_MEM),lUsed,lTotal);
+	xSetFormattedLabelText(STRV_PGMEM,wtText(k_TXT_MEM),lUsed,lTotal);
 
 	lUsed = (mem.lTotalVirtual - mem.lAvailVirtual)/MEGDIV;
 	lTotal = mem.lTotalVirtual/MEGDIV;
-	xSetStrvf(STRV_VMEM,wtText(k_TXT_MEM),lUsed,lTotal);
+	xSetFormattedLabelText(STRV_VMEM,wtText(k_TXT_MEM),lUsed,lTotal);
 
 
-	xSetStrvf(STRV_COPYRIGHT0,wtTextId(k_TXT_COPYRIGHT,0));
-	xSetStrvf(STRV_COPYRIGHT1,wtTextId(k_TXT_COPYRIGHT,1));
-	xSetStrvf(STRV_COPYRIGHT2,wtTextId(k_TXT_COPYRIGHT,2));
+	xSetFormattedLabelText(STRV_COPYRIGHT0,wtTextId(k_TXT_COPYRIGHT,0));
+	xSetFormattedLabelText(STRV_COPYRIGHT1,wtTextId(k_TXT_COPYRIGHT,1));
+	xSetFormattedLabelText(STRV_COPYRIGHT2,wtTextId(k_TXT_COPYRIGHT,2));
 
-	xSetStrvf(STRV_PLAYER,wtText(k_TXT_PLAYERID),xCommMyNumber()+1,xCommPlayerNumber());
+	xSetFormattedLabelText(STRV_PLAYER,wtText(k_TXT_PLAYERID),xCommLocalPlayerSlot()+1,xCommPlayerCount());
 
     return;
 }

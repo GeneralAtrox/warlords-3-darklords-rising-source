@@ -45,10 +45,10 @@ static void updateMapStackPopupControls(void);
 static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleMapStackPopupLifecycle(xWORD p_nFlag);
 static void drawMapStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawMapStackPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
-static void doAction(xID id);
+static void handleMapStackPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose,l_fEnemy;
 static xWORD l_nMapX,l_nMapY,l_nSide, l_nX, l_nY;
@@ -60,9 +60,9 @@ static xID   l_idPad;
 
 /////////////////////////////////////////////////////////
 //
-// openPopnstk()
+// openMapStackPopup()
 //
-void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
+void openMapStackPopup(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
 {
 	xINT iX=-1, iY=-1;
 	xWORD num,arm,own,nCurr = gTurn.GetCurrentPlayer();
@@ -77,7 +77,7 @@ void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
 	l_nX = p_nX;
 	l_nY = p_nY;
 
-	arm = findArmy(p_nMapX,p_nMapY,&num);
+	arm = findHighestDisplayPriorityArmyAt(p_nMapX,p_nMapY,&num);
 	own = (num > 0) ? g.Army[arm].bOwner : -1;
 	l_nSide = own;
 	l_fEnemy = (nCurr != own);
@@ -105,8 +105,8 @@ void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
-    draw_popnstk(TRUE,iX,iY);
+    xUpdateActiveControlStates();
+    drawMapStackPopupContents(TRUE,iX,iY);
     xRefresh();
     return;
 }
@@ -124,7 +124,7 @@ static xWORD handleMapStackPopupEvent(xcEvent *p_e)
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
 			l_fReadyToClose = TRUE;
-			draw_popnstk(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawMapStackPopupContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -137,7 +137,7 @@ static xWORD handleMapStackPopupEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
-			doAction(p_e->xGetMessage());
+			handleMapStackPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
  			l_fReadyToClose = TRUE;
@@ -182,7 +182,7 @@ static xWORD handleMapStackPopupEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleMapStackPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -203,10 +203,10 @@ static void updateMapStackPopupControls(void)
 {
 	xBOOL fLock = gTurn.GetLock();
 	
-	xSetButton(PAD_SELECT,   (!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SELECTALL,(!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SELECT,   (!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SELECTALL,(!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
 	
-	xSetButton(PAD_MAPINFO,   xk_UP);
+	xSetButtonState(PAD_MAPINFO,   xk_UP);
 
     xRefresh();
     return;
@@ -238,22 +238,22 @@ static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 
 			if (l_idPad) {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 			}
 
 			if (idButt >= PAD_SELECT &&
 				idButt <= PAD_MAPINFO) {
 					l_idPad = idButt;
-					xMarkButton(l_idPad);
+					xRequestButtonRedraw(l_idPad);
 					xcButton *pbutt = GETBUTT(l_idPad);
 					char shorthelp[32],longhelp[64];
 					pbutt->xGetHelp(shorthelp,longhelp);
-					xSetStrvColor(STRV_HELP,kWhite,kBlack);
-					xSetStrv(STRV_HELP,longhelp);
+					xSetLabelTextColors(STRV_HELP,kWhite,kBlack);
+					xSetLabelText(STRV_HELP,longhelp);
 			} else {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 				l_idPad = 0;
-				xSetStrv(STRV_HELP,"");
+				xSetLabelText(STRV_HELP,"");
 			}
 			xRefresh();
 
@@ -263,9 +263,9 @@ static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 	} else {
 
 		if (l_idPad) {
-			xMarkButton(l_idPad);
+			xRequestButtonRedraw(l_idPad);
 			l_idPad = 0;
-			xSetStrv(STRV_HELP,"");
+			xSetLabelText(STRV_HELP,"");
 			xRefresh();
 		}
 
@@ -273,8 +273,8 @@ static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 			xcButton *pbutt = GETBUTT(idButt2);
 			char shorthelp[32],longhelp[64];
 			pbutt->xGetHelp(shorthelp,longhelp);
-			xSetStrvColor(STRV_HELP,kTextColor,kBlack);
-			xSetStrv(STRV_HELP,longhelp);
+			xSetLabelTextColors(STRV_HELP,kTextColor,kBlack);
+			xSetLabelText(STRV_HELP,longhelp);
 			xRefresh();
 		}
 
@@ -310,7 +310,7 @@ static void handleMapStackPopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -369,25 +369,25 @@ static void drawMapStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iDat
 
 /////////////////////////////////////////////////////////
 //
-// draw_popnstk()
+// drawMapStackPopupContents()
 //
-static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawMapStackPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
 	if (p_fDrawAll) {
-		xSetImageData(IM_SHIELD0,IMD_SHIELD0+l_nSide);
-		xSetImageData(IM_SHIELD1,IMD_SHIELD0+l_nSide);
-		xSetStrvColor(STRV_SIDE,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-		xSetStrv(STRV_SIDE,g.Player[l_nSide].szName);
+		xSetIconImage(IM_SHIELD0,IMD_SHIELD0+l_nSide);
+		xSetIconImage(IM_SHIELD1,IMD_SHIELD0+l_nSide);
+		xSetLabelTextColors(STRV_SIDE,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+		xSetLabelText(STRV_SIDE,g.Player[l_nSide].szName);
 
 		if (l_nSide != g.nThisPlayer) {
 			xWORD stnd = g.Diplomacy[g.nThisPlayer].bStanding[l_nSide];
 			if (stnd == ALLIED)
-				xSetStrvColor(STRV_TEXT,kGreen,kBlack);
+				xSetLabelTextColors(STRV_TEXT,kGreen,kBlack);
 			else if (stnd == PEACE)
-				xSetStrvColor(STRV_TEXT,kLightBlue,kBlack);
+				xSetLabelTextColors(STRV_TEXT,kLightBlue,kBlack);
 			else
-				xSetStrvColor(STRV_TEXT,kRed,kBlack);
-			xSetStrvf(STRV_TEXT,wtText(k_TXT_DIPLOMATICRATING),
+				xSetLabelTextColors(STRV_TEXT,kRed,kBlack);
+			xSetFormattedLabelText(STRV_TEXT,wtText(k_TXT_DIPLOMATICRATING),
 				wtTextId(k_TXT_STANDING,stnd));
 		} else {
 			xWORD i,cnt,arr[MAX_ARMIESPERSQUARE],minmv=100;
@@ -397,7 +397,7 @@ static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 					minmv = g.Army[arr[i]].bMoveLeft;
 				}
 			}
-			xSetStrvf(STRV_TEXT,wtText(k_TXT_GROUPMOVE),minmv);
+			xSetFormattedLabelText(STRV_TEXT,wtText(k_TXT_GROUPMOVE),minmv);
 		}
 	}
 	xRefresh();
@@ -405,24 +405,24 @@ static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleMapStackPopupCommand(xID id)
 {
 	xWORD anum,arm;
 
 	switch (id) {
 	case PAD_SELECT:
 		gDisplay.xCloseDialog();
-		arm = findArmy(l_nMapX,l_nMapY,&anum);
+		arm = findHighestDisplayPriorityArmyAt(l_nMapX,l_nMapY,&anum);
 		if (anum > 0) {
 			ccSelectGroup(gTurn.GetCurrentPlayer(),arm);
 		}
 		break;
 	case PAD_SELECTALL:
 		gDisplay.xCloseDialog();
-		arm = findArmy(l_nMapX,l_nMapY,&anum);
+		arm = findHighestDisplayPriorityArmyAt(l_nMapX,l_nMapY,&anum);
 		if (anum > 0) {
 			ccSelectGroup(gTurn.GetCurrentPlayer(),arm);
-			doGroup(TRUE);
+			mergeOrSplitCurrentStack(TRUE);
 		}
 		break;
 	case PAD_MAPINFO:

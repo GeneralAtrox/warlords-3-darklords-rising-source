@@ -39,22 +39,22 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e);
 static void updateDiplomacyActionControls(void);
 static void updateDiplomacyActionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleDiplomacyActionLifecycle(xWORD p_nFlag);
-static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_dipact(BOOL p_fDrawAll);
+static void drawDiplomacyActionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawDiplomacyActionDialogContents(BOOL p_fDrawAll);
 
 static void getOffers(xWORD *you, xWORD *me);
 
 
 /////////////////////////////////////////////////////////
 //
-// openDipact()
+// openDiplomacyActionDialog()
 //
-void openDipact(void)
+void openDiplomacyActionDialog(void)
 {
-    gDisplay.xOpenDialog(DLG_DIPACT, handleDiplomacyActionEvent, updateDiplomacyActionControls, updateDiplomacyActionCursor, handleDiplomacyActionLifecycle, dipactDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_DIPACT, handleDiplomacyActionEvent, updateDiplomacyActionControls, updateDiplomacyActionCursor, handleDiplomacyActionLifecycle, drawDiplomacyActionElement,-1,-1,-1,TRUE);
 
-    draw_dipact(TRUE);
-    xLegalButtons();
+    drawDiplomacyActionDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -79,7 +79,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
                     gDisplay.xCloseDialog();
-                    openDiprpt();
+                    openDiplomacyReport();
                     break;
                 case BUTT_DONE:
 					g.Diplomacy[g.nThisPlayer].fMessage = FALSE;
@@ -93,9 +93,9 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_OP5:
                 case BUTT_OP6:
 					id = p_e->xGetMessage() - BUTT_OP0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					if (id < dri.nCount)
-						openDipside(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
+						openDiplomacySideDialog(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
                     break;
                 case BUTT_BRIBE0:
                 case BUTT_BRIBE1:
@@ -105,7 +105,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_BRIBE5:
                 case BUTT_BRIBE6:
 					id = p_e->xGetMessage() - BUTT_BRIBE0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					openBribe(dri.nSide[id]);
 					break;
             }
@@ -120,7 +120,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_YES5:
                 case BUTT_YES6:
 					id = p_e->xGetMessage() - BUTT_YES0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					ccDiplomacyOffer(dri.nMe,dri.nSide[id],g.Diplomacy[dri.nSide[id]].bMyOffer[dri.nMe]);
 					break;
                 case BUTT_NO0:
@@ -131,7 +131,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_NO5:
                 case BUTT_NO6:
 					id = p_e->xGetMessage() - BUTT_NO0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					ccDiplomacyOffer(dri.nMe,dri.nSide[id],g.Diplomacy[dri.nMe].bStanding[dri.nSide[id]]);
 					break;
                 case BUTT_ALLY0:
@@ -142,7 +142,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_ALLY5:
                 case BUTT_ALLY6:
 					id = p_e->xGetMessage() - BUTT_ALLY0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					ccDiplomacyOffer(dri.nMe,dri.nSide[id],ALLIED);
 					break;
                 case BUTT_PEACE0:
@@ -153,7 +153,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_PEACE5:
                 case BUTT_PEACE6:
 					id = p_e->xGetMessage() - BUTT_PEACE0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					ccDiplomacyOffer(dri.nMe,dri.nSide[id],PEACE);
 					break;
                 case BUTT_WAR0:
@@ -164,7 +164,7 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
                 case BUTT_WAR5:
                 case BUTT_WAR6:
 					id = p_e->xGetMessage() - BUTT_WAR0;
-					getDipRptInfo(g.nThisPlayer,&dri);
+					collectDiplomacyReportData(g.nThisPlayer,&dri);
 					ccDiplomacyOffer(dri.nMe,dri.nSide[id],WAR);
 					break;
 			}
@@ -204,9 +204,9 @@ static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
 			if (p_e->xGetMessage() >= BUTT_OP0 && p_e->xGetMessage() <= BUTT_OP6) {
 				// Popup Info
 				id = p_e->xGetMessage() - BUTT_OP0;
-				getDipRptInfo(g.nThisPlayer,&dri);
+				collectDiplomacyReportData(g.nThisPlayer,&dri);
 				if (id < dri.nCount)
-					openDipside(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
+					openDiplomacySideDialog(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
 			} else {
 				pbutt->xGetHelp(shorthelp,longhelp);
 				openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
@@ -230,13 +230,13 @@ static void updateDiplomacyActionControls(void)
 	DR_INFO dri;
 
 	getOffers(you,me);
-	getDipRptInfo(g.nThisPlayer,&dri);
+	collectDiplomacyReportData(g.nThisPlayer,&dri);
 
 	for (i=0;i<MAX_PLAYERS-1;i++) {
 		if (i < dri.nCount) {
-			xSetButton(BUTT_OP0+i,xk_UP);
+			xSetButtonState(BUTT_OP0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_OP0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_OP0+i,xk_NOTACTIVE);
 		}
 	}
 
@@ -244,33 +244,33 @@ static void updateDiplomacyActionControls(void)
 	for (i=0;i<MAX_PLAYERS-1;i++) {
 		if (i < dri.nCount) {
 			if (you[i] < 0) {
-				xSetButton(BUTT_YES0+i,xk_NOTACTIVE);
-				xSetButton(BUTT_NO0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_YES0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_NO0+i,xk_NOTACTIVE);
 			} else {
-				xSetButton(BUTT_YES0+i,xk_UP);
-				xSetButton(BUTT_NO0+i,xk_UP);
+				xSetButtonState(BUTT_YES0+i,xk_UP);
+				xSetButtonState(BUTT_NO0+i,xk_UP);
 			}
-			xSetButton(BUTT_WAR0+i,xk_UP);
-			xSetButton(BUTT_ALLY0+i,xk_UP);
-			xSetButton(BUTT_PEACE0+i,xk_UP);
+			xSetButtonState(BUTT_WAR0+i,xk_UP);
+			xSetButtonState(BUTT_ALLY0+i,xk_UP);
+			xSetButtonState(BUTT_PEACE0+i,xk_UP);
 			if (g.Player[dri.nMe].lGold > 0) {
-				xSetButton(BUTT_BRIBE0+i,xk_UP);
+				xSetButtonState(BUTT_BRIBE0+i,xk_UP);
 			} else {
-				xSetButton(BUTT_BRIBE0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_BRIBE0+i,xk_NOTACTIVE);
 			}
 		} else {
-			xSetButton(BUTT_YES0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_NO0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_WAR0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_ALLY0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_PEACE0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_BRIBE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_YES0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_NO0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_WAR0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ALLY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_PEACE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_BRIBE0+i,xk_NOTACTIVE);
 		}
 	}
 
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -316,7 +316,7 @@ static void handleDiplomacyActionLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -331,9 +331,9 @@ static void handleDiplomacyActionLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// dipactDraw()
+// drawDiplomacyActionElement()
 //
-static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawDiplomacyActionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -347,15 +347,15 @@ static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_dipact()
+// drawDiplomacyActionDialogContents()
 //
-static void draw_dipact(BOOL p_fDrawAll)
+static void drawDiplomacyActionDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,you[MAX_PLAYERS],me[MAX_PLAYERS],realMe;
 	DR_INFO dri;
 	xID idStatus;
 
-	getDipRptInfo(g.nThisPlayer,&dri);
+	collectDiplomacyReportData(g.nThisPlayer,&dri);
 
 	getOffers(you,me);
 
@@ -363,9 +363,9 @@ static void draw_dipact(BOOL p_fDrawAll)
 
 		// Current Status
 		for (i=0;i<dri.nCount;i++) {
-			xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+dri.nSide[i]);
-			xSetStrv(STRV_OP0+i,wtTextId(k_TXT_DIPLOMACY,dri.nTitle[i]));
-			xSetStrvColor(STRV_OP0+i,dri.nColor[i],kBlack);
+			xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+dri.nSide[i]);
+			xSetLabelText(STRV_OP0+i,wtTextId(k_TXT_DIPLOMACY,dri.nTitle[i]));
+			xSetLabelTextColors(STRV_OP0+i,dri.nColor[i],kBlack);
 			if (g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]] == WAR) {
 				idStatus = IMD_WAR;
 			} else if (g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]] == ALLIED) {
@@ -373,7 +373,7 @@ static void draw_dipact(BOOL p_fDrawAll)
 			} else {
 				idStatus = IMD_PEACE;
 			}
-			xSetImageData(IM_STATUS0+i,idStatus);
+			xSetIconImage(IM_STATUS0+i,idStatus);
 		}
 
 
@@ -404,16 +404,16 @@ static void draw_dipact(BOOL p_fDrawAll)
 
  		if (dri.nCount > i) {
 			switch (you[i]) {
-			case -1:     xSetStrvColor(STRV_THEM0+i,kBrownTextOff); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_NONE)); break;
-			case WAR:    xSetStrvColor(STRV_THEM0+i,kOrange); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_WAR)); break;
-			case PEACE:  xSetStrvColor(STRV_THEM0+i,kLightBlue); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_PEACE)); break;
-			case ALLIED: xSetStrvColor(STRV_THEM0+i,kGreen); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_ALLY)); break;
+			case -1:     xSetLabelTextColors(STRV_THEM0+i,kBrownTextOff); xSetLabelText(STRV_THEM0+i,wtText(k_TXT_OFFER_NONE)); break;
+			case WAR:    xSetLabelTextColors(STRV_THEM0+i,kOrange); xSetLabelText(STRV_THEM0+i,wtText(k_TXT_OFFER_WAR)); break;
+			case PEACE:  xSetLabelTextColors(STRV_THEM0+i,kLightBlue); xSetLabelText(STRV_THEM0+i,wtText(k_TXT_OFFER_PEACE)); break;
+			case ALLIED: xSetLabelTextColors(STRV_THEM0+i,kGreen); xSetLabelText(STRV_THEM0+i,wtText(k_TXT_OFFER_ALLY)); break;
 			}
 			switch (me[i]) {
-			case -1:     xSetStrvColor(STRV_ME0+i,kBrownTextOff); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_NONE)); break;
-			case WAR:    xSetStrvColor(STRV_ME0+i,kOrange); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_WAR)); break;
-			case PEACE:  xSetStrvColor(STRV_ME0+i,kLightBlue); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_PEACE)); break;
-			case ALLIED: xSetStrvColor(STRV_ME0+i,kGreen); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_ALLY)); break;
+			case -1:     xSetLabelTextColors(STRV_ME0+i,kBrownTextOff); xSetLabelText(STRV_ME0+i,wtText(k_TXT_OFFER_NONE)); break;
+			case WAR:    xSetLabelTextColors(STRV_ME0+i,kOrange); xSetLabelText(STRV_ME0+i,wtText(k_TXT_OFFER_WAR)); break;
+			case PEACE:  xSetLabelTextColors(STRV_ME0+i,kLightBlue); xSetLabelText(STRV_ME0+i,wtText(k_TXT_OFFER_PEACE)); break;
+			case ALLIED: xSetLabelTextColors(STRV_ME0+i,kGreen); xSetLabelText(STRV_ME0+i,wtText(k_TXT_OFFER_ALLY)); break;
 			}
 		}
 	}
@@ -427,7 +427,7 @@ static void getOffers(xWORD *you, xWORD *me)
 	xWORD i;
 	DR_INFO dri;
 
-	getDipRptInfo(g.nThisPlayer,&dri);
+	collectDiplomacyReportData(g.nThisPlayer,&dri);
 
 	for (i=0;i<dri.nCount;i++) {
 		if (g.Diplomacy[dri.nSide[i]].bStanding[dri.nMe] == g.Diplomacy[dri.nSide[i]].bMyOffer[dri.nMe]) {
@@ -455,8 +455,8 @@ void msgDiplomacyOffer(xWORD side0, xWORD side1, xWORD offer)
 
 	if (gDisplay.xGetCurrentView() == V_DIPACT) {
 		if (side0 == g.nThisPlayer || side1 == g.nThisPlayer) {
-			draw_dipact(FALSE);
-			xLegalButtons();
+			drawDiplomacyActionDialogContents(FALSE);
+			xUpdateActiveControlStates();
 			xRefresh();
 		}
 	}
@@ -497,8 +497,8 @@ void msgDiplomacyStanding(xWORD side0, xWORD side1, xWORD standing, xWORD fMessa
 
 	if (gDisplay.xGetCurrentView() == V_DIPACT) {
 		if (side0 == g.nThisPlayer || side1 == g.nThisPlayer) {
-			draw_dipact(FALSE);
-			xLegalButtons();
+			drawDiplomacyActionDialogContents(FALSE);
+			xUpdateActiveControlStates();
 			xRefresh();
 		}
 	}

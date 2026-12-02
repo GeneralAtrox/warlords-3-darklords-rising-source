@@ -56,7 +56,7 @@ void openRptmana(void)
 		-1,-1,-1,TRUE);
 
     draw_rptmana(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -76,11 +76,11 @@ static xWORD handleManaReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_VIEWSPELLS:
                     gDisplay.xCloseDialog();
-					openViewspl();
+					openViewSpellDialog();
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -138,9 +138,9 @@ static xWORD handleManaReportEvent(xcEvent *p_e)
 //
 static void updateManaReportControls(void)
 {
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_VIEWSPELLS,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_VIEWSPELLS,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -185,7 +185,7 @@ static void handleManaReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -294,22 +294,22 @@ static void draw_rptmana(BOOL p_fDrawAll)
 		// Set up icons
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (!g.Player[i].fUsed) {
-				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
-				xSetImageData(IM_MT0+i,IMD_NULL);
+				xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetIconImage(IM_MT0+i,IMD_NULL);
 			} else {
-				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
+				xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
 				switch (g.Player[i].nManaType) {
 				case xk_MANA_NONE:
-					xSetImageData(IM_MT0+i,IMD_NULL);
+					xSetIconImage(IM_MT0+i,IMD_NULL);
 					break;
 				case xk_MANA_WHITE:
-					xSetImageData(IM_MT0+i,IMD_WHITEMANA);
+					xSetIconImage(IM_MT0+i,IMD_WHITEMANA);
 					break;
 				case xk_MANA_GREY:
-					xSetImageData(IM_MT0+i,IMD_GRAYMANA);
+					xSetIconImage(IM_MT0+i,IMD_GRAYMANA);
 					break;
 				case xk_MANA_BLACK:
-					xSetImageData(IM_MT0+i,IMD_BLACKMANA);
+					xSetIconImage(IM_MT0+i,IMD_BLACKMANA);
 					break;
 				}
 			}
@@ -322,7 +322,7 @@ static void draw_rptmana(BOOL p_fDrawAll)
 				nCount += g.City[i].bMana;
 			}
 		}
-		xSetStrvf(STRV_TOTALMANA,wtText(k_TXT_MANAEACHTURN),nCount);
+		xSetFormattedLabelText(STRV_TOTALMANA,wtText(k_TXT_MANAEACHTURN),nCount);
 
 		nCount = nCount2 = 0;
 		for (i=0;i<MAX_CURRENTSPELL;i++) {
@@ -333,18 +333,18 @@ static void draw_rptmana(BOOL p_fDrawAll)
 			}
 		}
 		if (nCount == 1)
-			xSetStrvf(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,0),nCount);
+			xSetFormattedLabelText(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,0),nCount);
 		else
-			xSetStrvf(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,1),nCount);
+			xSetFormattedLabelText(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,1),nCount);
 		if (nCount2 == 1)
-			xSetStrvf(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,0),nCount2);
+			xSetFormattedLabelText(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,0),nCount2);
 		else
-			xSetStrvf(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,1),nCount2);
+			xSetFormattedLabelText(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,1),nCount2);
 
 		if (g.Player[g.nThisPlayer].nManaCrystals == 1)
-			xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,0),g.Player[g.nThisPlayer].nManaCrystals);
+			xSetFormattedLabelText(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,0),g.Player[g.nThisPlayer].nManaCrystals);
 		else
-			xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,1),g.Player[g.nThisPlayer].nManaCrystals);
+			xSetFormattedLabelText(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,1),g.Player[g.nThisPlayer].nManaCrystals);
 	}
 
 

@@ -40,7 +40,7 @@ static void updateGetQuestControls(void);
 static void updateGetQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleGetQuestLifecycle(xWORD p_nFlag);
 static void drawGetQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_getqst(BOOL p_fDrawAll);
+static void drawGetQuestDialogContents(BOOL p_fDrawAll);
 
 
 static xWORD l_nArmy;
@@ -51,9 +51,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openGetqst()
+// openGetQuestDialog()
 //
-void openGetqst(xWORD p_nArmy)
+void openGetQuestDialog(xWORD p_nArmy)
 {
 	l_nArmy = p_nArmy;
 
@@ -65,8 +65,8 @@ void openGetqst(xWORD p_nArmy)
 
     gDisplay.xOpenDialog(DLG_GETQST, handleGetQuestEvent, updateGetQuestControls, updateGetQuestCursor, handleGetQuestLifecycle, drawGetQuestElement);
 
-    draw_getqst(TRUE);
-    xLegalButtons();
+    drawGetQuestDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -90,15 +90,15 @@ static xWORD handleGetQuestEvent(xcEvent *p_e)
                     break;
                 case BUTT_EASY:
                     gDisplay.xCloseDialog();
-					openChsqst(l_nArmy,0);
+					openChooseQuestDialog(l_nArmy,0);
                     break;
                 case BUTT_AVERAGE:
                     gDisplay.xCloseDialog();
-					openChsqst(l_nArmy,1);
+					openChooseQuestDialog(l_nArmy,1);
                     break;
                 case BUTT_HARD:
                     gDisplay.xCloseDialog();
-					openChsqst(l_nArmy,2);
+					openChooseQuestDialog(l_nArmy,2);
                     break;
             }
             break;
@@ -158,22 +158,22 @@ static void updateGetQuestControls(void)
 	cit = getCityAt(g.Army[l_nArmy].nX,g.Army[l_nArmy].nY);
 
 	if (cit < 0 || g.City[cit].bLevel < 1) 
-		xSetButton(BUTT_EASY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_EASY,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_EASY,xk_UP);
+		xSetButtonState(BUTT_EASY,xk_UP);
 
 	if (cit < 0 || g.City[cit].bLevel < 2) 
-		xSetButton(BUTT_AVERAGE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_AVERAGE,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_AVERAGE,xk_UP);
+		xSetButtonState(BUTT_AVERAGE,xk_UP);
 
 	if (cit < 0 || g.City[cit].bLevel < 3) 
-		xSetButton(BUTT_HARD,xk_NOTACTIVE);
+		xSetButtonState(BUTT_HARD,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_HARD,xk_UP);
+		xSetButtonState(BUTT_HARD,xk_UP);
 
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -219,9 +219,9 @@ static void handleGetQuestLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyGetqst(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleGetQuestCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -259,9 +259,9 @@ static void drawGetQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_getqst()
+// drawGetQuestDialogContents()
 //
-static void draw_getqst(BOOL p_fDrawAll)
+static void drawGetQuestDialogContents(BOOL p_fDrawAll)
 {
 	xWORD cit;
 	char str[80];
@@ -287,7 +287,7 @@ static void draw_getqst(BOOL p_fDrawAll)
 				g.ArmyData.Hero[g.nThisPlayer][g.Hero[g.Army[l_nArmy].bHeroId].bClass].szName[1],
 				g.City[cit].szName);
 		}
-		xSetStrv(STRV_TEXT,str);
+		xSetLabelText(STRV_TEXT,str);
 
 	}
 
@@ -315,7 +315,7 @@ void msgSetQuest(xWORD p_nSide, QUEST p_quest)
 
 	if (g.Player[p_nSide].nLevel == HUMAN &&
 		p_nSide == g.nThisPlayer) {
-			openShowqst();
+			openShowQuestDialog();
 	}
 	return;
 }
@@ -335,7 +335,7 @@ void msgCancelQuest(xWORD p_nSide, xWORD p_nSuccess)
 }
 
 
-void msgNotifyGetqst(xWORD p_nX, xWORD p_nY)
+void handleGetQuestCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

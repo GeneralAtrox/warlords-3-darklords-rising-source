@@ -15,7 +15,7 @@ class xcIterator
 		virtual void *xGetAt(xWORD p_nIndex)=0;
 		virtual xWORD xCount(xDWORD p_lFlags=0L)=0;
 
-		void   xSearchFor(xDWORD p_lFlags);
+		void   xSetSearchFlags(xDWORD p_lFlags);
 		xDWORD xGetFlags(void);
 		xWORD  xGetIndex(void);
 		void   xSetIndex(xWORD p_nIndex);
@@ -41,7 +41,7 @@ inline void  xcIterator::xSetIndex(xWORD p_nIndex)
 {
 	m_nIndex = p_nIndex;
 }
-inline void xcIterator::xSearchFor(xDWORD p_lFlags)
+inline void xcIterator::xSetSearchFlags(xDWORD p_lFlags)
 {
 	m_lFlags = p_lFlags;
 }

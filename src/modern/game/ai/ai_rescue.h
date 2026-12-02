@@ -1,6 +1,6 @@
 // airescue.h
 
 extern void doInitialRescue	(void);
-extern void compareFile		(char *dir=NULL);
+extern void compareMultiplayerSaveStateForDebugging		(char *dir=NULL);
 
 // end of airescue.h

@@ -18,9 +18,9 @@
 
 // Static function declarations
 static xWORD messageEvent(xcEvent *p_e);
-static void messageLegal(void);
+static void updateMessageControls(void);
 static void messageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void messagePrePost(xWORD p_nFlag);
+static void handleMessageLifecycle(xWORD p_nFlag);
 static void messageDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_message(BOOL p_fDrawAll);
 
@@ -39,17 +39,17 @@ void openMessage(char *str1, char *str2, xWORD p_nWait, xBOOL p_fMessages, xWORD
 	l_fAutoExit = (l_nMaxTenths > 0);
 	l_lExitTime = gTimer.xGetTimer() + l_nMaxTenths*100;
 
-    gDisplay.xOpenDialog(DLG_MESSAGE, messageEvent, messageLegal, messageCursor, messagePrePost, NULL);
+    gDisplay.xOpenDialog(DLG_MESSAGE, messageEvent, updateMessageControls, messageCursor, handleMessageLifecycle, NULL);
 
 	if (str2) {
-		xSetStrv(STRV_TEXT0,str1);
-		xSetStrv(STRV_TEXT1,str2);
+		xSetLabelText(STRV_TEXT0,str1);
+		xSetLabelText(STRV_TEXT1,str2);
 	} else {
-		xSetStrv(STRV_TEXT2,str1);
+		xSetLabelText(STRV_TEXT2,str1);
 	}
 
     draw_message(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (p_nWait > 0) {
@@ -113,11 +113,11 @@ static xWORD messageEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// messageLegal()
+// updateMessageControls()
 //
-static void messageLegal(void)
+static void updateMessageControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -138,9 +138,9 @@ static void messageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// messagePrePost()
+// handleMessageLifecycle()
 //
-static void messagePrePost(xWORD p_nFlag)
+static void handleMessageLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -160,7 +160,7 @@ static void messagePrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         default:

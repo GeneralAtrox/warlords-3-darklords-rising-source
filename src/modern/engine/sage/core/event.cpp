@@ -43,7 +43,7 @@ void  xcEvent::xCreate(xWORD p_nType, xDWORD p_lMessage, xDWORD p_lData,
 }
 
 
-void xcEvent::xAdd(void)
+void xcEvent::xEnqueueEvent(void)
 {
   	xWORD i,next;
   	xDWORD lbae;
@@ -112,11 +112,11 @@ void xcEvent::xAdd(void)
 
 //...........................................................................
 //
-//  xGetNextEvent(void)
+//  xDequeueViewEvent(void)
 //
 //    Remove and return the next event from the list
 //
-xcEvent *xGetNextEvent(void)
+xcEvent *xDequeueViewEvent(void)
 {
   	xcEvent *e;
   	xID v;
@@ -141,11 +141,11 @@ xcEvent *xGetNextEvent(void)
 
 //...........................................................................
 //
-//  xNextEvent(void)
+//  xPeekViewEvent(void)
 //
 //    Return the next event from the list
 //
-xcEvent *xNextEvent(void)
+xcEvent *xPeekViewEvent(void)
 {
   	xcEvent *e;
   	xID v;
@@ -228,7 +228,7 @@ xWORD xEventPump(void)
 {
 	xcEvent *pe,e;
 
-    if ((pe = xGetNextEvent()) == NULL)
+    if ((pe = xDequeueViewEvent()) == NULL)
       return xk_NO_ERROR;
 	e = *pe;
 

@@ -3,7 +3,7 @@
 // Header for file CAMPN.CPP (V_CAMPN)
 //
 
-extern void openCampn(xWORD p_nCode);
+extern void openCampaignDialog(xWORD p_nCode);
 
 #define CAMPAIGN_NEW     0
 #define CAMPAIGN_BETWEEN 1

@@ -12,11 +12,11 @@ typedef struct {
 	xWORD nColor[MAX_PLAYERS-1];
 } DR_INFO;
 
-extern void openDiprpt(void);
+extern void openDiplomacyReport(void);
 
 #define DRI_SOURCE 0
 #define DRI_TARGET 1
 
-extern void getDipRptInfo(xWORD p_nSide, DR_INFO *pdri, xWORD p_nType=DRI_TARGET);
+extern void collectDiplomacyReportData(xWORD p_nSide, DR_INFO *pdri, xWORD p_nType=DRI_TARGET);
 
 // End of DIPRPT.H

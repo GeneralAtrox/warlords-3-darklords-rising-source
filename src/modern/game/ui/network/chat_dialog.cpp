@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD chatEvent(xcEvent *p_e);
-static void chatLegal(void);
+static void updateChatControls(void);
 static void chatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chatPrePost(xWORD p_nFlag);
+static void handleChatLifecycle(xWORD p_nFlag);
 static void chatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chat(BOOL p_fDrawAll);
 
@@ -67,13 +67,13 @@ void openChat(void)
 		cnt++;
 	}
 
-    gDisplay.xOpenDialog(DLG_CHAT, chatEvent, chatLegal, chatCursor, chatPrePost, chatDraw, -1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_CHAT, chatEvent, updateChatControls, chatCursor, handleChatLifecycle, chatDraw, -1,-1,-1,TRUE);
 
-	xActivateStre(EDIT_MESSAGE);
+	xActivateTextEditor(EDIT_MESSAGE);
 	xSetCheckbox(BUTT_MUTE,l_fMute);
 
     draw_chat(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -104,7 +104,7 @@ static xWORD chatEvent(xcEvent *p_e)
 					id = p_e->xGetMessage() - BUTT_ON0;
 					l_fTransmit[l_bPCid[id]] = !l_fTransmit[l_bPCid[id]];
 					draw_chat(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_DONE:
@@ -141,12 +141,12 @@ static xWORD chatEvent(xcEvent *p_e)
 					// Transmit my message
 					{
 						char str[80];
-						xGetStre(EDIT_MESSAGE,str);
+						xGetEditorText(EDIT_MESSAGE,str);
 						if (!str[0]) break;
 						ccChat((xBYTE)g.nThisPlayer,l_fTransmit,str);
-						xSetStre(EDIT_MESSAGE,"");
-						xActivateStre(EDIT_MESSAGE);
-						xLegalButtons();
+						xSetEditorText(EDIT_MESSAGE,"");
+						xActivateTextEditor(EDIT_MESSAGE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
 					break;
@@ -177,23 +177,23 @@ static xWORD chatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chatLegal()
+// updateChatControls()
 //
-static void chatLegal(void)
+static void updateChatControls(void)
 {
 	xWORD i;
 
 	for (i=0;i<MAX_PLAYERS-1;i++) {
 		if (l_bShowSide[i] < MAX_PLAYERS) {
-			xSetButton(BUTT_ON0+i,xk_UP);
+			xSetButtonState(BUTT_ON0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_ON0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ON0+i,xk_NOTACTIVE);
 		}
 	}
 
-    xSetButton(EDIT_MESSAGE,xk_UP);
-    xSetButton(BUTT_MUTE,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(EDIT_MESSAGE,xk_UP);
+    xSetButtonState(BUTT_MUTE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -215,9 +215,9 @@ static void chatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chatPrePost()
+// handleChatLifecycle()
 //
-static void chatPrePost(xWORD p_nFlag)
+static void handleChatLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -244,7 +244,7 @@ static void chatPrePost(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			draw_chat(FALSE);
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -284,18 +284,18 @@ static void draw_chat(BOOL p_fDrawAll)
 	if (p_fDrawAll) {
 		for (i=0;i<MAX_PLAYERS-1;i++) {
 			if (l_bShowSide[i] < MAX_PLAYERS)
-				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+l_bShowSide[i]);
+				xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+l_bShowSide[i]);
 			else
-				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
 		}
 	}
 	
 	for (i=0;i<MAX_PLAYERS-1;i++) {
 		// Tick for side[i]
 		if (l_bShowSide[i] < MAX_PLAYERS && l_fTransmit[l_bPCid[i]])
-			xSetImageData(IM_TICK0+i,IMD_TICK);
+			xSetIconImage(IM_TICK0+i,IMD_TICK);
 		else
-			xSetImageData(IM_TICK0+i,IMD_NULL);
+			xSetIconImage(IM_TICK0+i,IMD_NULL);
 	}
 
 	for (i=0;i<MAX_CHAT;i++) {
@@ -313,11 +313,11 @@ static void draw_chat(BOOL p_fDrawAll)
 
 
 		if (szString[0]) {
-			xSetStrv(STRV_TEXT0+i,szString);
-			xSetImageData(IM_TALK0+i,IMD_SHIELD0+l_bSide[i]);
+			xSetLabelText(STRV_TEXT0+i,szString);
+			xSetIconImage(IM_TALK0+i,IMD_SHIELD0+l_bSide[i]);
 		} else {
-			xSetStrv(STRV_TEXT0+i,"");
-			xSetImageData(IM_TALK0+i,IMD_NULL);
+			xSetLabelText(STRV_TEXT0+i,"");
+			xSetIconImage(IM_TALK0+i,IMD_NULL);
 		}
 	}
 	
@@ -342,7 +342,7 @@ void initChat(void)
 void msgChat(xBYTE p_bFrom, xBOOL p_fTransmit[MAX_PLAYERS], char *p_szMessage)
 {
 	if (l_fMute) return;
-	if (!p_fTransmit[xCommMyNumber()]) return;
+	if (!p_fTransmit[xCommLocalPlayerSlot()]) return;
 
 
 	xWORD i,nFree=-1;
@@ -372,7 +372,7 @@ void msgChat(xBYTE p_bFrom, xBOOL p_fTransmit[MAX_PLAYERS], char *p_szMessage)
 		writeScreenChatMessage(p_bFrom,p_szMessage,80);
 	} else {
 		draw_chat(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -387,7 +387,7 @@ void sendChatMessage(char *msg)
 			for (i=0;i<MAX_PLAYERS;i++) {
 				fTransmit[i] = FALSE;
 			}
-			fTransmit[xCommMyNumber()] = TRUE;
+			fTransmit[xCommLocalPlayerSlot()] = TRUE;
 
 		if (msg[1] == ' ') return;
 

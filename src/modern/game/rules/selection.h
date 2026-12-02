@@ -1,6 +1,6 @@
 // select.h
 
-extern void doInitForce(void);
+extern void resetTurnArmySelections(void);
 
 extern void msgUsedGroup(short p_side);
 extern void msgNextGroup(short p_side);

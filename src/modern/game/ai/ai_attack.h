@@ -1,6 +1,6 @@
 // aiattack.h
 
-extern void currentAttackStatus			(void);
+extern void rebalanceAICityAttackOrders			(void);
 extern void attackPhase					(void);
 extern void decrementAndCheckAttacks	(void);
 

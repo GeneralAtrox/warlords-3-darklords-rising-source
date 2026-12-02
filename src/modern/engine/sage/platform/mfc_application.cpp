@@ -95,7 +95,7 @@ BOOL CMfcdemoApp::OnIdle(LONG lCount)
 
 	if (!g_fApplicationActive) return TRUE;
 
-	gSage.xSystemTask();
+	gSage.xPresentFrameAndPollServices();
 	short nret=xEventPump();
 	if (nret) {
 		PostQuitMessage(0);

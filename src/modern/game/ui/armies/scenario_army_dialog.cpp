@@ -39,9 +39,9 @@ static void updateScenarioArmyControls(void);
 static void updateScenarioArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioArmyLifecycle(xWORD p_nFlag);
 static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_scnarmy(BOOL p_fDrawAll);
+static void drawScenarioArmyDialogContents(BOOL p_fDrawAll);
 
-static void setupTypes(void);
+static void collectScenarioArmyTypesByCategory(void);
 
 #define HEADING_REG  -1
 #define HEADING_MERC -2
@@ -56,17 +56,17 @@ static xWORD l_nSide;
 
 /////////////////////////////////////////////////////////
 //
-// openScnarmy()
+// openScenarioArmyDialog()
 //
-void openScnarmy(void)
+void openScenarioArmyDialog(void)
 {
 	l_nSide = g.nThisPlayer;
-	setupTypes();
+	collectScenarioArmyTypesByCategory();
 
     gDisplay.xOpenDialog(DLG_SCNARMY, handleScenarioArmyEvent, updateScenarioArmyControls, updateScenarioArmyCursor, handleScenarioArmyLifecycle, drawScenarioArmyElement,-1,-1,-1,TRUE);
 
-    draw_scnarmy(TRUE);
-    xLegalButtons();
+    drawScenarioArmyDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -101,12 +101,12 @@ static xWORD handleScenarioArmyEvent(xcEvent *p_e)
                 case BUTT_SIDE7:
 					id = p_e->xGetMessage() - BUTT_SIDE0;
 					if (id == l_nSide) break;
-					xMarkIcon(IM_SHIELD0+l_nSide);
-					xMarkIcon(IM_SHIELD0+id);
+					xRequestIconRedraw(IM_SHIELD0+l_nSide);
+					xRequestIconRedraw(IM_SHIELD0+id);
 					l_nSide = id;
-					setupTypes();
-					draw_scnarmy(TRUE);
-					xLegalButtons();
+					collectScenarioArmyTypesByCategory();
+					drawScenarioArmyDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -148,7 +148,7 @@ static xWORD handleScenarioArmyEvent(xcEvent *p_e)
 			gDisplay.xModifyForOffsetNeg(&ix,&iy);
 			typ = l_nType[p_e->xGetData()];
 			if (typ < 0) break;
-			openTextinf(g.ArmyData.Army[l_nSide][typ].szName,
+			openTextInformationDialog(g.ArmyData.Army[l_nSide][typ].szName,
 						g.ArmyData.Army[l_nSide][typ].szDescription,
 						ix,iy);
             break;
@@ -179,13 +179,13 @@ static void updateScenarioArmyControls(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && i != l_nSide) {
-			xSetButton(BUTT_SIDE0+i,xk_UP);
+			xSetButtonState(BUTT_SIDE0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 		}
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -231,7 +231,7 @@ static void handleScenarioArmyLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -274,38 +274,38 @@ static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 		case LB_LIST:
 			if (l_nType[p_iData] == HEADING_REG) {
 				strcpy(str,wtTextId(k_TXT_SCENARMY,0));
-				w = xStringLengthId(str, FO_SMALL);
+				w = xMeasureTextWidthForFont(str, FO_SMALL);
 				lw = max(0, TOTW/2 - w/2);
 				xLine(p_iX+20,p_iY+24, p_iX+20+lw,p_iY+24,kYellow);
 				xSetFont(FO_SMALL,kYellow,0,0,0x00);
-				xStringL(p_iX+20+lw+8, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+20+lw+8, p_iY+TEXTY, str);
 				xLine(p_iX+20+lw+w+16,p_iY+24, p_iX+20+lw+w+16+lw,p_iY+24,kYellow);
 
 			} else if (l_nType[p_iData] == HEADING_MERC) {
 				strcpy(str,wtTextId(k_TXT_SCENARMY,1));
-				w = xStringLengthId(str, FO_SMALL);
+				w = xMeasureTextWidthForFont(str, FO_SMALL);
 				lw = max(0, TOTW/2 - w/2);
 				xLine(p_iX+20,p_iY+24, p_iX+20+lw,p_iY+24,kYellow);
 				xSetFont(FO_SMALL,kYellow,0,0,0x00);
-				xStringL(p_iX+20+lw+8, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+20+lw+8, p_iY+TEXTY, str);
 				xLine(p_iX+20+lw+w+16,p_iY+24, p_iX+20+lw+w+16+lw,p_iY+24,kYellow);
 
 			} else if (l_nType[p_iData] == HEADING_ALLY) {
 				strcpy(str,wtTextId(k_TXT_SCENARMY,2));
-				w = xStringLengthId(str, FO_SMALL);
+				w = xMeasureTextWidthForFont(str, FO_SMALL);
 				lw = max(0, TOTW/2 - w/2);
 				xLine(p_iX+20,p_iY+24, p_iX+20+lw,p_iY+24,kYellow);
 				xSetFont(FO_SMALL,kYellow,0,0,0x00);
-				xStringL(p_iX+20+lw+8, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+20+lw+8, p_iY+TEXTY, str);
 				xLine(p_iX+20+lw+w+16,p_iY+24, p_iX+20+lw+w+16+lw,p_iY+24,kYellow);
 
 			} else if (l_nType[p_iData] == HEADING_SHIP) {
 				strcpy(str,wtTextId(k_TXT_SCENARMY,3));
-				w = xStringLengthId(str, FO_SMALL);
+				w = xMeasureTextWidthForFont(str, FO_SMALL);
 				lw = max(0, TOTW/2 - w/2);
 				xLine(p_iX+20,p_iY+24, p_iX+20+lw,p_iY+24,kYellow);
 				xSetFont(FO_SMALL,kYellow,0,0,0x00);
-				xStringL(p_iX+20+lw+8, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+20+lw+8, p_iY+TEXTY, str);
 				xLine(p_iX+20+lw+w+16,p_iY+24, p_iX+20+lw+w+16+lw,p_iY+24,kYellow);
 
 			} else {
@@ -315,21 +315,21 @@ static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 				// Name
 				xSetFont(FO_SMALL,kTextColor,0,0,0x00);
-				xStringL(p_iX+ARMY_WIDTH+6, p_iY+TEXTY, g.ArmyData.Army[l_nSide][typ].szName);
+				xDrawTextLeftAligned(p_iX+ARMY_WIDTH+6, p_iY+TEXTY, g.ArmyData.Army[l_nSide][typ].szName);
 
 				// Stats
 				xSetFont(FO_SMALL,kTextColor,0,0,0x00);
 				sprintf(str,"%d",g.ArmyData.Army[l_nSide][typ].bStrength);
-				xStringL(p_iX+160, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+160, p_iY+TEXTY, str);
 
 				sprintf(str,"%d",g.ArmyData.Army[l_nSide][typ].bHits);
-				xStringL(p_iX+190, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+190, p_iY+TEXTY, str);
 
 				sprintf(str,"%d",g.ArmyData.Army[l_nSide][typ].bMoveMax);
-				xStringL(p_iX+220, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+220, p_iY+TEXTY, str);
 
 				sprintf(str,"%d",g.ArmyData.Army[l_nSide][typ].bViewRange);
-				xStringL(p_iX+260, p_iY+TEXTY, str);
+				xDrawTextLeftAligned(p_iX+260, p_iY+TEXTY, str);
 
 				// Bonuses
 				x = p_iX + 290;
@@ -358,14 +358,14 @@ static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 				// Powers & Combat
 				xSetFont(FO_TINY,kTextColor,0,0,0x00);
  				getCombatBonus(g.ArmyData.Army[l_nSide][typ].szCombatTerrainCode,g.ArmyData.Army[l_nSide][typ].bCombatTerrainBonus,str);
-				xStringL(x, p_iY+8, str);
+				xDrawTextLeftAligned(x, p_iY+8, str);
 
 				if (g.ArmyData.Army[l_nSide][typ].Power.nType == POWER_NULL) {
 					strcpy(str,wtText(k_TXT_NOSPECIALABILITIES));
 				} else {
 					getPowerName(&(g.ArmyData.Army[l_nSide][typ].Power),TRUE,str);
 				}
-				xStringL(x, p_iY+26, str);
+				xDrawTextLeftAligned(x, p_iY+26, str);
 
 			}
 			break;
@@ -379,9 +379,9 @@ static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 /////////////////////////////////////////////////////////
 //
-// draw_scnarmy()
+// drawScenarioArmyDialogContents()
 //
-static void draw_scnarmy(BOOL p_fDrawAll)
+static void drawScenarioArmyDialogContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
 
@@ -398,12 +398,12 @@ static void draw_scnarmy(BOOL p_fDrawAll)
 
 	}
 
-	xSetStrvf(STRV_TEXT,wtText(k_TXT_SCENARMY_LIST),g.Player[l_nSide].szName);
+	xSetFormattedLabelText(STRV_TEXT,wtText(k_TXT_SCENARMY_LIST),g.Player[l_nSide].szName);
 
     return;
 }
 
-static void setupTypes(void)
+static void collectScenarioArmyTypesByCategory(void)
 {
 	xWORD i,cnt=0,own=l_nSide,j,temp;
 	xWORD nreg=0,reg[MAX_AS_REGULAR];

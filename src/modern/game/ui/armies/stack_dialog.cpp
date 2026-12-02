@@ -27,18 +27,18 @@
 
 // Static function declarations
 static xWORD stackEvent(xcEvent *p_e);
-static void stackLegal(void);
+static void updateStackControls(void);
 static void stackCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void stackPrePost(xWORD p_nFlag);
+static void handleStackLifecycle(xWORD p_nFlag);
 static void stackDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_stack(BOOL p_fDrawAll);
 
 static void stackGroupAll(void);
-static void stackGroup(short p_id);
-static void stackArmy(short p_id);
+static void selectStackEditorGroup(short p_id);
+static void toggleStackEditorArmyMembership(short p_id);
 
 static void stackSortGroup(void);
-static void stackFindStackInfo(void);
+static void refreshStackEditorGroupSelection(void);
 
 
 static STACKINFO *l_si;
@@ -67,13 +67,13 @@ void openStack(void)
 	l_fMissedNotify = FALSE;
 
 	stackSortGroup();
-	stackFindStackInfo();
+	refreshStackEditorGroupSelection();
 
-    gDisplay.xOpenDialog(DLG_STACK, stackEvent, stackLegal, stackCursor, stackPrePost, stackDraw,
+    gDisplay.xOpenDialog(DLG_STACK, stackEvent, updateStackControls, stackCursor, handleStackLifecycle, stackDraw,
 		-1,-1,-1,TRUE);
 
     draw_stack(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -114,7 +114,7 @@ static xWORD stackEvent(xcEvent *p_e)
 				case BUTT_ARMY5:
 				case BUTT_ARMY6:
 				case BUTT_ARMY7:
-					stackArmy(p_e->xGetMessage() - BUTT_ARMY0);
+					toggleStackEditorArmyMembership(p_e->xGetMessage() - BUTT_ARMY0);
 					break;
 
 				case BUTT_GROUP0:
@@ -125,7 +125,7 @@ static xWORD stackEvent(xcEvent *p_e)
 				case BUTT_GROUP5:
 				case BUTT_GROUP6:
 				case BUTT_GROUP7:
-					stackGroup(p_e->xGetMessage() - BUTT_GROUP0);
+					selectStackEditorGroup(p_e->xGetMessage() - BUTT_GROUP0);
 					break;
 
            }
@@ -173,28 +173,28 @@ static xWORD stackEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// stackLegal()
+// updateStackControls()
 //
-static void stackLegal(void)
+static void updateStackControls(void)
 {
 	xWORD i;
 
 	for (i=0;i<MAXGROUP;i++) {
 		if (i >= l_si->nNumber) {
-			xSetButton(BUTT_GROUP0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_GROUP0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 		} else {
-			xSetButton(BUTT_GROUP0+i,xk_UP);
-			xSetButton(BUTT_ARMY0+i,xk_UP);
+			xSetButtonState(BUTT_GROUP0+i,xk_UP);
+			xSetButtonState(BUTT_ARMY0+i,xk_UP);
 		}
 	}
 
 	if (l_si->nNumber <= 1)
-    	xSetButton(BUTT_GROUP,xk_NOTACTIVE);
+    	xSetButtonState(BUTT_GROUP,xk_NOTACTIVE);
 	else
-    	xSetButton(BUTT_GROUP,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    	xSetButtonState(BUTT_GROUP,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -216,9 +216,9 @@ static void stackCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// stackPrePost()
+// handleStackLifecycle()
 //
-static void stackPrePost(xWORD p_nFlag)
+static void handleStackLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -229,9 +229,9 @@ static void stackPrePost(xWORD p_nFlag)
             break;
         case xk_POST_ON:
             // This is called after the dialog/screen opens
-			xMarkButton(BUTT_GROUP);
-			xMarkButton(BUTT_OKAY);
-			xMarkButton(BUTT_CANCEL);
+			xRequestButtonRedraw(BUTT_GROUP);
+			xRequestButtonRedraw(BUTT_OKAY);
+			xRequestButtonRedraw(BUTT_CANCEL);
             //gDisplay.xDropShadow();
             gDisplay.xLightenBehind();
             break;
@@ -247,8 +247,8 @@ static void stackPrePost(xWORD p_nFlag)
 			if (l_fMissedNotify) {
 				msgNotifyStack(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
- 			checkStackDialog();
-           	xLegalButtons();
+ 			closeStaleStackDialog();
+           	xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -336,17 +336,17 @@ static void draw_stack(BOOL p_fDrawAll)
 
 	for (i=0;i<MAXGROUP;i++) {
 
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 
 		// Is this spot even taken??
 		if (i >= l_si->nNumber) {
-			xSetImageData(IM_MB0+i,IMD_NULL);
-			xSetStrv(STRV_NAME0+i,"");
-			xSetStrv(STRV_STR0+i,"");
-			xSetStrv(STRV_HITS0+i,"");
-			xSetStrv(STRV_MOVE0+i,"");
-			xSetStrv(STRV_POWER00+i*2,"");
-			xSetStrv(STRV_POWER01+i*2,"");
+			xSetIconImage(IM_MB0+i,IMD_NULL);
+			xSetLabelText(STRV_NAME0+i,"");
+			xSetLabelText(STRV_STR0+i,"");
+			xSetLabelText(STRV_HITS0+i,"");
+			xSetLabelText(STRV_MOVE0+i,"");
+			xSetLabelText(STRV_POWER00+i*2,"");
+			xSetLabelText(STRV_POWER01+i*2,"");
 			continue;
 		}
 
@@ -359,28 +359,28 @@ static void draw_stack(BOOL p_fDrawAll)
 
 		// Name
 		if (g.Army[a].bType == AT_HERO) {
-			xSetStrv(STRV_NAME0+i,g.Hero[hid].szName);
+			xSetLabelText(STRV_NAME0+i,g.Hero[hid].szName);
 			cla = g.Hero[hid].bClass;
 		} else {
-			xSetStrv(STRV_NAME0+i,g.ArmyData.Army[own][typ].szName);
+			xSetLabelText(STRV_NAME0+i,g.ArmyData.Army[own][typ].szName);
 		}
 
 		// Strength
 		if (g.Army[a].bStrength == stats.bStrength || !l_si->fSelected[i]) {
-			xSetStrvf(STRV_STR0+i,"%d",g.Army[a].bStrength);
+			xSetFormattedLabelText(STRV_STR0+i,"%d",g.Army[a].bStrength);
 		} else {
-			xSetStrvf(STRV_STR0+i,"%d (%d)",g.Army[a].bStrength,stats.bStrength);
+			xSetFormattedLabelText(STRV_STR0+i,"%d (%d)",g.Army[a].bStrength,stats.bStrength);
 		}
 
 		// Hits
 		if (g.Army[a].bHits == stats.bHits || !l_si->fSelected[i]) {
-			xSetStrvf(STRV_HITS0+i,"%d",g.Army[a].bHits);
+			xSetFormattedLabelText(STRV_HITS0+i,"%d",g.Army[a].bHits);
 		} else {
-			xSetStrvf(STRV_HITS0+i,"%d (%d)",g.Army[a].bHits,stats.bHits);
+			xSetFormattedLabelText(STRV_HITS0+i,"%d (%d)",g.Army[a].bHits,stats.bHits);
 		}
 
 		// Move
-		xSetStrvf(STRV_MOVE0+i,"%d",g.Army[a].bMoveLeft);
+		xSetFormattedLabelText(STRV_MOVE0+i,"%d",g.Army[a].bMoveLeft);
 
 		// Bonus Icon
 		if (typ == AT_HERO) {
@@ -393,19 +393,19 @@ static void draw_stack(BOOL p_fDrawAll)
 		}
 		switch (bonus) {
 			case TB_NONE:
-				xSetImageData(IM_MB0+i,IMD_NULL);
+				xSetIconImage(IM_MB0+i,IMD_NULL);
 				break;
 			case TB_BONUS1:
-				xSetImageData(IM_MB0+i,IMD_MOVEBONUS1);
+				xSetIconImage(IM_MB0+i,IMD_MOVEBONUS1);
 				break;
 			case TB_BONUS2:
-				xSetImageData(IM_MB0+i,IMD_MOVEBONUS2);
+				xSetIconImage(IM_MB0+i,IMD_MOVEBONUS2);
 				break;
 			case TB_BONUS12:
-				xSetImageData(IM_MB0+i,IMD_MOVEBONUS12);
+				xSetIconImage(IM_MB0+i,IMD_MOVEBONUS12);
 				break;
 			case TB_FLIER:
-				xSetImageData(IM_MB0+i,IMD_FLYING);
+				xSetIconImage(IM_MB0+i,IMD_FLYING);
 				break;
 		}
 
@@ -424,13 +424,13 @@ static void draw_stack(BOOL p_fDrawAll)
 			power = g.ArmyData.Army[own][typ].Power;
 		} 
 		
-		xSetStrv(STRV_POWER00+2*i,szCombat);
+		xSetLabelText(STRV_POWER00+2*i,szCombat);
 
 		if (power.nType == POWER_NULL)
 			strcpy(name,wtText(k_TXT_NOSPECIALABILITIES));
 		else
 			getPowerName(&power,TRUE,name);
-		xSetStrv(STRV_POWER01+2*i,name);
+		xSetLabelText(STRV_POWER01+2*i,name);
 
 	}
 
@@ -446,7 +446,7 @@ static void stackSortGroup(void)
 	xBOOL *sel;
 	xWORD temp;
 	xBOOL *cg;
-	xWORD *dispPri = GetDispPri(g.nThisPlayer);
+	xWORD *dispPri = getArmyDisplayPriorities(g.nThisPlayer);
 
 	n = l_si->nNumber;
 	grp = l_si->nArmy;
@@ -518,7 +518,7 @@ static short stackFindUnusedGroup(xWORD p)
 
 }
 
-static void stackFindStackInfo(void)
+static void refreshStackEditorGroupSelection(void)
 {
 	short i,n,grp,igrp=-1;
 	short lastgrp=-1;
@@ -587,17 +587,17 @@ static void stackGroupAll(void)
 
 	stackSortGroup();
 
-	stackFindStackInfo();
+	refreshStackEditorGroupSelection();
 
 	draw_stack(FALSE);
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
 }
 
-static void stackGroup(xWORD p_id)
+static void selectStackEditorGroup(xWORD p_id)
 {
 	xWORD i,grp;
 
@@ -621,17 +621,17 @@ static void stackGroup(xWORD p_id)
 		}
 	}
 
-	stackFindStackInfo();
+	refreshStackEditorGroupSelection();
 
 	draw_stack(FALSE);
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
 }
 
-static void stackArmy(xWORD p_id)
+static void toggleStackEditorArmyMembership(xWORD p_id)
 {
 	xWORD grp,i,numsel=0;
 
@@ -660,17 +660,17 @@ static void stackArmy(xWORD p_id)
 
 	stackSortGroup();
 
-	stackFindStackInfo();
+	refreshStackEditorGroupSelection();
 
 	draw_stack(FALSE);
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
 }
 
-void msgApplyStackInfo(STACKINFO *p_si)
+void applyStackEditorGroupAssignments(STACKINFO *p_si)
 {
 	short i,a,ca=0;
 
@@ -692,7 +692,7 @@ void msgApplyStackInfo(STACKINFO *p_si)
 }
 
 
-void checkStackDialog(void)
+void closeStaleStackDialog(void)
 {
 	if (gDisplay.xGetCurrentView() != V_STACK) return;
 	if (l_si->nNumber != gStackInfo.nNumber) {

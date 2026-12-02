@@ -19,9 +19,9 @@
 
 // Static function declarations
 static xWORD helpEvent(xcEvent *p_e);
-static void helpLegal(void);
+static void updateHelpControls(void);
 static void helpCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void helpPrePost(xWORD p_nFlag);
+static void handleHelpLifecycle(xWORD p_nFlag);
 static void helpDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_help(BOOL p_fDrawAll);
 
@@ -38,13 +38,13 @@ void openHelp(char *p_szTitle, char *p_szHelp, xINT p_iX, xINT p_iY)
 	if (p_iX >= 0 && p_iY >= 0)
 		xGetDialogCentreCoords(DLG_HELP,p_iX,p_iY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_HELP, helpEvent, helpLegal, helpCursor, helpPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_HELP, helpEvent, updateHelpControls, helpCursor, handleHelpLifecycle, NULL, iX, iY);
 
-	xSetStrv(STRV_TITLE,p_szTitle);
-	xSetStrv(STRV_HELP,p_szHelp);
+	xSetLabelText(STRV_TITLE,p_szTitle);
+	xSetLabelText(STRV_HELP,p_szHelp);
 
     draw_help(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -89,9 +89,9 @@ static xWORD helpEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// helpLegal()
+// updateHelpControls()
 //
-static void helpLegal(void)
+static void updateHelpControls(void)
 {
     xRefresh();
     return;
@@ -112,9 +112,9 @@ static void helpCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// helpPrePost()
+// handleHelpLifecycle()
 //
-static void helpPrePost(xWORD p_nFlag)
+static void handleHelpLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

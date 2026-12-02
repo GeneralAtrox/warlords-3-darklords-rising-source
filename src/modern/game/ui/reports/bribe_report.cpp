@@ -39,22 +39,22 @@ static void updateBribeReportControls(void);
 static void updateBribeReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleBribeReportLifecycle(xWORD p_nFlag);
 static void drawBribeReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_bribrpt(BOOL p_fDrawAll);
+static void drawBribeReportContents(BOOL p_fDrawAll);
 
 static xWORD l_nSide,l_nAmount;
 
 
 /////////////////////////////////////////////////////////
 //
-// openBribrpt()
+// openBribeReport()
 //
-void openBribrpt(void)
+void openBribeReport(void)
 {
 
     gDisplay.xOpenDialog(DLG_BRIBRPT, handleBribeReportEvent, updateBribeReportControls, updateBribeReportCursor, handleBribeReportLifecycle, drawBribeReportElement);
 
-    draw_bribrpt(TRUE);
-    xLegalButtons();
+    drawBribeReportContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -129,7 +129,7 @@ static xWORD handleBribeReportEvent(xcEvent *p_e)
 //
 static void updateBribeReportControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -173,7 +173,7 @@ static void handleBribeReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -205,18 +205,18 @@ static void drawBribeReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_bribrpt()
+// drawBribeReportContents()
 //
-static void draw_bribrpt(BOOL p_fDrawAll)
+static void drawBribeReportContents(BOOL p_fDrawAll)
 {
-	xSetStrvColor(STRV_TEXT0,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-	xSetStrvColor(STRV_TEXT1,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-	xSetStrvColor(STRV_TEXT2,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-	xSetStrv(STRV_TEXT0,wtTextId(k_TXT_BRIBEREPORT,0));
-	xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_BRIBEREPORT,1),g.Player[l_nSide].szName);
-	xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_BRIBEREPORT,2),goldString(l_nAmount));
-	xSetImageData(IM_SHIELD0,IMD_BSHIELD0+l_nSide);
-	xSetImageData(IM_SHIELD1,IMD_BSHIELD0+l_nSide);
+	xSetLabelTextColors(STRV_TEXT0,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+	xSetLabelTextColors(STRV_TEXT1,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+	xSetLabelTextColors(STRV_TEXT2,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+	xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_BRIBEREPORT,0));
+	xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_BRIBEREPORT,1),g.Player[l_nSide].szName);
+	xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_BRIBEREPORT,2),goldString(l_nAmount));
+	xSetIconImage(IM_SHIELD0,IMD_BSHIELD0+l_nSide);
+	xSetIconImage(IM_SHIELD1,IMD_BSHIELD0+l_nSide);
     return;
 }
 

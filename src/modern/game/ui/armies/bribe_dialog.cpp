@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD bribeEvent(xcEvent *p_e);
-static void bribeLegal(void);
+static void updateBribeControls(void);
 static void bribeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void bribePrePost(xWORD p_nFlag);
+static void handleBribeLifecycle(xWORD p_nFlag);
 static void bribeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_bribe(BOOL p_fDrawAll);
 
@@ -49,10 +49,10 @@ void openBribe(xWORD p_nSide)
 	l_nSide = p_nSide;
 	l_nOriginalBribe = l_nBribe = g.nBribe[g.nThisPlayer][p_nSide];
 
-    gDisplay.xOpenDialog(DLG_BRIBE, bribeEvent, bribeLegal, bribeCursor, bribePrePost, bribeDraw);
+    gDisplay.xOpenDialog(DLG_BRIBE, bribeEvent, updateBribeControls, bribeCursor, handleBribeLifecycle, bribeDraw);
 
     draw_bribe(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -109,7 +109,7 @@ static xWORD bribeEvent(xcEvent *p_e)
         case xk_ET_SCROLLBAR:
 			l_nBribe = (xWORD)p_e->xGetData();
 			draw_bribe(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_HELPON:
@@ -129,12 +129,12 @@ static xWORD bribeEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// bribeLegal()
+// updateBribeControls()
 //
-static void bribeLegal(void)
+static void updateBribeControls(void)
 {
 	xEnableScrollbar(SBAR_BRIBE);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -156,9 +156,9 @@ static void bribeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// bribePrePost()
+// handleBribeLifecycle()
 //
-static void bribePrePost(xWORD p_nFlag)
+static void handleBribeLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -179,7 +179,7 @@ static void bribePrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -220,12 +220,12 @@ static void draw_bribe(BOOL p_fDrawAll)
 		xSetScrollbar(SBAR_BRIBE,l_nBribe);
 	}
 
-	xSetStrvColor(STRV_TEXT0,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-	xSetStrvColor(STRV_TEXT1,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
-	xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_BRIBE,0),g.Player[l_nSide].szName,
+	xSetLabelTextColors(STRV_TEXT0,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+	xSetLabelTextColors(STRV_TEXT1,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+	xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_BRIBE,0),g.Player[l_nSide].szName,
 			goldString(l_nBribe));
 
-	xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_BRIBE,1),goldString(g.Player[g.nThisPlayer].lGold+l_nOriginalBribe-l_nBribe));
+	xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_BRIBE,1),goldString(g.Player[g.nThisPlayer].lGold+l_nOriginalBribe-l_nBribe));
 
     return;
 }

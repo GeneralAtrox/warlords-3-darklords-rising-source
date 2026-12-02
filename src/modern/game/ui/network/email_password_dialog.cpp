@@ -37,7 +37,7 @@ static void updateEmailPasswordControls(void);
 static void updateEmailPasswordCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleEmailPasswordLifecycle(xWORD p_nFlag);
 static void emlpwdDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_emlpwd(BOOL p_fDrawAll);
+static void drawEmailPasswordDialogContents(BOOL p_fDrawAll);
 
 static char l_szString[kl_MAXSTRING];
 static char l_szPassword[kl_MAXSTRING];
@@ -46,9 +46,9 @@ static xWORD l_nSide;
 
 /////////////////////////////////////////////////////////
 //
-// openEmlpwd()
+// openEmailPasswordDialog()
 //
-void openEmlpwd(char *p_szFile)
+void openEmailPasswordDialog(char *p_szFile)
 {
 	strcpy(l_szName,p_szFile);
 
@@ -84,8 +84,8 @@ void openEmlpwd(char *p_szFile)
 
     gDisplay.xOpenDialog(DLG_EMLPWD, handleEmailPasswordEvent, updateEmailPasswordControls, updateEmailPasswordCursor, handleEmailPasswordLifecycle, NULL);
 
-    draw_emlpwd(TRUE);
-    xLegalButtons();
+    drawEmailPasswordDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	//DEBUG1("Getting old password <%s>",l_szPassword);
@@ -148,8 +148,8 @@ static xWORD handleEmailPasswordEvent(xcEvent *p_e)
         case xk_ET_STRING:
             switch (p_e->xGetMessage()) {
                 case EDIT_STRING:
-					xGetStre(EDIT_STRING,l_szString);
-					xLegalButtons();
+					xGetEditorText(EDIT_STRING,l_szString);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -181,14 +181,14 @@ static xWORD handleEmailPasswordEvent(xcEvent *p_e)
 //
 static void updateEmailPasswordControls(void)
 {
-    xSetButton(EDIT_STRING,xk_UP);
+    xSetButtonState(EDIT_STRING,xk_UP);
 
 	if (strcmp(l_szString,l_szPassword)==0 || !l_szPassword[0])
-		xSetButton(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	else
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -232,7 +232,7 @@ static void handleEmailPasswordLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -247,11 +247,11 @@ static void handleEmailPasswordLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_emlpwd()
+// drawEmailPasswordDialogContents()
 //
-static void draw_emlpwd(BOOL p_fDrawAll)
+static void drawEmailPasswordDialogContents(BOOL p_fDrawAll)
 {
-	xActivateStre(EDIT_STRING);
+	xActivateTextEditor(EDIT_STRING);
 	return;
 }
 

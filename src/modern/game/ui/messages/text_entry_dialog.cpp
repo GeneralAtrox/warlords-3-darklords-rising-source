@@ -19,7 +19,7 @@
 
 // Static function declarations
 static xWORD stringEvent(xcEvent *p_e);
-static void stringLegal(void);
+static void updateTextEntryControls(void);
 static void stringCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void stringPrePost(xWORD p_nFlag);
 static void stringDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
@@ -30,33 +30,33 @@ static char l_szString[kl_MAXSTRING+1];
 
 /////////////////////////////////////////////////////////
 //
-// openString()
+// openTextEntryDialog()
 //
-char *openString(char *title, char *text0, char *text1, char *str, xWORD maxchars)
+char *openTextEntryDialog(char *title, char *text0, char *text1, char *str, xWORD maxchars)
 {
 	l_szString[0] = 0;
 	if (str)
 		strcpy(l_szString,str);
 
-    gDisplay.xOpenDialog(DLG_STRING, stringEvent, stringLegal, stringCursor, NULL, NULL);
+    gDisplay.xOpenDialog(DLG_STRING, stringEvent, updateTextEntryControls, stringCursor, NULL, NULL);
     gDisplay.xDropShadow();
 	
 	if (title)
-		xSetStrv(STRV_TITLE,title);
+		xSetLabelText(STRV_TITLE,title);
 	if (text0)
-		xSetStrv(STRV_TEXT0,text0);
+		xSetLabelText(STRV_TEXT0,text0);
 	if (text1)
-		xSetStrv(STRV_TEXT1,text1);
+		xSetLabelText(STRV_TEXT1,text1);
 
 	if (maxchars > kl_MAXSTRING)
 		maxchars = kl_MAXSTRING;
 	if (maxchars > 0)
-		xSetStreMaxChars(EDIT_STRING,maxchars);
+		xSetEditorCharacterLimit(EDIT_STRING,maxchars);
 	if (str)
-		xSetStre(EDIT_STRING,str);
+		xSetEditorText(EDIT_STRING,str);
 
     draw_string(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (gSage.xMainLoop() == k_ANSWER_CANCEL)
@@ -80,7 +80,7 @@ static xWORD stringEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
-					xGetStre(EDIT_STRING,l_szString);
+					xGetEditorText(EDIT_STRING,l_szString);
                     gDisplay.xCloseDialog();
                     return k_ANSWER_OKAY;
                 case BUTT_CANCEL:
@@ -111,13 +111,13 @@ static xWORD stringEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// stringLegal()
+// updateTextEntryControls()
 //
-static void stringLegal(void)
+static void updateTextEntryControls(void)
 {
-    xSetButton(EDIT_STRING,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(EDIT_STRING,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -142,7 +142,7 @@ static void stringCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 //
 static void draw_string(BOOL p_fDrawAll)
 {
-	xActivateStre(EDIT_STRING);
+	xActivateTextEditor(EDIT_STRING);
     return;
 }
 

@@ -33,15 +33,15 @@ static void updateGameTypeSetupControls(void);
 static void updateGameTypeSetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleGameTypeSetupLifecycle(xWORD p_nFlag);
 static void drawGameTypeSetupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_gtsetup(BOOL p_fDrawAll);
+static void drawGameTypeSetupDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nType,l_nSides[4];
 
 /////////////////////////////////////////////////////////
 //
-// openGtsetup()
+// openGameTypeSetupDialog()
 //
-void openGtsetup(xWORD p_nType, xWORD p_nSides[4])
+void openGameTypeSetupDialog(xWORD p_nType, xWORD p_nSides[4])
 {
 	xWORD i;
 
@@ -50,8 +50,8 @@ void openGtsetup(xWORD p_nType, xWORD p_nSides[4])
 
     gDisplay.xOpenDialog(DLG_GTSETUP, handleGameTypeSetupEvent, updateGameTypeSetupControls, updateGameTypeSetupCursor, handleGameTypeSetupLifecycle, drawGameTypeSetupElement);
 
-    draw_gtsetup(TRUE);
-    xLegalButtons();
+    drawGameTypeSetupDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -112,10 +112,10 @@ static xWORD handleGameTypeSetupEvent(xcEvent *p_e)
 					}
 					l_nSides[id] = side;
 
-					xMarkIcon(IM_SIDE0+id);
+					xRequestIconRedraw(IM_SIDE0+id);
 
-					draw_gtsetup(FALSE);
-					xLegalButtons();
+					drawGameTypeSetupDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -174,14 +174,14 @@ static void updateGameTypeSetupControls(void)
 
 	for (i=0;i<4;i++) {
 		if (l_nSides[i] < 0) {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_UP);
+			xSetButtonState(BUTT_SIDE0+i,xk_UP);
 		}
 	}
 
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -225,7 +225,7 @@ static void handleGameTypeSetupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -269,9 +269,9 @@ static void drawGameTypeSetupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iDat
 
 /////////////////////////////////////////////////////////
 //
-// draw_gtsetup()
+// drawGameTypeSetupDialogContents()
 //
-static void draw_gtsetup(BOOL p_fDrawAll)
+static void drawGameTypeSetupDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,cnt=0;
 	xWORD nOffset=0;
@@ -302,10 +302,10 @@ static void draw_gtsetup(BOOL p_fDrawAll)
 
 	for (i=0;i<4;i++) {
 		if (l_nSides[i] < 0) {
-			xSetStrv(STRV_SIDE0+i,wtTextId(k_TXT_RMAP_SIDES,0));
-			xSetStrvColor(STRV_SIDE0+i,kGray,kBlack,0);
+			xSetLabelText(STRV_SIDE0+i,wtTextId(k_TXT_RMAP_SIDES,0));
+			xSetLabelTextColors(STRV_SIDE0+i,kGray,kBlack,0);
 		} else {
-			xSetStrv(STRV_SIDE0+i,wtTextId(k_TXT_RMAP_SIDES,nOffset+cnt));
+			xSetLabelText(STRV_SIDE0+i,wtTextId(k_TXT_RMAP_SIDES,nOffset+cnt));
 			cnt++;
 		}
 	}
@@ -313,7 +313,7 @@ static void draw_gtsetup(BOOL p_fDrawAll)
     return;
 }
 
-void updateGTS(void)
+void onRandomMapGameTypeChanged(void)
 {
 	return;
 }

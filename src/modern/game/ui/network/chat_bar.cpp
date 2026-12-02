@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD chatbarEvent(xcEvent *p_e);
-static void chatbarLegal(void);
+static void updateChatBarControls(void);
 static void chatbarCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chatbarPrePost(xWORD p_nFlag);
+static void handleChatBarLifecycle(xWORD p_nFlag);
 static void chatbarDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chatbar(BOOL p_fDrawAll);
 
@@ -49,10 +49,10 @@ static char l_chat[MAXCHAT+1];
 void openChatbar(void)
 {
 	l_chat[0] = 0;
-    gDisplay.xOpenDialog(DLG_CHATBAR, chatbarEvent, chatbarLegal, chatbarCursor, chatbarPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_CHATBAR, chatbarEvent, updateChatBarControls, chatbarCursor, handleChatBarLifecycle, NULL);
 
     draw_chatbar(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -105,7 +105,7 @@ static xWORD chatbarEvent(xcEvent *p_e)
 					if (l_chat[0]) {
 						l_chat[strlen(l_chat)-1] = 0;
 						draw_chatbar(FALSE);
-						xLegalButtons();
+						xUpdateActiveControlStates();
 					}
                     break;
 				default:
@@ -120,7 +120,7 @@ static xWORD chatbarEvent(xcEvent *p_e)
 						}
 
 						draw_chatbar(FALSE);
-						xLegalButtons();
+						xUpdateActiveControlStates();
 					}
 					break;
             }
@@ -142,9 +142,9 @@ static xWORD chatbarEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chatbarLegal()
+// updateChatBarControls()
 //
-static void chatbarLegal(void)
+static void updateChatBarControls(void)
 {
     xRefresh();
     return;
@@ -167,9 +167,9 @@ static void chatbarCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chatbarPrePost()
+// handleChatBarLifecycle()
 //
-static void chatbarPrePost(xWORD p_nFlag)
+static void handleChatBarLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -190,7 +190,7 @@ static void chatbarPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -210,9 +210,9 @@ static void chatbarPrePost(xWORD p_nFlag)
 static void draw_chatbar(BOOL p_fDrawAll)
 {
 	if (!l_chat[0]) {
-		xSetStrv(STRV_TEXT,"-");
+		xSetLabelText(STRV_TEXT,"-");
 	} else {
-		xSetStrv(STRV_TEXT,l_chat);
+		xSetLabelText(STRV_TEXT,l_chat);
 	}
     return;
 }

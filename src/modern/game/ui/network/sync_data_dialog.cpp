@@ -40,8 +40,8 @@ static xWORD handleSyncDataEvent(xcEvent *p_e);
 static void updateSyncDataControls(void);
 static void updateSyncDataCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleSyncDataLifecycle(xWORD p_nFlag);
-static void syncdatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_syncdat(BOOL p_fDrawAll);
+static void drawSyncDataElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawSyncDataDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_type=SYNCDAT_STARTTURN;
 
@@ -61,19 +61,19 @@ static xWORD l_nCircular=0;
 
 /////////////////////////////////////////////////////////
 //
-// openSyncdat()
+// openSyncDataDialog()
 //
-void openSyncdat(void)
+void openSyncDataDialog(void)
 {
 	//debugMsg((DL+0,"openSyncdat: entry\n"));
 	xFlushEvents();
 	l_nCircular=0;
 	l_lOpenTime=gTimer.xGetTimer();;
 
-    gDisplay.xOpenDialog(DLG_SYNCDAT, handleSyncDataEvent, updateSyncDataControls, updateSyncDataCursor, handleSyncDataLifecycle, syncdatDraw);
+    gDisplay.xOpenDialog(DLG_SYNCDAT, handleSyncDataEvent, updateSyncDataControls, updateSyncDataCursor, handleSyncDataLifecycle, drawSyncDataElement);
 
-    draw_syncdat(TRUE);
-    xLegalButtons();
+    drawSyncDataDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -107,7 +107,7 @@ static xWORD handleSyncDataEvent(xcEvent *p_e)
         case xk_ET_TIMER:
 			l_nCircular = (l_nCircular+1)%10;
 			if (l_nCircular == 0) {
-				draw_syncdat(FALSE);
+				drawSyncDataDialogContents(FALSE);
 				xRefresh();
 			}
             break;
@@ -183,7 +183,7 @@ static void handleSyncDataLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -198,9 +198,9 @@ static void handleSyncDataLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// syncdatDraw()
+// drawSyncDataElement()
 //
-static void syncdatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawSyncDataElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -214,9 +214,9 @@ static void syncdatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_syncdat()
+// drawSyncDataDialogContents()
 //
-static void draw_syncdat(BOOL p_fDrawAll)
+static void drawSyncDataDialogContents(BOOL p_fDrawAll)
 {
 	char szString[256],str[16];
 	xWORD i;
@@ -225,7 +225,7 @@ static void draw_syncdat(BOOL p_fDrawAll)
 		// Draw the info strings
 		if (l_badnum == 1) {
 			strcpy(szString,wtTextId(k_TXT_DATASYNC,0));
-			if (l_badlist[0] == xCommMyNumber())
+			if (l_badlist[0] == xCommLocalPlayerSlot())
 				sprintf(str,wtTextId(k_TXT_DATASYNC,3),l_badlist[0]);
 			else
 				sprintf(str,wtTextId(k_TXT_DATASYNC,2),l_badlist[0]);
@@ -233,25 +233,25 @@ static void draw_syncdat(BOOL p_fDrawAll)
 		} else {
 			strcpy(szString,wtTextId(k_TXT_DATASYNC,1));
 			for (i=0;i<l_badnum;i++) {
-				if (l_badlist[i] == xCommMyNumber() && i == l_badnum-1)
+				if (l_badlist[i] == xCommLocalPlayerSlot() && i == l_badnum-1)
 					sprintf(str,wtTextId(k_TXT_DATASYNC,3),l_badlist[i]);
-				else if (l_badlist[i] != xCommMyNumber() && i == l_badnum-1)
+				else if (l_badlist[i] != xCommLocalPlayerSlot() && i == l_badnum-1)
 					sprintf(str,wtTextId(k_TXT_DATASYNC,2),l_badlist[i]);
-				else if (l_badlist[i] == xCommMyNumber() && i != l_badnum-1)
+				else if (l_badlist[i] == xCommLocalPlayerSlot() && i != l_badnum-1)
 					sprintf(str,wtTextId(k_TXT_DATASYNC,5),l_badlist[i]);
-				else if (l_badlist[i] != xCommMyNumber() && i != l_badnum-1)
+				else if (l_badlist[i] != xCommLocalPlayerSlot() && i != l_badnum-1)
 					sprintf(str,wtTextId(k_TXT_DATASYNC,4),l_badlist[i]);
 				strcat(szString,str);
 			}
 		}
-		xSetStrv(STRV_TEXT0, szString);
+		xSetLabelText(STRV_TEXT0, szString);
 
-		if (xCommMyNumber() == 0) {
-			xSetStrv(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,0));
+		if (xCommLocalPlayerSlot() == 0) {
+			xSetLabelText(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,0));
 		} else if (l_fUpdatingMe) {
-			xSetStrv(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,1));
+			xSetLabelText(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,1));
 		} else {
-			xSetStrv(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,2));
+			xSetLabelText(STRV_TEXT1, wtTextId(k_TXT_DATASYNC_ACTION,2));
 		}
 	}
 
@@ -259,13 +259,13 @@ static void draw_syncdat(BOOL p_fDrawAll)
 	xDWORD lCount = gTimer.xGetTimer() - l_lOpenTime;
 	lCount = lCount/1000L;
 	gTimer.xFormatTime(lCount,szString);
-	xSetStrv(STRV_TIME,szString);
+	xSetLabelText(STRV_TIME,szString);
 
     return;
 }
 
 
-static void sendData(xWORD state, xWORD number, void *vmem, xDWORD size)
+static void sendGameStateSyncChunks(xWORD state, xWORD number, void *vmem, xDWORD size)
 {
 #define MAXDAT 256
 	xBYTE *mem = (xBYTE *) vmem;
@@ -278,9 +278,9 @@ static void sendData(xWORD state, xWORD number, void *vmem, xDWORD size)
 		mySize = min(lSize,MAXDAT);
 		nSize = (xWORD) mySize;
 
-		ccSyncdatChunk(state, nSize, number, mem);
+		ccSendGameStateChunk(state, nSize, number, mem);
 		gTimer.xWait(1);
-		draw_syncdat(FALSE);
+		drawSyncDataDialogContents(FALSE);
 		xRefresh();
 
 		lSize -= mySize;
@@ -295,7 +295,7 @@ static void sendData(xWORD state, xWORD number, void *vmem, xDWORD size)
 }
 
 
-void msgSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
+void handlePeerGameStateChecksum(xWORD from, xDWORD crc, xWORD type)
 {
 	//debugMsg((DL+0,"msgSyncdatCrc: from=%d crc=0x%lx\n",from,crc));
 	xWORD i,num=0;
@@ -315,10 +315,10 @@ void msgSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
 		}
 	}
 
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
 	// If a player is dead, default their CRC to player 0 crc
-	for (i=1;i<xCommPlayerNumber();i++) {
+	for (i=1;i<xCommPlayerCount();i++) {
 		// Get Player on a given PC
 		xWORD j,nSide=-1;
 		for (j=0;j<MAX_PLAYERS;j++) {
@@ -338,19 +338,19 @@ void msgSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
 
 	// Check data count
 	num = 0;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (l_type == SYNCDAT_STARTTURN || l_type == SYNCDAT_MIDTURN) {
 			if (l_gotcrc[i]) num++;
 		} else {
 			if (l_gotcrc_end[i]) num++;
 		}
 	}
-	if (num < xCommPlayerNumber()) return;
+	if (num < xCommPlayerCount()) return;
 
 	
 	// Check data against player 0
 	xWORD badnum=0,badlist[MAX_PLAYERS];
-	for (i=1; i<xCommPlayerNumber();i++) {
+	for (i=1; i<xCommPlayerCount();i++) {
 		if (l_type == SYNCDAT_STARTTURN || l_type == SYNCDAT_MIDTURN) {
 			if (l_crc[i] != l_crc[0]) {
 				badlist[badnum++] = i;
@@ -363,15 +363,15 @@ void msgSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
 	}
 	//debugMsg((DL+0,"msgSyncdatCrc: got all (bad=%d)\n",badnum));
 	if (badnum <= 0) {
-		ccSyncdatCrcOK();
+		ccConfirmMatchingGameState();
 	} else {
-		ccSyncdatCrcBad(badnum,badlist);
+		ccReportGameStateMismatch(badnum,badlist);
 	}
 	gTimer.xWait(1,TIMER_10THS,FALSE);
 
 }
 
-void msgSyncdatCrcOK(void)
+void handleMatchingGameStateChecksums(void)
 {
 	//debugMsg((DL+0,"msgSyncdatCrcOK: close down & start turn\n"));
 
@@ -408,7 +408,7 @@ void msgSyncdatCrcOK(void)
 
 }
 
-void msgSyncdatCrcBad(xWORD num, xWORD *idlist)
+void handleMismatchedGameStateChecksums(xWORD num, xWORD *idlist)
 {
 	if (!gMainScreenOn) return;
 
@@ -421,48 +421,48 @@ void msgSyncdatCrcBad(xWORD num, xWORD *idlist)
 	l_fUpdatingMe = FALSE;
 	for (i=0;i<num;i++) {
 		l_badlist[i] = idlist[i];
-		if (idlist[i] == xCommMyNumber()) l_fUpdatingMe = TRUE;
+		if (idlist[i] == xCommLocalPlayerSlot()) l_fUpdatingMe = TRUE;
 	}
 	l_badnum = num;
 
 #ifdef WAR3_MULTIPLAY_FILECHECK
-	if (xCommMyNumber() != 0) {
+	if (xCommLocalPlayerSlot() != 0) {
 		msgSave(gSaveGame.szName);
 	}
 #endif
 
-	openSyncdat();
+	openSyncDataDialog();
 
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		// Send *ALL* the data
-		sendData(SDSTATE_ARMY, g.nMaxArmies,	&(g.Army[0]),		  g.nMaxArmies*sizeof(ARMY));
-		sendData(SDSTATE_CITY, g.nMaxCities,	&(g.City[0]),		  g.nMaxCities*sizeof(CITY));
-		sendData(SDSTATE_HERO, MAX_HEROES,		&(g.Hero[0]),		  MAX_HEROES  *sizeof(HERO));
-		sendData(SDSTATE_QUEST, MAX_PLAYERS,	&(g.Quest[0]),		  MAX_PLAYERS *sizeof(QUEST));
-		sendData(SDSTATE_SITE, g.nMaxSites,		&(g.Site[0]),		  g.nMaxSites *sizeof(SITE));
-		sendData(SDSTATE_RUIN, g.nMaxRuins,		&(g.Ruin[0]),		  g.nMaxRuins *sizeof(RUIN));
-		sendData(SDSTATE_PLAYER, MAX_PLAYERS,	&(g.Player[0]),		  MAX_PLAYERS*sizeof(PLAYER));
-		sendData(SDSTATE_ITEM, g.nMaxItems,		&(g.Item[0]),		  g.nMaxItems*sizeof(ITEM));
-		sendData(SDSTATE_CURRENTSPELL, MAX_CURRENTSPELL,&(g.CurrentSpell[0]), MAX_CURRENTSPELL*sizeof(CURRENTSPELL));
-		ccSyncdatClose();
+		sendGameStateSyncChunks(SDSTATE_ARMY, g.nMaxArmies,	&(g.Army[0]),		  g.nMaxArmies*sizeof(ARMY));
+		sendGameStateSyncChunks(SDSTATE_CITY, g.nMaxCities,	&(g.City[0]),		  g.nMaxCities*sizeof(CITY));
+		sendGameStateSyncChunks(SDSTATE_HERO, MAX_HEROES,		&(g.Hero[0]),		  MAX_HEROES  *sizeof(HERO));
+		sendGameStateSyncChunks(SDSTATE_QUEST, MAX_PLAYERS,	&(g.Quest[0]),		  MAX_PLAYERS *sizeof(QUEST));
+		sendGameStateSyncChunks(SDSTATE_SITE, g.nMaxSites,		&(g.Site[0]),		  g.nMaxSites *sizeof(SITE));
+		sendGameStateSyncChunks(SDSTATE_RUIN, g.nMaxRuins,		&(g.Ruin[0]),		  g.nMaxRuins *sizeof(RUIN));
+		sendGameStateSyncChunks(SDSTATE_PLAYER, MAX_PLAYERS,	&(g.Player[0]),		  MAX_PLAYERS*sizeof(PLAYER));
+		sendGameStateSyncChunks(SDSTATE_ITEM, g.nMaxItems,		&(g.Item[0]),		  g.nMaxItems*sizeof(ITEM));
+		sendGameStateSyncChunks(SDSTATE_CURRENTSPELL, MAX_CURRENTSPELL,&(g.CurrentSpell[0]), MAX_CURRENTSPELL*sizeof(CURRENTSPELL));
+		ccFinishGameStateSync();
 		gTimer.xWait(1);
 	}
 }
 
-void msgSyncdatClose(void)
+void closeGameStateSyncDialog(void)
 {
-	msgSyncdatCrcOK();
+	handleMatchingGameStateChecksums();
 	recalcMap();
 
 #ifdef WAR3_MULTIPLAY_FILECHECK
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		//compareFile("\\\\SERVER-4\\D\\WAR3_100");
-		compareFile("\\\\SERVER-6\\D\\WAR3");
+		compareMultiplayerSaveStateForDebugging("\\\\SERVER-6\\D\\WAR3");
 	}
 #endif
 }
 
-void msgSyncdatChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
+void receiveGameStateSyncChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
 {
 	static xBYTE *mem=NULL;
 
@@ -515,7 +515,7 @@ void msgSyncdatChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
 
 }
 
-void msgSyncdatDropout(xWORD p_nFrom)
+void handleGameStateSyncPlayerDropout(xWORD p_nFrom)
 {
 
 	// Modify array by moving stuff down 1 place
@@ -534,18 +534,18 @@ void msgSyncdatDropout(xWORD p_nFrom)
 
 	// Redraw
 	if (gDisplay.xGetCurrentView() == V_SYNCDAT) {
-		draw_syncdat(TRUE);
-		xLegalButtons();
+		drawSyncDataDialogContents(TRUE);
+		xUpdateActiveControlStates();
 		xRefresh();
 
 		// See if we can exit yet
-		msgSyncdatCrc(-1,0,SYNCDAT_NULL);
+		handlePeerGameStateChecksum(-1,0,SYNCDAT_NULL);
 	}
 
 }
 
 
-static xDWORD getCrc(void *data, xDWORD size)
+static xDWORD xorGameStateWords(void *data, xDWORD size)
 {
 	xDWORD *lData = (xDWORD *)data;
 	xDWORD l,lCount = size/4L;
@@ -558,7 +558,7 @@ static xDWORD getCrc(void *data, xDWORD size)
 	return crc;
 }
 
-xDWORD calculateSyncdatCrc(void)
+xDWORD computeGameStateSyncChecksum(void)
 {
 	xDWORD crc=0L;
 
@@ -570,14 +570,14 @@ xDWORD calculateSyncdatCrc(void)
 	//crc ^= getCrc(&(g.Army[0]), g.nMaxArmies*sizeof(ARMY));
 
 	// Get crcs
-	crc ^= getCrc(&(g.City[0]), g.nMaxCities*sizeof(CITY));
-	crc ^= getCrc(&(g.Hero[0]), MAX_HEROES  *sizeof(HERO));
-	crc ^= getCrc(&(g.Quest[0]),MAX_PLAYERS *sizeof(QUEST));
-	crc ^= getCrc(&(g.Site[0]), g.nMaxSites *sizeof(SITE));
-	crc ^= getCrc(&(g.Ruin[0]), g.nMaxRuins *sizeof(RUIN));
-	crc ^= getCrc(&(g.Player[0]),MAX_PLAYERS*sizeof(PLAYER));
-	crc ^= getCrc(&(g.Item[0]), g.nMaxItems*sizeof(ITEM));
-	crc ^= getCrc(&(g.CurrentSpell[0]), MAX_CURRENTSPELL*sizeof(CURRENTSPELL));
+	crc ^= xorGameStateWords(&(g.City[0]), g.nMaxCities*sizeof(CITY));
+	crc ^= xorGameStateWords(&(g.Hero[0]), MAX_HEROES  *sizeof(HERO));
+	crc ^= xorGameStateWords(&(g.Quest[0]),MAX_PLAYERS *sizeof(QUEST));
+	crc ^= xorGameStateWords(&(g.Site[0]), g.nMaxSites *sizeof(SITE));
+	crc ^= xorGameStateWords(&(g.Ruin[0]), g.nMaxRuins *sizeof(RUIN));
+	crc ^= xorGameStateWords(&(g.Player[0]),MAX_PLAYERS*sizeof(PLAYER));
+	crc ^= xorGameStateWords(&(g.Item[0]), g.nMaxItems*sizeof(ITEM));
+	crc ^= xorGameStateWords(&(g.CurrentSpell[0]), MAX_CURRENTSPELL*sizeof(CURRENTSPELL));
 
 	// Special Case for armies (only look at first 19 bytes of data in each ARMY)
 #define NBYTES0 19

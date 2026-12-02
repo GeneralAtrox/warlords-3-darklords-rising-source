@@ -11,7 +11,7 @@ typedef struct {
 } PRODSTATS;
 
 extern void  msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num=1, xBOOL p_fPay=TRUE, xBOOL summoned=FALSE);
-extern xWORD msgFreeXY(xWORD p_side, xWORD p_sx, xWORD p_sy, xWORD *p_x, xWORD *p_y, xBOOL p_fFlier=FALSE);
+extern xWORD findAvailableArmyPlacementTile(xWORD p_side, xWORD p_sx, xWORD p_sy, xWORD *p_x, xWORD *p_y, xBOOL p_fFlier=FALSE);
 
 extern void msgAddHero(NEWHERO *p_nh);
 

@@ -57,9 +57,9 @@ xBOOL xcScrollbar::xLoad(xcFile *f)
 	m_fPageKeys = sb.fPageKeys;
 	m_fHomeEndKeys = sb.fHomeEndKeys;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -113,7 +113,7 @@ void xcScrollbar::xSetPage(xWORD p_nPage)
 	if (m_nPage <= 0) m_nPage = 1;
 }
 
-xWORD xcScrollbar::xPart(xINT p_iX, xINT p_iY)
+xWORD xcScrollbar::xHitTestScrollRegion(xINT p_iX, xINT p_iY)
 {
 	return xk_SBS_INACTIVE;
 }
@@ -131,7 +131,7 @@ void xcScrollbar::xChangeValue(xWORD p_nValue)
 	
 	xDraw();
 
-	if (xIsListBox()) {
+	if (xHasLinkedListbox()) {
 		// Modify the listbox
 		m_pLbox->xSetTop(m_nValue);
 		m_pLbox->xDraw();
@@ -139,7 +139,7 @@ void xcScrollbar::xChangeValue(xWORD p_nValue)
 		// Send an event
 		xcEvent evt;
 		evt.xCreate(xk_ET_SCROLLBAR,xGetID(),m_nValue);
-		evt.xAdd();
+		evt.xEnqueueEvent();
 	}
 
 	return;
@@ -318,7 +318,7 @@ void xcHScrollbar::xDraw(void)
 
 }
 
-xWORD xcHScrollbar::xPart(xINT p_iX, xINT p_iY)
+xWORD xcHScrollbar::xHitTestScrollRegion(xINT p_iX, xINT p_iY)
 {	
 	if (!m_fEnabled) return xk_SBS_INACTIVE;
 	if (p_iY < m_iY1 || p_iY > m_iY2) return xk_SBS_INACTIVE;
@@ -513,7 +513,7 @@ void xcVScrollbar::xDraw(void)
 
 }
 
-xWORD xcVScrollbar::xPart(xINT p_iX, xINT p_iY)
+xWORD xcVScrollbar::xHitTestScrollRegion(xINT p_iX, xINT p_iY)
 {
 	if (!m_fEnabled) return xk_SBS_INACTIVE;
 	if (p_iY < m_iY1 || p_iY > m_iY2) return xk_SBS_INACTIVE;
@@ -586,7 +586,7 @@ xcScrollbar *xGetScrollbarAt(xINT p_iX, xINT p_iY)
 	return NULL;
 }
 
-BOOL xIsScrollbarMouseMove(xINT p_iX, xINT p_iY)
+BOOL xHandleScrollbarMouseMove(xINT p_iX, xINT p_iY)
 {
 	if (!l_pCurrScrollbar) return FALSE;
 	gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
@@ -615,7 +615,7 @@ BOOL xIsScrollbarMouseMove(xINT p_iX, xINT p_iY)
 	return TRUE;
 }
 
-BOOL xIsScrollbarMouseUp(xINT p_iX, xINT p_iY)
+BOOL xHandleScrollbarMouseUp(xINT p_iX, xINT p_iY)
 {
 	if (!l_pCurrScrollbar) return FALSE;
  	gDisplay.xModifyForOffsetNeg(&p_iX, &p_iY);
@@ -628,7 +628,7 @@ BOOL xIsScrollbarMouseUp(xINT p_iX, xINT p_iY)
 	return TRUE;
 }
 
-BOOL xIsScrollbarTime(void)
+BOOL xHandleScrollbarRepeatTimer(void)
 {
 	xcScrollbar *psb;
 
@@ -644,7 +644,7 @@ BOOL xIsScrollbarTime(void)
 	} else {
 
 		// ......Paging or scrolling.....
-		xWORD nPart = l_pCurrScrollbar->xPart(l_iCurrX,l_iCurrY);
+		xWORD nPart = l_pCurrScrollbar->xHitTestScrollRegion(l_iCurrX,l_iCurrY);
 		if (nPart != l_nPart) return FALSE;
 		if (nPart != xk_SBS_DRAG) {
 			// Send a message
@@ -668,7 +668,7 @@ BOOL xIsScrollbarTime(void)
 	return TRUE;
 }
 
-BOOL xIsScrollbarMouseDown(xINT p_iX, xINT p_iY)
+BOOL xHandleScrollbarMouseDown(xINT p_iX, xINT p_iY)
 {
 	xcScrollbar *psb;
 	xWORD nPart;
@@ -679,7 +679,7 @@ BOOL xIsScrollbarMouseDown(xINT p_iX, xINT p_iY)
 	psb = xGetScrollbarAt(p_iX,p_iY);
 	if (!psb) return FALSE;
 	if (!psb->xIsEnabled()) return FALSE;
-	nPart = psb->xPart(p_iX,p_iY);
+	nPart = psb->xHitTestScrollRegion(p_iX,p_iY);
 	if (nPart == xk_SBS_INACTIVE) return FALSE;
 
 	l_nPart = nPart;
@@ -708,7 +708,7 @@ BOOL xIsScrollbarMouseDown(xINT p_iX, xINT p_iY)
 }
 
 
-BOOL xIsScrollbarKey(xWORD p_nKey)
+BOOL xHandleScrollbarKey(xWORD p_nKey)
 {
 	if ( !( (p_nKey >= xk_K_UP && p_nKey <= xk_K_PAGEDOWN) || 
 	        p_nKey == xk_K_HOME || p_nKey == xk_K_END) )

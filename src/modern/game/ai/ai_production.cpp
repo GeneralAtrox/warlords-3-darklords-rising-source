@@ -50,15 +50,15 @@ static unsigned short l_armyTypes, l_armyFlags[MAX_AS_REGULAR];
 static short rebuildThisCity	(short p_cy, short p_type, short p_army);
 static short canFundCityProduction		(short p_spend, short p_cy, short p_quest, short *p_error);
 static short adviseBestArmy		(short p_type);
-static void buildUpThisCity		(short p_cy, short p_army);
+static void buyCityArmyProductionSlot		(short p_cy, short p_army);
 static void classifyArmyProductionRoles		(void);
 static short chooseCityArmyProductionSlot	(short p_cy, short *p_prodNum);
 static void defineSearchingArmy	(void);
 
 /*------------------------------------------------------------*/
-/* 	setProductionArmies : 970302
+/* 	classifyAIProductionTypes : 970302
 */
-void setProductionArmies(void)
+void classifyAIProductionTypes(void)
 {
 	classifyArmyProductionRoles();
 	if (g.AI_PD[g_currentPlayer].searcher == AI_NO_ARMY_DEFINED) {
@@ -104,7 +104,7 @@ void doProduction(void)
 		//for (i=g.City[p_city].bNumProd;i--;) {
 			//if (i == 0) break;
 			//tot += g.ArmyData.Army[g.City[p_city].bOwner][g.City[p_city].bProd[i]].nNewCost;
-		doUpdateCity(cy);
+		sendAICityRecordUpdate(cy);
 	//}
 
 		sprintf(tempStr, "prodCity %d, '%s' max %d Armies %d - %d - %d - %d Prod %d Time %d", 
@@ -151,7 +151,7 @@ static short rebuildThisCity(short p_cy, short p_type, short p_army)
 	setupPrintMatrix(l_line++, tempStr);
 
 	// ok - lets build this guy
-	buildUpThisCity(p_cy, adviceArmy);
+	buyCityArmyProductionSlot(p_cy, adviceArmy);
 	return TRUE;
 }
 
@@ -301,9 +301,9 @@ short getArmyValue(short p_army, short p_random)
 }
 
 /*------------------------------------------------------------*/
-/* 	buildUpThisCity : 970227
+/* 	buyCityArmyProductionSlot : 970227
 */
-static void buildUpThisCity(short p_cy, short p_army)
+static void buyCityArmyProductionSlot(short p_cy, short p_army)
 {
 	short bestSlot;
 
@@ -545,9 +545,9 @@ static void defineSearchingArmy(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	resetBuild : 970508
+/* 	clearAIBuiltThisTurnFlag : 970508
 */
-void resetBuild(void)
+void clearAIBuiltThisTurnFlag(void)
 {
 	l_buildThisTurn = FALSE;
 }
@@ -580,7 +580,7 @@ short buildUpCity(short p_cy, short p_toLevel, short p_aGrade)
 	//printWaitOrEvent(2000);
 
 	if (spendOk) {
-		ccBuild(p_cy, p_toLevel, buildingCosts(p_cy, p_toLevel));
+		ccRequestCityConstruction(p_cy, p_toLevel, buildingCosts(p_cy, p_toLevel));
 	 	l_buildThisTurn = TRUE;
 		return TRUE;
 	}
@@ -679,7 +679,7 @@ void buildACityPhase(void)
 	sprintf(tempStr, "Improve City %s from level %d to level %d Owned %d", 
 		g.City[bestCity].szName, bestLevel, toLevel, g.AI_PD[g_currentPlayer].cityTurns[bestCity]);
 	setupPrintMatrix(l_line++, tempStr);
-	ccBuild(bestCity, toLevel, buildingCosts(bestCity, toLevel));
+	ccRequestCityConstruction(bestCity, toLevel, buildingCosts(bestCity, toLevel));
 	l_buildThisTurn = TRUE;
 }
 

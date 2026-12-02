@@ -102,7 +102,7 @@ short xcSage::xOpen(HINSTANCE p_hInst, BOOL (*p_pfnQuit)(void), char *p_szAppNam
 	gPalette.xInit(gpDirectDraw);
 
 	// Set the bitmap list
-	gBmapList.xNotifyOfDirectDraw(gpDirectDraw);
+	gBmapList.xSetDisplayRenderer(gpDirectDraw);
 
 
 	gAnimCursor = new xcAnimCursor(64);
@@ -198,7 +198,7 @@ short xcSage::xMainLoop(void)
         }
         else
         {
-			xSystemTask();
+			xPresentFrameAndPollServices();
 			nret=xEventPump();
 			if (nret) {
 				break;
@@ -226,7 +226,7 @@ short xcSage::xOneLoop(BOOL p_fActOnMessages)
     }
     else
     {
-		 xSystemTask();
+		 xPresentFrameAndPollServices();
 		 if (p_fActOnMessages) {
 		 	nret = xEventPump();
 		 	if (nret) {
@@ -238,12 +238,12 @@ short xcSage::xOneLoop(BOOL p_fActOnMessages)
 	return (short) msg.wParam;
 }
 
-void xcSage::xSystemTask(void)
+void xcSage::xPresentFrameAndPollServices(void)
 {
 	//debugMsg((9, "xcSage::xSystemTask:\n"));
 	if (gpDirectDraw) gpDirectDraw->Present();
-	gMultimediaList.xHousekeep();
-	gComm.xUpdate();
+	gMultimediaList.xServiceActiveMedia();
+	gComm.xPollChannelMessages();
 //	if (gAnimCursor)
 //		gAnimCursor->xService();
 }

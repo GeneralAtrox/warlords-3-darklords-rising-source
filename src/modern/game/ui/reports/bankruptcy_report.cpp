@@ -39,20 +39,20 @@ static void updateBankruptcyReportControls(void);
 static void updateBankruptcyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleBankruptcyReportLifecycle(xWORD p_nFlag);
 static void drawBankruptcyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_bankrpt(BOOL p_fDrawAll);
+static void drawBankruptcyReportContents(BOOL p_fDrawAll);
 
 static xWORD l_nDeserted=0;
 
 /////////////////////////////////////////////////////////
 //
-// openBankrpt()
+// openBankruptcyReport()
 //
-void openBankrpt(void)
+void openBankruptcyReport(void)
 {
     gDisplay.xOpenDialog(DLG_BANKRPT, handleBankruptcyReportEvent, updateBankruptcyReportControls, updateBankruptcyReportCursor, handleBankruptcyReportLifecycle, drawBankruptcyReportElement);
 
-    draw_bankrpt(TRUE);
-    xLegalButtons();
+    drawBankruptcyReportContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -119,7 +119,7 @@ static xWORD handleBankruptcyReportEvent(xcEvent *p_e)
 //
 static void updateBankruptcyReportControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -163,7 +163,7 @@ static void handleBankruptcyReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -190,20 +190,20 @@ static void drawBankruptcyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_i
 
 /////////////////////////////////////////////////////////
 //
-// draw_bankrpt()
+// drawBankruptcyReportContents()
 //
-static void draw_bankrpt(BOOL p_fDrawAll)
+static void drawBankruptcyReportContents(BOOL p_fDrawAll)
 {
-	xSetStrv(STRV_TEXT0,wtText(k_TXT_BANKRUPT));
+	xSetLabelText(STRV_TEXT0,wtText(k_TXT_BANKRUPT));
 	if (l_nDeserted == 1)
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_BANKRUPT_DESERT,1));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_BANKRUPT_DESERT,1));
 	else
-		xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_BANKRUPT_DESERT,0),l_nDeserted);
+		xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_BANKRUPT_DESERT,0),l_nDeserted);
     return;
 }
 
 
-void doBankruptcy(xWORD p_nSide)
+void applyBankruptcyDesertions(xWORD p_nSide)
 {
 	xWORD i;
 
@@ -216,7 +216,7 @@ void doBankruptcy(xWORD p_nSide)
 			g.Army[i].bUpkeep > 0) {
 
 			if (xDice(1,100,0) <= 20) {
-				ccDeleteArmy(i);
+				ccRequestArmyRemoval(i);
 				l_nDeserted++;
 				gTimer.xWait(1);
 			}
@@ -227,7 +227,7 @@ void doBankruptcy(xWORD p_nSide)
 	return;
 }
 
-xBOOL checkBankruptcy(xWORD p_nSide)
+xBOOL consumeBankruptcyNotification(xWORD p_nSide)
 {
 	if (g.Player[p_nSide].fGoneBankrupt) {
 		msgSetBankruptcy(p_nSide,FALSE);

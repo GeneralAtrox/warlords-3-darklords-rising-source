@@ -26,7 +26,7 @@ extern short getCurrentQuestTarget	(short *p_x, short *p_y, short *p_cy);
 
 extern void doHeroQuest			(void);
 extern void carryOutHardQuest	(void);
-extern void checkQuestCity		(void);
+extern void releaseInactiveQuestCityReservations		(void);
 extern void assignAGradeQuest	(short p_hero, short p_cy);
 
 

@@ -32,17 +32,17 @@ static xWORD handleChangeTimeEvent(xcEvent *p_e);
 static void updateChangeTimeControls(void);
 static void updateChangeTimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleChangeTimeLifecycle(xWORD p_nFlag);
-static void chgtimeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_chgtime(BOOL p_fDrawAll);
+static void drawChangeTimeElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawChangeTimeDialogContents(BOOL p_fDrawAll);
 
 #define CHECKEVERY 10
 
-xBOOL checkChangeTime(void)
+xBOOL maybeOpenTurnTimeLimitDialog(void)
 {
 	if (g.Options.bTimeLimit && gTurn.GetCurrentTurn() % CHECKEVERY == 0) {
-		if (xCommMyNumber() == 0 &&
+		if (xCommLocalPlayerSlot() == 0 &&
 			g.Player[g.nThisPlayer].nLevel == HUMAN) {
-				openChgtime();
+				openChangeTimeDialog();
 				return TRUE;
 		}
 	}
@@ -53,16 +53,16 @@ xBOOL checkChangeTime(void)
 
 /////////////////////////////////////////////////////////
 //
-// openChgtime()
+// openChangeTimeDialog()
 //
-void openChgtime(void)
+void openChangeTimeDialog(void)
 {
-    gDisplay.xOpenDialog(DLG_CHGTIME, handleChangeTimeEvent, updateChangeTimeControls, updateChangeTimeCursor, handleChangeTimeLifecycle, chgtimeDraw);
+    gDisplay.xOpenDialog(DLG_CHGTIME, handleChangeTimeEvent, updateChangeTimeControls, updateChangeTimeCursor, handleChangeTimeLifecycle, drawChangeTimeElement);
 
 	xSetScrollbar(SBAR_TIMELIMIT,g.Options.bTimeLimit);
 
-    draw_chgtime(TRUE);
-    xLegalButtons();
+    drawChangeTimeDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -117,8 +117,8 @@ static xWORD handleChangeTimeEvent(xcEvent *p_e)
             break;
         case xk_ET_SCROLLBAR:
 			g.Options.bTimeLimit = (xBYTE) p_e->xGetData();
-			draw_chgtime(FALSE);
-			xLegalButtons();
+			drawChangeTimeDialogContents(FALSE);
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_HELPON:
@@ -142,7 +142,7 @@ static xWORD handleChangeTimeEvent(xcEvent *p_e)
 //
 static void updateChangeTimeControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -186,7 +186,7 @@ static void handleChangeTimeLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -201,9 +201,9 @@ static void handleChangeTimeLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// chgtimeDraw()
+// drawChangeTimeElement()
 //
-static void chgtimeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawChangeTimeElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -217,25 +217,25 @@ static void chgtimeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_chgtime()
+// drawChangeTimeDialogContents()
 //
-static void draw_chgtime(BOOL p_fDrawAll)
+static void drawChangeTimeDialogContents(BOOL p_fDrawAll)
 {
 	xWORD nTimeLimit = g.Options.bTimeLimit;
 
-	xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_TIMELIMIT_TEXT,0),gTurn.GetCurrentTurn());
-	xSetStrv(STRV_TEXT1,wtTextId(k_TXT_TIMELIMIT_TEXT,1));
+	xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_TIMELIMIT_TEXT,0),gTurn.GetCurrentTurn());
+	xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_TIMELIMIT_TEXT,1));
 
 	if (nTimeLimit == 0)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,0));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,0));
 	else if (nTimeLimit == 1)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,1));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,1));
 	else if (nTimeLimit == 2)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,2));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,2));
 	else if (ODD(nTimeLimit))
-		xSetStrvf(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,4),nTimeLimit/2);
+		xSetFormattedLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,4),nTimeLimit/2);
 	else 
-		xSetStrvf(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,3),nTimeLimit/2);
+		xSetFormattedLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_TIMELIMIT,3),nTimeLimit/2);
     return;
 }
 

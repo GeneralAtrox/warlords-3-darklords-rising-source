@@ -30,9 +30,9 @@
 
 // Static function declarations
 static xWORD vectorEvent(xcEvent *p_e);
-static void vectorLegal(void);
+static void updateVectorControls(void);
 static void vectorCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void vectorPrePost(xWORD p_nFlag);
+static void handleVectorLifecycle(xWORD p_nFlag);
 static void vectorDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_vector(BOOL p_fDrawAll);
 
@@ -59,16 +59,16 @@ void openVector(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VECTORING,-1);
 
-    gDisplay.xOpenDialog(DLG_VECTOR, vectorEvent, vectorLegal, vectorCursor, vectorPrePost, vectorDraw);
+    gDisplay.xOpenDialog(DLG_VECTOR, vectorEvent, updateVectorControls, vectorCursor, handleVectorLifecycle, vectorDraw);
 
     draw_vector(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	recalcNumCities();
 	if (g.fTutorial && !g.tutorialFlags.fVectoring && gNumCities[g.nThisPlayer] > 1) {
 		g.tutorialFlags.fVectoring = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,7),"T_VECTOR.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,7),"T_VECTOR.TXT",kPathScenario);
 	}
     return;
 }
@@ -95,7 +95,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 					else
 						l_bMode = CREATEVECTOR;
 					draw_vector(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -113,7 +113,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 
 							ccCityVector(i,-1);
 							draw_vector(FALSE);
-							xLegalButtons();
+							xUpdateActiveControlStates();
 							xRefresh();
 							gTimer.xWait(1);
 						}
@@ -126,7 +126,7 @@ static xWORD vectorEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 					l_nCurrCity = c;
 					if (c < 0) break;
@@ -152,7 +152,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 										ccCityVector(i,l_nDest);
 									}
 									draw_vector(FALSE);
-									xLegalButtons();
+									xUpdateActiveControlStates();
 									xRefresh();
 									gTimer.xWait(1);
 								}
@@ -160,7 +160,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 							xSetCheckbox(BUTT_MOVEALL,FALSE);
 							l_bMode = CREATEVECTOR;
 							draw_vector(TRUE);
-							xLegalButtons();
+							xUpdateActiveControlStates();
 							xRefresh();
 							l_nSource = l_nDest = -1;
 						} else {
@@ -177,7 +177,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 					if (l_nCurrCity < 0) break;
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 
 					if (l_bMode == CREATEVECTOR) {
@@ -210,7 +210,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 							}
 
 							gBigStratDisplay.ForceMode(STRATMODE_VECTORING,-1);
-							xMarkIcon(IM_STRAT);
+							xRequestIconRedraw(IM_STRAT);
 							xRefresh();
 						}
 
@@ -228,7 +228,7 @@ static xWORD vectorEvent(xcEvent *p_e)
 					if (l_nCurrCity < 0) break;
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 
 					if (l_bMode == CREATEVECTOR) {
@@ -299,9 +299,9 @@ static xWORD vectorEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// vectorLegal()
+// updateVectorControls()
 //
-static void vectorLegal(void)
+static void updateVectorControls(void)
 {
 	xWORD i,cnt=0;
 
@@ -313,12 +313,12 @@ static void vectorLegal(void)
 
 	// STRAT MAP
 	xEnableButton(PAD_STRAT);
-	xSetButton(PAD_STRAT,xk_UP);
+	xSetButtonState(PAD_STRAT,xk_UP);
 
-	xSetButton(BUTT_MOVEALL,(cnt>0)?xk_UP:xk_NOTACTIVE);
-	xSetButton(BUTT_CANCELALL,(cnt>0)?xk_UP:xk_NOTACTIVE);
+	xSetButtonState(BUTT_MOVEALL,(cnt>0)?xk_UP:xk_NOTACTIVE);
+	xSetButtonState(BUTT_CANCELALL,(cnt>0)?xk_UP:xk_NOTACTIVE);
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -340,9 +340,9 @@ static void vectorCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// vectorPrePost()
+// handleVectorLifecycle()
 //
-static void vectorPrePost(xWORD p_nFlag)
+static void handleVectorLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -366,7 +366,7 @@ static void vectorPrePost(xWORD p_nFlag)
 			if (l_fMissedNotify) {
 				msgNotifyVector(0);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -411,7 +411,7 @@ static void draw_vector(BOOL p_fDrawAll)
 		}
 	}
 
-	xMarkIcon(IM_STRAT);
+	xRequestIconRedraw(IM_STRAT);
 
     return;
 }
@@ -424,8 +424,8 @@ void msgCityVector(xWORD p_nCity, xWORD p_nDest)
 		g.City[p_nCity].bOwner == g.nThisPlayer) {
 
 			gBigStratDisplay.ForceMode(STRATMODE_VECTORING,-1);
-			xMarkIcon(IM_STRAT);
-			xLegalButtons();
+			xRequestIconRedraw(IM_STRAT);
+			xUpdateActiveControlStates();
 			xRefresh();
 	}
 
@@ -439,8 +439,8 @@ void msgNotifyVector(xWORD p_city)
 	if (gDisplay.xGetCurrentView() == V_VECTOR) {
 		l_fMissedNotify = FALSE;
 		gBigStratDisplay.ForceMode(STRATMODE_VECTORING,-1);
-		xMarkIcon(IM_STRAT);
-		xLegalButtons();
+		xRequestIconRedraw(IM_STRAT);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 

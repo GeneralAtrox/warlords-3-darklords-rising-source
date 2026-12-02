@@ -40,7 +40,7 @@ static void updateChooseQuestControls(void);
 static void updateChooseQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleChooseQuestLifecycle(xWORD p_nFlag);
 static void drawChooseQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_chsqst(BOOL p_fDrawAll);
+static void drawChooseQuestDialogContents(BOOL p_fDrawAll);
 
 static QUEST l_quest[3];
 static xWORD l_num;
@@ -53,9 +53,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openChsqst()
+// openChooseQuestDialog()
 //
-void openChsqst(xWORD p_nArmy, xWORD p_nDiff)
+void openChooseQuestDialog(xWORD p_nArmy, xWORD p_nDiff)
 {
 	xWORD i;
 	xWORD gotType[3];
@@ -79,8 +79,8 @@ void openChsqst(xWORD p_nArmy, xWORD p_nDiff)
 
     gDisplay.xOpenDialog(DLG_CHSQST, handleChooseQuestEvent, updateChooseQuestControls, updateChooseQuestCursor, handleChooseQuestLifecycle, drawChooseQuestElement);
 
-    draw_chsqst(TRUE);
-    xLegalButtons();
+    drawChooseQuestDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	//playMusic(MUSIC_QUEST,p_nDiff);
@@ -169,9 +169,9 @@ static void updateChooseQuestControls(void)
 
 	for (i=0;i<3;i++) {
 		if (i < l_num) {
-			xSetButton(BUTT_QUEST0+i,xk_UP);
+			xSetButtonState(BUTT_QUEST0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_QUEST0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_QUEST0+i,xk_NOTACTIVE);
 		}
     }
     xRefresh();
@@ -219,9 +219,9 @@ static void handleChooseQuestLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyChsqst(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleChooseQuestCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -253,9 +253,9 @@ static void drawChooseQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_chsqst()
+// drawChooseQuestDialogContents()
 //
-static void draw_chsqst(BOOL p_fDrawAll)
+static void drawChooseQuestDialogContents(BOOL p_fDrawAll)
 {
 	char str[80];
 	xWORD i;
@@ -269,18 +269,18 @@ static void draw_chsqst(BOOL p_fDrawAll)
 			} else {
 				strcpy(str,"-");
 			}
-			xSetStrv(STRV_QUEST0+i,str);
+			xSetLabelText(STRV_QUEST0+i,str);
 		}
 
 		switch (l_nDiff) {
 		case 0:
-			xSetStrvf(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,0),g.Hero[g.Army[l_nArmy].bHeroId].szName);
+			xSetFormattedLabelText(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,0),g.Hero[g.Army[l_nArmy].bHeroId].szName);
 			break;
 		case 1:
-			xSetStrvf(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,1),g.Hero[g.Army[l_nArmy].bHeroId].szName);
+			xSetFormattedLabelText(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,1),g.Hero[g.Army[l_nArmy].bHeroId].szName);
 			break;
 		case 2:
-			xSetStrvf(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,2),g.Hero[g.Army[l_nArmy].bHeroId].szName);
+			xSetFormattedLabelText(STRV_SEEK,wtTextId(k_TXT_CHSQST_LEVEL,2),g.Hero[g.Army[l_nArmy].bHeroId].szName);
 			break;
 		}
 
@@ -289,7 +289,7 @@ static void draw_chsqst(BOOL p_fDrawAll)
 }
 
 
-void msgNotifyChsqst(xWORD p_nX, xWORD p_nY)
+void handleChooseQuestCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

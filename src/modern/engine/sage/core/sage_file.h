@@ -91,7 +91,7 @@ extern void  xFileFindClose(void);
 extern char *xFileFindFirstBelow(char *p_path, char *p_fname);
 extern char *xFileFindNextBelow(void);
 extern void  xFileFindCloseBelow(void);
-extern char *xFileBelowPath(void);
+extern char *xGetRecursiveSearchDirectory(void);
 
 extern void xFileMakeDir(char *name);
 extern void xFileRemoveDir(char *name);

@@ -205,10 +205,10 @@ static xBOOL decodeAndPresentMaskedSmackerFrame( HWND win_handle , xcBmap *posbm
     posbm->xFreeForDirectAccess();
 
 
-	pmaskbm->xTrans(0,0,l_si.Width,l_si.Height,posbm,0,0);
+	pmaskbm->xBlitTransparent(0,0,l_si.Width,l_si.Height,posbm,0,0);
 
     while (SmackToBufferRect(smk,SMACKSURFACEFAST))
-		posbm->xTransScr(smk->LastRectx,smk->LastRecty,smk->LastRectw,smk->LastRecth,
+		posbm->xBlitTransparentToScreen(smk->LastRectx,smk->LastRecty,smk->LastRectw,smk->LastRecth,
 						nX+smk->LastRectx,nY+smk->LastRecty);
 
 
@@ -322,7 +322,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 
 				// Handle SAGE messages
 				gSage.xOneLoop(FALSE);
-				xcEvent *pe = xGetNextEvent();
+				xcEvent *pe = xDequeueViewEvent();
 				while (pe) {
 					//debugMsg((DL+3,"playSmack: processing a sage message\n"));
 					if (pe->xGetType() == xk_ET_KEY) {
@@ -339,7 +339,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 							goto endvideoloop;
 						}
 					}
-					pe = xGetNextEvent();
+					pe = xDequeueViewEvent();
 				}
 
 
@@ -374,7 +374,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 
 				// Handle SAGE messages
 				gSage.xOneLoop(FALSE);
-				xcEvent *pe = xGetNextEvent();
+				xcEvent *pe = xDequeueViewEvent();
 				while (pe) {
 					//debugMsg((DL+3,"playSmack: processing a sage message\n"));
 					if (pe->xGetType() == xk_ET_KEY) {
@@ -391,7 +391,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 							goto endvideoloop;
 						}
 					}
-					pe = xGetNextEvent();
+					pe = xDequeueViewEvent();
 				}
 
 

@@ -39,9 +39,9 @@
 
 // Static function declarations
 static xWORD searchEvent(xcEvent *p_e);
-static void searchLegal(void);
+static void updateSearchControls(void);
 static void searchCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void searchPrePost(xWORD p_nFlag);
+static void handleSearchLifecycle(xWORD p_nFlag);
 static void searchDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_search(BOOL p_fDrawAll);
 
@@ -86,10 +86,10 @@ void openSearch(void)
 	xSetBmapName(BM_RUINTEMP,g.RuinData[g.Ruin[l_ruin].bType].szCode,kPathRuin);
 	xLoadPic(BM_RUINTEMP);
 
-    gDisplay.xOpenDialog(DLG_SEARCH, searchEvent, searchLegal, searchCursor, searchPrePost, searchDraw);
+    gDisplay.xOpenDialog(DLG_SEARCH, searchEvent, updateSearchControls, searchCursor, handleSearchLifecycle, searchDraw);
 
     draw_search(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	ccApplyRuinResults(&l_rs);
@@ -115,7 +115,7 @@ static xWORD searchEvent(xcEvent *p_e)
                     gDisplay.xCloseDialog();
 					if (g.fTutorial && !g.tutorialFlags.fMovement2) {
 						g.tutorialFlags.fMovement2 = TRUE;
-						openTute(wtTextId(k_TXT_TUTE,5),"T_MOVE1.TXT",kPathScenario);
+						openTutorialDialog(wtTextId(k_TXT_TUTE,5),"T_MOVE1.TXT",kPathScenario);
 					}
                     break;
             }
@@ -163,14 +163,14 @@ static xWORD searchEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// searchLegal()
+// updateSearchControls()
 //
-static void searchLegal(void)
+static void updateSearchControls(void)
 {
 	if (l_done)
-		xSetButton(BUTT_DONE,xk_UP);
+		xSetButtonState(BUTT_DONE,xk_UP);
 	else
-		xSetButton(BUTT_DONE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DONE,xk_NOTACTIVE);
     xRefresh();
     return;
 }
@@ -192,9 +192,9 @@ static void searchCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// searchPrePost()
+// handleSearchLifecycle()
 //
-static void searchPrePost(xWORD p_nFlag)
+static void handleSearchLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -216,7 +216,7 @@ static void searchPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -261,7 +261,7 @@ static void draw_search(BOOL p_fDrawAll)
 /////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////
 
-void computerSearch(void)
+void searchRuinAtSelectedArmy(void)
 {
 	xWORD x,y,rui;
 	xWORD nCurr = gTurn.GetCurrentPlayer();
@@ -393,7 +393,7 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 	// Do we see it on ruin dialog??
 	if (gDisplay.xGetCurrentView() == V_SEARCH && l_ruin == p_rs->nRuin)
 		display = TRUE;
-	if (g.Player[g.nThisPlayer].nLevel != HUMAN && xCommMyNumber() == 0)
+	if (g.Player[g.nThisPlayer].nLevel != HUMAN && xCommLocalPlayerSlot() == 0)
 		fComputer = TRUE;
 
 	//
@@ -470,7 +470,7 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 
 	// THE NAME
 	if (display) {
-		xSetStrv(STRV_TITLE,g.Ruin[rui].szName);
+		xSetLabelText(STRV_TITLE,g.Ruin[rui].szName);
 		xRefresh();
 	}
 
@@ -481,37 +481,37 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 
 		switch (g.Ruin[rui].nMonster) {
 			case MON_NULL:
-				xSetStrvf(STRV_TEXT0,wtText(k_TXT_SEARCHES),szName);
+				xSetFormattedLabelText(STRV_TEXT0,wtText(k_TXT_SEARCHES),szName);
 				xRefresh();
 				gTimer.xWait(10);
 				break;
 			case MON_EMPTY:
-				xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),szName);
-				xSetStrv(STRV_TEXT1, wtTextId(k_TXT_SEARCH_ENCOUNTER,1));
+				xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),szName);
+				xSetLabelText(STRV_TEXT1, wtTextId(k_TXT_SEARCH_ENCOUNTER,1));
 				xRefresh();
 				gTimer.xWait(10);
 				break;
 			default:
 				if (ISVOWEL(g.Monster[g.Ruin[rui].nMonster].szName[0])) {
-					xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),g.Hero[hid].szName);
-					xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ENCOUNTER,3),g.Monster[g.Ruin[rui].nMonster].szName);
+					xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ENCOUNTER,3),g.Monster[g.Ruin[rui].nMonster].szName);
 				} else {
-					xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),g.Hero[hid].szName);
-					xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ENCOUNTER,2),g.Monster[g.Ruin[rui].nMonster].szName);
+					xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ENCOUNTER,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ENCOUNTER,2),g.Monster[g.Ruin[rui].nMonster].szName);
 				}
 				xRefresh();
 				gTimer.xWait(10);
 				if (p_rs->fKilled) {
 					if (sex == 0)
-						xSetStrv(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,5));
+						xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,5));
 					else
-						xSetStrv(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,7));
+						xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,7));
 					playFX(FX_RUINDIE,sex);
 				} else {
 					if (sex == 0)
-						xSetStrv(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,4));
+						xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,4));
 					else
-						xSetStrv(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,6));
+						xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ENCOUNTER,6));
 					playFX(FX_RUINOK);
 				}
 				xRefresh();
@@ -534,55 +534,55 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 		switch (p_rs->nFound) {
 			case RC_EMPTY:
 				if (display) {
-					xSetStrv(STRV_TEXT3,wtTextId(k_TXT_SEARCH_EMPTY,0));
-					xSetStrv(STRV_TEXT4,wtTextId(k_TXT_SEARCH_EMPTY,1));
+					xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_SEARCH_EMPTY,0));
+					xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_EMPTY,1));
 				}
 				break;
 
 			case RC_GOLD:
 				if (display) {
-					xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_SEARCH_GOLD,0),g.Hero[hid].szName);
-					xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_SEARCH_GOLD,1),goldString(p_rs->nFoundAmount));
+					xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_SEARCH_GOLD,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_GOLD,1),goldString(p_rs->nFoundAmount));
 				}
 				break;
 
 			case RC_MANA:
 				if (display) {
-					xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_SEARCH_MANA,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_SEARCH_MANA,0),g.Hero[hid].szName);
 					if (p_rs->nFoundAmount == 1)
-						xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_SEARCH_MANA,1), p_rs->nFoundAmount);
+						xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_MANA,1), p_rs->nFoundAmount);
 					else
-						xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_SEARCH_MANA,2), p_rs->nFoundAmount);
+						xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_MANA,2), p_rs->nFoundAmount);
 				}
 				break;
 
 			case RC_ITEM:
 				if (display) {
-					xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_SEARCH_ITEM,0),g.Hero[hid].szName);
-					xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_SEARCH_ITEM,1), g.Item[p_rs->nFoundData].szName);
+					xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_SEARCH_ITEM,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_ITEM,1), g.Item[p_rs->nFoundData].szName);
 				}
 				break;
 
 			case RC_ALLIES:
 				if (display) {
 					if (p_rs->nFoundAmount == 1) {
-						xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ALLIES,0),p_rs->nFoundAmount);
+						xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ALLIES,0),p_rs->nFoundAmount);
 					} else {
-						xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ALLIES,1),p_rs->nFoundAmount);
+						xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_SEARCH_ALLIES,1),p_rs->nFoundAmount);
 					}
 					if (ISVOWEL(g.ArmyData.Army[side][p_rs->nFoundData].szName[0])) {
-						xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ALLIES,4),g.ArmyData.Army[side][p_rs->nFoundData].szName);
+						xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ALLIES,4),g.ArmyData.Army[side][p_rs->nFoundData].szName);
 					} else {
-						xSetStrvf(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ALLIES,2),g.ArmyData.Army[side][p_rs->nFoundData].szName);
+						xSetFormattedLabelText(STRV_TEXT1,wtTextId(k_TXT_SEARCH_ALLIES,2),g.ArmyData.Army[side][p_rs->nFoundData].szName);
 					}
-					xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ALLIES,3),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_SEARCH_ALLIES,3),g.Hero[hid].szName);
 				}
 				break;
 
 			case RC_SPECIAL:
 				if (display) {
-					xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_SEARCH_SPECIAL,0),g.Hero[hid].szName);
-					xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_SEARCH_SPECIAL,1));
+					xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_SEARCH_SPECIAL,0),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_SEARCH_SPECIAL,1));
 					xRefresh();
 					gTimer.xWait(20);
 					gDisplay.xCloseDialog();
@@ -593,7 +593,7 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 
 			case RC_SAGE:
 				if (display) {
-					xSetStrvf(STRV_TEXT3,wtText(k_TXT_SEARCH_SAGE),g.Hero[hid].szName);
+					xSetFormattedLabelText(STRV_TEXT3,wtText(k_TXT_SEARCH_SAGE),g.Hero[hid].szName);
 					xRefresh();
 					gTimer.xWait(20);
 					gDisplay.xCloseDialog();
@@ -614,7 +614,7 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 	if (display) {
 		// Done Button!
 		l_done = TRUE;
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -625,9 +625,9 @@ void msgApplyRuinResults(RUINSEARCH *p_rs)
 
 /////////////////////////////////////////////////////////
 //
-// aiSearch()
+// searchRuinByIndexForAI()
 //
-void aiSearch(short p_ruin)
+void searchRuinByIndexForAI(short p_ruin)
 {
 	if (!doSearch(p_ruin)) return;
 

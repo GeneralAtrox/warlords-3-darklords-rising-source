@@ -3,6 +3,6 @@
 // Header for file RPTEVT.CPP (V_RPTEVT)
 //
 
-extern void openRptevt(void);
+extern void openEventReport(void);
 
 // End of RPTEVT.H

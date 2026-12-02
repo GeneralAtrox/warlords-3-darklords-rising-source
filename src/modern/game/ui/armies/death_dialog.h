@@ -5,6 +5,6 @@
 
 extern void openDeath(xWORD p_nSide);
 
-extern BOOL CheckDeath(xWORD p_nSide);
+extern BOOL hasSideLostAllCities(xWORD p_nSide);
 
 // End of DEATH.H

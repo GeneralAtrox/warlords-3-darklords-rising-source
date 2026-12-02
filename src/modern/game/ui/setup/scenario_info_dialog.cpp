@@ -34,21 +34,21 @@ static xWORD handleScenarioInformationEvent(xcEvent *p_e);
 static void updateScenarioInformationControls(void);
 static void updateScenarioInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioInformationLifecycle(xWORD p_nFlag);
-static void sceninfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_sceninf(BOOL p_fDrawAll);
+static void drawScenarioInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawScenarioInformationDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openSceninf()
+// openScenarioInformationDialog()
 //
-void openSceninf(void)
+void openScenarioInformationDialog(void)
 {
-    gDisplay.xOpenDialog(DLG_SCENINF, handleScenarioInformationEvent, updateScenarioInformationControls, updateScenarioInformationCursor, handleScenarioInformationLifecycle, sceninfDraw);
+    gDisplay.xOpenDialog(DLG_SCENINF, handleScenarioInformationEvent, updateScenarioInformationControls, updateScenarioInformationCursor, handleScenarioInformationLifecycle, drawScenarioInformationElement);
 
-    draw_sceninf(TRUE);
-    xLegalButtons();
+    drawScenarioInformationDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -123,7 +123,7 @@ static xWORD handleScenarioInformationEvent(xcEvent *p_e)
 //
 static void updateScenarioInformationControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -168,7 +168,7 @@ static void handleScenarioInformationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -183,9 +183,9 @@ static void handleScenarioInformationLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// sceninfDraw()
+// drawScenarioInformationElement()
 //
-static void sceninfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -199,9 +199,9 @@ static void sceninfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_sceninf()
+// drawScenarioInformationDialogContents()
 //
-static void draw_sceninf(BOOL p_fDrawAll)
+static void drawScenarioInformationDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,np;
 	SCENARIO_INFO si;
@@ -211,20 +211,20 @@ static void draw_sceninf(BOOL p_fDrawAll)
 		f.xRead(&si,sizeof(si));
 		f.xClose();
 
-		xSetStrv(STRV_NAME,si.szScenarioName);
-		xSetStrv(STRV_AUTHOR,si.szAuthor);
+		xSetLabelText(STRV_NAME,si.szScenarioName);
+		xSetLabelText(STRV_AUTHOR,si.szAuthor);
 		xSetDocString(DOC_DESCRIPTION,si.szDescription);
 	}
 
 
-	xSetStrvf(STRV_CITIES,"%d",g.nMaxCities);
-	xSetStrvf(STRV_RUINS,"%d",g.nMaxRuins);
-	xSetStrvf(STRV_SITES,"%d",g.nMaxSites);
+	xSetFormattedLabelText(STRV_CITIES,"%d",g.nMaxCities);
+	xSetFormattedLabelText(STRV_RUINS,"%d",g.nMaxRuins);
+	xSetFormattedLabelText(STRV_SITES,"%d",g.nMaxSites);
 
 	for (i=0,np=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed) np++;
 	}
-	xSetStrvf(STRV_SIDES,"%d",np);
+	xSetFormattedLabelText(STRV_SIDES,"%d",np);
 
 
     return;

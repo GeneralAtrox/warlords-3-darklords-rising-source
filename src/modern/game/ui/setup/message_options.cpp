@@ -35,15 +35,15 @@ static void updateMessageOptionsControls(void);
 static void updateMessageOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleMessageOptionsLifecycle(xWORD p_nFlag);
 static void optmsgDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_optmsg(BOOL p_fDrawAll);
+static void drawMessageOptionsContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openOptmsg()
+// openMessageOptions()
 //
-void openOptmsg(xWORD x, xWORD y)
+void openMessageOptions(xWORD x, xWORD y)
 {
 	xINT iX=-1, iY=-1;
 
@@ -52,8 +52,8 @@ void openOptmsg(xWORD x, xWORD y)
 
     gDisplay.xOpenDialog(DLG_OPTMSG, handleMessageOptionsEvent, updateMessageOptionsControls, updateMessageOptionsCursor, handleMessageOptionsLifecycle, NULL, iX, iY);
 
-    draw_optmsg(TRUE);
-    xLegalButtons();
+    drawMessageOptionsContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -84,11 +84,11 @@ static xWORD handleMessageOptionsEvent(xcEvent *p_e)
              switch (p_e->xGetMessage()) {
                 case BUTT_ENEMYMESSAGES:
 					gPreferences.fEnemyMessages = (xBOOL) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_HIDDENMESSAGES:
 					gPreferences.fHiddenMessages = (xBOOL) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
             }
            break;
@@ -139,9 +139,9 @@ static xWORD handleMessageOptionsEvent(xcEvent *p_e)
 //
 static void updateMessageOptionsControls(void)
 {
-    xSetButton(BUTT_ENEMYMESSAGES,xk_UP);
-    xSetButton(BUTT_HIDDENMESSAGES,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_ENEMYMESSAGES,xk_UP);
+    xSetButtonState(BUTT_HIDDENMESSAGES,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -186,7 +186,7 @@ static void handleMessageOptionsLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -201,9 +201,9 @@ static void handleMessageOptionsLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_optmsg()
+// drawMessageOptionsContents()
 //
-static void draw_optmsg(BOOL p_fDrawAll)
+static void drawMessageOptionsContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
 		xSetCheckbox(BUTT_ENEMYMESSAGES,gPreferences.fEnemyMessages);

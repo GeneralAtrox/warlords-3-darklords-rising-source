@@ -38,7 +38,7 @@ static void updateCastSpellControls(void);
 static void updateCastSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCastSpellLifecycle(xWORD p_nFlag);
 static void drawCastSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_castspl(BOOL p_fDrawAll);
+static void drawCastSpellDialogContents(BOOL p_fDrawAll);
 
 #define MAXCASTSPL 8
 static xWORD l_nArmy,l_nCurr,l_nCount;
@@ -51,9 +51,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openCastspl()
+// openCastSpellDialog()
 //
-void openCastspl(xWORD p_nArmy)
+void openCastSpellDialog(xWORD p_nArmy)
 {
 	xWORD i;
 
@@ -70,8 +70,8 @@ void openCastspl(xWORD p_nArmy)
 
     gDisplay.xOpenDialog(DLG_CASTSPL, handleCastSpellEvent, updateCastSpellControls, updateCastSpellCursor, handleCastSpellLifecycle, drawCastSpellElement);
 
-    draw_castspl(TRUE);
-    xLegalButtons();
+    drawCastSpellDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -102,8 +102,8 @@ static xWORD handleCastSpellEvent(xcEvent *p_e)
                 case BUTT_SPELL7:
 					id = p_e->xGetMessage() - BUTT_SPELL0;
 					l_nCurr = id;
-					draw_castspl(FALSE);
-					xLegalButtons();
+					drawCastSpellDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
 #ifdef WARLORDS_3_DELUXE
@@ -115,8 +115,8 @@ static xWORD handleCastSpellEvent(xcEvent *p_e)
 					xWORD group = caster.bGroupId;
 					if (group < GROUPID_REAL) group = findUnusedGroup(caster.bOwner);
 					for (int i=0; i<count; ++i) groups[i] = group;
-					ccApplyGroups(caster.bOwner,count,armies,groups,l_nArmy);
-					xLegalButtons();
+					ccAssignArmiesToGroups(caster.bOwner,count,armies,groups,l_nArmy);
+					xUpdateActiveControlStates();
 					break;
 				}
 #endif
@@ -187,20 +187,20 @@ static void updateCastSpellControls(void)
 		if (i < l_nCount && 
 			/*!l_fCast[i] &&*/
 			l_spell[i].nMana <= g.Player[g.nThisPlayer].nMana)
-			xSetButton(BUTT_SPELL0+i,xk_UP);
+			xSetButtonState(BUTT_SPELL0+i,xk_UP);
 		else
-			xSetButton(BUTT_SPELL0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SPELL0+i,xk_NOTACTIVE);
 	}
 
 	if (l_nCurr >= 0 && !l_fCast[l_nCurr])
-		xSetButton(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	else
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 #ifdef WARLORDS_3_DELUXE
 	const ARMY& caster = g.Army[l_nArmy];
-	xSetButton(BUTT_REGROUP,countArmy(caster.nX,caster.nY,NULL)>1 ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(BUTT_REGROUP,countArmy(caster.nX,caster.nY,NULL)>1 ? xk_UP : xk_NOTACTIVE);
 #endif
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -246,9 +246,9 @@ static void handleCastSpellLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyCastspl(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleCastSpellCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -288,9 +288,9 @@ static void drawCastSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_castspl()
+// drawCastSpellDialogContents()
 //
-static void draw_castspl(BOOL p_fDrawAll)
+static void drawCastSpellDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,j;
 	xWORD h = l_nArmy;
@@ -305,8 +305,8 @@ static void draw_castspl(BOOL p_fDrawAll)
 			for (i=0;i<MAX_HEROABILITY && l_nCount<MAXCASTSPL;i++) {
 				if (g.Hero[hid].HeroPower[i].nType == POWER_SPELL &&
 				    getSpell(g.Hero[hid].HeroPower[i].szString,&spl)) {
-					xSetStrv(STRV_SPELL0+l_nCount,spl.szName);
-					xSetStrvf(STRV_MANA0+l_nCount,wtText(k_TXT_MANA),spl.nMana);
+					xSetLabelText(STRV_SPELL0+l_nCount,spl.szName);
+					xSetFormattedLabelText(STRV_MANA0+l_nCount,wtText(k_TXT_MANA),spl.nMana);
 					l_spell[l_nCount] = spl;
 					l_nCount++;
 				}
@@ -314,13 +314,13 @@ static void draw_castspl(BOOL p_fDrawAll)
 		}
 
 		// Messages
-		xMarkIcon(IM_MANA);
-		xMarkIcon(IM_MANAINCOME);
-		xMarkIcon(IM_MANAUPKEEP);
+		xRequestIconRedraw(IM_MANA);
+		xRequestIconRedraw(IM_MANAINCOME);
+		xRequestIconRedraw(IM_MANAUPKEEP);
 		if (l_nCount == 1)
-			xSetStrvf(STRV_HERO,wtTextId(k_TXT_KNOWSPELL,0),g.Hero[hid].szName,l_nCount);
+			xSetFormattedLabelText(STRV_HERO,wtTextId(k_TXT_KNOWSPELL,0),g.Hero[hid].szName,l_nCount);
 		else
-			xSetStrvf(STRV_HERO,wtTextId(k_TXT_KNOWSPELL,1),g.Hero[hid].szName,l_nCount);
+			xSetFormattedLabelText(STRV_HERO,wtTextId(k_TXT_KNOWSPELL,1),g.Hero[hid].szName,l_nCount);
 
 		for (i=0;i<MAX_CURRENTSPELL;i++) {
 			if (g.CurrentSpell[i].fUsed &&
@@ -329,7 +329,7 @@ static void draw_castspl(BOOL p_fDrawAll)
 				for (j=0;j<l_nCount;j++) {
 					if (stricmp(g.CurrentSpell[i].szName,l_spell[j].szName)==0) {
 						l_fCast[j] = TRUE;
-						xSetImageData(IM_MARK0+j,IMD_MARKER);
+						xSetIconImage(IM_MARK0+j,IMD_MARKER);
 						break;
 					}
 				}
@@ -343,7 +343,7 @@ static void draw_castspl(BOOL p_fDrawAll)
 
 	// Descriptions
 	if (l_nCurr >= 0) {
-		xSetStrv(STRV_SPELL,l_spell[l_nCurr].szName);
+		xSetLabelText(STRV_SPELL,l_spell[l_nCurr].szName);
 		xSetDocString(DOC_SPELL,l_spell[l_nCurr].szDescription);
 	}
 
@@ -351,17 +351,17 @@ static void draw_castspl(BOOL p_fDrawAll)
 	// Colors
 	for (i=0;i<l_nCount;i++) {
 		if (l_nCurr == i) {
-			xSetStrvColor(STRV_SPELL0+i,kYellow,kBlack,0);
-			xSetStrvColor(STRV_MANA0+i,kYellow,kBlack,0);
+			xSetLabelTextColors(STRV_SPELL0+i,kYellow,kBlack,0);
+			xSetLabelTextColors(STRV_MANA0+i,kYellow,kBlack,0);
 		} else if (l_fCast[i]) {
-			xSetStrvColor(STRV_SPELL0+i,kLightGray,kBlack,0);
-			xSetStrvColor(STRV_MANA0+i,kLightGray,kBlack,0);
+			xSetLabelTextColors(STRV_SPELL0+i,kLightGray,kBlack,0);
+			xSetLabelTextColors(STRV_MANA0+i,kLightGray,kBlack,0);
 		} else if (l_spell[i].nMana <= g.Player[side].nMana) {
-			xSetStrvColor(STRV_SPELL0+i,kLightGray,kBlack,0);
-			xSetStrvColor(STRV_MANA0+i,kLightGray,kBlack,0);
+			xSetLabelTextColors(STRV_SPELL0+i,kLightGray,kBlack,0);
+			xSetLabelTextColors(STRV_MANA0+i,kLightGray,kBlack,0);
 		} else {
-			xSetStrvColor(STRV_SPELL0+i,kGray,kBlack,0);
-			xSetStrvColor(STRV_MANA0+i,kGray,kBlack,0);
+			xSetLabelTextColors(STRV_SPELL0+i,kGray,kBlack,0);
+			xSetLabelTextColors(STRV_MANA0+i,kGray,kBlack,0);
 		}
 
 	}
@@ -391,7 +391,7 @@ void msgForceSpellExpiry(xWORD p_army)
 	for (i=0;i<MAX_CURRENTSPELL;i++) {
 		if (g.CurrentSpell[i].fUsed && g.CurrentSpell[i].nArmy == p_army) {
 
-			msgCloseSpell(i);
+			deactivateActiveSpell(i);
 
 		}
 	}
@@ -399,14 +399,14 @@ void msgForceSpellExpiry(xWORD p_army)
 	return;
 }
 
-void msgCloseSpell(xWORD p_nSpell) 
+void deactivateActiveSpell(xWORD p_nSpell) 
 {
 	g.CurrentSpell[p_nSpell].fUsed = FALSE;
 	recalcSpellFlags();
 }
 
 
-void msgAutoCloseSpells(xWORD p_nSide, xWORD p_nMana)
+void deactivateSideSpellsForMana(xWORD p_nSide, xWORD p_nMana)
 {
 	xWORD i,nManaCount=0;
 
@@ -415,7 +415,7 @@ void msgAutoCloseSpells(xWORD p_nSide, xWORD p_nMana)
 			g.Army[g.CurrentSpell[i].nArmy].bOwner == p_nSide) {
 
 			nManaCount += g.CurrentSpell[i].nMana;
-			msgCloseSpell(i);
+			deactivateActiveSpell(i);
 
 			if (nManaCount >= p_nMana) {
 				break;
@@ -609,7 +609,7 @@ xWORD getTotalItemPower(xWORD p_nArmy, xWORD p_nPowerType)
 	return nData;
 }
 
-void msgNotifyCastspl(xWORD p_nX, xWORD p_nY)
+void handleCastSpellCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

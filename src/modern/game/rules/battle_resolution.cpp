@@ -129,7 +129,7 @@ xWORD doFight(xWORD p_side, xWORD p_x, xWORD p_y)
 	return l_fightWinner;
 }
 
-xWORD findAdvisorData(xWORD p_side, xWORD p_x, xWORD p_y)
+xWORD countAdvisorSimulationWins(xWORD p_side, xWORD p_x, xWORD p_y)
 {
 	xWORD i,cnt = 0;
 	FIGHTDATA *fd=&(l_fd[p_side]);
@@ -693,7 +693,7 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 	//debugMsg((DL+2,"applyFightResults() entry (%d -> %d) winner=%d\n",p_fd->bAttSide,p_fd->bDefSide,p_fr->nWinner));
 
 	// Record it (for posterity... and grudges...)
-	updateFrpt(p_fd,p_fr);
+	recordFightReport(p_fd,p_fr);
 	//debugMsg((DL+2,"applyFightResults() fight report updated\n"));
 
 	// Notify relevant screens
@@ -935,7 +935,7 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 			updateSeen(g.City[cit].nX+1,g.City[cit].nY+1,2+g.City[cit].bLevel, p_fd->bAttSide);
 
 			recalcMap();
-			setRedoInitMovement();
+			invalidateMovementGridCache();
 
 			//debugMsg((DL+2,"applyFightResults() AC: done all city stuff\n"));
 
@@ -990,7 +990,7 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 
 								// If I can fly... don't do this
 								if (p_fd->Att[i].bType == AT_HERO) {
-									if (findHeroFly(p_fd->Att[i].nArmy)) 
+									if (getHeroFlightCapability(p_fd->Att[i].nArmy)) 
 										continue;
 								} else {
 									if (g.ArmyData.Army[p_fd->bAttSide][p_fd->Att[i].bType].bMoveBonus == MB_FLIER) 
@@ -1065,7 +1065,7 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 
 	if (def_cur) {
 		msgCommandDeselect(p_fd->bDefSide);
-		checkStackDialog();
+		closeStaleStackDialog();
 	}
 
 	recalcMap();
@@ -1103,7 +1103,7 @@ void sortFightGroup(xWORD p_num, xWORD *p_grp)
 	if (p_num <= 1) return;
 
 	side = g.Army[p_grp[0]].bOwner;
-	dispPri = GetDispPri(side);
+	dispPri = getArmyDisplayPriorities(side);
 
 	// Basic bubble sort (weakest to strongest)
 	for (i=1; i<p_num; i++) {
@@ -1147,7 +1147,7 @@ void sortFightGroup(xWORD p_num, xWORD *p_grp)
 		if (g.Army[p_grp[i]].bType == AT_HERO) {
 			hasHero = TRUE;
 			heroSpot = i;
-			heroFlier = (char) findHeroFly(p_grp[i]);
+			heroFlier = (char) getHeroFlightCapability(p_grp[i]);
 			break;
 		}
 	}
@@ -1280,7 +1280,7 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 		lightning += getBestItemPower(p_army,p_x,p_y,POWER_LIGHTNING);
 		if (getHeroPower(p_army,POWER_LIGHTNING,&pwr)) lightning += pwr.nData[0];
 
-		if (findHeroFly(p_army)) p_fs->fFly = TRUE;
+		if (getHeroFlightCapability(p_army)) p_fs->fFly = TRUE;
 	} else {
 		pat = &(g.ArmyData.Army[side][type]);
 		if (pat->Power.nType == POWER_POISON)		poison   += pat->Power.nData[0];
@@ -1300,7 +1300,7 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 	p_fs->bParalysis = (char) paralysis;
 	p_fs->bFirstStrike = (char) firststrike;
 #ifdef WARLORDS_3_DELUXE
-	darklords101::fighterPowers(p_army, *p_fs);
+	darklords101::setFighterWardingAndSlayerTypes(p_army, *p_fs);
 #endif
 	p_fs->bAssassin = (char) assassin;
 	p_fs->bCurse = (char) curse;
@@ -1430,7 +1430,7 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 				temphits  = max(temphits,nData);
 				hitsbonus += temphits;
 
-				if (findHeroFly(nArray[i])==GROUP_CAN_FLY) p_fs->fFly = TRUE;
+				if (getHeroFlightCapability(nArray[i])==GROUP_CAN_FLY) p_fs->fFly = TRUE;
 			}
 			//debugMsg((DL+2,"findFightStats() end loop\n"));
 		}
@@ -1517,7 +1517,7 @@ void findFightBonus(xWORD p_num, xWORD *p_grp, xWORD x, xWORD y, FIGHTBONUS *p_f
 	p_fb->bMedals = 0;
 
 #ifdef WARLORDS_3_DELUXE
-	darklords101::stackPowers(p_grp, p_num, p_fb->stack);
+	darklords101::collectStackCombatPowers(p_grp, p_num, p_fb->stack);
 #endif
 	if (p_num <= 0) return;
 
@@ -1728,7 +1728,7 @@ void  msgFightRequest(xWORD p_side, xWORD p_x, xWORD p_y, xUINT p_uiSeed/*=0*/)
 	gAllowRemoteMessages = TRUE;
 
 
-	if (xCommMyNumber() != 0) {
+	if (xCommLocalPlayerSlot() != 0) {
 		//debugMsg((DL+0,"msgFightRequest() exit (not PC 0)\n"));
 		return;
 	}
@@ -1798,7 +1798,7 @@ void  msgFightDone(xWORD p_side)
 	//gMessageArea.Redraw(); // Temporary
 
 
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 
 		cit = l_fightLocn[p_side].nCity;
 
@@ -1842,7 +1842,7 @@ void  msgFightDone(xWORD p_side)
 			gInfoDisplay.SetMode(ID_BLANK);
 		}
 
-		xLegalButtons();
+		xUpdateActiveControlStates();
 
 	}
 
@@ -1853,7 +1853,7 @@ void  msgFightDone(xWORD p_side)
 	return;
 }
 
-void  msgFightActual(xWORD p_side, xWORD p_x, xWORD p_y)
+void  resolveSynchronizedBattle(xWORD p_side, xWORD p_x, xWORD p_y)
 {
 	FIGHTDATA *fd=&(l_fd[p_side]);
 	FIGHTRESULT *fr=&(l_fr[p_side]);
@@ -1918,7 +1918,7 @@ void  msgFightActual(xWORD p_side, xWORD p_x, xWORD p_y)
 		requestCentre(p_side,p_x,p_y);
 
 		xBOOL fRemoteComputer = FALSE;
-		if (g.Player[p_side].nLevel != HUMAN && xCommMyNumber() != 0)
+		if (g.Player[p_side].nLevel != HUMAN && xCommLocalPlayerSlot() != 0)
 			fRemoteComputer = TRUE;
 		if (!fRemoteComputer)
 			ccFightDone(p_side); // SCF - Stop move hang bug on PC2+
@@ -1943,7 +1943,7 @@ void  initFightManager(void)
 	return;
 }
 
-xBOOL fightManager(xWORD p_side, MOVECHUNK *p_mc)
+xBOOL emitPendingCombatMovementChunk(xWORD p_side, MOVECHUNK *p_mc)
 {
 	if (!l_fighting[p_side])
 		return FALSE;
@@ -1977,8 +1977,8 @@ xBOOL fightManager(xWORD p_side, MOVECHUNK *p_mc)
 void msgNotifyCityWon(xWORD p_city)
 {
 	msgNotifyBuyprod(p_city);
-	msgNotifyProdcty(p_city);
-	msgNotifyBuild(p_city);
+	handleCityProductionOwnershipChange(p_city);
+	handleCityConstructionOwnershipChange(p_city);
 	msgNotifyVector(p_city);
 	msgNotifyRptcity(p_city);
 	msgNotifyRptwin(p_city);
@@ -1988,13 +1988,13 @@ void msgNotifyCityWon(xWORD p_city)
 void msgNotifyCombat(xWORD p_x, xWORD p_y)
 {
 	msgNotifyStack(p_x,p_y);
-	msgNotifyCastspl(p_x,p_y);
-	msgNotifyAbilpts(p_x,p_y);
-	msgNotifyRwdqst(p_x,p_y);
-	msgNotifyChsqst(p_x,p_y);
-	msgNotifyGetqst(p_x,p_y);
-	msgNotifyHerolst(p_x,p_y);
-	msgNotifySellitm(p_x,p_y);
+	handleCastSpellCombatNotification(p_x,p_y);
+	handleAbilityPointsCombatNotification(p_x,p_y);
+	handleQuestRewardCombatNotification(p_x,p_y);
+	handleChooseQuestCombatNotification(p_x,p_y);
+	handleGetQuestCombatNotification(p_x,p_y);
+	handleHeroListCombatNotification(p_x,p_y);
+	handleSellItemCombatNotification(p_x,p_y);
 }
 
 

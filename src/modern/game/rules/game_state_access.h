@@ -33,8 +33,8 @@ extern xWORD getCityAt(xWORD p_nX, xWORD p_nY);
 extern xWORD getSiteAt(xWORD p_nX, xWORD p_nY);
 extern xWORD countArmy(xWORD p_x, xWORD p_y, xWORD *p_arr=NULL);
 extern xWORD getArmyTypeIndex(xWORD p_nSide, char *p_szCode);
-extern xWORD *GetDispPri(xWORD p_nSide);
-extern xWORD getSiteCity(xWORD p_nSite);
+extern xWORD *getArmyDisplayPriorities(xWORD p_nSide);
+extern xWORD findNearestCityForSite(xWORD p_nSite);
 
 extern void getArea(xWORD p_nArea, AREA *p_pArea);
 

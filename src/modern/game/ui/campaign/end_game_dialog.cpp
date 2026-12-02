@@ -70,12 +70,12 @@ void openEOG(void)
 	g.Options.fViewEnemyStack = TRUE;
 
 	// If I'm a dead host & I try to put this screen up, return
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		xWORD amIAlive=FALSE, isAnotherHumanAlive=FALSE;
 
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (!g.Player[i].fAlive || g.Player[i].nLevel != HUMAN) continue;
-			if (g.Player[i].bPCid == xCommMyNumber()) {
+			if (g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 				amIAlive = TRUE;
 				break;
 			}
@@ -92,7 +92,7 @@ void openEOG(void)
 	}
 	if (na > 1) l_fAllied = TRUE;
 	if (nh <= 0 && nhtot >= 1) l_fVictory = FALSE;
-	if (gTurn.GameElapsed()) l_fElapsed = TRUE;
+	if (gTurn.GetGameOverReason()) l_fElapsed = TRUE;
 
 	// If we have humans left, wait till their turn
 	if (g.Player[g.nThisPlayer].nLevel != HUMAN && nh > 0 && !l_fElapsed) return;
@@ -116,7 +116,7 @@ void openEOG(void)
     gDisplay.xOpenDialog(DLG_EOG, handleEndGameEvent, updateEndGameControls, updateEndGameCursor, handleEndGameLifecycle, drawEndGameElement);
 
     draw_eog(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (g.Options.fEMail && l_fElapsed) {
@@ -142,7 +142,7 @@ static xWORD handleEndGameEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
-					if (xCommPlayerNumber() > 1) {
+					if (xCommPlayerCount() > 1) {
 						ccTurnSyncDone();
 						ccNewGame();
 					} else if (l_fElapsed) {
@@ -152,13 +152,13 @@ static xWORD handleEndGameEvent(xcEvent *p_e)
 						doNewGame();
 					} else if (!l_fVictory && g.fCampaign) {
 						// Try this scenario again
-						openCampn(CAMPAIGN_DEFEAT);
+						openCampaignDialog(CAMPAIGN_DEFEAT);
 					} else if (l_fVictory && !g.fCampaign)  {
 						// Let the user look around
 						gTurn.SetLock(TRUE);
 					} else if (l_fVictory && g.fCampaign)  {
 						// Next scenario
-						openCampn(CAMPAIGN_SUCCESS);
+						openCampaignDialog(CAMPAIGN_SUCCESS);
 					}
                     break;
             }
@@ -213,7 +213,7 @@ static xWORD handleEndGameEvent(xcEvent *p_e)
 //
 static void updateEndGameControls(void)
 {
-	xBOOL fCanFinish = (xCommMyNumber() == 0);
+	xBOOL fCanFinish = (xCommLocalPlayerSlot() == 0);
 	if (!fCanFinish) {
 		for (xWORD i=0;i<MAX_PLAYERS;i++) {
 			if (!g.Player[i].fAlive || g.Player[i].nLevel != HUMAN) continue;
@@ -221,14 +221,14 @@ static void updateEndGameControls(void)
 				fCanFinish = FALSE;
 				break;
 			}
-			if (g.Player[i].bPCid == xCommMyNumber()) fCanFinish = TRUE;
+			if (g.Player[i].bPCid == xCommLocalPlayerSlot()) fCanFinish = TRUE;
 		}
 	}
 
 	if (fCanFinish)
-		xSetButton(BUTT_DONE,xk_UP);
+		xSetButtonState(BUTT_DONE,xk_UP);
 	else
-		xSetButton(BUTT_DONE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DONE,xk_NOTACTIVE);
     xRefresh();
     return;
 }
@@ -272,7 +272,7 @@ static void handleEndGameLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -316,25 +316,25 @@ static void drawEndGameElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 static void draw_eog(BOOL p_fDrawAll)
 {
 	if (l_fElapsed)  {
-		xSetStrv(STRV_TITLE,wtTextId(k_TXT_EOG_ELAPSED,0));
+		xSetLabelText(STRV_TITLE,wtTextId(k_TXT_EOG_ELAPSED,0));
 		if (g.nDurationType == DUR_TIME) {
-			xSetStrvf(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,1),g.nDurationData*10);
+			xSetFormattedLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,1),g.nDurationData*10);
 		} else {
 			if (gTurn.GetCurrentTurn()-1 == 1)
-				xSetStrvf(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,2),gTurn.GetCurrentTurn()-1);
+				xSetFormattedLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,2),gTurn.GetCurrentTurn()-1);
 			else
-				xSetStrvf(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,3),gTurn.GetCurrentTurn()-1);
+				xSetFormattedLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_ELAPSED,3),gTurn.GetCurrentTurn()-1);
 		}
 	} else if (l_fVictory)  {
-		xSetStrv(STRV_TITLE,wtTextId(k_TXT_EOG_VICTORY,0));
+		xSetLabelText(STRV_TITLE,wtTextId(k_TXT_EOG_VICTORY,0));
 		if (l_fAllied) {
-			xSetStrv(STRV_TEXT,wtTextId(k_TXT_EOG_VICTORY,1));
+			xSetLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_VICTORY,1));
 		} else {
-			xSetStrv(STRV_TEXT,wtTextId(k_TXT_EOG_VICTORY,2));
+			xSetLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_VICTORY,2));
 		}
 	} else {
-		xSetStrv(STRV_TITLE,wtTextId(k_TXT_EOG_DEFEAT,0));
-		xSetStrv(STRV_TEXT,wtTextId(k_TXT_EOG_DEFEAT,1));
+		xSetLabelText(STRV_TITLE,wtTextId(k_TXT_EOG_DEFEAT,0));
+		xSetLabelText(STRV_TEXT,wtTextId(k_TXT_EOG_DEFEAT,1));
 	}
 
     return;
@@ -433,13 +433,13 @@ static void drawSideList(xINT p_iX, xINT p_iY)
 	y = p_iY + TEXTY;
 	x = p_iX + TEXTX1;
 	xSetFont(FO_SMALL, kWhite, kBlack, 0, xk_FONTSHADOW);
-	xStringL(x,y,wtTextId(k_TXT_EOG_HEADING,0));
+	xDrawTextLeftAligned(x,y,wtTextId(k_TXT_EOG_HEADING,0));
 	x = p_iX + TEXTX2;
-	xStringC(x,y,wtTextId(k_TXT_EOG_HEADING,1));
+	xDrawTextCentered(x,y,wtTextId(k_TXT_EOG_HEADING,1));
 	x = p_iX + TEXTX3;
-	xStringC(x,y,wtTextId(k_TXT_EOG_HEADING,2));
+	xDrawTextCentered(x,y,wtTextId(k_TXT_EOG_HEADING,2));
 	x = p_iX + TEXTX4;
-	xStringC(x,y,wtTextId(k_TXT_EOG_HEADING,3));
+	xDrawTextCentered(x,y,wtTextId(k_TXT_EOG_HEADING,3));
 
 	y = p_iY + TEXTY + TEXTH;
 	for (i=0;i<nCount;i++,y+=TEXTH) {
@@ -447,7 +447,7 @@ static void drawSideList(xINT p_iX, xINT p_iY)
 		if (nPlace[i] > 0) {
 			xSetFont(FO_SMALL, kWhite, kBlack, 0, xk_FONTSHADOW);
 			sprintf(str,"%d",nPlace[i]);
-			xStringC(x,y,str);
+			xDrawTextCentered(x,y,str);
 		}
 
 		x = p_iX + TEXTX1;
@@ -455,22 +455,22 @@ static void drawSideList(xINT p_iX, xINT p_iY)
 
 		x = p_iX + TEXTX1A;
 		xSetFont(FO_SMALL, g.Player[nSide[i]].nColor[0], g.Player[nSide[i]].nColor[1], 0, xk_FONTSHADOW);
-		xStringL(x,y,g.Player[nSide[i]].szName);
+		xDrawTextLeftAligned(x,y,g.Player[nSide[i]].szName);
 
 		x = p_iX + TEXTX2;
 		xSetFont(FO_SMALL, kWhite, kBlack, 0, xk_FONTSHADOW);
 		sprintf(str,"%d",nVPs[i]);
-		xStringC(x,y,str);
+		xDrawTextCentered(x,y,str);
 
 		x = p_iX + TEXTX3;
 		xSetFont(FO_SMALL, kWhite, kBlack, 0, xk_FONTSHADOW);
 		sprintf(str,"%d",nCities[i]);
-		xStringC(x,y,str);
+		xDrawTextCentered(x,y,str);
 
 		x = p_iX + TEXTX4;
 		xSetFont(FO_SMALL, kWhite, kBlack, 0, xk_FONTSHADOW);
 		sprintf(str,"%ld",lGold[i]);
-		xStringC(x,y,str);
+		xDrawTextCentered(x,y,str);
 	}
 
 	// Write to the file
@@ -536,9 +536,9 @@ static void drawSideList(xINT p_iX, xINT p_iY)
 void msgNotifyEOG(void)
 {
 	if (gDisplay.xGetCurrentView() == V_EOG) {
-		xMarkIcon(IM_EOG);
+		xRequestIconRedraw(IM_EOG);
 		draw_eog(TRUE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }

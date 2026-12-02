@@ -38,20 +38,20 @@ static void updateScenarioItemControls(void);
 static void updateScenarioItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleScenarioItemLifecycle(xWORD p_nFlag);
 static void drawScenarioItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_scnitem(BOOL p_fDrawAll);
+static void drawScenarioItemDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openScnitem()
+// openScenarioItemDialog()
 //
-void openScnitem(void)
+void openScenarioItemDialog(void)
 {
     gDisplay.xOpenDialog(DLG_SCNITEM, handleScenarioItemEvent, updateScenarioItemControls, updateScenarioItemCursor, handleScenarioItemLifecycle, drawScenarioItemElement,-1,-1,-1,TRUE);
 
-    draw_scnitem(TRUE);
-    xLegalButtons();
+    drawScenarioItemDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -108,7 +108,7 @@ static xWORD handleScenarioItemEvent(xcEvent *p_e)
 			ix = p_e->xGetX();
 			iy = p_e->xGetY();
 			gDisplay.xModifyForOffsetNeg(&ix,&iy);
-			openIteminf((xWORD)p_e->xGetData(),ix,iy);
+			openItemInformationDialog((xWORD)p_e->xGetData(),ix,iy);
             break;
         case xk_ET_SCROLLBAR:
             break;
@@ -133,7 +133,7 @@ static xWORD handleScenarioItemEvent(xcEvent *p_e)
 //
 static void updateScenarioItemControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -179,7 +179,7 @@ static void handleScenarioItemLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -207,28 +207,28 @@ static void drawScenarioItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 			// Draw the icon
 			pitm = &(g.Item[p_iData]);
 			picid = pitm->bIconId;
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
 			// Draw the name
 			xSetFont(FO_SMALL,kWhite,0,0,0x00);
-			xStringL(p_iX+ITEM_WIDTH+4, p_iY+9, pitm->szName);
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+4, p_iY+9, pitm->szName);
 
 			// Cost
 			nCost = getItemValue(p_iData);
 			xSetFont(FO_SMALL,kYellow,0,0,0x00);
-			xStringL(p_iX+ITEM_WIDTH+160, p_iY+9, goldString(nCost));
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+160, p_iY+9, goldString(nCost));
 
 			// Draw power 1
 			getPowerName(&(pitm->Power[0]),TRUE,str);
 			xSetFont(FO_SMALL,kBrownTextOff,0,0,0x00);
-			xStringL(p_iX+ITEM_WIDTH+215, p_iY+9, str);
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+215, p_iY+9, str);
 
 			// Draw power 2
 			if (pitm->Power[1].nType) {
 				getPowerName(&(pitm->Power[1]),TRUE,str);
 				xSetFont(FO_SMALL,kBrownTextOff,0,0,0x00);
-				xStringL(p_iX+ITEM_WIDTH+320, p_iY+9, str);
+				xDrawTextLeftAligned(p_iX+ITEM_WIDTH+320, p_iY+9, str);
 			}
 
             break;
@@ -241,9 +241,9 @@ static void drawScenarioItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 /////////////////////////////////////////////////////////
 //
-// draw_scnitem()
+// drawScenarioItemDialogContents()
 //
-static void draw_scnitem(BOOL p_fDrawAll)
+static void drawScenarioItemDialogContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
 
@@ -257,9 +257,9 @@ static void draw_scnitem(BOOL p_fDrawAll)
 
 		// How Many?
 		if (g.nMaxItems == 1)
-			xSetStrvf(STRV_TEXT,wtTextId(k_TXT_SCENITEM,0),g.nMaxItems);
+			xSetFormattedLabelText(STRV_TEXT,wtTextId(k_TXT_SCENITEM,0),g.nMaxItems);
 		else
-			xSetStrvf(STRV_TEXT,wtTextId(k_TXT_SCENITEM,1),g.nMaxItems);
+			xSetFormattedLabelText(STRV_TEXT,wtTextId(k_TXT_SCENITEM,1),g.nMaxItems);
 	}
     return;
 }

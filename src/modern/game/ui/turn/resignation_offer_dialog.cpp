@@ -41,20 +41,20 @@ static void updateResignationOfferControls(void);
 static void updateResignationOfferCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleResignationOfferLifecycle(xWORD p_nFlag);
 static void drawResignationOfferElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_resoffr(BOOL p_fDrawAll);
+static void drawResignationOfferDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openResoffr()
+// openResignationOfferDialog()
 //
-void openResoffr(void)
+void openResignationOfferDialog(void)
 {
     gDisplay.xOpenDialog(DLG_RESOFFR, handleResignationOfferEvent, updateResignationOfferControls, updateResignationOfferCursor, handleResignationOfferLifecycle, drawResignationOfferElement);
 
-    draw_resoffr(TRUE);
-    xLegalButtons();
+    drawResignationOfferDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -150,8 +150,8 @@ static xWORD handleResignationOfferEvent(xcEvent *p_e)
 //
 static void updateResignationOfferControls(void)
 {
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -196,7 +196,7 @@ static void handleResignationOfferLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -228,9 +228,9 @@ static void drawResignationOfferElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_i
 
 /////////////////////////////////////////////////////////
 //
-// draw_resoffr()
+// drawResignationOfferDialogContents()
 //
-static void draw_resoffr(BOOL p_fDrawAll)
+static void drawResignationOfferDialogContents(BOOL p_fDrawAll)
 {
 	readResignationFile();
 	xSetDocString(DOC_RESIGN,g.resign.szOffer);
@@ -242,7 +242,7 @@ static void draw_resoffr(BOOL p_fDrawAll)
 
 
 
-static void readIt(xcTextFile *f)
+static void readResignationOfferSettings(xcTextFile *f)
 {
 	char str[MAX_RES_STR];
 	xWORD nCount,i,j,nIndex;
@@ -348,7 +348,7 @@ void readResignationFile(void)
 		//debugMsg((DL+1,"readResignationFile: look for file %s\n",szFile));
 		if (f.xOpen(szFile,xk_MODE_READ,kPathCampaign)) {
 			//debugMsg((DL+1,"readResignationFile: opened it\n"));
-			readIt(&f);
+			readResignationOfferSettings(&f);
 			f.xClose();
 			//debugMsg((DL+1,"readResignationFile: read it <%s>\n",g.resign.szOffer));
 			return;
@@ -358,16 +358,16 @@ void readResignationFile(void)
 
 	strcpy(szFile,"RESIGN.TXT");
 	if (f.xOpen(szFile,xk_MODE_READ,kPathScenario)) {
-		readIt(&f);
+		readResignationOfferSettings(&f);
 		f.xClose();
 		return;
 	} 
 	if (f.xOpen(szFile,xk_MODE_READ,kPathSet)) {
-		readIt(&f);
+		readResignationOfferSettings(&f);
 		f.xClose();
 		return;
 	} 
-	readIt(NULL);
+	readResignationOfferSettings(NULL);
 	return;
 }
 

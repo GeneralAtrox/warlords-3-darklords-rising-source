@@ -80,7 +80,7 @@ void xcImage::xDraw(xINT p_iX, xINT p_iY, xID p_idIcon)
 	} else if (m_fTransparent) {
 		xcBmap *bm = GETBM(m_idBitmap);
 		if (bm) {
-			bm->xTransScr(m_iX, m_iY, m_iWidth, m_iHeight, p_iX, p_iY);
+			bm->xBlitTransparentToScreen(m_iX, m_iY, m_iWidth, m_iHeight, p_iX, p_iY);
 		}
 	} else {
 		xcBmap *bm = GETBM(m_idBitmap);

@@ -37,24 +37,24 @@ static xWORD handleSyncMovementEvent(xcEvent *p_e);
 static void updateSyncMovementControls(void);
 static void updateSyncMovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleSyncMovementLifecycle(xWORD p_nFlag);
-static void syncmovDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_syncmov(BOOL p_fDrawAll);
+static void drawSyncMovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawSyncMovementDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nCircular;
 
 
 /////////////////////////////////////////////////////////
 //
-// openSyncmov()
+// openSyncMovementDialog()
 //
-void openSyncmov(void)
+void openSyncMovementDialog(void)
 {
 	l_nCircular = 0;
 
-    gDisplay.xOpenDialog(DLG_SYNCMOV, handleSyncMovementEvent, updateSyncMovementControls, updateSyncMovementCursor, handleSyncMovementLifecycle, syncmovDraw);
+    gDisplay.xOpenDialog(DLG_SYNCMOV, handleSyncMovementEvent, updateSyncMovementControls, updateSyncMovementCursor, handleSyncMovementLifecycle, drawSyncMovementElement);
 
-    draw_syncmov(TRUE);
-    xLegalButtons();
+    drawSyncMovementDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -96,7 +96,7 @@ static xWORD handleSyncMovementEvent(xcEvent *p_e)
 			l_nCircular = (l_nCircular+1)%10;
 			if (l_nCircular != 0) break;
 			playFX(FX_TIMEBEEP);
-			draw_syncmov(FALSE);
+			drawSyncMovementDialogContents(FALSE);
 			xRefresh();
             break;
         case xk_ET_KEY:
@@ -175,7 +175,7 @@ static void handleSyncMovementLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -190,9 +190,9 @@ static void handleSyncMovementLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// syncmovDraw()
+// drawSyncMovementElement()
 //
-static void syncmovDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawSyncMovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -206,9 +206,9 @@ static void syncmovDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_syncmov()
+// drawSyncMovementDialogContents()
 //
-static void draw_syncmov(BOOL p_fDrawAll)
+static void drawSyncMovementDialogContents(BOOL p_fDrawAll)
 {
 	xDWORD lRemain = g_lMoveCountdown - gTimer.xGetTimer();
 	lRemain = lRemain/1000L;
@@ -218,7 +218,7 @@ static void draw_syncmov(BOOL p_fDrawAll)
 	char szRemain[80];
 	gTimer.xFormatTime(lRemain,szRemain);
 
-	xSetStrv(STRV_TIME,szRemain);
+	xSetLabelText(STRV_TIME,szRemain);
 
     return;
 }

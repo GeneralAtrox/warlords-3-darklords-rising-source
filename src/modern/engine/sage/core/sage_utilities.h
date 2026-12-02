@@ -56,7 +56,7 @@ extern char *stristr(const char *str, const char *pat);
 extern char *strnchr(const char *s, int c, size_t max);
 
 
-extern Bool cvRange2Array(char *in, char *out, size_t max);
+extern Bool parseRangeMembershipFlags(char *in, char *out, size_t max);
 
 
 

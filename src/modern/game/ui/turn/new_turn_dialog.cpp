@@ -24,9 +24,9 @@
 
 // Static function declarations
 static xWORD newturnEvent(xcEvent *p_e);
-static void newturnLegal(void);
+static void updateNewTurnControls(void);
 static void newturnCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newturnPrePost(xWORD p_nFlag);
+static void handleNewTurnLifecycle(xWORD p_nFlag);
 static void newturnDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newturn(BOOL p_fDrawAll);
 
@@ -43,9 +43,9 @@ void openNewturn(void)
 	initCheckCountdown();
 	xFlushEvents();
 	playFX(FX_NEWTURN);
-    gDisplay.xOpenDialog(DLG_NEWTURN, newturnEvent, newturnLegal, newturnCursor, newturnPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_NEWTURN, newturnEvent, updateNewTurnControls, newturnCursor, handleNewTurnLifecycle, NULL);
     draw_newturn(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 	xFlushEvents();
 
@@ -110,9 +110,9 @@ static xWORD newturnEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newturnLegal()
+// updateNewTurnControls()
 //
-static void newturnLegal(void)
+static void updateNewTurnControls(void)
 {
     xRefresh();
     return;
@@ -132,9 +132,9 @@ static void newturnCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newturnPrePost()
+// handleNewTurnLifecycle()
 //
-static void newturnPrePost(xWORD p_nFlag)
+static void handleNewTurnLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -155,7 +155,7 @@ static void newturnPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -176,25 +176,25 @@ static void draw_newturn(BOOL p_fDrawAll)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 
-	xSetStrvColor(STRV_SIDE,g.Player[nCurr].nColor[0],kDarkBrown,kDarkBrown/*g.Player[nCurr].nColor[1],g.Player[nCurr].nColor[1]*/);
-	xSetStrvColor(STRV_TURN,g.Player[nCurr].nColor[0],kDarkBrown,kDarkBrown/*g.Player[nCurr].nColor[1],g.Player[nCurr].nColor[1]*/);
-	xSetStrv(STRV_SIDE,g.Player[nCurr].szName);
+	xSetLabelTextColors(STRV_SIDE,g.Player[nCurr].nColor[0],kDarkBrown,kDarkBrown/*g.Player[nCurr].nColor[1],g.Player[nCurr].nColor[1]*/);
+	xSetLabelTextColors(STRV_TURN,g.Player[nCurr].nColor[0],kDarkBrown,kDarkBrown/*g.Player[nCurr].nColor[1],g.Player[nCurr].nColor[1]*/);
+	xSetLabelText(STRV_SIDE,g.Player[nCurr].szName);
 	if (g.nDurationData) {
 		if (g.nDurationType == DUR_TURNS) {
-			xSetStrvf(STRV_TURN,wtTextId(k_TXT_TURN,1),gTurn.GetCurrentTurn(),g.nDurationData);
+			xSetFormattedLabelText(STRV_TURN,wtTextId(k_TXT_TURN,1),gTurn.GetCurrentTurn(),g.nDurationData);
 		} else {
 			// Find out how many minutes remain
 			xDWORD lMinutes=0;
 			lMinutes = gTurn.GetMinutesRemaining();
 
 			if (lMinutes == 1) {
-				xSetStrvf(STRV_TURN,wtTextId(k_TXT_TURN,2),gTurn.GetCurrentTurn(),lMinutes);
+				xSetFormattedLabelText(STRV_TURN,wtTextId(k_TXT_TURN,2),gTurn.GetCurrentTurn(),lMinutes);
 			} else {
-				xSetStrvf(STRV_TURN,wtTextId(k_TXT_TURN,3),gTurn.GetCurrentTurn(),lMinutes);
+				xSetFormattedLabelText(STRV_TURN,wtTextId(k_TXT_TURN,3),gTurn.GetCurrentTurn(),lMinutes);
 			}
 		}
 	} else {
-		xSetStrvf(STRV_TURN,wtTextId(k_TXT_TURN,0),gTurn.GetCurrentTurn());
+		xSetFormattedLabelText(STRV_TURN,wtTextId(k_TXT_TURN,0),gTurn.GetCurrentTurn());
 	}
 
     return;

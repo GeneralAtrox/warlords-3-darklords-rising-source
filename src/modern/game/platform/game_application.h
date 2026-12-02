@@ -189,6 +189,6 @@ extern xBOOL g_fEnableAltF4;
 #define wtTextRnd(id)			gText.xGet(id0,xk_TEXT_RANDOM)
 #define wtClose()				gText.xClose()
 
-extern BOOL myQuitFn(void);
+extern BOOL confirmGameWindowClose(void);
 
 

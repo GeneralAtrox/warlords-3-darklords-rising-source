@@ -123,7 +123,11 @@ class Unit:
         scope_name = label(cursor)
         detail = label(cursor, True)
         pure = cursor.kind == K.CXX_METHOD and cursor.is_pure_virtual_method()
-        info = (sym, scope_name, module, "definition" if definition else "declaration", line, detail, usr, int(pure))
+        # The x86 MSVC ABI spelling distinguishes overloads in the linker map.
+        # An inline definition can have its emitted body in a different source file.
+        link_name = cursor.mangled_name if definition and cursor.kind != K.FUNCTION_TEMPLATE else ""
+        info = (sym, scope_name, module, "definition" if definition else "declaration",
+                line, detail, usr, int(pure), link_name)
         if sym not in self.nodes or definition:
             self.nodes[sym] = info
         return sym
@@ -290,7 +294,7 @@ def publish(directory, outcomes, witnesses):
                 counts[caller, site, "virtual_candidate", target, "", ""] += n
             pending.extend(overrides[target])
     directory.mkdir(parents=True, exist_ok=True)
-    write_table(directory, "nodes", "id name module kind line signature usr pure", sorted(nodes.values()))
+    write_table(directory, "nodes", "id name module kind line signature usr pure link_name", sorted(nodes.values()))
     write_table(directory, "edges", "caller site kind callee target operand", sorted(counts.elements()))
     write_table(directory, "units", "module errors definitions calls", sorted(units))
     write_table(directory, "diagnostics", "module file line column diagnostic", sorted(errors))

@@ -22,11 +22,12 @@ class Game(Duel):
         self.production = self.retail.address("production_time") if self.retail else self.players + 22468 + 88 + 156
         self.percent = 1
 
-    def address(self, name):
-        match = re.search(r"\?" + re.escape(name) + r"\S*\s+([0-9a-fA-F]{8})\b", self.symbols)
-        if not match:
-            raise ValueError(f"Missing linker symbol {name}")
-        return int(match[1], 16)
+    def address(self, name, *historical_names):
+        for candidate in (name, *historical_names):
+            match = re.search(r"\?" + re.escape(candidate) + r"\S*\s+([0-9a-fA-F]{8})\b", self.symbols)
+            if match:
+                return int(match[1], 16)
+        raise ValueError(f"Missing linker symbol {name}")
 
     def write(self, address, fmt, *values):
         self.cpu.mem_write(address, struct.pack("<" + fmt, *values))
@@ -55,7 +56,8 @@ class Game(Duel):
 
     def reward(self, turns, time):
         self.write(self.production, "B", time)
-        entry = self.retail.address("reward_armies") if self.retail else self.address("rewardArmies@")
+        entry = (self.retail.address("reward_armies") if self.retail
+                 else self.address("questRewardArmyCount@darklords101@@", "rewardArmies@darklords101@@"))
         return self.call(entry, 0, 0, turns)
 
     def quest_item(self, difficulty, ability, carried_item):
@@ -175,7 +177,8 @@ class Game(Duel):
         for slot,caster in enumerate(casters):
             self.write(self.state+CURRENT_SPELL+slot*86,"Bxh",1,caster)
         # Inspect the actual expiry requests without starting the renderer.
-        close = self.retail.address("close_spell") if self.retail else self.address("msgCloseSpell@@")
+        close = (self.retail.address("close_spell") if self.retail
+                 else self.address("deactivateActiveSpell@@", "msgCloseSpell@@"))
         calls, hook = self.capture_calls(close, 1)
         try:
             if self.retail:

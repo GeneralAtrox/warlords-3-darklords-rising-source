@@ -8,7 +8,7 @@
 
 extern short singleHumanPlayerGame	(short *p_player);
 extern short closeToHumanPlayer		(short p_thisPlayer);
-extern short closeHumanPoints		(short p_x, short p_y);
+extern short scoreProximityToHumanHomeCity		(short p_x, short p_y);
 extern short testForTreachory		(short p_num, short p_type);
 
 #else
@@ -28,7 +28,7 @@ extern short testForTreachory		(short p_num, short p_type);
 extern void tryToFormAnGradeStack	(void);
 
 extern short isAGradePossible		(void);
-extern short doWeFormAnAGradeStack	(short p_hero);
+extern short tryFormAGradeStackForHero	(short p_hero);
 extern short isArmyInAGradeStack	(short p_army);
 extern void evaluateAGradeTask		(void);
 extern void chooseAGradeTask		(short *p_action, short *p_number);

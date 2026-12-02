@@ -5,9 +5,9 @@
 
 extern void openSearch			(void);
 
-extern void computerSearch		(void);
+extern void searchRuinAtSelectedArmy		(void);
 extern void msgApplyRuinResults(RUINSEARCH *p_rs);
-extern void aiSearch			(short p_ruin);
+extern void searchRuinByIndexForAI			(short p_ruin);
 
 
 // End of SEARCH.H

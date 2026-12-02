@@ -31,7 +31,7 @@ public:
 	BOOL Start (void);
 	BOOL Stop (void);
 	BOOL Rewind (void);
-	BOOL Forward (void);
+	BOOL SeekToLastFrame (void);
 	BOOL FrameForward (void);
 	BOOL FrameBack (void);
 	int GetWidth (void);

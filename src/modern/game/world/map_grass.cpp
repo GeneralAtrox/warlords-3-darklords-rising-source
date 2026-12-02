@@ -49,7 +49,7 @@ char rmapname[9];
 // Internal routines
 static void createRandomMap(void);
 static void rm_initMap(void);
-static void convertPoint(short* x, short* y,
+static void clampPointInsideMapRegion(short* x, short* y,
 						 short cx=-1, short cy=-1, short cw=-1, short ch=-1);
 static void randomPointAround(short* x, short* y, short dev, short edge,
 							  short cx=-1, short cy=-1, short cw=-1, short ch=-1);
@@ -59,7 +59,7 @@ static short chebyshevDistance(xPOINT p1, xPOINT p2);
 static void giveDirection(xPOINT p1,xPOINT p2,xPOINT *p);
 static short hasAdjacentPlain(short x, short y);
 static short hasAdjacentTerrainType(short x, short y, short type);
-static void getRandomPoint5(xPOINT *p);
+static void chooseRandomTurnFromFiveHeadings(xPOINT *p);
 static void createShore(void);
 
 static void createHills(void);
@@ -313,7 +313,7 @@ static void rm_initMap(void)
 	rmd->adjPoint[7].y = -1;
 }
 
-static void convertPoint(short* x, short* y,
+static void clampPointInsideMapRegion(short* x, short* y,
 						 short cx/*=-1*/, short cy/*=-1*/, short cw/*=-1*/, short ch/*=-1*/)
 {
 	short xmin,ymin,xmax,ymax;
@@ -354,7 +354,7 @@ static void randomPointAround(short* x, short* y, short dev, short edge,
 			*y = gMapHdr.nHeight - 1;
 		}
 	}
-	convertPoint(x,y,cx,cy,cw,ch);
+	clampPointInsideMapRegion(x,y,cx,cy,cw,ch);
 
 	return;
 }
@@ -673,7 +673,7 @@ static void joinWithCrookedLine(xPOINT p1, xPOINT p2)
 				tp.y += biasPoint.y;
 				break;
 			    case 3:
-				getRandomPoint5(&pdir);
+				chooseRandomTurnFromFiveHeadings(&pdir);
 				tp.x += pdir.x;
 				tp.y += pdir.y;
 				biasPoint = pdir;
@@ -681,7 +681,7 @@ static void joinWithCrookedLine(xPOINT p1, xPOINT p2)
 			}
 		}
 
-		convertPoint(&tp.x,&tp.y);
+		clampPointInsideMapRegion(&tp.x,&tp.y);
 		SETRMAP(tp.x,tp.y,RMG_PLAIN);
 		if (tp.x == p2.x  &&  tp.y == p2.y)  done=1;
 	}
@@ -700,7 +700,7 @@ static void joinWithStraightLine(xPOINT p1, xPOINT p2)  /* Along edge */
 		while (tp.x != p2.x  ||  tp.y != p2.y) {
 			tp.x += p.x;
 			tp.y += p.y;
-			convertPoint(&tp.x,&tp.y);
+			clampPointInsideMapRegion(&tp.x,&tp.y);
 			SETRMAP(tp.x,tp.y,RMG_PLAIN);
 		}
 		return;
@@ -721,7 +721,7 @@ static void joinWithStraightLine(xPOINT p1, xPOINT p2)  /* Along edge */
 	while (tp.x != cp.x  ||  tp.y != cp.y) {
 		tp.x += p.x;
 		tp.y += p.y;
-		convertPoint(&tp.x,&tp.y);
+		clampPointInsideMapRegion(&tp.x,&tp.y);
 		SETRMAP(tp.x,tp.y,RMG_PLAIN);
 	}
 
@@ -730,7 +730,7 @@ static void joinWithStraightLine(xPOINT p1, xPOINT p2)  /* Along edge */
 	while (tp.x != cp.x  ||  tp.y != cp.y) {
 		tp.x += p.x;
 		tp.y += p.y;
-		convertPoint(&tp.x,&tp.y);
+		clampPointInsideMapRegion(&tp.x,&tp.y);
 		SETRMAP(tp.x,tp.y,RMG_PLAIN);
 	}
 
@@ -812,7 +812,7 @@ static short mapEdgeAtPoint(xPOINT p)
 	return -1;
 }
 
-void getRandomPoint5(xPOINT *p)
+void chooseRandomTurnFromFiveHeadings(xPOINT *p)
 {
 	short i,pt;
 
@@ -884,7 +884,7 @@ short hasAdjacentTerrainType(short x, short y, short type)
 static void createMountainPoints(void);
 static void createHillPoints(void);
 static void joinMountainsAndHills(void);
-static void applyJoins(void);
+static void paintRecordedMountainAndHillChains(void);
 static void singleMountain(xPOINT p);
 static void singleHill(xPOINT p);
 static void rangeMountain(xPOINT p1, xPOINT p2);
@@ -899,7 +899,7 @@ static void createHills(void)
 	createMountainPoints();
 	createHillPoints();
 	joinMountainsAndHills();
-	applyJoins();
+	paintRecordedMountainAndHillChains();
 	tidyMountains();
 	putHillsAroundMountains();
 	return;
@@ -1075,7 +1075,7 @@ static void joinMountainsAndHills(void)
 	return;
 }
 
-static void applyJoins(void)
+static void paintRecordedMountainAndHillChains(void)
 {
 	short i,j;
 
@@ -1113,7 +1113,7 @@ static void singleMountain(xPOINT p)
 
 	p2.x = p.x + xDice(1,5,-10);
 	p2.y = p.y + xDice(1,5,-10);
-	convertPoint(&p2.x,&p2.y);
+	clampPointInsideMapRegion(&p2.x,&p2.y);
 	joinHillsWithCrookedLine(p, p2, xDice(1,2,1), RMG_MNTN);
 
 	return;
@@ -1125,7 +1125,7 @@ static void singleHill(xPOINT p)
 
 	p2.x = p.x + xDice(1,5,-10);
 	p2.y = p.y + xDice(1,5,-10);
-	convertPoint(&p2.x,&p2.y);
+	clampPointInsideMapRegion(&p2.x,&p2.y);
 	joinHillsWithCrookedLine(p, p2, xDice(1,2,1), RMG_HILL);
 
 	return;
@@ -1175,7 +1175,7 @@ static void joinHillsWithCrookedLine(xPOINT p1, xPOINT p2, short width, short ty
 				thisp = biasPoint;
 				break;
 			    case 3:
-				getRandomPoint5(&pdir);
+				chooseRandomTurnFromFiveHeadings(&pdir);
 				tp.x += pdir.x;
 				tp.y += pdir.y;
 				biasPoint = pdir;
@@ -1202,7 +1202,7 @@ static void joinHillsWithCrookedLine(xPOINT p1, xPOINT p2, short width, short ty
 		tp5.y = tp.y + 2*rmd->adjPoint[dir3].y;
 
 		/* Do this xPOINT */
-		convertPoint(&tp.x,&tp.y);
+		clampPointInsideMapRegion(&tp.x,&tp.y);
 		if (rmd->map[tp.x][tp.y] == RMG_PLAIN ||
 		    rmd->map[tp.x][tp.y] == RMG_HILL) {
 				SETRMAP(tp.x,tp.y,type);
@@ -1210,7 +1210,7 @@ static void joinHillsWithCrookedLine(xPOINT p1, xPOINT p2, short width, short ty
 		if (tp.x == p2.x  &&  tp.y == p2.y)  done=1;
 
 		if (width == 2) {
-			convertPoint(&tp2.x,&tp2.y);
+			clampPointInsideMapRegion(&tp2.x,&tp2.y);
 			if (rmd->map[tp2.x][tp2.y] == RMG_PLAIN ||
 				rmd->map[tp2.x][tp2.y] == RMG_HILL) {
 				SETRMAP(tp2.x,tp2.y,type);
@@ -1221,7 +1221,7 @@ static void joinHillsWithCrookedLine(xPOINT p1, xPOINT p2, short width, short ty
 			}
 		}
 		if (width == 3) {
-			convertPoint(&tp4.x,&tp4.y);
+			clampPointInsideMapRegion(&tp4.x,&tp4.y);
 			if (rmd->map[tp4.x][tp4.y] == RMG_PLAIN ||
 				rmd->map[tp4.x][tp4.y] == RMG_HILL) {
 				SETRMAP(tp4.x,tp4.y,type);
@@ -1291,54 +1291,54 @@ static void createRandomValley(short big)
 			    rmd->map[tp.x][tp.y] ==  RMG_HILL)) {
 
 			p = tp;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_PLAIN);
 
 			p.x = tp.x+rmd->adjPoint[d1].x;
 			p.y = tp.y+rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_PLAIN);
 
 			p.x = tp.x+rmd->adjPoint[d2].x;
 			p.y = tp.y+rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_PLAIN);
 
 			p.x = tp.x+2*rmd->adjPoint[d1].x;
 			p.y = tp.y+2*rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_PLAIN);
 
 			p.x = tp.x+2*rmd->adjPoint[d2].x;
 			p.y = tp.y+2*rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_PLAIN);
 		}
 
 		if (!big && (rmd->map[tp.x][tp.y] ==  RMG_MNTN)) {
 
 			p = tp;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_HILL);
 
 			p.x = tp.x+rmd->adjPoint[d1].x;
 			p.y = tp.y+rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_HILL);
 
 			p.x = tp.x+rmd->adjPoint[d2].x;
 			p.y = tp.y+rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_HILL);
 
 			p.x = tp.x+2*rmd->adjPoint[d1].x;
 			p.y = tp.y+2*rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_HILL);
 
 			p.x = tp.x+2*rmd->adjPoint[d2].x;
 			p.y = tp.y+2*rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_HILL);
 		}
 
@@ -1494,55 +1494,55 @@ void createRandomRiver(short big, short stop_at_water, short real_big)
 		if (big) {
 
 			p = tp;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+rmd->adjPoint[d1].x;
 			p.y = tp.y+rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+rmd->adjPoint[d2].x;
 			p.y = tp.y+rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+2*rmd->adjPoint[d1].x;
 			p.y = tp.y+2*rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+2*rmd->adjPoint[d2].x;
 			p.y = tp.y+2*rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			if (real_big) {
 			    p.x = tp.x+3*rmd->adjPoint[d1].x;
 			    p.y = tp.y+3*rmd->adjPoint[d1].y;
-			    convertPoint(&p.x, &p.y);
+			    clampPointInsideMapRegion(&p.x, &p.y);
 				SETRMAP(p.x,p.y,RMG_WATER);
 
 				p.x = tp.x+3*rmd->adjPoint[d2].x;
 				p.y = tp.y+3*rmd->adjPoint[d2].y;
-				convertPoint(&p.x, &p.y);
+				clampPointInsideMapRegion(&p.x, &p.y);
 				SETRMAP(p.x,p.y,RMG_WATER);
 			}
 		}
 
 		else {
 			p = tp;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+rmd->adjPoint[d1].x;
 			p.y = tp.y+rmd->adjPoint[d1].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 			p.x = tp.x+rmd->adjPoint[d2].x;
 			p.y = tp.y+rmd->adjPoint[d2].y;
-			convertPoint(&p.x, &p.y);
+			clampPointInsideMapRegion(&p.x, &p.y);
 			SETRMAP(p.x,p.y,RMG_WATER);
 
 		}
@@ -1651,7 +1651,7 @@ void tidyRivers(void)
 //
 ////////////////////////////////////////////////////////////////
 
-static void howMuchForest(void);
+static void initializeForestGrowthTarget(void);
 static short enoughForest(void);
 static void generateNewForest(void);
 
@@ -1659,7 +1659,7 @@ static void generateNewForest(void);
 
 static void createForest(void)
 {
-	howMuchForest();
+	initializeForestGrowthTarget();
 
 	while (!enoughForest()) {
 		generateNewForest();
@@ -1671,7 +1671,7 @@ static void createForest(void)
 }
 
 
-static void howMuchForest(void)
+static void initializeForestGrowthTarget(void)
 {
 	short x,y;
 	short numLand=0;
@@ -1740,7 +1740,7 @@ static void generateNewForest(void)
 		for (j=0;j<fdir[dir];j++) {
 			tx += rmd->adjPoint[dir].x;
 			ty += rmd->adjPoint[dir].y;
-			convertPoint(&tx,&ty);
+			clampPointInsideMapRegion(&tx,&ty);
 			if (rmd->map[tx][ty] == RMG_PLAIN || rmd->map[tx][ty] == RMG_HILL) {
 				SETRMAPFOREST(tx,ty,RMG_FOREST);
 				rmd->numForest++;
@@ -1757,7 +1757,7 @@ static void generateNewForest(void)
 			for (l=0;l<ldir2;l++) {
 				t2x += rmd->adjPoint[dir2].x;
 				t2y += rmd->adjPoint[dir2].y;
-				convertPoint(&t2x,&t2y);
+				clampPointInsideMapRegion(&t2x,&t2y);
 				if (rmd->map[t2x][t2y] == RMG_PLAIN || rmd->map[t2x][t2y] == RMG_HILL) {
 					SETRMAPFOREST(t2x,t2y,RMG_FOREST);
 					rmd->numForest++;
@@ -1768,7 +1768,7 @@ static void generateNewForest(void)
 			for (l=0;l<ldir3;l++) {
 				t3x += rmd->adjPoint[dir3].x;
 				t3y += rmd->adjPoint[dir3].y;
-				convertPoint(&t3x,&t3y);
+				clampPointInsideMapRegion(&t3x,&t3y);
 				if (rmd->map[t3x][t3y] == RMG_PLAIN || rmd->map[t3x][t3y] == RMG_HILL) {
 					SETRMAPFOREST(t3x,t3y,RMG_FOREST);
 					rmd->numForest++;
@@ -1893,7 +1893,7 @@ static void growMarsh(short x, short y)
     for (i=0;i<n;i++) {
 		mx = x + xDice(1,3,0)*rmd->adjPoint[xDice(1,8,-1)].x;
 		my = y + xDice(1,3,0)*rmd->adjPoint[xDice(1,8,-1)].y;
-		convertPoint(&mx,&my);
+		clampPointInsideMapRegion(&mx,&my);
 		if (rmd->map[mx][my] == RMG_PLAIN) {
 			SETRMAP(mx,my,RMG_MARSH);
 		}

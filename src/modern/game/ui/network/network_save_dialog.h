@@ -5,7 +5,7 @@
 
 extern void openNetsave(void);
 
-extern void setNetSaveGameStuff(void);
+extern void applyNetworkSaveSettings(void);
 extern void msgNetsaveSettings(char *name, xWORD turns);
 
 // End of NETSAVE.H

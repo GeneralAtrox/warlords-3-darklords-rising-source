@@ -78,7 +78,7 @@ void openRptwin(void)
  	xSetRadioGroup(BUTT_TYPE0);
 
     draw_rptwin(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -98,7 +98,7 @@ static xWORD handleWinReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -109,20 +109,20 @@ static xWORD handleWinReportEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_TYPE0:
 					gfHistory = FALSE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_WINNINGREPORT,-1);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptwin(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_TYPE1:
 					gfHistory = TRUE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_WINNINGREPORT,l_nCurrentTurn);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptwin(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -143,10 +143,10 @@ static xWORD handleWinReportEvent(xcEvent *p_e)
 						l_nCurrentTurn = nValue+1;
 
 						gBigStratDisplay.SetMode(STRATMODE_WINNINGREPORT,l_nCurrentTurn);
-						xMarkIcon(IM_STRAT);
+						xRequestIconRedraw(IM_STRAT);
 
 						draw_rptwin(TRUE);
-						xLegalButtons();
+						xUpdateActiveControlStates();
 						xRefresh();
 
 						xcIcon *picon=GETICON(IM_REPORT);
@@ -202,20 +202,20 @@ static xWORD handleWinReportEvent(xcEvent *p_e)
 //
 static void updateWinReportControls(void)
 {
-	xSetButton(BUTT_TYPE0,xk_UP);
+	xSetButtonState(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plWinHistory)
-		xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_TYPE1,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_TYPE1,xk_UP);
+		xSetButtonState(BUTT_TYPE1,xk_UP);
 
 	if (!gfHistory)
-		xSetButton(PAD_REPORT,xk_NOTACTIVE);
+		xSetButtonState(PAD_REPORT,xk_NOTACTIVE);
 	else
-		xSetButton(PAD_REPORT,xk_UP);
+		xSetButtonState(PAD_REPORT,xk_UP);
 
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -268,7 +268,7 @@ static void handleWinReportLifecycle(xWORD p_nFlag)
 			if (l_fMissedNotify) {
 				msgNotifyRptwin(0);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -300,7 +300,7 @@ static void drawWinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			} else {
 				for (i=0;i<MAX_PLAYERS;i++)
 					lArray[i] = gWinning[i];
-				drawReport(p_iX,p_iY,lArray);
+				drawSideComparisonBars(p_iX,p_iY,lArray);
 			}
             break;
         default:
@@ -326,7 +326,7 @@ static void draw_rptwin(BOOL p_fDrawAll)
 					pos++;
 		}
 		strcpy(postxt,wtTextId(k_TXT_POSITION,pos));
-		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_RPTWIN),postxt);
+		xSetFormattedLabelText(STRV_MESSAGE,wtText(k_TXT_RPTWIN),postxt);
 	} else {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && 
@@ -334,7 +334,7 @@ static void draw_rptwin(BOOL p_fDrawAll)
 					pos++;
 		}
 		strcpy(postxt,wtTextId(k_TXT_POSITION,pos));
-		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_HISTWIN),l_nCurrentTurn,postxt);
+		xSetFormattedLabelText(STRV_MESSAGE,wtText(k_TXT_HISTWIN),l_nCurrentTurn,postxt);
 	}
     return;
 }
@@ -353,10 +353,10 @@ void msgNotifyRptwin(xWORD p_city)
 			getWinHistory(l_plWinHistory);
 		}
 		gBigStratDisplay.ForceMode(STRATMODE_WINNINGREPORT);
-		xMarkIcon(IM_STRAT);
-		xMarkIcon(IM_REPORT);
+		xRequestIconRedraw(IM_STRAT);
+		xRequestIconRedraw(IM_REPORT);
 		draw_rptwin(TRUE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }

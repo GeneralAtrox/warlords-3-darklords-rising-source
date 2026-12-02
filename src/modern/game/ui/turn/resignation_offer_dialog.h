@@ -3,7 +3,7 @@
 // Header for file RESOFFR.CPP (V_RESOFFR)
 //
 
-extern void openResoffr(void);
+extern void openResignationOfferDialog(void);
 
 extern void readResignationFile(void);
 

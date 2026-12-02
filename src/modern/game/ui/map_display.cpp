@@ -297,7 +297,7 @@ void  cMapDisplay::Load(xcFile *f)
 
 
 
-void cMapDisplay::SetIgnore(xWORD l, xWORD t, xWORD r, xWORD b)
+void cMapDisplay::SetViewportScrollMargins(xWORD l, xWORD t, xWORD r, xWORD b)
 {
 	nIgnoreTop = t;
 	nIgnoreBottom = b;
@@ -478,7 +478,7 @@ void cMapDisplay::Redraw(void)
 		fBlank = FALSE;
 		if (m_pfnExtraDraw)
 			m_pfnExtraDraw(BM_OSBM,nExtraX,nExtraY);
-		DisplayData();
+		PresentBufferedMapTiles();
 		fRedrawn = TRUE;
 		fAllDirty = TRUE;
 		return;
@@ -511,7 +511,7 @@ void cMapDisplay::Redraw(void)
 	//appDebugRoutine("cMapDisplay::Redraw: ConstructHiddenData");
 	CheckForDirt();
 	//appDebugRoutine("cMapDisplay::Redraw: ConstructHiddenData");
-	DrawData();
+	DrawMapTilesToBuffer();
 	//debugMsg((DL+0,"cMapDisplay::Redraw  drawn data\n"));
 
 	// Draw Extra stuff
@@ -522,7 +522,7 @@ void cMapDisplay::Redraw(void)
 
 	// Display it on the screen
 	//appDebugRoutine("cMapDisplay::Redraw: DisplayData");
-	DisplayData();
+	PresentBufferedMapTiles();
 
 	// Increment any animation
 	INC_ANIMCOUNT;
@@ -845,7 +845,7 @@ void cMapDisplay::ConstructArmyData(void)
 					}
 				} else {
 					thismdd->armyNum += 1;
-					dispPri = GetDispPri(own);
+					dispPri = getArmyDisplayPriorities(own);
 					if (dispPri[armyOrderSlot(g.Army[i].bType)] > dispPri[armyOrderSlot(thismdd->armyType)]) {
 						thismdd->armyType = g.Army[i].bType;
 						thismdd->armyDispType = nType;
@@ -883,7 +883,7 @@ void cMapDisplay::ConstructArmyData(void)
 					if (nType == AT_NAVY) {
 						thismdd->fArmyFlying = FALSE;
 					} else if (g.Army[i].bType == AT_HERO) {
-						xWORD fly = findHeroFly(i);
+						xWORD fly = getHeroFlightCapability(i);
 						if (fly == GROUP_CAN_FLY) {
 							thismdd->fArmyFlying = TRUE;
 						}
@@ -1153,7 +1153,7 @@ void cMapDisplay::ConstructHiddenData(void)
 			for (x=nLeft;x<nLeft+nSquaresAcross;x++,m++) {
 
 				if (m->fFoggy) {
-					ht = hiddenType[GetFoggy(x,y)];
+					ht = hiddenType[GetFoggedNeighborMask(x,y)];
 					if (ht >= 0) {
 						thismdd->foggy = TRUE;
 						thismdd->fogType = ht;
@@ -1175,7 +1175,7 @@ void cMapDisplay::ConstructHiddenData(void)
 			for (x=nLeft;x<nLeft+nSquaresAcross;x++,m++) {
 
 				if (m->fFoggy) {
-					ht = hiddenType[GetFoggy(x,y)];
+					ht = hiddenType[GetFoggedNeighborMask(x,y)];
 					if (ht >= 0) {
 						thismdd->foggy = TRUE;
 						thismdd->fogType = ht;
@@ -1196,7 +1196,7 @@ void cMapDisplay::ConstructHiddenData(void)
 			for (x=nLeft;x<nLeft+nSquaresAcross;x++,m++) {
 
 				if (!m->fViewSeen) {
-					ht = hiddenType[GetUnseen(x,y)];
+					ht = hiddenType[GetUnseenNeighborMask(x,y)];
 					if (ht >= 0) {
 						thismdd->hidden = TRUE;
 						thismdd->hiddenType = ht;
@@ -1721,7 +1721,7 @@ void cMapDisplay::ConstructRuinData(void)
 #define DRAW_SQUARE(mdd)		((fAllDirty || mdd->fDirty) && thismdd->hiddenType != FORGET_IT)
 #define DRAW_HIDDEN_SQUARE(mdd) (fAllDirty || mdd->fDirty)
 
-void cMapDisplay::DrawData(void)
+void cMapDisplay::DrawMapTilesToBuffer(void)
 {
 	xWORD x,y,dx,dy,sx,sy,nAnim,nSide,tdx,tdy,nType;
 	MAPDRAWDATA *thismdd;
@@ -1796,7 +1796,7 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->ovrType == OVR_RIVER) {
 					sx = (thismdd->ovr.river.bType  & 0x07) * BIT_WIDTH;
 					sy = (thismdd->ovr.river.bType  >> 3) * BIT_HEIGHT;
-			 		xTrans(BM_RIVER,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
+			 		xBlitTransparent(BM_RIVER,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
 			 				BM_OSBM,dx,dy);
 				}
 
@@ -1805,7 +1805,7 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->ovrType == OVR_ROAD) {
 					sx = (thismdd->ovr.road.bType  & 0x07) * BIT_WIDTH;
 					sy = (thismdd->ovr.road.bType  >> 3) * BIT_HEIGHT;
-			 		xTrans(BM_ROAD0+thismdd->ovr.road.bRoad,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
+			 		xBlitTransparent(BM_ROAD0+thismdd->ovr.road.bRoad,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
 			 				BM_OSBM,dx,dy);
 				}
 
@@ -1827,7 +1827,7 @@ void cMapDisplay::DrawData(void)
 					sx = (thismdd->ovr.site.bType * BIT_WIDTH);
 					sy = (thismdd->ovr.site.fRazed) ? BIT_HEIGHT*4 : 0;
 					sy += nAnim*BIT_HEIGHT;
-		 			xTrans(BM_SITES,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
+		 			xBlitTransparent(BM_SITES,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
 		 				BM_OSBM,dx,dy);	
 				}
 
@@ -1897,7 +1897,7 @@ void cMapDisplay::DrawData(void)
 					xWORD pic = (xWORD) thismdd->itemPic;
 					sx = ((pic&0x07) * ITEM_WIDTH);
 					sy = ((pic>>3) * ITEM_HEIGHT);
-		 			xTrans(BM_ITEMS,sx,sy,ITEM_WIDTH,ITEM_HEIGHT, 
+		 			xBlitTransparent(BM_ITEMS,sx,sy,ITEM_WIDTH,ITEM_HEIGHT, 
 		 					BM_OSBM,dx+ITEM_XOFF,dy+ITEM_YOFF);	  
 				}
 
@@ -1906,13 +1906,13 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->fArmy && !thismdd->fArmyFlying) {
 					sx = (thismdd->armyDispType%12)*ARMY_WIDTH;
 					sy = (thismdd->armyDispType/12)*ARMY_HEIGHT;
-					xTrans(BM_ARMY0+thismdd->armyOwner,sx,sy,
+					xBlitTransparent(BM_ARMY0+thismdd->armyOwner,sx,sy,
 							ARMY_WIDTH,ARMY_HEIGHT, BM_OSBM,dx,dy);
 
 					if (thismdd->armySpell) {
 						sx = 336+30*GET_ANIMCOUNT8;
 						sy = 66;
-						xTrans(BM_ARMY8,sx,sy,30,30, 
+						xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 								BM_OSBM,dx+9,dy+12);
 					}
 
@@ -1932,14 +1932,14 @@ void cMapDisplay::DrawData(void)
 					if (g.fDiscreteMovement) {
 						sx = (cdd[nSide].nDispType%12)*ARMY_WIDTH;
 						sy = (cdd[nSide].nDispType/12)*ARMY_HEIGHT;
-						xTrans(BM_ARMY0+nSide,sx,sy,
+						xBlitTransparent(BM_ARMY0+nSide,sx,sy,
 							   ARMY_WIDTH,ARMY_HEIGHT, 
 							   BM_OSBM,dx,dy);
 
 						if (cdd[nSide].fSpell) {
 							sx = 336+30*GET_ANIMCOUNT8;
 							sy = 66;
-							xTrans(BM_ARMY8,sx,sy,30,30, 
+							xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 									BM_OSBM,dx+9,dy+12);
 						}
 
@@ -1954,14 +1954,14 @@ void cMapDisplay::DrawData(void)
 							sy = 1+(KEYLINE_FRAME)*(ARMY_HEIGHT+1);
 						tdx = cdd[nSide].nX*BIT_WIDTH + cdd[nSide].nExtraX;
 						tdy = cdd[nSide].nY*BIT_HEIGHT + cdd[nSide].nExtraY;
-						xTrans(cdd[nSide].idBmap,sx,sy,
+						xBlitTransparent(cdd[nSide].idBmap,sx,sy,
 							   ARMY_WIDTH,ARMY_HEIGHT, 
 							   BM_OSBM,tdx,tdy);
 
 						if (cdd[nSide].fSpell) {
 							sx = 336+30*GET_ANIMCOUNT8;
 							sy = 66;
-							xTrans(BM_ARMY8,sx,sy,30,30, 
+							xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 									BM_OSBM,tdx+9,tdy+12);
 						}
 
@@ -1991,7 +1991,7 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->fForest) {
 					sx = (thismdd->forest.bType  & 0x07) * BIT_WIDTH;
 					sy = (thismdd->forest.bType  >> 3) * BIT_HEIGHT;
-		 			xTrans(BM_FOREST0+thismdd->forest.bForest,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
+		 			xBlitTransparent(BM_FOREST0+thismdd->forest.bForest,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
 		 						BM_OSBM,dx,dy);
 				}
 
@@ -2023,13 +2023,13 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->fArmy && (thismdd->fArmyFlying)) {
 					sx = (thismdd->armyDispType%12)*ARMY_WIDTH;
 					sy = (thismdd->armyDispType/12)*ARMY_HEIGHT;
-					xTrans(BM_ARMY0+thismdd->armyOwner,sx,sy,
+					xBlitTransparent(BM_ARMY0+thismdd->armyOwner,sx,sy,
 							ARMY_WIDTH,ARMY_HEIGHT, BM_OSBM,dx,dy);
 
 					if (thismdd->armySpell) {
 						sx = 336+30*GET_ANIMCOUNT8;
 						sy = 66;
-						xTrans(BM_ARMY8,sx,sy,30,30, 
+						xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 								BM_OSBM,dx+9,dy+12);
 					}
 
@@ -2042,7 +2042,7 @@ void cMapDisplay::DrawData(void)
 					xWORD mf = (thismdd->movePath==9) ? 0 : (thismdd->moveFrom);
 					sx = (thismdd->moveLegal) ? (mp*32) : (256+mp*32);
 					sy = (mf*32);
-					xTrans(BM_MOVEARROWS,sx,sy,32,32, 
+					xBlitTransparent(BM_MOVEARROWS,sx,sy,32,32, 
 						   BM_OSBM, dx+8, dy+8);
 
 				}
@@ -2051,27 +2051,27 @@ void cMapDisplay::DrawData(void)
 				if (thismdd->fArmy) {
 					sx = 1 + (thismdd->armyNum-1)*18;
 					sy = (thismdd->fArmyHero) ? 37 : 1;
-					xTrans(BM_FLAGS0+thismdd->armyOwner,
+					xBlitTransparent(BM_FLAGS0+thismdd->armyOwner,
 						sx,sy,FLAG_WIDTH,FLAG_HEIGHT,
 						BM_OSBM,dx,dy);
 
 					if (thismdd->fArmyFlying) {
 						sx = 0;
 						sy = (GET_ANIMCOUNT4 < 2) ? 73 : 79;
-						xTrans(BM_FLAGS0+thismdd->armyOwner,
+						xBlitTransparent(BM_FLAGS0+thismdd->armyOwner,
 							sx,sy,8,4,
 							BM_OSBM,dx+4,dy+FLAG_HEIGHT-2);
 
 						if (thismdd->armyQuest) {
 							sx = 60;
 							sy = 20;
-							xTrans(BM_PICTS,sx,sy,8,9, 
+							xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 									BM_OSBM,dx+4,dy+FLAG_HEIGHT-2+5);
 
 							if (thismdd->fItemArtifact) {
 								sx = 183+8*GET_ANIMCOUNT4;
 								sy = 21;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,dx+4,dy+FLAG_HEIGHT-2+5+10);
 							}
 
@@ -2079,7 +2079,7 @@ void cMapDisplay::DrawData(void)
 							if (thismdd->fItemArtifact) {
 								sx = 183+8*GET_ANIMCOUNT4;
 								sy = 21;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,dx+4,dy+FLAG_HEIGHT-2+5);
 							}
 						}
@@ -2088,13 +2088,13 @@ void cMapDisplay::DrawData(void)
 						if (thismdd->armyQuest) {
 							sx = 60;
 							sy = 20;
-							xTrans(BM_PICTS,sx,sy,8,9, 
+							xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 									BM_OSBM,dx+4,dy+FLAG_HEIGHT-2);
 
 							if (thismdd->fItemArtifact) {
 								sx = 183+8*GET_ANIMCOUNT4;
 								sy = 21;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,dx+4,dy+FLAG_HEIGHT-2+10);
 							}
 
@@ -2102,7 +2102,7 @@ void cMapDisplay::DrawData(void)
 							if (thismdd->fItemArtifact) {
 											sx = 183+8*GET_ANIMCOUNT4;
 											sy = 21;
-											xTrans(BM_PICTS,sx,sy,8,9, 
+											xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 													BM_OSBM,dx+4,dy+FLAG_HEIGHT-2);
 							}
 						}
@@ -2115,14 +2115,14 @@ void cMapDisplay::DrawData(void)
 					if (g.fDiscreteMovement) {
 						sx = (cdd[nSide].nDispType%12)*ARMY_WIDTH;
 						sy = (cdd[nSide].nDispType/12)*ARMY_HEIGHT;
-						xTrans(BM_ARMY0+nSide,sx,sy,
+						xBlitTransparent(BM_ARMY0+nSide,sx,sy,
 							   ARMY_WIDTH,ARMY_HEIGHT, 
 							   BM_OSBM,dx,dy);
 
 						if (cdd[nSide].fSpell) {
 							sx = 336+30*GET_ANIMCOUNT8;
 							sy = 66;
-							xTrans(BM_ARMY8,sx,sy,30,30, 
+							xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 									BM_OSBM,dx+9,dy+12);
 						}
 
@@ -2142,14 +2142,14 @@ void cMapDisplay::DrawData(void)
 						}
 						tdx = cdd[nSide].nX*BIT_WIDTH + cdd[nSide].nExtraX;
 						tdy = cdd[nSide].nY*BIT_HEIGHT + cdd[nSide].nExtraY;
-						xTrans(cdd[nSide].idBmap,sx,sy,
+						xBlitTransparent(cdd[nSide].idBmap,sx,sy,
 							   ARMY_WIDTH,ARMY_HEIGHT, 
 							   BM_OSBM,tdx,tdy);
 
 						if (cdd[nSide].fSpell) {
 							sx = 336+30*GET_ANIMCOUNT8;
 							sy = 66;
-							xTrans(BM_ARMY8,sx,sy,30,30, 
+							xBlitTransparent(BM_ARMY8,sx,sy,30,30, 
 									BM_OSBM,tdx+9,tdy+12);
 						}
 					}
@@ -2165,32 +2165,32 @@ void cMapDisplay::DrawData(void)
 					else
 						sy = (cdd[nSide].fHero) ? 55 : 19;
 					if (g.fDiscreteMovement) {
-						xTrans(BM_FLAGS0+nSide,sx,sy,
+						xBlitTransparent(BM_FLAGS0+nSide,sx,sy,
 							FLAG_WIDTH,FLAG_HEIGHT,
 							BM_OSBM,dx,dy);
 						if (cdd[nSide].fFlying) {
 							sx = 0;
 							sy = 73;
-							xTrans(BM_FLAGS0+thismdd->armyOwner,
+							xBlitTransparent(BM_FLAGS0+thismdd->armyOwner,
 								sx,sy,8,8,
 								BM_OSBM,dx,dy);
 
 							if (cdd[nSide].armyQuest) {
 								sx = 60;
 								sy = 20;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,dx,dy+5);
 								if (thismdd->fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,dx+4,dy+5+10);
 								}
 							} else {
 								if (thismdd->fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,dx+4,dy+5);
 								}
 							}
@@ -2199,20 +2199,20 @@ void cMapDisplay::DrawData(void)
 							if (cdd[nSide].armyQuest) {
 								sx = 60;
 								sy = 20;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,dx,dy);
 
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,dx+4,dy+5);
 								}
 							} else {
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,dx+4,dy);
 								}
 							}
@@ -2220,32 +2220,32 @@ void cMapDisplay::DrawData(void)
 					} else {
 						tdx = cdd[nSide].nX*BIT_WIDTH + cdd[nSide].nExtraX;
 						tdy = cdd[nSide].nY*BIT_HEIGHT + cdd[nSide].nExtraY;
-						xTrans(BM_FLAGS0+nSide,sx,sy,
+						xBlitTransparent(BM_FLAGS0+nSide,sx,sy,
 							   FLAG_WIDTH,FLAG_HEIGHT, 
 							   BM_OSBM,tdx,tdy);
 						if (cdd[nSide].fFlying) {
 							sx = 0;
 						    sy = (GET_ANIMCOUNT4 < 2) ? 73 : 79;
-							xTrans(BM_FLAGS0+thismdd->armyOwner,
+							xBlitTransparent(BM_FLAGS0+thismdd->armyOwner,
 								sx,sy,8,4,
 								BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2);
 
 							if (cdd[nSide].armyQuest) {
 								sx = 60;
 								sy = 20;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2+5);
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2+5+10);
 								}
 							} else {
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2+5);
 								}
 							}
@@ -2255,13 +2255,13 @@ void cMapDisplay::DrawData(void)
 							if (cdd[nSide].armyQuest) {
 								sx = 60;
 								sy = 20;
-								xTrans(BM_PICTS,sx,sy,8,9, 
+								xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 										BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2);
 
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2+10);
 								}
 							} else {
@@ -2269,7 +2269,7 @@ void cMapDisplay::DrawData(void)
 								if (cdd[nSide].fItemArtifact) {
 									sx = 183+8*GET_ANIMCOUNT4;
 									sy = 21;
-									xTrans(BM_PICTS,sx,sy,8,9, 
+									xBlitTransparent(BM_PICTS,sx,sy,8,9, 
 											BM_OSBM,tdx+4,tdy+FLAG_HEIGHT-2);
 								}
 							}
@@ -2309,7 +2309,7 @@ void cMapDisplay::DrawData(void)
  				if (thismdd->hidden) {
 					sx = (thismdd->hiddenType  & 0x07) * (BIT_WIDTH+1);
 					sy = (thismdd->hiddenType  >> 3) * (BIT_HEIGHT+1);
-			 		xTrans(BM_HIDDEN,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
+			 		xBlitTransparent(BM_HIDDEN,sx,sy,BIT_WIDTH,BIT_HEIGHT, 
 			 					BM_OSBM,dx,dy);
 				}
 			}
@@ -2324,7 +2324,7 @@ void cMapDisplay::DrawData(void)
 
 	// this is RJK's test map print area
 	//debugMsg((DL+1,"cMapDisplay::DrawData  doing rjk stuff\n"));
-	rjkDisplayRoutine(mdd, nLeft, nTop, nSquaresDown, nSquaresAcross);
+	drawAIDiagnosticOverlay(mdd, nLeft, nTop, nSquaresDown, nSquaresAcross);
 
 	//debugMsg((DL+1,"cMapDisplay::DrawData  entry\n"));
 }
@@ -2621,31 +2621,31 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			sy = 326 + p_nFromY;
 			break;
 		}
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_LEFT:
 		sx = 98 + p_nData * 37 + p_nFromX;
 		sy = 1 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_RIGHT:
 		sx = 246 + p_nData * 43 + p_nFromX;
 		sy = 1 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_TOP:
 		sx = 1 + p_nData * 157 + p_nFromX;
 		sy = 98 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_BOTTOM:
 		sx = 1 + p_nData * 157 + p_nFromX;
 		sy = 155 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_TOPOVERLAY:
@@ -2667,7 +2667,7 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			p_nFromX -= 55;
 			sx = 1 + (p_nData%4) * 157 + p_nFromX;
 			sy = 212 + (p_nData/4) * 57 + p_nFromY;
-			xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+			xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 			break;
 		case 2:
 			if (p_nFromX >= 102 || p_nFromX+p_nWidth < 48) break;
@@ -2682,7 +2682,7 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			p_nFromX -= 48;
 			sx = 1   + (p_nData%4) * 157 + p_nFromX + 41;
 			sy = 212 + (p_nData/4) * 57 + p_nFromY;
-			xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+			xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 			break;
 		case 3:
 			if (p_nFromX >= 105 || p_nFromX+p_nWidth < 45) break;
@@ -2697,7 +2697,7 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			p_nFromX -= 45;
 			sx = 1   + (p_nData%4) * 157 + p_nFromX + 96;
 			sy = 212 + (p_nData/4) * 57 + p_nFromY;
-			xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+			xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 			break;
 		}
 		break;
@@ -2709,7 +2709,7 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 		nAnim = GET_ANIMCOUNT_RAND4;
 		sx = 418 + (p_nExtraData-1)*3*21 + p_nFromX;
 		sy = 1 + (nAnim)*21 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_GUARDTR:
@@ -2718,7 +2718,7 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 		nAnim = GET_ANIMCOUNT_RAND4;
 		sx = 418 + (p_nExtraData-1)*3*21 + 21 + p_nFromX;
 		sy = 1 + (nAnim)*21 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_GUARDBR:
@@ -2727,14 +2727,14 @@ void cMapDisplay::DrawCityElement(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 		nAnim = GET_ANIMCOUNT_RAND4;
 		sx = 418 + (p_nExtraData-1)*3*21 + 2*21 + p_nFromX;
 		sy = 1 + (nAnim)*21 + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	case CE_FLAG:
 		nAnim = (GET_ANIMCOUNTODD8(p_nExtraData))/2;
 		sx = 1 + (41*p_nData) + p_nFromX;
 		sy = 326 + (31*nAnim)  + p_nFromY;
-		xTrans(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
+		xBlitTransparent(idSrc,sx,sy,p_nWidth,p_nHeight,p_idBmap,dx,dy);
 		break;
 
 	}
@@ -2769,11 +2769,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 1+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 1 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2789,11 +2789,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 1+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 1 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2809,11 +2809,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 1+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 1 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2829,11 +2829,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 20+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 20 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2849,11 +2849,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 20+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 20 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2869,11 +2869,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 20+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 20 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2889,11 +2889,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 69+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 69 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2909,11 +2909,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 69+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 69 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2929,11 +2929,11 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			} else {
 				sy = 69+89;
 			}
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		if (fLayer2) {
 			sy = 69 + 2*89;
-			xTrans(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
+			xBlitTransparent(BM_RUINS,sx,sy,w,h, p_idBmap,dx,dy);
 		}
 		break;
 
@@ -2943,7 +2943,7 @@ void cMapDisplay::DrawRuinSquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 
 
 
-void cMapDisplay::DisplayData(void)
+void cMapDisplay::PresentBufferedMapTiles(void)
 {
 	xcBmap *pbm = GETBM(BM_OSBM);
 	if (!pbm) return;
@@ -3010,7 +3010,7 @@ void cMapDisplay::DisplayData(void)
 	}
 }
 
-void cMapDisplay::WhereIsMap(xWORD *p_pnLeft, xWORD *p_pnTop,
+void cMapDisplay::GetMapViewportBounds(xWORD *p_pnLeft, xWORD *p_pnTop,
  		   				     xWORD *p_pnWidth, xWORD *p_pnHeight,
  		   				     xWORD *p_pnExtraX, xWORD *p_pnExtraY)
 {
@@ -3030,7 +3030,7 @@ void cMapDisplay::Size(xWORD *p_pnWidth, xWORD *p_pnHeight)
 }
 
 
-void cMapDisplay::ConvertXY(xWORD p_nX, xWORD p_nY, xWORD *p_pnX, xWORD *p_pnY)
+void cMapDisplay::ScreenPixelsToMapCell(xWORD p_nX, xWORD p_nY, xWORD *p_pnX, xWORD *p_pnY)
 {
 	p_nX -= nDisplayX;
 	p_nY -= nDisplayY;
@@ -3066,13 +3066,13 @@ static xWORD l_lastMainY = -1;
 xBOOL observeSquare(short p_side, short p_x, short p_y)
 {
 	xBOOL playerIsUs;
-	xBOOL isNetworkGame = (xCommPlayerNumber() > 1);
+	xBOOL isNetworkGame = (xCommPlayerCount() > 1);
 	xWORD nLeft,nTop,nWidth,nHeight;
 
 	if (p_side == MYSELF) p_side = gTurn.GetCurrentPlayer();
 
 	playerIsUs = (!isNetworkGame || p_side == gTurn.GetCurrentPlayer());
-	gMapDisplay.WhereIsMap(&nLeft, &nTop, &nWidth, &nHeight);
+	gMapDisplay.GetMapViewportBounds(&nLeft, &nTop, &nWidth, &nHeight);
 	if (p_x < 0) p_x = nLeft + nWidth/2;
 	if (p_y < 0) p_y = nTop + nHeight/2;
 
@@ -3185,12 +3185,12 @@ void redrawSquare(short p_side, short p_x, short p_y, xBOOL p_forceCentre)
 {
 	xBOOL cancentre = TRUE;
 	xBOOL playerIsUs;
-	xBOOL isNetworkGame = (xCommPlayerNumber() > 1);
+	xBOOL isNetworkGame = (xCommPlayerCount() > 1);
 	xWORD nLeft,nTop,nWidth,nHeight;
 
 	if (p_side == MYSELF) p_side = gTurn.GetCurrentPlayer();
 	playerIsUs = (!isNetworkGame || gTurn.GetCurrentPlayer()==p_side);
-	gMapDisplay.WhereIsMap(&nLeft, &nTop, &nWidth, &nHeight);
+	gMapDisplay.GetMapViewportBounds(&nLeft, &nTop, &nWidth, &nHeight);
 
 	if (!l_lastDrawn) cancentre = p_forceCentre = FALSE;
 
@@ -3285,7 +3285,7 @@ void redrawSquare(short p_side, short p_x, short p_y, xBOOL p_forceCentre)
 
 #endif
 
-xWORD cMapDisplay::GetFoggy(xWORD x, xWORD y)
+xWORD cMapDisplay::GetFoggedNeighborMask(xWORD x, xWORD y)
 {
   	xWORD i,x2,y2;
   	xWORD foggy=0x00;
@@ -3309,7 +3309,7 @@ xWORD cMapDisplay::GetFoggy(xWORD x, xWORD y)
 }
 
 
-xWORD cMapDisplay::GetUnseen(xWORD p_nX, xWORD p_nY, xBOOL p_fView)
+xWORD cMapDisplay::GetUnseenNeighborMask(xWORD p_nX, xWORD p_nY, xBOOL p_fView)
 {
   	xWORD i,x2,y2;
   	xWORD unseen=0x00;
@@ -3344,7 +3344,7 @@ xBOOL cMapDisplay::HaveSeen(xWORD p_nX, xWORD p_nY)
 	pmap = PMAPXY(p_nX,p_nY);
 	if (pmap->fViewSeen) return TRUE;
 
-	unseen = GetUnseen(p_nX,p_nY);
+	unseen = GetUnseenNeighborMask(p_nX,p_nY);
 	ht = hiddenType[unseen];
 
 	if (ht == FORGET_IT) return FALSE;
@@ -3395,15 +3395,15 @@ void  drawArmy(xWORD p_nX, xWORD p_nY, xWORD p_nArmy,
 
 			// Army
 			if (p_nShade == NO_SHADE) {
-				xTrans(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitTransparent(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_idBmap,p_nX,p_nY);
 			} else if (p_nShade == SHADE_DARKEN) {
-				xTransDarken(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitDarkenedTransparent(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_idBmap,p_nX,p_nY);
 			} else if (p_nShade == SHADE_LIGHTEN) {
-				xTransLighten(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitLightenedTransparent(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_idBmap,p_nX,p_nY);
 			}
@@ -3415,38 +3415,38 @@ void  drawArmy(xWORD p_nX, xWORD p_nY, xWORD p_nArmy,
 					for (i=0;i<nTot;i++) {
 						nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 						nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-						xTrans(BM_PICTS,0,20,8,8, p_idBmap,nX,nY);
+						xBlitTransparent(BM_PICTS,0,20,8,8, p_idBmap,nX,nY);
 						nMedals++;
 					}
 				}
 				if (p_fBless || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fBless)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTrans(BM_PICTS,8,20,8,8, p_idBmap,nX,nY);
+					xBlitTransparent(BM_PICTS,8,20,8,8, p_idBmap,nX,nY);
 					nMedals++;
 				}
 				if (p_fDisease || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fDisease)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTrans(BM_PICTS,16,20,8,8, p_idBmap,nX,nY);
+					xBlitTransparent(BM_PICTS,16,20,8,8, p_idBmap,nX,nY);
 					nMedals++;
 				}
 				if (p_fPoison || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fPoison)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTrans(BM_PICTS,24,20,8,8, p_idBmap,nX,nY);
+					xBlitTransparent(BM_PICTS,24,20,8,8, p_idBmap,nX,nY);
 					nMedals++;
 				}
 				if (p_fInvisible || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fInvisible)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTrans(BM_PICTS,32,20,8,8, p_idBmap,nX,nY);
+					xBlitTransparent(BM_PICTS,32,20,8,8, p_idBmap,nX,nY);
 					nMedals++;
 				}
 				if (p_fParalyzed || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fParalyzed)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTrans(BM_PICTS,69,20,8,8, p_idBmap,nX,nY);
+					xBlitTransparent(BM_PICTS,69,20,8,8, p_idBmap,nX,nY);
 					nMedals++;
 				}
 			}
@@ -3454,15 +3454,15 @@ void  drawArmy(xWORD p_nX, xWORD p_nY, xWORD p_nArmy,
 		} else {
 			// Army
 			if (p_nShade == NO_SHADE) {
-				xTransScr(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitTransparentToScreen(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_nX,p_nY);
 			} else if (p_nShade == SHADE_DARKEN) {
-				xTransScrDarken(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitDarkenedTransparentToScreen(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_nX,p_nY);
 			} else if (p_nShade == SHADE_LIGHTEN) {
-				xTransScrLighten(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
+				xBlitLightenedTransparentToScreen(BM_ARMY0+own, (ind%12)*ARMY_WIDTH,(ind/12)*ARMY_HEIGHT,
 						ARMY_WIDTH,ARMY_HEIGHT, 
 						p_nX,p_nY);
 			}
@@ -3474,38 +3474,38 @@ void  drawArmy(xWORD p_nX, xWORD p_nY, xWORD p_nArmy,
 					for (i=0;i<nTot;i++) {
 						nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 						nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-						xTransScr(BM_PICTS,0,20,8,8, nX,nY);
+						xBlitTransparentToScreen(BM_PICTS,0,20,8,8, nX,nY);
 						nMedals++;
 					}
 				}
 				if (p_fBless || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fBless)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTransScr(BM_PICTS,8,20,8,8, nX,nY);
+					xBlitTransparentToScreen(BM_PICTS,8,20,8,8, nX,nY);
 					nMedals++;
 				}
 				if (p_fDisease || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fDisease)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTransScr(BM_PICTS,16,20,8,8, nX,nY);
+					xBlitTransparentToScreen(BM_PICTS,16,20,8,8, nX,nY);
 					nMedals++;
 				}
 				if (p_fPoison || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fPoison)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTransScr(BM_PICTS,24,20,8,8, nX,nY);
+					xBlitTransparentToScreen(BM_PICTS,24,20,8,8, nX,nY);
 					nMedals++;
 				}
 				if (p_fInvisible || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fInvisible)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTransScr(BM_PICTS,32,20,8,8, nX,nY);
+					xBlitTransparentToScreen(BM_PICTS,32,20,8,8, nX,nY);
 					nMedals++;
 				}
 				if (p_fParalyzed || (p_nSide == ARMY_INDEX && g.Army[p_nArmy].fParalyzed)) {
 					nX = p_nX + MEDALXOFF + (nMedals%2)*9;
 					nY = p_nY + MEDALYOFF + (nMedals/2)*9;
-					xTransScr(BM_PICTS,69,20,8,8, nX,nY);
+					xBlitTransparentToScreen(BM_PICTS,69,20,8,8, nX,nY);
 					nMedals++;
 				}
 			}
@@ -3583,8 +3583,8 @@ xBOOL requestCentre(xWORD p_nSide, xWORD p_nX, xWORD p_nY,
 			break;
 		case TV_WATCHHIDDEN:
 			{
-				xWORD nFog = gMapDisplay.GetFoggy(p_nX, p_nY);
-				xWORD nHid = gMapDisplay.GetUnseen(p_nX, p_nY);
+				xWORD nFog = gMapDisplay.GetFoggedNeighborMask(p_nX, p_nY);
+				xWORD nHid = gMapDisplay.GetUnseenNeighborMask(p_nX, p_nY);
 				if (hiddenType[nFog] >= 0 || nHid == 0xff) {
 					// Can't see him
 				} else {

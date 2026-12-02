@@ -89,14 +89,14 @@ static BOOL initSites(void);
 static BOOL initQuests(void);
 static BOOL initDiplomacy(void);
 static void determineRandomCapitol(xWORD p_nSide);
-static void determineRandomCities(xWORD p_nMaxCities[MAX_PLAYERS]);
+static void assignRandomStartingCities(xWORD p_nMaxCities[MAX_PLAYERS]);
 static void setCapitol(xWORD p_nSide, xWORD p_nCity);
 static void setCityOwner(xWORD p_nSide, xWORD p_nCity);
 
 #ifdef WARLORDS_3_DELUXE
 static void loadCaptureTheFlag(void);
 static void loadKingOfTheHill(void);
-static void loadFortress(void);
+static void skipFortressScenarioInitialization(void);
 #endif
 
 static void readRulesFile(void);
@@ -187,7 +187,7 @@ BOOL loadScenario(void)
 		gSaveGame.nType = SAVE_EMAIL;
 	} else if (gIsNetworkGame) {
 		gSaveGame.nType = SAVE_NETWORK;
-		setNetSaveGameStuff();
+		applyNetworkSaveSettings();
 	}
 
 	if (gCampaign[0]) {
@@ -201,7 +201,7 @@ BOOL loadScenario(void)
 	gCombatOptions.Load();
 
 	// Adjust any side info
-	if (!adjustSides()) {
+	if (!initializeScenarioPlayerState()) {
 		closeProgress();
 		return FALSE;
 	}
@@ -214,7 +214,7 @@ BOOL loadScenario(void)
 
 	// Initialize some message stuff
 	initMedalMessage();
-	initFrpt();
+	initializeFightReports();
 	initTalkingHead();
 
 	// Load some scenario data
@@ -297,7 +297,7 @@ BOOL loadScenario(void)
 
 	// Adjust the map data
 	updateProgress(wtTextId(k_TXT_LOADING,18),75);
-	if (!adjustMapData()) {
+	if (!rebuildScenarioMapOverlays()) {
 		closeProgress();
 		return FALSE;
 	}
@@ -374,7 +374,7 @@ BOOL loadScenario(void)
 	}
 
 	// Init movement routines
- 	setRedoInitMovement();
+ 	invalidateMovementGridCache();
 	initUndo();
 
 	// Init AI
@@ -384,7 +384,7 @@ BOOL loadScenario(void)
 	// check for city linkups in a random map - rjk added 970603
 	if (g.fRandomMap) {
 		testCityLink();
-		adjustMapData();
+		rebuildScenarioMapOverlays();
 	}
 
 #ifdef WARLORDS_3_DELUXE
@@ -394,7 +394,7 @@ BOOL loadScenario(void)
 	} else if (g.nVictoryConditions == VIC_CAPTURETHEFLAG) {
 		loadCaptureTheFlag();
 	} else if (g.nVictoryConditions == VIC_FORTRESS) {
-		loadFortress();
+		skipFortressScenarioInitialization();
 
 	}
 #endif
@@ -408,11 +408,11 @@ BOOL loadScenario(void)
 		return FALSE;
 	}
 
-	remapAll((gResolutionX>640)?TRUE:FALSE);
+	loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 
 	setPreferences(&gPreferences);
 
-	openMainscr();
+	openMainScreen();
 
 	return TRUE;
 }
@@ -423,7 +423,7 @@ xBOOL initDisplay(void)
 	case 640:
 		if (!gMapDisplay.Init(0,0,528,480,drawMainFrame))
 			return FALSE;
-		gMapDisplay.SetIgnore(1,2,1,1);
+		gMapDisplay.SetViewportScrollMargins(1,2,1,1);
 		if (!gStratDisplay.Init(534,4,100,125,NULL,drawStratFrame))
 			return FALSE;
 		gStratDisplay.ForceMode(STRATMODE_STRAT);
@@ -432,7 +432,7 @@ xBOOL initDisplay(void)
 	case 800:
 		if (!gMapDisplay.Init(0,0,576,576,drawMainFrame))
 			return FALSE;
-		gMapDisplay.SetIgnore(1,2,1,1);
+		gMapDisplay.SetViewportScrollMargins(1,2,1,1);
 		if (!gStratDisplay.Init(588,20,200,250,NULL,drawStratFrame))
 			return FALSE;
 		gStratDisplay.ForceMode(STRATMODE_STRAT);
@@ -441,7 +441,7 @@ xBOOL initDisplay(void)
 	case 1024:
 		if (!gMapDisplay.Init(0,0,816,768,drawMainFrame))
 			return FALSE;
-		gMapDisplay.SetIgnore(1,2,1,1);
+		gMapDisplay.SetViewportScrollMargins(1,2,1,1);
 		if (!gStratDisplay.Init(820,20,200,250,NULL,drawStratFrame))
 			return FALSE;
 		gStratDisplay.ForceMode(STRATMODE_STRAT);
@@ -458,7 +458,7 @@ xBOOL initDisplay(void)
 
 
 
-xBOOL adjustSides(void)
+xBOOL initializeScenarioPlayerState(void)
 {
 	xWORD i,j;
 
@@ -1557,7 +1557,7 @@ static BOOL initCities(void)
 				arr_cit[i] = 0;
 			}
 		}
-		determineRandomCities(arr_cit);
+		assignRandomStartingCities(arr_cit);
 
 	} else if (g.Options.bCitySetup == CS_CUSTOM) {
 		// Follow specific instructions
@@ -1568,7 +1568,7 @@ static BOOL initCities(void)
 				arr_cit[i] = 0;
 			}
 		}
-		determineRandomCities(arr_cit);
+		assignRandomStartingCities(arr_cit);
 
 	} else if (g.Options.bCitySetup == CS_SCENARIO) {
 		// Keep reading from the city-init file
@@ -1748,7 +1748,7 @@ static void setCityOwner(xWORD p_nSide, xWORD p_nCity)
 }
 
 
-static void determineRandomCities(xWORD p_nMaxCities[MAX_PLAYERS])
+static void assignRandomStartingCities(xWORD p_nMaxCities[MAX_PLAYERS])
 {
 	xWORD x[MAX_PLAYERS],y[MAX_PLAYERS],pnum,c,i,total[MAX_PLAYERS],fullcnt;
 	xWORD startx[MAX_PLAYERS],starty[MAX_PLAYERS];
@@ -1796,7 +1796,7 @@ static void determineRandomCities(xWORD p_nMaxCities[MAX_PLAYERS])
 	return;
 }
 
-BOOL adjustMapData(void)
+BOOL rebuildScenarioMapOverlays(void)
 {
 	xWORD i,x,y;
 	MAP *m;
@@ -2432,7 +2432,7 @@ static BOOL initDiplomacy(void)
 			g.Diplomacy[i].fMessage = FALSE;
 		}
 
-		compModifyInitialHateIndex();
+		skipUnimplementedAIInitialHateAdjustment();
 	}
 
 
@@ -2978,7 +2978,7 @@ static void loadKingOfTheHill(void)
 	g.City[kingcity].bMana = 10;
 	g.City[kingcity].bLevel = 3;
 #ifdef WARLORDS_3_PATCH_102
-	adjustMapData();
+	rebuildScenarioMapOverlays();
 #endif
 
 	if (g.City[kingcity].bOwner == MAX_PLAYERS) {
@@ -2993,7 +2993,7 @@ static void loadKingOfTheHill(void)
 	return;
 }
 
-static void loadFortress(void)
+static void skipFortressScenarioInitialization(void)
 {
 	// Nothing to do!
 	return;

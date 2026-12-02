@@ -37,7 +37,7 @@ static void updateCampaignTextControls(void);
 static void updateCampaignTextCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCampaignTextLifecycle(xWORD p_nFlag);
 static void drawCampaignTextElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_camptxt(BOOL p_fDrawAll);
+static void drawCampaignTextDialogContents(BOOL p_fDrawAll);
 
 static void (*l_pfnCallback)(void);
 static char l_szFile[40];
@@ -47,9 +47,9 @@ static xID l_idPath;
 
 /////////////////////////////////////////////////////////
 //
-// openCamptxt()
+// openCampaignTextDialog()
 //
-void openCamptxt(char *p_szTitle, 
+void openCampaignTextDialog(char *p_szTitle, 
 			  char *p_szFile, xID p_idPath/*=0*/,
 			  void (*p_pfnCallback)(void)/*=NULL*/ )
 {
@@ -59,11 +59,11 @@ void openCamptxt(char *p_szTitle,
 
     gDisplay.xOpenDialog(DLG_CAMPTXT, handleCampaignTextEvent, updateCampaignTextControls, updateCampaignTextCursor, handleCampaignTextLifecycle, drawCampaignTextElement);
 
-	xSetStrv(STRV_TITLE,p_szTitle);
+	xSetLabelText(STRV_TITLE,p_szTitle);
 	xSetDocFile(DOC_TEXT,p_szFile,p_idPath);
 
-    draw_camptxt(TRUE);
-    xLegalButtons();
+    drawCampaignTextDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -89,14 +89,14 @@ static xWORD handleCampaignTextEvent(xcEvent *p_e)
                     break;
                  case BUTT_NEXT:
                     xDocNextPage(DOC_TEXT);
-					draw_camptxt(FALSE);
- 					xLegalButtons();
+					drawCampaignTextDialogContents(FALSE);
+ 					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_PREV:
                     xDocPrevPage(DOC_TEXT);
-					draw_camptxt(FALSE);
-					xLegalButtons();
+					drawCampaignTextDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
            }
@@ -161,18 +161,18 @@ static void updateCampaignTextControls(void)
 	}
 
 	if (nNumPages > 0 && nPage > 0) {
-		xSetButton(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
 	} else {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
 	}
 
 	if (nNumPages > 0 && nPage < nNumPages-1) {
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	} else {
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -216,7 +216,7 @@ static void handleCampaignTextLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -278,9 +278,9 @@ static void drawCampaignTextElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 /////////////////////////////////////////////////////////
 //
-// draw_camptxt()
+// drawCampaignTextDialogContents()
 //
-static void draw_camptxt(BOOL p_fDrawAll)
+static void drawCampaignTextDialogContents(BOOL p_fDrawAll)
 {
 	xcDoc *pdoc;
 	xWORD nPage=0,nNumPages=0;
@@ -291,9 +291,9 @@ static void draw_camptxt(BOOL p_fDrawAll)
 		nNumPages = pdoc->xGetNumPages();
 	}
 
-	xSetStrvf(STRV_PAGE,wtText(k_TXT_PAGE),nPage+1,nNumPages);
+	xSetFormattedLabelText(STRV_PAGE,wtText(k_TXT_PAGE),nPage+1,nNumPages);
 
-	xMarkIcon(IM_PIC);
+	xRequestIconRedraw(IM_PIC);
 
 	xRefresh();
 

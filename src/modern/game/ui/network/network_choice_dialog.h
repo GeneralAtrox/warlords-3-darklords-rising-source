@@ -3,12 +3,12 @@
 // Header for file NETCHOS.CPP (V_NETCHOS)
 //
 
-extern void openNetchos(void);
+extern void openNetworkChoiceDialog(void);
 
-extern void msgLoadChooseRequest(xWORD id, xWORD side, xWORD type);
-extern void msgLoadChooseReply(xWORD id, xWORD side, xWORD type);
-extern void msgLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS]);
-extern void msgLoadChooseDropout(xWORD p_nFrom);
-extern void msgLoadChooseCancel(void);
+extern void handleSavedGameSideClaim(xWORD id, xWORD side, xWORD type);
+extern void handleSavedGameSideClaimReply(xWORD id, xWORD side, xWORD type);
+extern void applySavedGameSideAssignments(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS]);
+extern void handleSavedGameSideSelectionDropout(xWORD p_nFrom);
+extern void cancelSavedGameSideSelection(void);
 
 // End of NETCHOS.H

@@ -39,13 +39,13 @@
 
 // Static function declarations
 static xWORD poparmyEvent(xcEvent *p_e);
-static void poparmyLegal(void);
+static void updateArmyPopupControls(void);
 static void poparmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void poparmyPrePost(xWORD p_nFlag);
+static void handleArmyPopupLifecycle(xWORD p_nFlag);
 static void poparmyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_poparmy(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
-static void doAction(xID id);
+static void handleArmyPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 
@@ -68,12 +68,12 @@ void openPoparmy(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPARMY,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPARMY, poparmyEvent, poparmyLegal, poparmyCursor, poparmyPrePost, poparmyDraw, iX,iY);
+    gDisplay.xOpenDialog(DLG_POPARMY, poparmyEvent, updateArmyPopupControls, poparmyCursor, handleArmyPopupLifecycle, poparmyDraw, iX,iY);
 
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     draw_poparmy(TRUE,iX,iY);
     xRefresh();
     return;
@@ -106,7 +106,7 @@ static xWORD poparmyEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
-			doAction(p_e->xGetMessage());
+			handleArmyPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -153,7 +153,7 @@ static xWORD poparmyEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleArmyPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -168,25 +168,25 @@ static xWORD poparmyEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// poparmyLegal()
+// updateArmyPopupControls()
 //
-static void poparmyLegal(void)
+static void updateArmyPopupControls(void)
 {
  	ARMY_COMMANDS ac;
 
 	getPossibleArmyCommands(&ac);
 	
-	xSetButton(PAD_MOVEALL,  (ac.fMoveAll) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_CENTRE,   (ac.fCentreOnGroup) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_FIGHTORDER, (ac.fFightOrder) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_DISBAND,     (ac.fDisband) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_CANCELPATH,(ac.fCancelPath) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_GROUPALL, (ac.fGroupAll) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_STACK,    (ac.fStack) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RAZE,     (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_UNGROUPALL,(ac.fUngroupAll) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_VECTOR,   (ac.fVector) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_UNDO,     (ac.fUndoMove) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_MOVEALL,  (ac.fMoveAll) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_CENTRE,   (ac.fCentreOnGroup) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_FIGHTORDER, (ac.fFightOrder) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_DISBAND,     (ac.fDisband) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_CANCELPATH,(ac.fCancelPath) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_GROUPALL, (ac.fGroupAll) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_STACK,    (ac.fStack) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RAZE,     (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_UNGROUPALL,(ac.fUngroupAll) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_VECTOR,   (ac.fVector) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_UNDO,     (ac.fUndoMove) ? xk_UP : xk_NOTACTIVE);
 
 
     xRefresh();
@@ -210,9 +210,9 @@ static void poparmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// poparmyPrePost()
+// handleArmyPopupLifecycle()
 //
-static void poparmyPrePost(xWORD p_nFlag)
+static void handleArmyPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -233,7 +233,7 @@ static void poparmyPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -274,109 +274,109 @@ static void draw_poparmy(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	getPossibleArmyCommands(&ac);
 	
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPARMY,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPARMY,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_POPARMY,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPARMY,3));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_POPARMY,4));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPARMY,5));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPARMY,6));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPARMY,7));
-		xSetStrv(STRV_TEXT8,wtTextId(k_TXT_POPARMY,8));
-		xSetStrv(STRV_TEXT9,wtTextId(k_TXT_POPARMY,9));
-		xSetStrv(STRV_TEXT10,wtTextId(k_TXT_POPARMY,10));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPARMY,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPARMY,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_POPARMY,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPARMY,3));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_POPARMY,4));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPARMY,5));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPARMY,6));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPARMY,7));
+		xSetLabelText(STRV_TEXT8,wtTextId(k_TXT_POPARMY,8));
+		xSetLabelText(STRV_TEXT9,wtTextId(k_TXT_POPARMY,9));
+		xSetLabelText(STRV_TEXT10,wtTextId(k_TXT_POPARMY,10));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// LEAVE
 	if (idButt == PAD_MOVEALL)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else if (ac.fMoveAll)
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT0,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOff,0,0);
 
 	// DEFEND
 	if (idButt == PAD_CENTRE)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (ac.fCentreOnGroup)
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// DESELECT
 	if (idButt == PAD_FIGHTORDER)
-		xSetStrvColor(STRV_TEXT2,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextHi,0,0);
 	else if (ac.fFightOrder)
-		xSetStrvColor(STRV_TEXT2,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT2,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOff,0,0);
 
 	// MOVE
 	if (idButt == PAD_DISBAND)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else if (ac.fDisband)
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// CANCEL PATH
 	if (idButt == PAD_CANCELPATH)
-		xSetStrvColor(STRV_TEXT4,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextHi,0,0);
 	else if (ac.fCancelPath)
-		xSetStrvColor(STRV_TEXT4,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT4,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOff,0,0);
 
 	// GROUP ALL
 	if (idButt == PAD_GROUPALL)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if (ac.fGroupAll)
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 
 	// STACK DIALOG
 	if (idButt == PAD_STACK)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
 	else if (ac.fStack)
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// RAZE
 	if (idButt == PAD_RAZE)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
 	else if (ac.fRaze)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 	// UNGROUP ALL
 	if (idButt == PAD_UNGROUPALL)
-		xSetStrvColor(STRV_TEXT8,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextHi,0,0);
 	else if (ac.fUngroupAll)
-		xSetStrvColor(STRV_TEXT8,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT8,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOff,0,0);
 
 	// VECTOR
 	if (idButt == PAD_VECTOR)
-		xSetStrvColor(STRV_TEXT9,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextHi,0,0);
 	else if (ac.fVector)
-		xSetStrvColor(STRV_TEXT9,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT9,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOff,0,0);
 
 	// UNDO MOVE
 	if (idButt == PAD_UNDO)
-		xSetStrvColor(STRV_TEXT10,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextHi,0,0);
 	else if (ac.fUndoMove)
-		xSetStrvColor(STRV_TEXT10,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT10,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -385,7 +385,7 @@ static void draw_poparmy(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 }
 
 
-static void doAction(xID id)
+static void handleArmyPopupCommand(xID id)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD nData,a = gCurrent[nCurr].nArmy;
@@ -404,7 +404,7 @@ static void doAction(xID id)
 		break;
 	case PAD_FIGHTORDER:
 		gDisplay.xCloseDialog();
-		openFtorder();
+		openFightOrderDialog();
 		break;
 	case PAD_DISBAND:
 		gDisplay.xCloseDialog();
@@ -416,7 +416,7 @@ static void doAction(xID id)
 		break;
 	case PAD_GROUPALL:
 		gDisplay.xCloseDialog();
-		doGroup(TRUE);
+		mergeOrSplitCurrentStack(TRUE);
 		break;
 	case PAD_STACK:
 		gDisplay.xCloseDialog();
@@ -427,22 +427,22 @@ static void doAction(xID id)
 		if (!a) break;
 		nData = getCityAt(g.Army[a].nX,g.Army[a].nY);
 		if (nData >= 0) {
-			openChkraze(RAZE_CITY,nData);
+			openRazeConfirmation(RAZE_CITY,nData);
 		} else {
 			nData = getSiteAt(g.Army[a].nX,g.Army[a].nY);
 			if (nData >= 0) {
-				openChkraze(RAZE_SITE,nData);
+				openRazeConfirmation(RAZE_SITE,nData);
 			}
 		}
 		break;
 	case PAD_UNGROUPALL:
 		gDisplay.xCloseDialog();
-		doGroup(FALSE,TRUE);
+		mergeOrSplitCurrentStack(FALSE,TRUE);
 		break;
 	case PAD_VECTOR:
 		gDisplay.xCloseDialog();
 		//doVectorGroup();
-		openVectmap();
+		openVectorMapDialog();
 		break;
 	case PAD_UNDO:
 		gDisplay.xCloseDialog();

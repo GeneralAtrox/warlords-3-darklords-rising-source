@@ -91,12 +91,12 @@
 
 
 // Static function declarations
-static xWORD mainscrEvent(xcEvent *p_e);
-static void mainscrLegal(void);
-static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void mainscrPrePost(xWORD p_nFlag);
-static void mainscrDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_mainscr(BOOL p_fDrawAll);
+static xWORD handleMainScreenEvent(xcEvent *p_e);
+static void updateMainScreenControls(void);
+static void updateMainScreenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleMainScreenLifecycle(xWORD p_nFlag);
+static void drawMainScreenElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawMainScreenContents(BOOL p_fDrawAll);
 
 static void draw_sidebar(xWORD p_nPercent, xWORD p_nSide);
 
@@ -114,12 +114,12 @@ static xWORD l_nMainButtY = 0;
 #define MAINBUTT_H 32
 #define MAINBUTT_NOTON -1
 #define MAINBUTT_FORCEDRAW -2 
-static void drawMainButt(xWORD id);
+static void drawMainScreenButtons(xWORD id);
 
 static int l_fMoveAllBailOut=FALSE;
 
 static void doTogglePath(void);
-static xBOOL checkForBreak(void);
+static xBOOL handleComputerTurnInterrupt(void);
 
 static void callbackDrawScreen(void);
 
@@ -250,20 +250,20 @@ static xVIEWMOD l_vm1024[] =
 static xWORD l_n1024 = sizeof(l_vm1024)/sizeof(xVIEWMOD);
 
 // Set up button placements on main screen
-static void initMainscr(void)
+static void initializeMainScreen(void)
 {
 	readShortcutFile();
 
 	switch (gResolutionX) {
 	case 640:
-		xSetViewData(BM_MAINSCR, 640, 480);
+		xSetViewBackdropAndDimensions(BM_MAINSCR, 640, 480);
 		xSetViewModList(l_n640,l_vm640);
 		gResolution = k_640x480;
 		l_nMainButtX = 531;
 		l_nMainButtY = 173;
 		break;
 	case 800:
-		xSetViewData(BM_MAINSCR_800, 800, 600);
+		xSetViewBackdropAndDimensions(BM_MAINSCR_800, 800, 600);
 		xSetViewModList(l_n800,l_vm800);
 		gResolution = k_800x600;
 		l_nMainButtX = 635;
@@ -271,7 +271,7 @@ static void initMainscr(void)
 		gMessageArea.Init(587,523,201,68);
 		break;
 	case 1024:
-		xSetViewData(BM_MAINSCR_1024, 1024, 768);
+		xSetViewBackdropAndDimensions(BM_MAINSCR_1024, 1024, 768);
 		xSetViewModList(l_n1024,l_vm1024);
 		gResolution = k_1024x768;
 		l_nMainButtX = 867;
@@ -284,9 +284,9 @@ static void initMainscr(void)
 
 /////////////////////////////////////////////////////////
 //
-// openMainscr()
+// openMainScreen()
 //
-void openMainscr(xBOOL p_fLoadedGame/*=FALSE*/)
+void openMainScreen(xBOOL p_fLoadedGame/*=FALSE*/)
 {
 	xWORD nNext,i;
 
@@ -308,7 +308,7 @@ void openMainscr(xBOOL p_fLoadedGame/*=FALSE*/)
 		}
 	}
 
-	initMainscr();
+	initializeMainScreen();
 
 	// Init the main button stuff
 	l_nMainButt = MAINBUTT_NOTON;
@@ -338,12 +338,12 @@ void openMainscr(xBOOL p_fLoadedGame/*=FALSE*/)
 	gStratDisplay.ForceMode(STRATMODE_STRAT);
 	draw_sidebar(-1,-1);
 
-    gDisplay.xOpenScreen(SCR_MAIN, mainscrEvent, mainscrLegal, mainscrCursor, mainscrPrePost, mainscrDraw);
+    gDisplay.xOpenScreen(SCR_MAIN, handleMainScreenEvent, updateMainScreenControls, updateMainScreenCursor, handleMainScreenLifecycle, drawMainScreenElement);
 
 	if (p_fLoadedGame) gInfoDisplay.Redraw();
-	drawMainButt(MAINBUTT_FORCEDRAW);
-    draw_mainscr(TRUE);
-    xLegalButtons();
+	drawMainScreenButtons(MAINBUTT_FORCEDRAW);
+    drawMainScreenContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	//g.fDiscreteMovement = TRUE;
@@ -358,9 +358,9 @@ void openMainscr(xBOOL p_fLoadedGame/*=FALSE*/)
 
 /////////////////////////////////////////////////////////
 //
-// mainscrEvent()
+// handleMainScreenEvent()
 //
-static xWORD mainscrEvent(xcEvent *p_e)
+static xWORD handleMainScreenEvent(xcEvent *p_e)
 {
 	xWORD nMouseButt;
 	xWORD nAction,nData[4];
@@ -376,7 +376,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 			if (nKeyPresses >= 3) {
 				openTalkingHead(TH_KEY);
 				nKeyPresses = 0;
-				if (gPreferences.fFXTalkingHead && xCommPlayerNumber()==1)
+				if (gPreferences.fFXTalkingHead && xCommPlayerCount()==1)
 					playMusic(MUSIC_PLAYER,MUSIC_RANDOM,TRUE);
 				//debugMsg((DL+0, "mainscrEvent() Done talking head (tot=%d)\n",nKeyPresses));
 			}
@@ -414,7 +414,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 				} else {
 					ind = -1;
 				}
-				drawMainButt(ind);
+				drawMainScreenButtons(ind);
 			}
            break;
         case xk_ET_COMMAND:
@@ -440,7 +440,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 					break;
 				case BUTT_DESELECT:
 					if (gTurn.GetLock()) break;
-					ccDeselect(gTurn.GetCurrentPlayer());
+					ccDeselectCurrentGroup(gTurn.GetCurrentPlayer());
 					break;
 				case BUTT_MOVE:
 					if (gTurn.GetLock()) break;
@@ -448,7 +448,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 					break;
 				case BUTT_GROUP:
 					if (gTurn.GetLock()) break;
-					doGroup();
+					mergeOrSplitCurrentStack();
 					break;
 
 				
@@ -463,10 +463,10 @@ static xWORD mainscrEvent(xcEvent *p_e)
 					if (gTurn.GetLock()) break;
 					if (p_e->xGetLocalY() >= 37 &&
 						(p_e->xGetLocalX() < 20 || p_e->xGetLocalX() > 28)) {
-						doArmyGroup(p_e->xGetMessage()-BUTT_ARMY0);
+						selectGroupForArmySlot(p_e->xGetMessage()-BUTT_ARMY0);
 						break;
 					}
-					doArmy(p_e->xGetMessage()-BUTT_ARMY0);
+					toggleSelectedGroupMembership(p_e->xGetMessage()-BUTT_ARMY0);
 					break;
 
 				/*
@@ -501,7 +501,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 					openPopgold(p_e->xGetX(),p_e->xGetY());
 					break;
 				case PAD_POPBONUS:
-					openPopbon(p_e->xGetX(),p_e->xGetY());
+					openBonusPopup(p_e->xGetX(),p_e->xGetY());
 					break;
 				case PAD_STRAT:
 					nAction = resolveStrategicMapAction(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,p_e->xGetData());
@@ -528,11 +528,11 @@ static xWORD mainscrEvent(xcEvent *p_e)
 							break;
 						case 1:
 							// REPORT POPUP
-							openPoprpt(nX,nY);
+							openReportPopup(nX,nY);
 							break;
 						case 2:
 							// STRUCTURE POPUP
-							openPopstru(nX,nY);
+							openStructurePopup(nX,nY);
 							break;
 						case 3:
 							// HERO POPUP
@@ -540,7 +540,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 							break;
 						case 4:
 							// SCENARIO POPUP
-							openPopscen(nX,nY);
+							openScenarioPopup(nX,nY);
 							break;
 						case 5:
 							// GAME POPUP
@@ -611,10 +611,10 @@ static xWORD mainscrEvent(xcEvent *p_e)
 				//case xk_K_F10: 
 				case xk_K_F11: 
 				case xk_K_F12: 
-					doAI((short)p_e->xGetMessage());
+					runComputerPlayerTurnWithDiagnostics((short)p_e->xGetMessage());
 					break;
 				case 't':
-					rjkTestRoutine();
+					runPathfindingTimingDiagnostic();
                     break;
 				// end of RJK's test area
 #endif
@@ -642,7 +642,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
                     break;
                 case xk_K_CTRL_D:
                     {
-						ccSyncdatCheck();
+						ccRequestGameStateChecksum();
 					}
                     break;
 #endif
@@ -706,7 +706,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 				case BUTT_ARMY6:
 				case BUTT_ARMY7:
 					if (p_e->xGetMessage()-BUTT_ARMY0 < gStackInfo.nNumber)
-						openStakinf(p_e->xGetX(),p_e->xGetY(),p_e->xGetMessage()-BUTT_ARMY0);
+						openStackInformationDialog(p_e->xGetX(),p_e->xGetY(),p_e->xGetMessage()-BUTT_ARMY0);
 					break;
 
 				default:
@@ -822,11 +822,11 @@ static xWORD mainscrEvent(xcEvent *p_e)
 				g.tutorialFlags.fSearching && !g.tutorialFlags.fEndTurn) {
 
 				g.tutorialFlags.fEndTurn = TRUE;
-				openTute(wtTextId(k_TXT_TUTE,0),"T_ENDTRN.TXT",kPathScenario);
+				openTutorialDialog(wtTextId(k_TXT_TUTE,0),"T_ENDTRN.TXT",kPathScenario);
 			}
 
 			// Timer limit
-			timeUpdateMainscr(TRUE);
+			updateMainScreenTurnTimer(TRUE);
 
 			gMessageArea.Refresh();
 			break;
@@ -840,7 +840,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 
 					if (p_e->xGetType() == xk_ET_RIGHTBUTTON && 
 						gMessageArea.Contains(p_e->xGetX(),p_e->xGetY())) {
-						openOptmsg(p_e->xGetX(),p_e->xGetY());
+						openMessageOptions(p_e->xGetX(),p_e->xGetY());
 						break;
 					}
 
@@ -869,67 +869,67 @@ static xWORD mainscrEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// mainscrLegal()
+// updateMainScreenControls()
 //
-static void mainscrLegal(void)
+static void updateMainScreenControls(void)
 {
 	xWORD nCurr = g.nThisPlayer/*gTurn.GetCurrentPlayer()*/;
 	xBOOL fLock = gTurn.GetLock();
 	xWORD i;
 
 	// If a computer is playing & I am a remote - turn everything off
-	if (g.Player[nCurr].nLevel != HUMAN && xCommMyNumber() > 0) {
-		xSetButton(PAD_POPMANA,xk_NOTACTIVE);
-		xSetButton(PAD_POPGOLD,xk_NOTACTIVE);
-		xSetButton(PAD_STRAT,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
-		xSetButton(BUTT_DEFEND,xk_NOTACTIVE);
-		xSetButton(BUTT_LEAVE,xk_NOTACTIVE);
-		xSetButton(BUTT_DESELECT,xk_NOTACTIVE);
-		xSetButton(BUTT_GROUP,xk_NOTACTIVE);
-		xSetButton(BUTT_MOVE,xk_NOTACTIVE);
-		xSetButton(BUTT_ENDTURN,xk_NOTACTIVE);
-		xSetButton(PAD_POPBONUS,xk_NOTACTIVE);
-		xSetButton(PAD_TAC,xk_NOTACTIVE);
-		xSetButton(PAD_MAINBUTT,xk_NOTACTIVE);
+	if (g.Player[nCurr].nLevel != HUMAN && xCommLocalPlayerSlot() > 0) {
+		xSetButtonState(PAD_POPMANA,xk_NOTACTIVE);
+		xSetButtonState(PAD_POPGOLD,xk_NOTACTIVE);
+		xSetButtonState(PAD_STRAT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DEFEND,xk_NOTACTIVE);
+		xSetButtonState(BUTT_LEAVE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DESELECT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_GROUP,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MOVE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_ENDTURN,xk_NOTACTIVE);
+		xSetButtonState(PAD_POPBONUS,xk_NOTACTIVE);
+		xSetButtonState(PAD_TAC,xk_NOTACTIVE);
+		xSetButtonState(PAD_MAINBUTT,xk_NOTACTIVE);
 		disableGroupButtons();
 		return;
 	}
 
-	xSetButton(PAD_POPMANA,xk_UP);
-	xSetButton(PAD_POPGOLD,xk_UP);
-	xSetButton(PAD_STRAT,xk_UP);
+	xSetButtonState(PAD_POPMANA,xk_UP);
+	xSetButtonState(PAD_POPGOLD,xk_UP);
+	xSetButtonState(PAD_STRAT,xk_UP);
 
 	if (nCurr >= 0 && g.Player[nCurr].nLevel == HUMAN) {
 
-		xSetButton(PAD_TAC,xk_UP);
-		xSetButton(PAD_MAINBUTT,xk_UP);
-		xSetButton(PAD_POPBONUS,(!fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_TAC,xk_UP);
+		xSetButtonState(PAD_MAINBUTT,xk_UP);
+		xSetButtonState(PAD_POPBONUS,(!fLock)?xk_UP:xk_NOTACTIVE);
 
 		ARMY_COMMANDS ac;
 		getPossibleArmyCommands(&ac);
 
-		xSetButton(BUTT_NEXT,(ac.fNext && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_DEFEND,(ac.fDefend && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_LEAVE,(ac.fLeave && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_DESELECT,(ac.fDeselect && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_GROUP,((ac.fGroupAll || ac.fUngroupAll) && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_MOVE,(ac.fMove && !fLock)?xk_UP:xk_NOTACTIVE);
-		xSetButton(BUTT_ENDTURN,(!fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,(ac.fNext && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_DEFEND,(ac.fDefend && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_LEAVE,(ac.fLeave && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_DESELECT,(ac.fDeselect && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_GROUP,((ac.fGroupAll || ac.fUngroupAll) && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_MOVE,(ac.fMove && !fLock)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(BUTT_ENDTURN,(!fLock)?xk_UP:xk_NOTACTIVE);
 
 	} else {
 
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
-		xSetButton(BUTT_DEFEND,xk_NOTACTIVE);
-		xSetButton(BUTT_LEAVE,xk_NOTACTIVE);
-		xSetButton(BUTT_DESELECT,xk_NOTACTIVE);
-		xSetButton(BUTT_GROUP,xk_NOTACTIVE);
-		xSetButton(BUTT_MOVE,xk_NOTACTIVE);
-		xSetButton(BUTT_ENDTURN,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DEFEND,xk_NOTACTIVE);
+		xSetButtonState(BUTT_LEAVE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DESELECT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_GROUP,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MOVE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_ENDTURN,xk_NOTACTIVE);
 
-		xSetButton(PAD_POPBONUS,xk_NOTACTIVE);
-		xSetButton(PAD_TAC,(g.fEOG)?xk_UP:xk_NOTACTIVE);
-		xSetButton(PAD_MAINBUTT,(g.fEOG)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_POPBONUS,xk_NOTACTIVE);
+		xSetButtonState(PAD_TAC,(g.fEOG)?xk_UP:xk_NOTACTIVE);
+		xSetButtonState(PAD_MAINBUTT,(g.fEOG)?xk_UP:xk_NOTACTIVE);
 		disableGroupButtons();
 		return;
 	}
@@ -938,10 +938,10 @@ static void mainscrLegal(void)
 	if (gInfoDisplay.GetMode() == ID_STACK && !fLock) {
 		for (i=0;i<MAXGROUP;i++) {
 			if (i < gStackInfo.nNumber) {
-				xSetButton(BUTT_ARMY0+i,xk_UP);
+				xSetButtonState(BUTT_ARMY0+i,xk_UP);
 				//xSetButton(BUTT_GROUP0+i,xk_UP);
 			} else {
-				xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 				//xSetButton(BUTT_GROUP0+i,xk_NOTACTIVE);
 			}
 		}
@@ -956,9 +956,9 @@ static void mainscrLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// mainscrCursor()
+// updateMainScreenCursor()
 //
-static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateMainScreenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
 	xWORD nAction;
@@ -1088,9 +1088,9 @@ static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// mainscrPrePost()
+// handleMainScreenLifecycle()
 //
-static void mainscrPrePost(xWORD p_nFlag)
+static void handleMainScreenLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -1121,9 +1121,9 @@ static void mainscrPrePost(xWORD p_nFlag)
 				gStratDisplay.Blank();
 			}
 			gStratDisplay.Redraw();
-			drawMainButt(MAINBUTT_NOTON);
-			draw_mainscr(FALSE);
-            xLegalButtons();
+			drawMainScreenButtons(MAINBUTT_NOTON);
+			drawMainScreenContents(FALSE);
+            xUpdateActiveControlStates();
             xRefresh();
             break;								    
         case xk_REDRAW:
@@ -1134,7 +1134,7 @@ static void mainscrPrePost(xWORD p_nFlag)
 			gInfoDisplay.ForceRedraw();
 			gInfoDisplay.Redraw();
 			gMessageArea.Redraw();
-			drawMainButt(MAINBUTT_FORCEDRAW);
+			drawMainScreenButtons(MAINBUTT_FORCEDRAW);
             break;
         default:
             break;
@@ -1145,9 +1145,9 @@ static void mainscrPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// mainscrDraw()
+// drawMainScreenElement()
 //
-static void mainscrDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawMainScreenElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_TAC:
@@ -1179,9 +1179,9 @@ static void mainscrDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_mainscr()
+// drawMainScreenContents()
 //
-static void draw_mainscr(BOOL p_fDrawAll)
+static void drawMainScreenContents(BOOL p_fDrawAll)
 {
 	//xWORD nCurr = /*gTurn.GetCurrentPlayer()*/g.nThisPlayer;
 
@@ -1191,8 +1191,8 @@ static void draw_mainscr(BOOL p_fDrawAll)
 
 	gInfoDisplay.Redraw();
 
-	xMarkIcon(IM_TAC);
-	xMarkIcon(IM_STRAT);
+	xRequestIconRedraw(IM_TAC);
+	xRequestIconRedraw(IM_STRAT);
 
 	gTurn.DrawShields(SHIELDX,SHIELDY);
 
@@ -1231,7 +1231,7 @@ static void draw_sidebar(xWORD p_nPercent, xWORD p_nSide)
 
 }
 
-void timeUpdateMainscr(xBOOL p_fCanEndTurn)
+void updateMainScreenTurnTimer(xBOOL p_fCanEndTurn)
 {
 	if (g.Options.bTimeLimit && g.nThisPlayer >= 0 && g.Player[g.nThisPlayer].nLevel == HUMAN) {
 		continueTheCountdown(p_fCanEndTurn);
@@ -1295,18 +1295,18 @@ void drawCurrTurnInfo(xWORD p_nPercent/*=-1*/,
 	// Time 
  	xSetFont(FO_SMALL, kBlack,0,0, 0x00);
 	if (!p_idBmap) {
-		xStringL(nX+95,nY+1,szString);
+		xDrawTextLeftAligned(nX+95,nY+1,szString);
 	} else {
-		xStringLBM(p_idBmap,nX+95,nY+1,szString);
+		xDrawBitmapTextLeftAligned(p_idBmap,nX+95,nY+1,szString);
 	}
 
 	// Current Side
 	if (INRANGE(nCurr,0,MAX_PLAYERS-1)) {
  		xSetFont(FO_SMALL, g.Player[nCurr].nColor[0],g.Player[nCurr].nColor[1],0, xk_FONTSHADOW);
  		if (!p_idBmap) {
-			xStringL(nX+2,nY+1,g.Player[nCurr].szName);
+			xDrawTextLeftAligned(nX+2,nY+1,g.Player[nCurr].szName);
 		} else {
-			xStringLBM(p_idBmap,nX+2,nY+1,g.Player[nCurr].szName);
+			xDrawBitmapTextLeftAligned(p_idBmap,nX+2,nY+1,g.Player[nCurr].szName);
 		}
 	}
 
@@ -1337,7 +1337,7 @@ BOOL doNextPlayer(void)
 		// Only one computer player left in an all-computer game
 		if (g.fEOG && g.Player[g.nThisPlayer].fAlive && 
 			g.Player[g.nThisPlayer].nLevel != HUMAN &&
-			xCommPlayerNumber() == 1) {
+			xCommPlayerCount() == 1) {
 			//debugMsg((DL+1, "doNextPlayer() only allied computers left\n"));
 			return FALSE;
 		}
@@ -1350,7 +1350,7 @@ BOOL doNextPlayer(void)
 					nh++;
 			}
 		}
-		if (g.fEOG && nh <= 0 && xCommPlayerNumber() > 1) {
+		if (g.fEOG && nh <= 0 && xCommPlayerCount() > 1) {
 			return FALSE;
 		}
 
@@ -1363,7 +1363,7 @@ BOOL doNextPlayer(void)
 
 		// Check for dead humans in campaign games
 		if (human_dead_in_campaign()) {
-			openCampn(CAMPAIGN_DEFEAT);
+			openCampaignDialog(CAMPAIGN_DEFEAT);
 			return FALSE;
 		}
 
@@ -1396,8 +1396,8 @@ BOOL doNextPlayer(void)
 					if (g.Player[i].fUsed && 
 					   !g.Player[i].fAlive && 
 						g.Player[i].nLevel == HUMAN &&
-						g.Player[i].bPCid == xCommMyNumber() &&
-						xCommPlayerNumber() > 1) {
+						g.Player[i].bPCid == xCommLocalPlayerSlot() &&
+						xCommPlayerCount() > 1) {
 
 						// Dead Human
 						nCurr = i;
@@ -1421,7 +1421,7 @@ BOOL doNextPlayer(void)
 			// Skip him - he's dead 
 
 			// Try a human test here to catch hanging bugs
-			if (g.Player[nCurr].nLevel == HUMAN && xCommPlayerNumber() > 1)  {
+			if (g.Player[nCurr].nLevel == HUMAN && xCommPlayerCount() > 1)  {
 				done=TRUE;
 			}
 
@@ -1431,7 +1431,7 @@ BOOL doNextPlayer(void)
 		} else {
 
 			// Update turn display
-			draw_mainscr(FALSE);
+			drawMainScreenContents(FALSE);
 
 			// Computer Turn
 			calculateTurnType();
@@ -1446,7 +1446,7 @@ BOOL doNextPlayer(void)
 			//msgDebug0("Post AI");
 
 			// Check for a possible break
-			if (checkForBreak()) return TRUE;
+			if (handleComputerTurnInterrupt()) return TRUE;
 		}
 
 		//debugMsg((DL+1, "doNextPlayer() ** endofloop (%d)**\n",nCurr));
@@ -1460,7 +1460,7 @@ BOOL doNextPlayer(void)
 		char str[80];
 		makeEmailFilename(nCurr,gTurn.GetCurrentTurn(),str);
 		msgSave(str);
-		openEmlmsg(nCurr,str);
+		openEmailMessageDialog(nCurr,str);
 		return TRUE;
 	}
 
@@ -1468,8 +1468,8 @@ BOOL doNextPlayer(void)
 
 		// Update the turn display
 		xWORD nTimeLimit = g.Options.bTimeLimit;
-		draw_mainscr(FALSE);
-		if (xCommPlayerNumber() == 1) {
+		drawMainScreenContents(FALSE);
+		if (xCommPlayerCount() == 1) {
 			if (nTimeLimit) {
 				if (ODD(nTimeLimit)) {
 					sprintf(szString,"%d:30",nTimeLimit/2);
@@ -1542,14 +1542,14 @@ BOOL doEndTurn(xBOOL p_fSendMessage/*=FALSE*/)
 
 	gTurn.SetLock(TRUE);
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		ccEndTurnRequest(nCurr);
 		//ccEndTurnRequest(xCommMyNumber());
 	} else {
 		endSeenTurn(nCurr);
 		//eraseScreenMessage();
 		//eraseScreenChatMessage();
-		endTurnFrpt(nCurr);
+		expireFightReportsAtTurnEnd(nCurr);
 
 		if (p_fSendMessage) {
 			//writeScreenMessage("Your turn has ended");
@@ -1558,20 +1558,20 @@ BOOL doEndTurn(xBOOL p_fSendMessage/*=FALSE*/)
 
 		// Try to find if he's changes any humans to computers
 		if (g.Options.fEMail) {
-			if (detectSwitches()) {
+			if (hasEmailHumanPlayerCountChanged()) {
 				w3AddEMailRegistry(g.EMail.szName,g.lUniqueIdentifier,nCurr,EMAILREG_SWITCH);
 			}
 		}
-		return doEndTurn1();
+		return deselectAndAdvanceTurn();
 	}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 
 	return TRUE;
 }
 
 
-BOOL doEndTurn1(void)
+BOOL deselectAndAdvanceTurn(void)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	msgCommandDeselect(nCurr);
@@ -1607,14 +1607,14 @@ void msgEndTurnRequest(xWORD p_nFrom) // 'p_nFrom' is the ID of this PC
 		l_fEndedTurn[p_nFrom] = TRUE;
 
 	// Tell the player about it
-	if (p_nFrom == xCommMyNumber()) {
+	if (p_nFrom == xCommLocalPlayerSlot()) {
 		writeScreenMessage(wtTextId(k_TXT_ENDTURN,0),40);
 		writeScreenMessage(wtTextId(k_TXT_ENDTURN,1),50);
 	}
 
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 
 		// Which side am I?
 		for (j=0;j<MAX_PLAYERS;j++) {
@@ -1667,7 +1667,7 @@ void msgEndTurn(void)
 	endSeenTurn(nCurr);
 	//eraseScreenMessage();
 	//eraseScreenChatMessage();
-	endTurnFrpt(nCurr); 
+	expireFightReportsAtTurnEnd(nCurr); 
 
 	writeScreenMessage(wtTextId(k_TXT_ENDTURN,0));
 	//writeScreenMessage("Your turn has ended");
@@ -1680,8 +1680,8 @@ void msgEndTurn(void)
 	// Now handled from SYNC-DAT
 	//doNextPlayer();
 	//msgEndTurnFlag(TRUE);
-	xDWORD crc = calculateSyncdatCrc();
-	ccSyncdatCrc(xCommMyNumber(),crc,SYNCDAT_ENDTURN);
+	xDWORD crc = computeGameStateSyncChecksum();
+	ccSendGameStateChecksum(xCommLocalPlayerSlot(),crc,SYNCDAT_ENDTURN);
 }
 
 void msgEndTurnFlag(xBOOL on)
@@ -1717,7 +1717,7 @@ void startTheCountdown(xDWORD p_lMinutes)
 
 }
 
-void startTheCountdownTarget(xDWORD p_lRemain)
+void restoreTurnCountdownDeadline(xDWORD p_lRemain)
 {
 	xDWORD lTimer,lTarget;
 
@@ -1748,8 +1748,8 @@ void continueTheCountdown(xBOOL p_fCanEndTurn)
 	if (lLength < 0) {
 		strcpy(l_szClock,"0:00");
 		//drawCurrTurnInfo(100,"0:00");
-		if (p_fCanEndTurn && !l_fEndedTurn[xCommMyNumber()] && !gTurn.GetLock()) {
-			if (xCommPlayerNumber() == 1) {
+		if (p_fCanEndTurn && !l_fEndedTurn[xCommLocalPlayerSlot()] && !gTurn.GetLock()) {
+			if (xCommPlayerCount() == 1) {
 				playFX(FX_ENDTURN);
 			}
 			doEndTurn(TRUE);
@@ -1846,7 +1846,7 @@ xBOOL checkCountdown(void)
 			// Cancel this turn
 			l_fCccActive = FALSE;
 			gDisplay.xCloseAllDialogs();
-			if (xCommPlayerNumber() == 1) {
+			if (xCommPlayerCount() == 1) {
 				playFX(FX_ENDTURN);
 			}
 			doEndTurn(TRUE);
@@ -1873,7 +1873,7 @@ void  initCheckCountdown(void)
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
-void doArmy(xWORD p_id)
+void toggleSelectedGroupMembership(xWORD p_id)
 {
 	short i,grp,origgrp,arm;
 	short groups[MAXGROUP],armies[MAXGROUP],arm2[2];
@@ -1894,7 +1894,7 @@ void doArmy(xWORD p_id)
 		}
 		groups[p_id] = origgrp;
 
-		ccApplyGroups(nCurr, gStackInfo.nNumber, armies, groups, gCurrent[nCurr].nArmy);
+		ccAssignArmiesToGroups(nCurr, gStackInfo.nNumber, armies, groups, gCurrent[nCurr].nArmy);
 	} else {
 		// Remove it
 		if (gCurrent[nCurr].nNumber <= 1) return;
@@ -1913,16 +1913,16 @@ void doArmy(xWORD p_id)
 		groups[p_id] = GROUPID_ALONE;
 		arm = (arm2[0] == p_id) ? arm2[1] : arm2[0];
 
-		ccApplyGroups(nCurr, gStackInfo.nNumber, armies, groups, gStackInfo.nArmy[arm]);
+		ccAssignArmiesToGroups(nCurr, gStackInfo.nNumber, armies, groups, gStackInfo.nArmy[arm]);
 	}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
 }
 
-void doArmyGroup(xWORD p_id)
+void selectGroupForArmySlot(xWORD p_id)
 {
 	xWORD origgrp,grp;
 	xWORD nCurr = gTurn.GetCurrentPlayer();
@@ -1931,13 +1931,13 @@ void doArmyGroup(xWORD p_id)
 	grp     = gStackInfo.nGroup[p_id];
 
 	if (origgrp == grp) {
-		doArmy(p_id);
+		toggleSelectedGroupMembership(p_id);
 		//return;
 	}
 
 	ccSelectGroup(nCurr, gStackInfo.nArmy[p_id]);
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
@@ -1959,7 +1959,7 @@ void disableGroupButtons(void)
 	return;
 }
 
-void doGroup(xBOOL p_forceAll/*=FALSE*/, xBOOL p_forceAlone/*=FALSE*/)
+void mergeOrSplitCurrentStack(xBOOL p_forceAll/*=FALSE*/, xBOOL p_forceAlone/*=FALSE*/)
 {
 	xWORD i,oneGroup = TRUE,grp;
 	xWORD groups[MAXGROUP],armies[MAXGROUP];
@@ -1988,7 +1988,7 @@ void doGroup(xBOOL p_forceAll/*=FALSE*/, xBOOL p_forceAlone/*=FALSE*/)
 			groups[i] = GROUPID_ALONE;
 			armies[i] = gStackInfo.nArmy[i];
 		}
-		ccApplyGroups(nCurr, gStackInfo.nNumber,armies, groups,gCurrent[nCurr].nArmy);
+		ccAssignArmiesToGroups(nCurr, gStackInfo.nNumber,armies, groups,gCurrent[nCurr].nArmy);
 	} else {
 		grp = g.Army[gCurrent[nCurr].nArmy].bGroupId;
 		if (grp < GROUPID_REAL) {
@@ -1998,10 +1998,10 @@ void doGroup(xBOOL p_forceAll/*=FALSE*/, xBOOL p_forceAlone/*=FALSE*/)
 			groups[i] = grp;
 			armies[i] = gStackInfo.nArmy[i];
 		}
-		ccApplyGroups(nCurr, gStackInfo.nNumber,armies, groups, gCurrent[nCurr].nArmy);
+		ccAssignArmiesToGroups(nCurr, gStackInfo.nNumber,armies, groups, gCurrent[nCurr].nArmy);
 	}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
@@ -2028,7 +2028,7 @@ static void doTogglePath(void)
 		gMapDisplay.Centre(arm->nX, arm->nY);
 	}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 
@@ -2076,7 +2076,7 @@ void doMoveAll(void)
 		return;
 	}
 
-	timeUpdateMainscr(FALSE);
+	updateMainScreenTurnTimer(FALSE);
 
 	for (a=g.nMaxArmies; a--;) {
 		if (g.Army[a].fUsed &&
@@ -2110,7 +2110,7 @@ void doMoveAll(void)
 				return;
 			}
 
-			timeUpdateMainscr(FALSE);
+			updateMainScreenTurnTimer(FALSE);
 
 			//debugMsg((DL+0, "doMoveAll() Moved it\n"));
 			prevArmy = gCurrent[nCurr].nArmy;
@@ -2119,7 +2119,7 @@ void doMoveAll(void)
 	}
 
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	xFlushEvents();
@@ -2184,7 +2184,7 @@ static void	drawTopBeacon(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 		l_nAIPercent = getTurnPercentage();
 		sprintf(str,"%d%%",l_nAIPercent);
  		xSetFont(FO_SMALL, percColor[nCurr],0,0, 0x00);
-		xStringCBM(p_idBmap, p_nX+14,p_nY+6, str);
+		xDrawBitmapTextCentered(p_idBmap, p_nX+14,p_nY+6, str);
 	}
 
 	nCount = (nCount+1)%4;
@@ -2205,10 +2205,10 @@ void drawMainFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 		updateScreenChatMessage(p_idBmap,p_nX,p_nY,20,85);
 
 		// Border
-		xTrans(BM_BORDERTOP,   0,0, 528,84, p_idBmap,p_nX,p_nY);
-		xTrans(BM_BORDERLEFT,  0,0, 16,356, p_idBmap,p_nX,p_nY+84);
-		xTrans(BM_BORDERRIGHT, 0,0, 16,356, p_idBmap,p_nX+512,p_nY+84);
-		xTrans(BM_BORDERBOTTOM,0,0, 528,40, p_idBmap,p_nX,p_nY+440);
+		xBlitTransparent(BM_BORDERTOP,   0,0, 528,84, p_idBmap,p_nX,p_nY);
+		xBlitTransparent(BM_BORDERLEFT,  0,0, 16,356, p_idBmap,p_nX,p_nY+84);
+		xBlitTransparent(BM_BORDERRIGHT, 0,0, 16,356, p_idBmap,p_nX+512,p_nY+84);
+		xBlitTransparent(BM_BORDERBOTTOM,0,0, 528,40, p_idBmap,p_nX,p_nY+440);
 
 		// Beacons
 		if (g.Options.fDiplomacy && g.Diplomacy[g.nThisPlayer].fMessage && g.Player[g.nThisPlayer].nLevel == HUMAN && !g.fEOG) {
@@ -2229,10 +2229,10 @@ void drawMainFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 		updateScreenChatMessage(p_idBmap,p_nX,p_nY,20,85);
 
 		// Border
-		xTrans(BM_BORDERTOP_800,   0,0, 576,84, p_idBmap,p_nX,p_nY);
-		xTrans(BM_BORDERLEFT_800,  0,0, 16,452, p_idBmap,p_nX,p_nY+84);
-		xTrans(BM_BORDERRIGHT_800, 0,0, 16,452, p_idBmap,p_nX+560,p_nY+84);
-		xTrans(BM_BORDERBOTTOM_800,0,0, 576,40, p_idBmap,p_nX,p_nY+536);
+		xBlitTransparent(BM_BORDERTOP_800,   0,0, 576,84, p_idBmap,p_nX,p_nY);
+		xBlitTransparent(BM_BORDERLEFT_800,  0,0, 16,452, p_idBmap,p_nX,p_nY+84);
+		xBlitTransparent(BM_BORDERRIGHT_800, 0,0, 16,452, p_idBmap,p_nX+560,p_nY+84);
+		xBlitTransparent(BM_BORDERBOTTOM_800,0,0, 576,40, p_idBmap,p_nX,p_nY+536);
 
 		// Beacons
 		if (g.Options.fDiplomacy && g.Diplomacy[g.nThisPlayer].fMessage && g.Player[g.nThisPlayer].nLevel == HUMAN && !g.fEOG) {
@@ -2253,10 +2253,10 @@ void drawMainFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 		updateScreenChatMessage(p_idBmap,p_nX,p_nY,20,85);
 
 		// Border
-		xTrans(BM_BORDERTOP_1024,   0,0, 816,84, p_idBmap,p_nX,p_nY);
-		xTrans(BM_BORDERLEFT_1024,  0,0, 16,644, p_idBmap,p_nX,p_nY+84);
-		xTrans(BM_BORDERRIGHT_1024, 0,0, 16,644, p_idBmap,p_nX+800,p_nY+84);
-		xTrans(BM_BORDERBOTTOM_1024,0,0, 816,40, p_idBmap,p_nX,p_nY+728);
+		xBlitTransparent(BM_BORDERTOP_1024,   0,0, 816,84, p_idBmap,p_nX,p_nY);
+		xBlitTransparent(BM_BORDERLEFT_1024,  0,0, 16,644, p_idBmap,p_nX,p_nY+84);
+		xBlitTransparent(BM_BORDERRIGHT_1024, 0,0, 16,644, p_idBmap,p_nX+800,p_nY+84);
+		xBlitTransparent(BM_BORDERBOTTOM_1024,0,0, 816,40, p_idBmap,p_nX,p_nY+728);
 
 		// Beacons
 		if (g.Options.fDiplomacy && g.Diplomacy[g.nThisPlayer].fMessage && g.Player[g.nThisPlayer].nLevel == HUMAN && !g.fEOG) { 
@@ -2286,9 +2286,9 @@ void drawStratFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nSX, xWORD p_n
 			p_nH = 125;
 		}
 		if (p_idBmap) {
-			xTrans(BM_BORDERSTRAT,p_nSX,p_nSY,p_nW,p_nH, p_idBmap,p_nX+p_nSX,p_nY+p_nSY);
+			xBlitTransparent(BM_BORDERSTRAT,p_nSX,p_nSY,p_nW,p_nH, p_idBmap,p_nX+p_nSX,p_nY+p_nSY);
 		} else {
-			xTransScr(BM_BORDERSTRAT,p_nSX,p_nSY,p_nW,p_nH, p_nX+p_nSX,p_nY+p_nSY);
+			xBlitTransparentToScreen(BM_BORDERSTRAT,p_nSX,p_nSY,p_nW,p_nH, p_nX+p_nSX,p_nY+p_nSY);
 		}
 		break;
 	case k_800x600:
@@ -2300,9 +2300,9 @@ void drawStratFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nSX, xWORD p_n
 			p_nH = 250;
 		}
 		if (p_idBmap) {
-			xTrans(BM_FRAME200,p_nSX+4,p_nSY+20,p_nW,p_nH, p_idBmap,p_nX+p_nSX,p_nY+p_nSY);
+			xBlitTransparent(BM_FRAME200,p_nSX+4,p_nSY+20,p_nW,p_nH, p_idBmap,p_nX+p_nSX,p_nY+p_nSY);
 		} else {
-			xTransScr(BM_FRAME200,p_nSX+4,p_nSY+20,p_nW,p_nH, p_nX+p_nSX,p_nY+p_nSY);
+			xBlitTransparentToScreen(BM_FRAME200,p_nSX+4,p_nSY+20,p_nW,p_nH, p_nX+p_nSX,p_nY+p_nSY);
 		}
 		break;
 	}
@@ -2313,7 +2313,7 @@ static void drawEndTurnShields(xID p_idBmap, xWORD dx, xWORD dy)
 {
 	xWORD i,pcid,cnt=0,sx,sy,w=11,h=14;
 
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (!g.Player[i].fAlive) continue;
@@ -2322,9 +2322,9 @@ static void drawEndTurnShields(xID p_idBmap, xWORD dx, xWORD dy)
 		sx = (i%3)*53+33;
 		sy = (i/3)*37+1;
 		if (!l_fEndedTurn[pcid]) {
-			xTrans(BM_SHIELDS,sx,sy,w,h, p_idBmap,dx+cnt*(w+1),dy);
+			xBlitTransparent(BM_SHIELDS,sx,sy,w,h, p_idBmap,dx+cnt*(w+1),dy);
 		} else {
-			xTransDarken(BM_SHIELDS,sx,sy,w,h, p_idBmap,dx+cnt*(w+1),dy);
+			xBlitDarkenedTransparent(BM_SHIELDS,sx,sy,w,h, p_idBmap,dx+cnt*(w+1),dy);
 		}
 		cnt++;
 	}
@@ -2341,10 +2341,10 @@ void doQuit(void)
 			  wtTextId(k_TXT_QUIT,1),
 			  wtTextId(k_TXT_QUIT,2),
 			  wtTextId(k_TXT_QUIT,3),
-			  NULL,doActualQuit);
+			  NULL,handleQuitGameConfirmation);
 }
 
-void doActualQuit(xBOOL p_fDoIt)
+void handleQuitGameConfirmation(xBOOL p_fDoIt)
 {
 	if (!p_fDoIt) return;
 
@@ -2358,7 +2358,7 @@ void doActualQuit(xBOOL p_fDoIt)
 
 void doNewGame(void)
 {
-	if (xCommMyNumber() != 0) {
+	if (xCommLocalPlayerSlot() != 0) {
 		writeScreenMessage(wtText(k_TXT_NEWGAME_NETERROR));
 		return;
 	} 
@@ -2366,10 +2366,10 @@ void doNewGame(void)
 			  wtTextId(k_TXT_NEWGAME,1),
 			  wtTextId(k_TXT_NEWGAME,2),
 			  wtTextId(k_TXT_NEWGAME,3),
-			  NULL,doActualNewGame);
+			  NULL,handleNewGameConfirmation);
 }
 
-void doActualNewGame(xBOOL p_fDoIt)
+void handleNewGameConfirmation(xBOOL p_fDoIt)
 {
 	if (!p_fDoIt) return;
 	ccNewGame();
@@ -2435,7 +2435,7 @@ void drawNumberBox(xWORD p_nX, xWORD p_nY,
 		sy += lADDY;
 		addy = lADDY;
 	}
-	xTransScr(BM_ICONS,sx,sy,lBOXW,lBOXH, p_nX,p_nY);
+	xBlitTransparentToScreen(BM_ICONS,sx,sy,lBOXW,lBOXH, p_nX,p_nY);
 	if (!p_fNumber) return;
 	if (p_nNumber > 99) return;
 	if (p_fSign && p_nNumber > 9) return;
@@ -2467,7 +2467,7 @@ void drawNumberBox(xWORD p_nX, xWORD p_nY,
 
 	// Draw it
 	for (i=0;i<nCount;i++) {
-		xTransScr(BM_ICONS,l_x[nArray[i]],lDIGY+addy,
+		xBlitTransparentToScreen(BM_ICONS,l_x[nArray[i]],lDIGY+addy,
 				  l_w[nArray[i]],lDIGH,
 				  dx,dy);
 		dx += l_w[nArray[i]];
@@ -2535,13 +2535,13 @@ void updateScreenMessage(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nOffX, xW
 			lTime = gTimer.xGetTimer();
 			if (lTime > l_lDisplayUntil[i]) {
 				xSetFont(FO_MEDIUM,kTextColor,kBlack,kBlack,xk_FONTTRICOLOR);
-				xStringCBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*22, l_szScreenMessage[i]);
+				xDrawBitmapTextCentered(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*22, l_szScreenMessage[i]);
 				l_lDisplayUntil[i] = 0;
 				l_szScreenMessage[i][0] = 0;
 				gMapDisplay.DirtyAll();
 			} else {
 				xSetFont(FO_MEDIUM,kTextColor,kBlack,kBlack,xk_FONTTRICOLOR);
-				xStringCBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*22, l_szScreenMessage[i]);
+				xDrawBitmapTextCentered(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*22, l_szScreenMessage[i]);
 			}
 		}
 	}
@@ -2642,17 +2642,17 @@ void updateScreenChatMessage(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nOffX
 			if (l_fDisplayChatPending[i]) {
 				l_lDisplayChatUntil[i] += lTime;
 				xSetFont(FO_MEDIUM,g.Player[i].nColor[0],g.Player[i].nColor[1],g.Player[i].nColor[1],xk_FONTTRICOLOR);
-				xStringLBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
+				xDrawBitmapTextLeftAligned(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
 				l_fDisplayChatPending[i] = FALSE;
 			} else if (lTime > l_lDisplayChatUntil[i]) {
 				xSetFont(FO_MEDIUM,g.Player[i].nColor[0],g.Player[i].nColor[1],g.Player[i].nColor[1],xk_FONTTRICOLOR);
-				xStringLBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
+				xDrawBitmapTextLeftAligned(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
 				l_lDisplayChatUntil[i] = 0;
 				l_szScreenChatMessage[i][0] = 0;
 				gMapDisplay.DirtyAll();
 			} else {
 				xSetFont(FO_MEDIUM,g.Player[i].nColor[0],g.Player[i].nColor[1],g.Player[i].nColor[1],xk_FONTTRICOLOR);
-				xStringLBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
+				xDrawBitmapTextLeftAligned(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+i*20, l_szScreenChatMessage[i]);
 			}
 			maxi = i;
 		}
@@ -2669,7 +2669,7 @@ void updateScreenChatMessage(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nOffX
 		char str[80];
 		sprintf(str,wtText(k_TXT_KINGCITY),nTimeLeft);
 		xSetFont(FO_MEDIUM,g.Player[g.nKingSide].nColor[0],g.Player[g.nKingSide].nColor[1],g.Player[g.nKingSide].nColor[1],xk_FONTTRICOLOR);
-		xStringLBM(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+maxi*20, str);
+		xDrawBitmapTextLeftAligned(p_idBmap, p_nX+p_nOffX, p_nY+p_nOffY+maxi*20, str);
 	}
 #endif
 }
@@ -2692,7 +2692,7 @@ void   notifyOfAutoCentre(xDWORD p_lDelay)
 	}
 }
 
-static void drawMainButt(xWORD id)
+static void drawMainScreenButtons(xWORD id)
 {
 	xWORD sx,sy,dx,dy;
 
@@ -2733,12 +2733,12 @@ static void drawMainButt(xWORD id)
 }
 
 
-static xBOOL checkForBreak(void)
+static xBOOL handleComputerTurnInterrupt(void)
 {
 	xcEvent *pe;
 	xWORD i,nh=0,np=0;
 
-	if (xCommMyNumber() != 0) return FALSE;
+	if (xCommLocalPlayerSlot() != 0) return FALSE;
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fAlive && g.Player[i].fUsed &&
@@ -2752,14 +2752,14 @@ static xBOOL checkForBreak(void)
 
 	gSage.xOneLoop(FALSE);
 
-	pe = xGetNextEvent();
+	pe = xDequeueViewEvent();
 	while (pe) {
 		if (pe->xGetType() == xk_ET_KEY) {
 
 			openBreak();
 			return TRUE;
 		}
-		pe = xGetNextEvent();
+		pe = xDequeueViewEvent();
 	} 
 
 	return FALSE;
@@ -2830,7 +2830,7 @@ void doSystemMessage(xWORD p_nMsg, xWORD p_nData)
 			sprintf(str,wtText(k_TXT_PLAYERLEFT),p_nData+1);
 			writeScreenMessage(str,50);
 
-			if (p_nData == 0 && xCommMyNumber() == 0) {
+			if (p_nData == 0 && xCommLocalPlayerSlot() == 0) {
 				writeScreenMessage(wtText(k_TXT_IAMHOST),50);
 				initMovementManager();
 			}
@@ -2872,7 +2872,7 @@ void doSystemMessage(xWORD p_nMsg, xWORD p_nData)
 
 
 			// Are we now a single PC game
-			gIsNetworkGame = (xCommPlayerNumber() > 1);
+			gIsNetworkGame = (xCommPlayerCount() > 1);
 			if (!gIsNetworkGame) {
 				gSaveGame.nType = SAVE_STANDARD;
 			}
@@ -2886,12 +2886,12 @@ void doSystemMessage(xWORD p_nMsg, xWORD p_nData)
 
 			// Sync
 			msgTurnSyncDropout(p_nData);
-			msgSyncdatDropout(p_nData);
+			handleGameStateSyncPlayerDropout(p_nData);
 			msgSideProductionDropout(p_nData);
 
 			// Verify
-			msgVerifyDropout(p_nData);
-			msgVerscenDropout(p_nData);
+			handleGameVerificationPlayerDropout(p_nData);
+			handleScenarioVerificationDropout(p_nData);
 
 			// Setup
 			msgSetupDropout(p_nData);
@@ -2900,7 +2900,7 @@ void doSystemMessage(xWORD p_nMsg, xWORD p_nData)
 			
 			// Load verification
 			msgLoadDropout(p_nData);
-			msgLoadChooseDropout(p_nData);
+			handleSavedGameSideSelectionDropout(p_nData);
 			
 			// Movement routines
 			msgMoveDropout(p_nData);
@@ -2952,7 +2952,7 @@ void appDebugRoutine(char *str)
 }
 #endif
 
-void msgDebug0(char *str)
+void showArmyStateChecksumForDebug(char *str)
 {
 	xWORD a,nCRC=0,nValue;
 	char mstr[128];

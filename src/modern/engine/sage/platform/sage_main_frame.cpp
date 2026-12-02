@@ -96,7 +96,7 @@ void CMainFrame::Dump(CDumpContext& dc) const
 
 
 
-static void tell(char *str)
+static void logNetworkDebugText(char *str)
 {
 	debugMsg((DL+0,"%s\n",str));
 }

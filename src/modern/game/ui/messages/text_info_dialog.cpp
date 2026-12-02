@@ -34,29 +34,29 @@ static xWORD handleTextInformationEvent(xcEvent *p_e);
 static void updateTextInformationControls(void);
 static void updateTextInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleTextInformationLifecycle(xWORD p_nFlag);
-static void textinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_textinf(BOOL p_fDrawAll);
+static void drawTextInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawTextInformationDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openTextinf()
+// openTextInformationDialog()
 //
-void openTextinf(char *title, char *text, xINT p_iX, xINT p_iY)
+void openTextInformationDialog(char *title, char *text, xINT p_iX, xINT p_iY)
 {
 	xINT iX=-1, iY=-1;
 
 	if (p_iX >= 0 && p_iY >= 0)
 		xGetDialogCentreCoords(DLG_ITEMINF,p_iX,p_iY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_TEXTINF, handleTextInformationEvent, updateTextInformationControls, updateTextInformationCursor, handleTextInformationLifecycle, textinfDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_TEXTINF, handleTextInformationEvent, updateTextInformationControls, updateTextInformationCursor, handleTextInformationLifecycle, drawTextInformationElement, iX, iY);
 
-	xSetStrv(STRV_TITLE,title);
+	xSetLabelText(STRV_TITLE,title);
 	xSetDocString(DOC_TEXT,text);
 
-    draw_textinf(TRUE);
-    xLegalButtons();
+    drawTextInformationDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -165,7 +165,7 @@ static void handleTextInformationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -180,9 +180,9 @@ static void handleTextInformationLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// textinfDraw()
+// drawTextInformationElement()
 //
-static void textinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawTextInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -196,9 +196,9 @@ static void textinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_textinf()
+// drawTextInformationDialogContents()
 //
-static void draw_textinf(BOOL p_fDrawAll)
+static void drawTextInformationDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

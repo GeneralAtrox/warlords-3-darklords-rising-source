@@ -24,14 +24,14 @@ typedef struct {
 	xINT  iViewHeight;
 } xVIEWMOD_HDR;
 
-extern void xSetViewModNull(void);
+extern void xDisableViewModifier(void);
 extern void xSetViewModOffset(xINT iX, xINT iY);
 extern void xSetViewModList(xWORD nCount, xVIEWMOD *list);
-extern void xSetViewData(xID idBmap, xINT iWidth, xINT iHeight);
-extern xBOOL xViewModXY(xID idObject, xINT *iX, xINT *iY);
-extern xBOOL xViewModX2Y2(xID idObject, xINT *iX2, xINT *iY2);
-extern xBOOL xViewModWH(xID idObject, xINT *iW, xINT *iH);
-extern xBOOL xViewModDisplay(xDWORD *id, xDWORD *w, xDWORD *h);
+extern void xSetViewBackdropAndDimensions(xID idBmap, xINT iWidth, xINT iHeight);
+extern xBOOL xApplyViewOriginModifier(xID idObject, xINT *iX, xINT *iY);
+extern xBOOL xApplyViewCornerModifier(xID idObject, xINT *iX2, xINT *iY2);
+extern xBOOL xApplyViewSizeModifier(xID idObject, xINT *iW, xINT *iH);
+extern xBOOL xApplyViewBackdropAndDimensions(xDWORD *id, xDWORD *w, xDWORD *h);
 
 class xcView : public xcList
 {
@@ -50,9 +50,9 @@ class xcView : public xcList
 		void xDraw(RECT *p_prect=NULL);
 
 		xWORD xEventFn(xcEvent *p_e);
-		void  xLegalFn(void);
+		void  xUpdateViewControlStates(void);
 		void  xCursorFn(xINT x, xINT y, xWORD nFlags);
-		void  xPrePostFn(xWORD p_nFlags);
+		void  xDispatchViewLifecycle(xWORD p_nFlags);
 		void  xDrawFn(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 
 		BOOL  xIsOpened(void);

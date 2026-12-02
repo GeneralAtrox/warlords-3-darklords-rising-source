@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD yesnoEvent(xcEvent *p_e);
-static void yesnoLegal(void);
+static void updateYesNoControls(void);
 static void yesnoCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void yesnoPrePost(xWORD p_nFlag);
+static void handleYesNoLifecycle(xWORD p_nFlag);
 static void yesnoDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_yesno(BOOL p_fDrawAll);
 
@@ -59,16 +59,16 @@ xINT openYesno(char *p_szTitle,
 	l_fForceCallback = p_fForceCallback;
 	l_fWaitAndReturn = p_fWaitAndReturn;
 
-    gDisplay.xOpenDialog(DLG_YESNO, yesnoEvent, yesnoLegal, yesnoCursor, yesnoPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_YESNO, yesnoEvent, updateYesNoControls, yesnoCursor, handleYesNoLifecycle, NULL);
 
-	xSetStrv(STRV_TITLE,p_szTitle);
-	if (p_szText0) xSetStrv(STRV_TEXT0,p_szText0);
-	if (p_szText1) xSetStrv(STRV_TEXT1,p_szText1);
-	if (p_szText2) xSetStrv(STRV_TEXT2,p_szText2);
-	if (p_szText3) xSetStrv(STRV_TEXT3,p_szText3);
+	xSetLabelText(STRV_TITLE,p_szTitle);
+	if (p_szText0) xSetLabelText(STRV_TEXT0,p_szText0);
+	if (p_szText1) xSetLabelText(STRV_TEXT1,p_szText1);
+	if (p_szText2) xSetLabelText(STRV_TEXT2,p_szText2);
+	if (p_szText3) xSetLabelText(STRV_TEXT3,p_szText3);
 
     draw_yesno(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	xINT iRet = 0;
@@ -157,12 +157,12 @@ static xWORD yesnoEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// yesnoLegal()
+// updateYesNoControls()
 //
-static void yesnoLegal(void)
+static void updateYesNoControls(void)
 {
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -184,9 +184,9 @@ static void yesnoCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// yesnoPrePost()
+// handleYesNoLifecycle()
 //
-static void yesnoPrePost(xWORD p_nFlag)
+static void handleYesNoLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -207,7 +207,7 @@ static void yesnoPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:

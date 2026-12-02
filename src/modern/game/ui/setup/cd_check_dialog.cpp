@@ -30,13 +30,13 @@
 #include "game/media/game_audio.h"
 
 
-static xBOOL isItThere(void);
+static xBOOL detectGameDiscForDialog(void);
 
 // Static function declarations
 static xWORD cdcheckEvent(xcEvent *p_e);
-static void cdcheckLegal(void);
+static void updateCDCheckControls(void);
 static void cdcheckCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void cdcheckPrePost(xWORD p_nFlag);
+static void handleCDCheckLifecycle(xWORD p_nFlag);
 static void cdcheckDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_cdcheck(BOOL p_fDrawAll);
 
@@ -51,7 +51,7 @@ xBOOL checkForCD(void)
 	if (nTurn%FREQUENCY!=0) return TRUE;
 
 	stopMusic();
-	if (!isItThere()) return FALSE;
+	if (!detectGameDiscForDialog()) return FALSE;
 
 	return TRUE;
 #endif
@@ -64,10 +64,10 @@ xBOOL checkForCD(void)
 //
 void openCdcheck(void)
 {
-    gDisplay.xOpenDialog(DLG_CDCHECK, cdcheckEvent, cdcheckLegal, cdcheckCursor, cdcheckPrePost, cdcheckDraw);
+    gDisplay.xOpenDialog(DLG_CDCHECK, cdcheckEvent, updateCDCheckControls, cdcheckCursor, handleCDCheckLifecycle, cdcheckDraw);
 
     draw_cdcheck(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -88,13 +88,13 @@ static xWORD cdcheckEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
 					// Ensure it's there!!
-					if (!isItThere()) break;
+					if (!detectGameDiscForDialog()) break;
                     gDisplay.xCloseDialog();
 					openNewturn();
                     break;
                 case BUTT_CANCEL:
                     gDisplay.xCloseDialog();
-					doActualQuit(TRUE);
+					handleQuitGameConfirmation(TRUE);
                     break;
             }
             break;
@@ -144,12 +144,12 @@ static xWORD cdcheckEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// cdcheckLegal()
+// updateCDCheckControls()
 //
-static void cdcheckLegal(void)
+static void updateCDCheckControls(void)
 {
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -170,9 +170,9 @@ static void cdcheckCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// cdcheckPrePost()
+// handleCDCheckLifecycle()
 //
-static void cdcheckPrePost(xWORD p_nFlag)
+static void handleCDCheckLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -193,7 +193,7 @@ static void cdcheckPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -232,7 +232,7 @@ static void draw_cdcheck(BOOL p_fDrawAll)
 }
 
 
-static xBOOL isItThere(void)
+static xBOOL detectGameDiscForDialog(void)
 {
 	detectCD();
 	return gHasCD;

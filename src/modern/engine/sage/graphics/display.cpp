@@ -59,7 +59,7 @@ xWORD xcDisplay::xOpenScreen(xID p_id,
 	}
 
 	// Make mod's
-	xViewModDisplay(&rscr.lBmap,&rscr.lWidth,&rscr.lHeight);
+	xApplyViewBackdropAndDimensions(&rscr.lBmap,&rscr.lWidth,&rscr.lHeight);
 
 	// Set it up
 	m_Scrn.xSetScreenID(rscr.lId);
@@ -108,13 +108,13 @@ xWORD xcDisplay::xOpenDialog(xID p_id,
 	}
 
 	// Make mod's
-	xViewModDisplay(&rdlg.lBmap,&rdlg.lWidth,&rdlg.lHeight);
+	xApplyViewBackdropAndDimensions(&rdlg.lBmap,&rdlg.lWidth,&rdlg.lHeight);
 
 	// Call the DEACT function for the current view
 	if (m_nDialogLevel == 0) {
-		m_Scrn.xPrePostFn(xk_DEACT);
+		m_Scrn.xDispatchViewLifecycle(xk_DEACT);
 	} else {
-		m_aDlog[m_nDialogLevel-1].xPrePostFn(xk_DEACT);
+		m_aDlog[m_nDialogLevel-1].xDispatchViewLifecycle(xk_DEACT);
 	}
 
 
@@ -215,7 +215,7 @@ xWORD xcDisplay::xOpenDialog(xID p_id,
 	return nRet;
 }
 
-xWORD xcDisplay::xChangeView(xID p_idView)
+xWORD xcDisplay::xRedrawCurrentView(xID p_idView)
 {
 	// Change it
 	// TBD...
@@ -281,9 +281,9 @@ void xcDisplay::xCloseDialog(void)
 
 	// Call the REACT function for the current view
 	if (m_nDialogLevel == 0) {
-		m_Scrn.xPrePostFn(xk_REACT);
+		m_Scrn.xDispatchViewLifecycle(xk_REACT);
 	} else {
-		m_aDlog[m_nDialogLevel-1].xPrePostFn(xk_REACT);
+		m_aDlog[m_nDialogLevel-1].xDispatchViewLifecycle(xk_REACT);
 	}
 
 }
@@ -347,15 +347,15 @@ void xcDisplay::xRedraw(RECT *p_pRect)
 {
 	if (p_pRect)
 		// Mark area
-		xMark(p_pRect);
+		xRequestViewRedraw(p_pRect);
 	else
 		// Mark everything
-		xMark();
+		xRequestViewRedraw();
 	// Refresh what we have just marked
 	xRefresh();
 }
 
-void xcDisplay::xMark(void)
+void xcDisplay::xRequestViewRedraw(void)
 {
 	//debugMsg((DL+0, "xcDisplay::xMark: entry\n"));
 
@@ -372,7 +372,7 @@ void xcDisplay::xMark(void)
 	//debugMsg((DL+0, "xcDisplay::xMark: exit\n"));
 }
 
-void xcDisplay::xMark(xID p_id)
+void xcDisplay::xRequestViewRedraw(xID p_id)
 {
 	// Mark one thing
 	xcView *pv = xGetView();
@@ -388,7 +388,7 @@ void xcDisplay::xMark(xID p_id)
 	}
 }
 
-void xcDisplay::xMark(RECT *p_pRect)
+void xcDisplay::xRequestViewRedraw(RECT *p_pRect)
 {
 	// Mark area
 	xcView *pv = xGetView();
@@ -470,7 +470,7 @@ void xcDisplay::xRedrawBackdrop(RECT *p_pRect)
 		if (!fTrans) {
 			pbm->xBlitScr(rect.left,rect.top,iw,ih, dest.x,dest.y);
 		} else {
-			pbm->xTransScr(rect.left,rect.top,iw,ih, dest.x,dest.y);
+			pbm->xBlitTransparentToScreen(rect.left,rect.top,iw,ih, dest.x,dest.y);
 		}
 		//debugMsg((DL+0, "xRedrawBackdrop: done blit\n"));
 	} else {
@@ -536,12 +536,12 @@ xWORD  xcDisplay::xEventFn(xcEvent *p_e)
 	return 0;
 }
 
-void  xcDisplay::xLegalFn(void)
+void  xcDisplay::xUpdateViewControlStates(void)
 {
 	if (m_nDialogLevel > 0) {
-		m_aDlog[m_nDialogLevel-1].xLegalFn();
+		m_aDlog[m_nDialogLevel-1].xUpdateViewControlStates();
 	} else if (m_fScreenOpen) {
-		m_Scrn.xLegalFn();
+		m_Scrn.xUpdateViewControlStates();
 	}
 }
 
@@ -554,12 +554,12 @@ void  xcDisplay::xCursorFn(xINT x, xINT y, xWORD nFlags)
 	}
 }
 
-void  xcDisplay::xPrePostFn(xWORD p_nFlags)
+void  xcDisplay::xDispatchViewLifecycle(xWORD p_nFlags)
 {
 	if (m_nDialogLevel > 0) {
-		m_aDlog[m_nDialogLevel-1].xPrePostFn(p_nFlags);
+		m_aDlog[m_nDialogLevel-1].xDispatchViewLifecycle(p_nFlags);
 	} else if (m_fScreenOpen) {
-		m_Scrn.xPrePostFn(p_nFlags);
+		m_Scrn.xDispatchViewLifecycle(p_nFlags);
 	}
 }
 
@@ -616,7 +616,7 @@ void xcDisplay::xRedrawLevel(xWORD p_nLevel)
 
 		xRedrawBackdrop();
 		xRedraw();
-		xPrePostFn(xk_REDRAW);
+		xDispatchViewLifecycle(xk_REDRAW);
 	} else {
 		// Redraw a dialog
 		m_iOffsetX = m_aDlogSave[p_nLevel-1].iOffsetX;
@@ -625,7 +625,7 @@ void xcDisplay::xRedrawLevel(xWORD p_nLevel)
 
 		xRedrawBackdrop();
 		xRedraw();
-		xPrePostFn(xk_REDRAW);
+		xDispatchViewLifecycle(xk_REDRAW);
 	}
 
 	// Restore the values

@@ -33,23 +33,23 @@ static void updateTeleportControls(void);
 static void updateTeleportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleTeleportLifecycle(xWORD p_nFlag);
 static void drawTeleportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_teleprt(BOOL p_fDrawAll);
+static void drawTeleportDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openTeleprt()
+// openTeleportDialog()
 //
-void openTeleprt(void)
+void openTeleportDialog(void)
 {
  	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VECTORTO,-1);
 
     gDisplay.xOpenDialog(DLG_TELEPRT, handleTeleportEvent, updateTeleportControls, updateTeleportCursor, handleTeleportLifecycle, drawTeleportElement);
 
-    draw_teleprt(TRUE);
-    xLegalButtons();
+    drawTeleportDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -84,7 +84,7 @@ static xWORD handleTeleportEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
                     gDisplay.xCloseDialog();
 					if (c < 0 || g.City[c].bOwner != g.nThisPlayer) {
@@ -139,8 +139,8 @@ static xWORD handleTeleportEvent(xcEvent *p_e)
 //
 static void updateTeleportControls(void)
 {
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -166,16 +166,16 @@ static void updateTeleportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 			xWORD lx,ly,x,y;
 			lx = p_iX - ppad->xLeft();
 			ly = p_iY - ppad->xTop();
-			gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+			gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 			xWORD c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
-			xSetStrv(STRV_CITY,g.City[c].szName);
+			xSetLabelText(STRV_CITY,g.City[c].szName);
 			xRefresh();
 		} else {
-			xSetStrv(STRV_CITY,"");
+			xSetLabelText(STRV_CITY,"");
 			xRefresh();
 		}
     } else {
-		xSetStrv(STRV_CITY,"");
+		xSetLabelText(STRV_CITY,"");
 		xRefresh();
 		ARROWCURS
 	}
@@ -208,7 +208,7 @@ static void handleTeleportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -240,9 +240,9 @@ static void drawTeleportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_teleprt()
+// drawTeleportDialogContents()
 //
-static void draw_teleprt(BOOL p_fDrawAll)
+static void drawTeleportDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

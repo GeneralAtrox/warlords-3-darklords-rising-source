@@ -57,9 +57,9 @@ static RANDOMSIZE l_randomSize[] =
 
 // Static function declarations
 static xWORD randmapEvent(xcEvent *p_e);
-static void randmapLegal(void);
+static void updateRandomMapControls(void);
 static void randmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void randmapPrePost(xWORD p_nFlag);
+static void handleRandomMapLifecycle(xWORD p_nFlag);
 static void randmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_randmap(BOOL p_fDrawAll);
 
@@ -101,24 +101,24 @@ void openRandmap(void)
 
 	switch (gResolutionX) {
 	case 800:
-		xSetViewData(BM_SCRPLAIN_800, 800, 600);
+		xSetViewBackdropAndDimensions(BM_SCRPLAIN_800, 800, 600);
 		xSetViewModOffset(80, 60);
 		break;
 	case 1024:
-		xSetViewData(BM_SCRPLAIN_1024, 1024, 768);
+		xSetViewBackdropAndDimensions(BM_SCRPLAIN_1024, 1024, 768);
 		xSetViewModOffset(192, 144);
 		break;
 	default:
 		break;
 	}
-    gDisplay.xOpenScreen(SCR_RANDMAP, randmapEvent, randmapLegal, randmapCursor, randmapPrePost, randmapDraw);
+    gDisplay.xOpenScreen(SCR_RANDMAP, randmapEvent, updateRandomMapControls, randmapCursor, handleRandomMapLifecycle, randmapDraw);
 
     draw_randmap(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	// Ensure all players have the same data...
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		ccRandomName(l_rm.szName);
 		ccRandomSeed(l_rm.nSeed);
 		ccRandomType(l_rm.nType);
@@ -152,7 +152,7 @@ void openRandmap(void)
 
 
 	// Startup Script
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		if (gWar3Script.fUsed) {
 			ccRandomSize(gWar3Script.nRMapSize);
 			gTimer.xWait(1);
@@ -252,30 +252,30 @@ static xWORD randmapEvent(xcEvent *p_e)
                 case BUTT_SEED:
 					nTemp = xDice(1,30000,0);
                     ccRandomSeed(nTemp);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_MNTNS:
 					nTemp = (l_rm.nMountains + 1)%5;
                     ccRandomMountains(nTemp);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_RIVERS:
 					nTemp = (l_rm.nRivers + 1)%5;
                     ccRandomRivers(nTemp);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_FOREST:
 					nTemp = (l_rm.nForest + 1)%5;
                     ccRandomForest(nTemp);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_GAMETYPE:
 					nTemp = (l_rm.nGameType + 1)%10;
                     ccRandomGameType(nTemp);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_GTSETUP:
-					openGtsetup(l_rm.nGameType, l_rm.nGameTypeSides);
+					openGameTypeSetupDialog(l_rm.nGameType, l_rm.nGameTypeSides);
                     break;
             }
             break;
@@ -395,26 +395,26 @@ static xWORD randmapEvent(xcEvent *p_e)
                     xScreenCapture();
                     break;
                  case xk_K_CTRL_X:
-                    if (xCommPlayerNumber() == 1) gSage.xMinimize();
+                    if (xCommPlayerCount() == 1) gSage.xMinimize();
                     break;
                 case xk_K_CTRL_K:
-                    if (xCommPlayerNumber() > 1 && xCommMyNumber() == 0) openKick();
+                    if (xCommPlayerCount() > 1 && xCommLocalPlayerSlot() == 0) openKick();
                     break;
            }
             break;
         case xk_ET_STRING:
-			xGetStre(p_e->xGetMessage(),str); 
+			xGetEditorText(p_e->xGetMessage(),str); 
 			switch (p_e->xGetMessage()) {
 			case EDIT_NAME:
 				ccRandomName(str);
-				xLegalButtons();
+				xUpdateActiveControlStates();
 				xRefresh();
 				break;
 			case EDIT_SEED:
 				nTemp = 0;
 				sscanf(str,"%hd",&nTemp);
 				ccRandomSeed(nTemp);
-				xLegalButtons();
+				xUpdateActiveControlStates();
 				xRefresh();
 				break;
 			}
@@ -460,35 +460,35 @@ static xWORD randmapEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// randmapLegal()
+// updateRandomMapControls()
 //
-static void randmapLegal(void)
+static void updateRandomMapControls(void)
 {
-	if (xCommMyNumber() == 0 && !l_fGenerating) {
+	if (xCommLocalPlayerSlot() == 0 && !l_fGenerating) {
 
 		if (l_rm.szName[0])
-			xSetButton(BUTT_OKAY,xk_UP);
+			xSetButtonState(BUTT_OKAY,xk_UP);
 		else
-			xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+			xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 
-		xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_CANCEL,xk_UP);
 
-		xSetButton(BUTT_SURPRISEME,xk_UP);
+		xSetButtonState(BUTT_SURPRISEME,xk_UP);
 
 		//xSetButton(BUTT_TYPE0,xk_UP);
 
-		xSetButton(BUTT_SIZE0,xk_UP);
-		xSetButton(BUTT_SIZE1,xk_UP);
-		xSetButton(BUTT_SIZE2,xk_UP);
-		xSetButton(BUTT_SIZE3,xk_UP);
-		xSetButton(BUTT_SIZE4,xk_UP);
-		xSetButton(BUTT_SIZE5,xk_UP);
+		xSetButtonState(BUTT_SIZE0,xk_UP);
+		xSetButtonState(BUTT_SIZE1,xk_UP);
+		xSetButtonState(BUTT_SIZE2,xk_UP);
+		xSetButtonState(BUTT_SIZE3,xk_UP);
+		xSetButtonState(BUTT_SIZE4,xk_UP);
+		xSetButtonState(BUTT_SIZE5,xk_UP);
 
-		xSetButton(EDIT_NAME,xk_UP);
-		xSetButton(EDIT_SEED,xk_UP);
-		xSetButton(BUTT_SEED,xk_UP);
+		xSetButtonState(EDIT_NAME,xk_UP);
+		xSetButtonState(EDIT_SEED,xk_UP);
+		xSetButtonState(BUTT_SEED,xk_UP);
 
-		xSetButton(BUTT_VIEWMAP,xk_UP);
+		xSetButtonState(BUTT_VIEWMAP,xk_UP);
 
 		if (l_fSurpriseMe) {
 			xDisableScrollbar(SBAR_CITIES);
@@ -504,20 +504,20 @@ static void randmapLegal(void)
 
 #ifdef WARLORDS_3_DELUXE
 		if (l_fSurpriseMe) {
-			xSetButton(BUTT_GAMETYPE,xk_NOTACTIVE);
-			xSetButton(BUTT_MNTNS,xk_NOTACTIVE);
-			xSetButton(BUTT_RIVERS,xk_NOTACTIVE);
-			xSetButton(BUTT_FOREST,xk_NOTACTIVE);
-			xSetButton(BUTT_GTSETUP,xk_NOTACTIVE);
+			xSetButtonState(BUTT_GAMETYPE,xk_NOTACTIVE);
+			xSetButtonState(BUTT_MNTNS,xk_NOTACTIVE);
+			xSetButtonState(BUTT_RIVERS,xk_NOTACTIVE);
+			xSetButtonState(BUTT_FOREST,xk_NOTACTIVE);
+			xSetButtonState(BUTT_GTSETUP,xk_NOTACTIVE);
 		} else {
-			xSetButton(BUTT_GAMETYPE,xk_UP);
-			xSetButton(BUTT_MNTNS,xk_UP);
-			xSetButton(BUTT_RIVERS,xk_UP);
-			xSetButton(BUTT_FOREST,xk_UP);
+			xSetButtonState(BUTT_GAMETYPE,xk_UP);
+			xSetButtonState(BUTT_MNTNS,xk_UP);
+			xSetButtonState(BUTT_RIVERS,xk_UP);
+			xSetButtonState(BUTT_FOREST,xk_UP);
 			if (HAS_SETUP(l_rm.nGameType))
-				xSetButton(BUTT_GTSETUP,xk_UP);
+				xSetButtonState(BUTT_GTSETUP,xk_UP);
 			else
-				xSetButton(BUTT_GTSETUP,xk_NOTACTIVE);
+				xSetButtonState(BUTT_GTSETUP,xk_NOTACTIVE);
 		}
 #else
 		//xSetButton(BUTT_GAMETYPE,xk_NOTACTIVE);
@@ -528,31 +528,31 @@ static void randmapLegal(void)
 
 
 	} else {
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-		xSetButton(BUTT_CANCEL,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CANCEL,xk_NOTACTIVE);
 
 		//xSetButton(BUTT_TYPE0,xk_UP);
-		xSetButton(BUTT_SURPRISEME,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SURPRISEME,xk_NOTACTIVE);
 
-		xSetButton(BUTT_SIZE0,xk_NOTACTIVE);
-		xSetButton(BUTT_SIZE1,xk_NOTACTIVE);
-		xSetButton(BUTT_SIZE2,xk_NOTACTIVE);
-		xSetButton(BUTT_SIZE3,xk_NOTACTIVE);
-		xSetButton(BUTT_SIZE4,xk_NOTACTIVE);
-		xSetButton(BUTT_SIZE5,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE3,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE4,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SIZE5,xk_NOTACTIVE);
 
-		xSetButton(EDIT_NAME,xk_NOTACTIVE);
-		xSetButton(EDIT_SEED,xk_NOTACTIVE);
-		xSetButton(BUTT_SEED,xk_NOTACTIVE);
+		xSetButtonState(EDIT_NAME,xk_NOTACTIVE);
+		xSetButtonState(EDIT_SEED,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SEED,xk_NOTACTIVE);
 
-		xSetButton(BUTT_VIEWMAP,xk_NOTACTIVE);
+		xSetButtonState(BUTT_VIEWMAP,xk_NOTACTIVE);
 
 #ifdef WARLORDS_3_DELUXE
-		xSetButton(BUTT_GAMETYPE,xk_NOTACTIVE);
-		xSetButton(BUTT_MNTNS,xk_NOTACTIVE);
-		xSetButton(BUTT_RIVERS,xk_NOTACTIVE);
-		xSetButton(BUTT_FOREST,xk_NOTACTIVE);
-		xSetButton(BUTT_GTSETUP,xk_NOTACTIVE);
+		xSetButtonState(BUTT_GAMETYPE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_MNTNS,xk_NOTACTIVE);
+		xSetButtonState(BUTT_RIVERS,xk_NOTACTIVE);
+		xSetButtonState(BUTT_FOREST,xk_NOTACTIVE);
+		xSetButtonState(BUTT_GTSETUP,xk_NOTACTIVE);
 #else
 		//xSetButton(BUTT_GAMETYPE,xk_NOTACTIVE);
 		//xSetButton(BUTT_MNTNS,xk_NOTACTIVE);
@@ -560,7 +560,7 @@ static void randmapLegal(void)
 		//xSetButton(BUTT_FOREST,xk_NOTACTIVE);
 #endif
 
-		if (l_fGenerating && xCommMyNumber() == 0 && !l_fSurpriseMe) {
+		if (l_fGenerating && xCommLocalPlayerSlot() == 0 && !l_fSurpriseMe) {
 			xEnableScrollbar(SBAR_CITIES);
 			xEnableScrollbar(SBAR_RUINS);
 			xEnableScrollbar(SBAR_SITES);
@@ -573,10 +573,10 @@ static void randmapLegal(void)
 		}
 	}
 
-	if (xCommPlayerNumber()>1 && !l_fGenerating)
-		xSetButton(BUTT_CHAT,xk_UP);
+	if (xCommPlayerCount()>1 && !l_fGenerating)
+		xSetButtonState(BUTT_CHAT,xk_UP);
 	else
-		xSetButton(BUTT_CHAT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CHAT,xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -598,9 +598,9 @@ static void randmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// randmapPrePost()
+// handleRandomMapLifecycle()
 //
-static void randmapPrePost(xWORD p_nFlag)
+static void handleRandomMapLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -621,7 +621,7 @@ static void randmapPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -651,10 +651,10 @@ static void randmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			if (nPix > 300) nPix = 300;
 
 			// Completed
-			xTransScr(BM_PROGRESS,0,80,nPix,80, p_iX,p_iY);
+			xBlitTransparentToScreen(BM_PROGRESS,0,80,nPix,80, p_iX,p_iY);
 
 			// Uncompleted
-			xTransScr(BM_PROGRESS,nPix,0,300-nPix,80, p_iX+nPix,p_iY);
+			xBlitTransparentToScreen(BM_PROGRESS,nPix,0,300-nPix,80, p_iX+nPix,p_iY);
 
             break;
 
@@ -680,28 +680,28 @@ static void draw_randmap(BOOL p_fDrawAll)
 	//xSetRadioGroup(BUTT_TYPE0+l_rm.nType);
 	xSetRadioGroup(BUTT_SIZE0+l_rm.nSize);
 
-	xSetStre(EDIT_NAME,l_rm.szName);
+	xSetEditorText(EDIT_NAME,l_rm.szName);
 	if (l_fSurpriseMe) {
 		strcpy(str,"****");
 	} else {
 		sprintf(str,"%d",l_rm.nSeed);
 	}
-	xSetStre(EDIT_SEED,str);
+	xSetEditorText(EDIT_SEED,str);
 
 	if (!l_fSurpriseMe) {
-		xSetStrvf(STRV_CITIES,"%d",l_rm.nCities);
-		xSetStrvf(STRV_RUINS,"%d",l_rm.nRuins);
-		xSetStrvf(STRV_SITES,"%d",l_rm.nSites);
+		xSetFormattedLabelText(STRV_CITIES,"%d",l_rm.nCities);
+		xSetFormattedLabelText(STRV_RUINS,"%d",l_rm.nRuins);
+		xSetFormattedLabelText(STRV_SITES,"%d",l_rm.nSites);
 		if (l_randomType[l_rm.nType].fIslands) {
-			xSetStrvf(STRV_ISLANDS,"%d",l_rm.nIslands);
+			xSetFormattedLabelText(STRV_ISLANDS,"%d",l_rm.nIslands);
 		} else {
-			xSetStrv(STRV_ISLANDS,"-");
+			xSetLabelText(STRV_ISLANDS,"-");
 		}
 	} else {
-		xSetStrv(STRV_CITIES,"?");
-		xSetStrv(STRV_RUINS,"?");
-		xSetStrv(STRV_SITES,"?");
-		xSetStrv(STRV_ISLANDS,"?");
+		xSetLabelText(STRV_CITIES,"?");
+		xSetLabelText(STRV_RUINS,"?");
+		xSetLabelText(STRV_SITES,"?");
+		xSetLabelText(STRV_ISLANDS,"?");
 	}
 
 	xSetCheckbox(BUTT_VIEWMAP,l_rm.fViewMap);
@@ -720,15 +720,15 @@ static void draw_randmap(BOOL p_fDrawAll)
 
 
 #ifdef WARLORDS_3_DELUXE
-	xSetStrvf(STRV_GAMETYPE,wtText(k_TXT_RMAP_GAMETYPE),wtTextId(k_TXT_RMAP_TYPE,l_rm.nGameType));
+	xSetFormattedLabelText(STRV_GAMETYPE,wtText(k_TXT_RMAP_GAMETYPE),wtTextId(k_TXT_RMAP_TYPE,l_rm.nGameType));
 	if (!l_fSurpriseMe) {
-		xSetStrvf(STRV_MNTNS,wtText(k_TXT_RMAP_MNTNS),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nMountains));
-		xSetStrvf(STRV_RIVERS,wtText(k_TXT_RMAP_RIVERS),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nRivers));
-		xSetStrvf(STRV_FOREST,wtText(k_TXT_RMAP_FOREST),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nForest));
+		xSetFormattedLabelText(STRV_MNTNS,wtText(k_TXT_RMAP_MNTNS),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nMountains));
+		xSetFormattedLabelText(STRV_RIVERS,wtText(k_TXT_RMAP_RIVERS),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nRivers));
+		xSetFormattedLabelText(STRV_FOREST,wtText(k_TXT_RMAP_FOREST),wtTextId(k_TXT_RMAP_FREQUENCY,l_rm.nForest));
 	} else {
-		xSetStrvf(STRV_MNTNS,wtText(k_TXT_RMAP_MNTNS),"?");
-		xSetStrvf(STRV_RIVERS,wtText(k_TXT_RMAP_RIVERS),"?");
-		xSetStrvf(STRV_FOREST,wtText(k_TXT_RMAP_FOREST),"?");
+		xSetFormattedLabelText(STRV_MNTNS,wtText(k_TXT_RMAP_MNTNS),"?");
+		xSetFormattedLabelText(STRV_RIVERS,wtText(k_TXT_RMAP_RIVERS),"?");
+		xSetFormattedLabelText(STRV_FOREST,wtText(k_TXT_RMAP_FOREST),"?");
 	}
 #endif
 
@@ -754,7 +754,7 @@ void msgRandomStart(void)
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		WAITCURS;
 		l_fGenerating=TRUE;
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -773,7 +773,7 @@ void msgRandomStart(void)
 		l_nPercent = 0;
 		ARROWCURS;
 		draw_randmap(TRUE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 		openMessage("Could not generate the random map.", "Check the Random/Grass files and map folder.");
 		return;
@@ -788,7 +788,7 @@ void msgRandomName(char *szName)
 	strcpy(l_rm.szName,szName);
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -800,7 +800,7 @@ void msgRandomSeed(xWORD nSeed)
 	l_rm.nSeed = nSeed;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -815,7 +815,7 @@ void msgRandomType(xWORD nType)
 	l_rm.nType = nType;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -849,7 +849,7 @@ void msgRandomSize(xWORD nSize)
 
 
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -859,7 +859,7 @@ void msgRandomCities(xWORD nCities)
 	l_rm.nCities = nCities;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -869,7 +869,7 @@ void msgRandomRuins(xWORD nRuins)
 	l_rm.nRuins = nRuins;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -879,7 +879,7 @@ void msgRandomSites(xWORD nSites)
 	l_rm.nSites = nSites;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -889,7 +889,7 @@ void msgRandomIslands(xWORD nIslands)
 	l_rm.nIslands = nIslands;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -898,9 +898,9 @@ void msgRandomProgress(xWORD nProgress)
 {
 	l_nPercent = nProgress;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
-		xSetStrvf(STRV_PROGRESS,"%d %%",nProgress);
-		xMarkIcon(IM_PROGRESS);
-		xLegalButtons();
+		xSetFormattedLabelText(STRV_PROGRESS,"%d %%",nProgress);
+		xRequestIconRedraw(IM_PROGRESS);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -910,7 +910,7 @@ void msgRandomView(xWORD nView)
 	l_rm.fViewMap = (xBOOL) nView;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -920,7 +920,7 @@ void msgRandomSurprise(xWORD on)
 	l_fSurpriseMe = (xBOOL) on;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -930,7 +930,7 @@ void msgRandomMountains(xWORD mntns)
 	l_rm.nMountains = mntns;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -940,7 +940,7 @@ void msgRandomRivers(xWORD rivers)
 	l_rm.nRivers = rivers;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -950,7 +950,7 @@ void msgRandomForest(xWORD forest)
 	l_rm.nForest = forest;
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -995,7 +995,7 @@ void msgRandomGameType(xWORD gametype)
 
 	if (gDisplay.xGetCurrentView() == V_RANDMAP) {
 		draw_randmap(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }
@@ -1005,8 +1005,8 @@ void msgRandomGameTypeSides(xWORD side, xWORD data)
 #ifdef WARLORDS_3_DELUXE
 	l_rm.nGameTypeSides[side] = data;
 	if (gDisplay.xGetCurrentView() == V_GTSETUP) {
-		updateGTS();
-		xLegalButtons();
+		onRandomMapGameTypeChanged();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 #endif

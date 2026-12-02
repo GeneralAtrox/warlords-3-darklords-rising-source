@@ -35,7 +35,7 @@ static void updateFightReportControls(void);
 static void updateFightReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleFightReportLifecycle(xWORD p_nFlag);
 static void drawFightReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_frpt(BOOL p_fDrawAll);
+static void drawFightReportContents(BOOL p_fDrawAll);
 
 static xWORD findClosestFight(xWORD x, xWORD y);
 
@@ -44,9 +44,9 @@ static xWORD l_nIndex,l_nCount,l_nSide;
 
 /////////////////////////////////////////////////////////
 //
-// openFrpt()
+// openFightReport()
 //
-void openFrpt(void)
+void openFightReport(void)
 {
 	xWORD i,cnt;
 
@@ -74,8 +74,8 @@ void openFrpt(void)
 
     gDisplay.xOpenDialog(DLG_FRPT, handleFightReportEvent, updateFightReportControls, updateFightReportCursor, handleFightReportLifecycle, drawFightReportElement,-1,-1,-1,TRUE);
 
-    draw_frpt(TRUE);
-    xLegalButtons();
+    drawFightReportContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -103,17 +103,17 @@ static xWORD handleFightReportEvent(xcEvent *p_e)
 					l_nIndex = (l_nIndex - 1);
 					if (l_nIndex < 0) l_nIndex = l_nCount-1;
 					gBigStratDisplay.SetMode(STRATMODE_FRPT,l_nIndex);
-					xMarkIcon(IM_STRAT);
-					draw_frpt(FALSE);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					drawFightReportContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_NEXT:
 					l_nIndex = (l_nIndex + 1) % l_nCount;
 					gBigStratDisplay.SetMode(STRATMODE_FRPT,l_nIndex);
-					xMarkIcon(IM_STRAT);
-					draw_frpt(FALSE);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					drawFightReportContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -150,12 +150,12 @@ static xWORD handleFightReportEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					l_nIndex = findClosestFight(x,y);
-					draw_frpt(TRUE);
+					drawFightReportContents(TRUE);
 					gBigStratDisplay.SetMode(STRATMODE_FRPT,l_nIndex);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -201,18 +201,18 @@ static xWORD handleFightReportEvent(xcEvent *p_e)
 //
 static void updateFightReportControls(void)
 {
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_VICTORIES,xk_UP);
-    xSetButton(BUTT_DEFEATS,xk_UP);
-    xSetButton(BUTT_HEROES,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_VICTORIES,xk_UP);
+    xSetButtonState(BUTT_DEFEATS,xk_UP);
+    xSetButtonState(BUTT_HEROES,xk_UP);
 	if (l_nCount <= 1) {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_PREV,xk_UP);
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	}
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -258,7 +258,7 @@ static void handleFightReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -321,9 +321,9 @@ static void drawFightReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_frpt()
+// drawFightReportContents()
 //
-static void draw_frpt(BOOL p_fDrawAll)
+static void drawFightReportContents(BOOL p_fDrawAll)
 {
 	char szName[64],str[64],tempstr[64];
 	xWORD i,cnt,nCity;
@@ -338,9 +338,9 @@ static void draw_frpt(BOOL p_fDrawAll)
 		xSetCheckbox(BUTT_HEROES,(g.frSide[l_nSide].bFilter & k_FRPT_HEROES)?TRUE:FALSE);
 	}
 
-	xSetStrvf(STRV_PAGE,wtText(k_TXT_FRPT_PAGE),l_nIndex+1,l_nCount);
+	xSetFormattedLabelText(STRV_PAGE,wtText(k_TXT_FRPT_PAGE),l_nIndex+1,l_nCount);
 	if (l_nCount <= 0) {
-		xSetStrv(STRV_BATTLE,wtText(k_TXT_FRPT_NONE));
+		xSetLabelText(STRV_BATTLE,wtText(k_TXT_FRPT_NONE));
 		return;
 	}
 
@@ -358,46 +358,46 @@ static void draw_frpt(BOOL p_fDrawAll)
 	// Title of the battle
 	nCity = getCityAt(pfrpt->nX, pfrpt->nY);
 	if (nCity >= 0) {
-		xSetStrvf(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE),g.City[nCity].szName);
+		xSetFormattedLabelText(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE),g.City[nCity].szName);
 		strcpy(szName,g.City[nCity].szName);
 	} else {
 		pmap = PMAPXY(pfrpt->nX, pfrpt->nY);
 		getArea(pmap->bArea,&area);
 		strcpy(szName,area.szName);
 		if (pmap->bArea) {
-			xSetStrvf(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE),area.szName);
+			xSetFormattedLabelText(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE),area.szName);
 		} else {
-			xSetStrv(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE0));
+			xSetLabelText(STRV_BATTLE,wtText(k_TXT_FRPT_BATTLE0));
 		}
 	}
 
 	// Shields
-	xSetImageData(IM_SHIELD0,IMD_BSHIELD0+pfrpt->bAttacker);
-	xSetImageData(IM_SHIELD1,IMD_BSHIELD0+pfrpt->bAttacker);
+	xSetIconImage(IM_SHIELD0,IMD_BSHIELD0+pfrpt->bAttacker);
+	xSetIconImage(IM_SHIELD1,IMD_BSHIELD0+pfrpt->bAttacker);
 
 	// Text
-	xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_FRPT,0),pfrpt->szName,szName);
+	xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_FRPT,0),pfrpt->szName,szName);
 	if (pfrpt->fDefenderWon) {
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_FRPT,2));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_FRPT,2));
 	} else {
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_FRPT,1));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_FRPT,1));
 	}
 	if (pfrpt->nArmiesKilled == 1) {
-		xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_FRPT_ARMIES,0),pfrpt->nArmiesKilled);
+		xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_FRPT_ARMIES,0),pfrpt->nArmiesKilled);
 	} else {
-		xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_FRPT_ARMIES,1),pfrpt->nArmiesKilled);
+		xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_FRPT_ARMIES,1),pfrpt->nArmiesKilled);
 	}
 	if (pfrpt->nHeroesKilled == 1) {
-		xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_FRPT_HEROES,0),pfrpt->nHeroesKilled);
+		xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_FRPT_HEROES,0),pfrpt->nHeroesKilled);
 	} else {
-		xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_FRPT_HEROES,1),pfrpt->nHeroesKilled);
+		xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_FRPT_HEROES,1),pfrpt->nHeroesKilled);
 	}
 
 
 
 	// Army Icons
 	for (i=0;i<MAX_ARMIESPERSQUARE;i++) {
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 	}
 
 	// Poison & Disease
@@ -418,7 +418,7 @@ static void draw_frpt(BOOL p_fDrawAll)
 		if (pfrpt->nPoison) strcat(tempstr,"    ");
 		strcat(str,tempstr);
 	}
-	xSetStrv(STRV_TEXT4,str);
+	xSetLabelText(STRV_TEXT4,str);
 
     return;
 }
@@ -448,7 +448,7 @@ static xWORD findClosestFight(xWORD x, xWORD y)
 /////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////
 
-void initFrpt(void)
+void initializeFightReports(void)
 {
 	xWORD i;
 
@@ -466,11 +466,11 @@ void initFrpt(void)
 	return;
 }
 
-void endTurnFrpt(xWORD p_nSide)
+void expireFightReportsAtTurnEnd(xWORD p_nSide)
 {
 	xWORD i,nDef;
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		// Network game -> clear the lot!
 		for (i=0;i<MAX_FIGHTREPORT;i++) {
 			g.fr[i].fUsed = FALSE;
@@ -501,7 +501,7 @@ void endTurnFrpt(xWORD p_nSide)
 	return;
 }
 
-void updateFrpt(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
+void recordFightReport(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 {
 	xWORD nDef,nAtt,i,def;
 	FIGHTREPORT frpt;

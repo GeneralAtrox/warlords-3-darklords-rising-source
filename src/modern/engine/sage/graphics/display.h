@@ -40,7 +40,7 @@ class xcDisplay
 						void  (*p_pfnDraw)(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData), xINT p_iX = -1, xINT p_iY = -1, 
 						xID p_idView = -1,
 						xBOOL p_fSaveAll=FALSE);
-		xWORD xChangeView(xID p_idView);
+		xWORD xRedrawCurrentView(xID p_idView);
 		void xCloseScreen(void);
 		void xCloseDialog(void);
 		void xCloseAllDialogs(void);
@@ -53,9 +53,9 @@ class xcDisplay
 
 		void xRefresh(void);
 		void xRedraw(RECT *p_pRect=NULL);
-		void xMark(void);
-		void xMark(xID p_id);
-		void xMark(RECT *p_pRect);
+		void xRequestViewRedraw(void);
+		void xRequestViewRedraw(xID p_id);
+		void xRequestViewRedraw(RECT *p_pRect);
  		void xRedrawBackdrop(RECT *p_pRect=NULL);
  		void xRedrawBackdrop(xINT p_iX, xINT p_iY, xINT p_iW, xINT p_iH);
 
@@ -67,9 +67,9 @@ class xcDisplay
 		void xSetOffset(POINT *p_pPoint);
 
 		xWORD  xEventFn(xcEvent *p_e);
-		void  xLegalFn(void);
+		void  xUpdateViewControlStates(void);
 		void  xCursorFn(xINT x, xINT y, xWORD nFlags);
-		void  xPrePostFn(xWORD p_nFlags);
+		void  xDispatchViewLifecycle(xWORD p_nFlags);
 		void  xDrawFn(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 
 		void xRedrawLevel(xWORD p_nLevel);
@@ -94,7 +94,7 @@ xWORD inline xcDisplay::xGetDialogLevel(void) {return m_nDialogLevel;}
 
 extern xcDisplay gDisplay;
 
-inline void xLegalButtons(void) {gDisplay.xLegalFn();}
+inline void xUpdateActiveControlStates(void) {gDisplay.xUpdateViewControlStates();}
 inline void xRefresh(void) {gDisplay.xRefresh();}
 
 #define GETSTRV(id) 	((xcStrv *)gDisplay.xGetViewObj(id))

@@ -141,10 +141,10 @@ class xcListboxTxt : public xcListbox
 		xWORD          m_nTextWidth;    
 		xWORD          m_nMaxNum;  
 
-		void xCleanLbb();
-		void xAddLbb(char *p_str);
-		void xSetLbb(int p_ind, char *p_str);
-		void xGetLbb(int p_ind, char *p_str);
+		void xReleaseExtraRowBlocks();
+		void xAppendRowText(char *p_str);
+		void xReplaceRowText(int p_ind, char *p_str);
+		void xCopyRowText(int p_ind, char *p_str);
 
 };
 
@@ -168,7 +168,7 @@ class xcListboxGfx : public xcListbox
 
 extern void xLinkLboxAndSbar(void);
 extern xcListbox *xGetListboxAt(xINT p_iX, xINT p_iY);
-extern BOOL xIsListboxMouseMove(xINT p_iX, xINT p_iY);
-extern BOOL xIsListboxMouseUp(xINT p_iX, xINT p_iY);
-extern BOOL xIsListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick=FALSE, xWORD p_nButton=xk_LEFTMOUSE);
-extern BOOL xIsListboxKey(xWORD p_nKey);
+extern BOOL xHandleListboxMouseMove(xINT p_iX, xINT p_iY);
+extern BOOL xHandleListboxMouseUp(xINT p_iX, xINT p_iY);
+extern BOOL xHandleListboxMouseDown(xINT p_iX, xINT p_iY, BOOL p_fDoubleClick=FALSE, xWORD p_nButton=xk_LEFTMOUSE);
+extern BOOL xHandleListboxKey(xWORD p_nKey);

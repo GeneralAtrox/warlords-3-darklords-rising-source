@@ -3,7 +3,7 @@
 // Header for file LOADGM.CPP (V_LOADGM)
 //
 
-extern void openLoadgm(void);
+extern void openLoadGameDialog(void);
 
 extern void msgLoadRequest(char *szFile);
 extern void msgLoadReply(xWORD side, xWORD ok);

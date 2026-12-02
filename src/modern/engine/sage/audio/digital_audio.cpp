@@ -26,13 +26,13 @@ void xcDigi::xPlay(xDWORD p_lVolume, xDWORD p_lPan)
 	if (gMultimediaList.xGetChannelFlip())
 		p_lPan = -p_lPan;
 
-	xPlayIt(p_lVolume+gMultimediaList.xGetVolume(), p_lPan);
+	xStartPlaybackBuffer(p_lVolume+gMultimediaList.xGetVolume(), p_lPan);
 }
 
 
 void  xcDigi::xPlay(void)
 {
-	xPlayIt(xk_VOL_NORMAL+gMultimediaList.xGetVolume(), xk_PAN_NORMAL);
+	xStartPlaybackBuffer(xk_VOL_NORMAL+gMultimediaList.xGetVolume(), xk_PAN_NORMAL);
 }
 
 
@@ -45,7 +45,7 @@ void  xcDigi::xSetVolume(xDWORD p_lVolume)
 }
 
 
-void  xcDigi::xPlayIt(xDWORD p_lVolume, xDWORD p_lPan)
+void  xcDigi::xStartPlaybackBuffer(xDWORD p_lVolume, xDWORD p_lPan)
 {
 	if (!gDigiSystem.m_fInitialized) return;
 	if (gDigiSystem.m_nPlaying >= gMultimediaList.xGetChannels()) return;
@@ -197,7 +197,7 @@ void  xcDigi::xResume(void)
 	xPlay();
 }
 
-void xcDigi::xHousekeep(void)
+void xcDigi::xServiceSoundPlayback(void)
 {
 	if (m_fStreaming) {
 
@@ -351,7 +351,7 @@ xWORD xcDigiSystem::xInit(void)
 }
 
 
-void xcDigiSystem::xHousekeep(void)
+void xcDigiSystem::xServiceActiveSoundChannels(void)
 {
 	if (m_nPlaying <= 0) return;
 
@@ -362,7 +362,7 @@ void xcDigiSystem::xHousekeep(void)
 		if (m_afChannelUsed[i]) {
 
 			pdigi = m_apDigi[i];
-			pdigi->xHousekeep();
+			pdigi->xServiceSoundPlayback();
 
 		}
 	}

@@ -37,7 +37,7 @@ char  gCDDrive='E';
 #define DETECTCD
 //#define ALLOW_SCF_TO_PLAY
 #define WARLORDS3_NUM_TRACKS 19
-#define FORCE_MUSIC_OFF  (xCommPlayerNumber() > 1)
+#define FORCE_MUSIC_OFF  (xCommPlayerCount() > 1)
 //#define FORCE_MUSIC_OFF  (xCommPlayerNumber() > 8)
 
 void detectCD(void)
@@ -265,7 +265,7 @@ void playFX(xWORD p_nType, xWORD p_nSubtype)
 			nSound = g.ArmyData.Hero[nOwner][nHeroType].bMoveSound;
 
 			// Odd hero flying conditions
-			if (gCurrent[nOwner].nStatus == GROUP_FLY || findHeroFly(p_nSubtype)) {
+			if (gCurrent[nOwner].nStatus == GROUP_FLY || getHeroFlightCapability(p_nSubtype)) {
 				nSound = SOARSOUND;
 			} else {
 				for (i=0;i<gCurrent[nOwner].nNumber;i++) {

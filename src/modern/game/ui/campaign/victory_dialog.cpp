@@ -44,20 +44,20 @@
 
 // Static function declarations
 static xWORD victoryEvent(xcEvent *p_e);
-static void victoryLegal(void);
+static void updateVictoryControls(void);
 static void victoryCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void victoryPrePost(xWORD p_nFlag);
+static void handleVictoryLifecycle(xWORD p_nFlag);
 static void victoryDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_victory(BOOL p_fDrawAll);
 
-static xWORD findDefault(xWORD p_nSide, xWORD p_nCity);
+static xWORD chooseDefaultCityCaptureAction(xWORD p_nSide, xWORD p_nCity);
 
 static FIGHTDATA *l_fd;
 static FIGHTRESULT *l_fr;
 
 static short l_default=0,l_pillage,l_sack;
 
-static xWORD findNewCost(char *p_szCode);
+static xWORD readArmyProductionCost(char *p_szCode);
 
 #define DIV_MINE   2
 #define DIV_THEIRS 3
@@ -78,19 +78,19 @@ void openVictory(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 	l_pillage = findPillageAmount(l_fr->nWonCity);
 	l_sack = findSackAmount(l_fr->nWonCity);
 
-	l_default = findDefault(p_fd->bAttSide,l_fr->nWonCity);
+	l_default = chooseDefaultCityCaptureAction(p_fd->bAttSide,l_fr->nWonCity);
 
-    gDisplay.xOpenDialog(DLG_VICTORY, victoryEvent, victoryLegal, victoryCursor, victoryPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_VICTORY, victoryEvent, updateVictoryControls, victoryCursor, handleVictoryLifecycle, NULL);
 
     draw_victory(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	xFlushEvents();
 
 	if (g.fTutorial && !g.tutorialFlags.fVictory) {
 		g.tutorialFlags.fVictory = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,8),"T_VICT.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,8),"T_VICT.TXT",kPathScenario);
 	}
 
     return;
@@ -116,7 +116,7 @@ static xWORD victoryEvent(xcEvent *p_e)
 						writeScreenMessage(wtText(k_TXT_NOLONGEROWN),30);
 						break;
 					}
-					openProdcty(g.City[l_fr->nWonCity].nX,g.City[l_fr->nWonCity].nY);
+					openCityProductionDialog(g.City[l_fr->nWonCity].nX,g.City[l_fr->nWonCity].nY);
 					if (gCurrent[g.nThisPlayer].nHero)
 						checkQuests(CQ_OCCUPYCITY,gCurrent[g.nThisPlayer].nHero,0,0,l_fr->nWonCity);
 					break;
@@ -162,7 +162,7 @@ static xWORD victoryEvent(xcEvent *p_e)
 					case -1:
 					case 0:
 						gDisplay.xCloseDialog();
-						openProdcty(g.City[l_fr->nWonCity].nX,g.City[l_fr->nWonCity].nY);
+						openCityProductionDialog(g.City[l_fr->nWonCity].nX,g.City[l_fr->nWonCity].nY);
 						break;
 					case 1:
 						gDisplay.xCloseDialog();
@@ -206,33 +206,33 @@ static xWORD victoryEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// victoryLegal()
+// updateVictoryControls()
 //
-static void victoryLegal(void)
+static void updateVictoryControls(void)
 {
 
 	// Can always occupy
-	xSetButton(BUTT_OCCUPY,xk_UP);
+	xSetButtonState(BUTT_OCCUPY,xk_UP);
 
 	// Can only pillage if more than 0 army
 	if (l_pillage > 0) {
-		xSetButton(BUTT_PILLAGE,xk_UP);
+		xSetButtonState(BUTT_PILLAGE,xk_UP);
 	} else {
-		xSetButton(BUTT_PILLAGE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PILLAGE,xk_NOTACTIVE);
 	}
 
 	// Can only sack if more than 1 armies
 	if (l_sack > 0) {
-		xSetButton(BUTT_SACK,xk_UP);
+		xSetButtonState(BUTT_SACK,xk_UP);
 	} else {
-		xSetButton(BUTT_SACK,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SACK,xk_NOTACTIVE);
 	}
 
 	// Can only raze if the options allow
 	if (g.Options.bRazing != RAZE_NEVER) {
-		xSetButton(BUTT_RAZE,xk_UP);
+		xSetButtonState(BUTT_RAZE,xk_UP);
 	} else {
-		xSetButton(BUTT_RAZE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_RAZE,xk_NOTACTIVE);
 	}
 
 	xRefresh();
@@ -256,9 +256,9 @@ static void victoryCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// victoryPrePost()
+// handleVictoryLifecycle()
 //
-static void victoryPrePost(xWORD p_nFlag)
+static void handleVictoryLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -280,7 +280,7 @@ static void victoryPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -312,20 +312,20 @@ static void draw_victory(BOOL p_fDrawAll)
 			break;
 		}
 	}
-	xSetStrvf(STRV_MSG0,wtText(k_TXT_COMBAT_WONBATTLE),name,g.City[cit].szName);
+	xSetFormattedLabelText(STRV_MSG0,wtText(k_TXT_COMBAT_WONBATTLE),name,g.City[cit].szName);
 
 	// Default marker
 	switch(l_default) {
 	case 0:
-		xSetStrv(STRV_QUEST0,wtText(k_TXT_COMBAT_QUEST));
+		xSetLabelText(STRV_QUEST0,wtText(k_TXT_COMBAT_QUEST));
 		break;
 	case 1:
 	case 2:
-		xSetStrv(STRV_QUEST1,wtText(k_TXT_COMBAT_QUEST));
-		xSetStrv(STRV_QUEST2,wtText(k_TXT_COMBAT_QUEST));
+		xSetLabelText(STRV_QUEST1,wtText(k_TXT_COMBAT_QUEST));
+		xSetLabelText(STRV_QUEST2,wtText(k_TXT_COMBAT_QUEST));
 		break;
 	case 3:
-		xSetStrv(STRV_QUEST3,wtText(k_TXT_COMBAT_QUEST));
+		xSetLabelText(STRV_QUEST3,wtText(k_TXT_COMBAT_QUEST));
 		break;
 	default:
 		break;
@@ -333,10 +333,10 @@ static void draw_victory(BOOL p_fDrawAll)
 
 	// Gold values
 	if (l_pillage > 0) {
-		xSetStrv(STRV_PGOLD,goldString(l_pillage));
+		xSetLabelText(STRV_PGOLD,goldString(l_pillage));
 	}
 	if (l_sack > 0) {
-		xSetStrv(STRV_SGOLD,goldString(l_sack));
+		xSetLabelText(STRV_SGOLD,goldString(l_sack));
 	}
 
     return;
@@ -347,7 +347,7 @@ static void draw_victory(BOOL p_fDrawAll)
 /////////////////////////////////////////////////////////
 
 
-static xWORD findDefault(xWORD p_nSide, xWORD p_nCity)
+static xWORD chooseDefaultCityCaptureAction(xWORD p_nSide, xWORD p_nCity)
 {
 	xWORD nHero = gCurrent[p_nSide].nHero;
 	QUEST *pqst = &(g.Quest[p_nSide]);
@@ -401,7 +401,7 @@ xWORD findPillageAmount(xWORD p_city)
 	xWORD i,tot=0;
 	for (i=0;i<MAX_PROD;i++) {
 		if (g.City[p_city].szProdCode[i][0] && !g.City[p_city].fProdUsed[i]) {
-			tot += findNewCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
+			tot += readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
 		}
 	}
 	return (tot);
@@ -424,9 +424,9 @@ xWORD findSackAmount(xWORD p_city)
 	for (i=0;i<MAX_PROD;i++) {
 		if (g.City[p_city].szProdCode[i][0]) {
 			if (!g.City[p_city].fProdUsed[i]) {
-				tot += findNewCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
+				tot += readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
 			} else if (g.City[p_city].fProdUsed[i]) {
-				tot += findNewCost(g.City[p_city].szProdCode[i])/DIV_MINE;
+				tot += readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_MINE;
 			}
 		}
 	}
@@ -472,7 +472,7 @@ void msgRaze(xWORD p_city, xWORD p_side, xWORD p_ruinside)
 		gStratDisplay.ForceMode(STRATMODE_STRAT,-1);  // SCF Try this out
 		gStratDisplay.Redraw();
 
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	//} else if (observeSquare(p_side, g.City[p_city].nX, g.City[p_city].nY)) {
 
@@ -492,11 +492,11 @@ void msgRaze(xWORD p_city, xWORD p_side, xWORD p_ruinside)
 		gStratDisplay.ForceMode(STRATMODE_STRAT,-1);
 		gStratDisplay.Redraw();
 
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
-	setRedoInitMovement();
+	invalidateMovementGridCache();
 
 	return;
 }
@@ -525,11 +525,11 @@ void msgRazeSite(xWORD p_site, xWORD p_side)
 		writeScreenMessage(wtText(k_TXT_COMBAT_RAZED),25);
 		writeScreenMessage(str,35);
 
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} 
 
-	setRedoInitMovement();
+	invalidateMovementGridCache();
 
 	return;
 }
@@ -602,7 +602,7 @@ void msgPillage(xWORD p_city, xWORD p_side)
 		if (g.City[p_city].szProdCode[i][0]) {
 			if (!g.City[p_city].fProdUsed[i]) {
 				strcpy(si.szArmyCode[ind],g.City[p_city].szProdCode[i]);
-				si.nArmyGold[ind] = findNewCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
+				si.nArmyGold[ind] = readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
 				si.nArmiesDestroyed += 1;
 				g.City[p_city].szProdCode[i][0] = 0;
 				ind++;
@@ -708,13 +708,13 @@ void msgSack(xWORD p_city, xWORD p_side)
 		if (g.City[p_city].szProdCode[i][0]) {
 			if (!g.City[p_city].fProdUsed[i]) {
 				strcpy(si.szArmyCode[ind],g.City[p_city].szProdCode[i]);
-				si.nArmyGold[ind] = findNewCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
+				si.nArmyGold[ind] = readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_THEIRS;
 				si.nArmiesDestroyed += 1;
 				g.City[p_city].szProdCode[i][0] = 0;
 				ind++;
 			} else {
 				strcpy(si.szArmyCode[ind],g.City[p_city].szProdCode[i]);
-				si.nArmyGold[ind] = findNewCost(g.City[p_city].szProdCode[i])/DIV_MINE;
+				si.nArmyGold[ind] = readArmyProductionCost(g.City[p_city].szProdCode[i])/DIV_MINE;
 				si.nArmiesDestroyed += 1;
 				g.City[p_city].szProdCode[i][0] = 0;
 				ind++;
@@ -748,7 +748,7 @@ void msgSack(xWORD p_city, xWORD p_side)
 }
 
 
-static xWORD findNewCost(char *p_szCode)
+static xWORD readArmyProductionCost(char *p_szCode)
 {
 	xcFile f;
 	char szFilename[80];

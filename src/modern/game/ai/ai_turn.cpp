@@ -84,7 +84,7 @@ static short allComputerGame	(void);
 /*------------------------------------------------------------*/
 /* 	doAI : 961121
 */
-void doAI(short p_do)
+void runComputerPlayerTurnWithDiagnostics(short p_do)
 {
 	short aiNum = p_do ? p_do - xk_K_F1 + 1 : 1;
 
@@ -96,8 +96,8 @@ void doAI(short p_do)
 		exposeMap(g_currentPlayer);
 	}
 	// setup this turns armies characteristics
-	setProductionArmies();
-	resetBuild();
+	classifyAIProductionTypes();
+	clearAIBuiltThisTurnFlag();
 
 	//if (g_currentPlayer == 7)
 	//	exposeMap(g_currentPlayer);
@@ -113,9 +113,9 @@ void doAI(short p_do)
 		if (allComputerGame()) {
 			sprintf(gSaveGame.szName, "ComputerAI");
 			g.Player[g_currentPlayer].nLevel = HUMAN;
-			gTurn.NetFix(g_currentPlayer);
+			gTurn.RestoreNetworkTurnOrder(g_currentPlayer);
 			gTurn.SetLock(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			doFastSave();
 			g.Player[g_currentPlayer].nLevel = WARLORD;
 			gTurn.SetLock(TRUE);
@@ -125,7 +125,7 @@ void doAI(short p_do)
 		//g.nThisPlayer = g_currentPlayer;
 		//g.nViewingPlayer = g_currentPlayer;
 		if (gCurrent[g_currentPlayer].nArmy)
-			ccDeselect(g_currentPlayer);
+			ccDeselectCurrentGroup(g_currentPlayer);
 		return;
 	}
 	// this is only needed for testing purposes
@@ -139,7 +139,7 @@ void doAI(short p_do)
 		//setupPrintMatrix(4, tempStr);
 		//initMapMatrix();
 		//exposeMap(g_currentPlayer);
-		compareFile();
+		compareMultiplayerSaveStateForDebugging();
 		setNoHiddenEffect(FALSE);
 		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
 		return;
@@ -191,7 +191,7 @@ void doAI(short p_do)
 	if (aiNum == 4) {
 		//formStacks();
 		//continueStacks();
-		doStacks();
+		runAIStackManagementPhase();
 
 		//exposeMap(g_currentPlayer);
 		//buildACityPhase();
@@ -289,7 +289,7 @@ static void doAiTurn(void)
 
 	short waitOn = FALSE;
 
-	ccSetPercent(0);
+	ccUpdateComputerTurnProgress(0);
 
 	if (! g_AIMatrix.matrixActive) {
 		initMapMatrix();
@@ -305,7 +305,7 @@ static void doAiTurn(void)
 	}
 
 	//doExplorePhase();
-	checkOutScenarioCities();
+	skipDisabledAIScenarioCityRefresh();
 	arsonistPhase();
 #if 0	// oldHero
 	scanForRuins();
@@ -320,7 +320,7 @@ static void doAiTurn(void)
 	// this is the old hero stuff
 	//doHeroQuest();
 	// this is the new 'A' grade stack stuff
-	doStacks();
+	runAIStackManagementPhase();
 	doExplorePhase();
 
 	//carryOutHardQuest();
@@ -328,76 +328,76 @@ static void doAiTurn(void)
 	// makes sure that all cities have their correct status
 	//ccSetPercent(10);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(1);
+	skipDisabledAIArmyDiagnostics(1);
 	recalcMap();
 	determineCityStatus(TRUE);
 	// calculates current armies/heros/cities and that sort of thing
 	//ccSetPercent(20);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
 	doCurrentAIEvaluation(FALSE);
-	bugCatch(2);
+	skipDisabledAIArmyDiagnostics(2);
 	// all armies MUST have an aiCity value so that they can be 'tied' down
 	//ccSetPercent(25);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(3);
+	skipDisabledAIArmyDiagnostics(3);
 	assignCityToNullTaskArmies();
 	// move any armies which are currently moving to targets
 	//ccSetPercent(30);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(4);
+	skipDisabledAIArmyDiagnostics(4);
 	moveCurrentArmies(FALSE);
 	moveCurrentArmies(TRUE);
 	// pick up the cities in the open and shift them - or leave them waiting
 	//ccSetPercent(40);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(5);
+	skipDisabledAIArmyDiagnostics(5);
 	doInitialRescue();
 	// look at the status of all cities
 	//ccSetPercent(50);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(6);
+	skipDisabledAIArmyDiagnostics(6);
 	updateCityStatus();
 	// redo the cities
 	//ccSetPercent(55);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(7);
+	skipDisabledAIArmyDiagnostics(7);
 	cleanUpCityPhase();
 	// now the attack city phase
 	//ccSetPercent(60);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(8);
-	currentAttackStatus();
+	skipDisabledAIArmyDiagnostics(8);
+	rebalanceAICityAttackOrders();
 	//ccSetPercent(65);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(9);
+	skipDisabledAIArmyDiagnostics(9);
 	attackPhase();
 	//ccSetPercent(70);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(10);
+	skipDisabledAIArmyDiagnostics(10);
 	decrementAndCheckAttacks();
 	//ccSetPercent(75);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(11);
+	skipDisabledAIArmyDiagnostics(11);
 	doAIVectoring();
 
 	// do the neutral city scan
 	//ccSetPercent(80);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(12);
+	skipDisabledAIArmyDiagnostics(12);
 	neutralCityScan();
 	// set the production of all current cities
 	//ccSetPercent(90);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(13);
+	skipDisabledAIArmyDiagnostics(13);
 	doProduction();
 	// and finally let players know what you think of them
-	bugCatch(14);
+	skipDisabledAIArmyDiagnostics(14);
 	setPlayerDiplomacy();
 	buildACityPhase();
-	bugCatch(15);
+	skipDisabledAIArmyDiagnostics(15);
 	//ccSetPercent(95);
 
-	ccSetPercent(99);
+	ccUpdateComputerTurnProgress(99);
 }
 
 /*------------------------------------------------------------*/
@@ -450,7 +450,7 @@ void recalculateAIMatrix(short p_andInit, short p_newGame)
 /*------------------------------------------------------------*/
 /* 	bugCatch : 970301
 */
-void bugCatch(short p_num)
+void skipDisabledAIArmyDiagnostics(short p_num)
 {
 	//if (p_num != 15) {
 	//	sprintf(tempStr, "%d-", p_num);
@@ -508,9 +508,9 @@ static short allComputerGame	(void);
 // 12:  print out city status
 // 
 /*------------------------------------------------------------*/
-/* 	doAI : 961121
+/* 	runComputerPlayerTurnWithDiagnostics : 961121
 */
-void doAI(short p_do)
+void runComputerPlayerTurnWithDiagnostics(short p_do)
 {
 	short aiNum = p_do ? p_do - xk_K_F1 + 1 : 1;
 
@@ -522,8 +522,8 @@ void doAI(short p_do)
 		exposeMap(g_currentPlayer);
 	}
 	// setup this turns armies characteristics
-	setProductionArmies();
-	resetBuild();
+	classifyAIProductionTypes();
+	clearAIBuiltThisTurnFlag();
 
 	//if (g_currentPlayer == 7)
 	//	exposeMap(g_currentPlayer);
@@ -539,9 +539,9 @@ void doAI(short p_do)
 		if (allComputerGame()) {
 			sprintf(gSaveGame.szName, "ComputerAI");
 			g.Player[g_currentPlayer].nLevel = HUMAN;
-			gTurn.NetFix(g_currentPlayer);
+			gTurn.RestoreNetworkTurnOrder(g_currentPlayer);
 			gTurn.SetLock(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			doFastSave();
 			g.Player[g_currentPlayer].nLevel = WARLORD;
 			gTurn.SetLock(TRUE);
@@ -551,7 +551,7 @@ void doAI(short p_do)
 		//g.nThisPlayer = g_currentPlayer;
 		//g.nViewingPlayer = g_currentPlayer;
 		if (gCurrent[g_currentPlayer].nArmy)
-			ccDeselect(g_currentPlayer);
+			ccDeselectCurrentGroup(g_currentPlayer);
 		return;
 	}
 	// this is only needed for testing purposes
@@ -564,7 +564,7 @@ void doAI(short p_do)
 		//sprintf(tempStr, "Player %d Resigned %s", g.nResignSide, g.fResign ? "Yes" : "Nope");
 		//setupPrintMatrix(4, tempStr);
 		//initMapMatrix();
-		compareFile();
+		compareMultiplayerSaveStateForDebugging();
 		setNoHiddenEffect(FALSE);
 		if (p_do) g.Player[g_currentPlayer].nLevel = HUMAN;
 		return;
@@ -707,7 +707,7 @@ static void doAiTurn(void)
 
 	short waitOn = FALSE;
 
-	ccSetPercent(0);
+	ccUpdateComputerTurnProgress(0);
 
 	if (! g_AIMatrix.matrixActive) {
 		initMapMatrix();
@@ -723,7 +723,7 @@ static void doAiTurn(void)
 	}
 
 	doExplorePhase();
-	checkOutScenarioCities();
+	skipDisabledAIScenarioCityRefresh();
 	arsonistPhase();
 	scanForRuins();
 	//if (! g_currentPlayer) {
@@ -736,76 +736,76 @@ static void doAiTurn(void)
 	// makes sure that all cities have their correct status
 	//ccSetPercent(10);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(1);
+	skipDisabledAIArmyDiagnostics(1);
 	recalcMap();
 	determineCityStatus(TRUE);
 	// calculates current armies/heros/cities and that sort of thing
 	//ccSetPercent(20);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
 	doCurrentAIEvaluation(FALSE);
-	bugCatch(2);
+	skipDisabledAIArmyDiagnostics(2);
 	// all armies MUST have an aiCity value so that they can be 'tied' down
 	//ccSetPercent(25);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(3);
+	skipDisabledAIArmyDiagnostics(3);
 	assignCityToNullTaskArmies();
 	// move any armies which are currently moving to targets
 	//ccSetPercent(30);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(4);
+	skipDisabledAIArmyDiagnostics(4);
 	moveCurrentArmies(FALSE);
 	moveCurrentArmies(TRUE);
 	// pick up the cities in the open and shift them - or leave them waiting
 	//ccSetPercent(40);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(5);
+	skipDisabledAIArmyDiagnostics(5);
 	doInitialRescue();
 	// look at the status of all cities
 	//ccSetPercent(50);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(6);
+	skipDisabledAIArmyDiagnostics(6);
 	updateCityStatus();
 	// redo the cities
 	//ccSetPercent(55);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(7);
+	skipDisabledAIArmyDiagnostics(7);
 	cleanUpCityPhase();
 	// now the attack city phase
 	//ccSetPercent(60);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(8);
-	currentAttackStatus();
+	skipDisabledAIArmyDiagnostics(8);
+	rebalanceAICityAttackOrders();
 	//ccSetPercent(65);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(9);
+	skipDisabledAIArmyDiagnostics(9);
 	attackPhase();
 	//ccSetPercent(70);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(10);
+	skipDisabledAIArmyDiagnostics(10);
 	decrementAndCheckAttacks();
 	//ccSetPercent(75);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(11);
+	skipDisabledAIArmyDiagnostics(11);
 	doAIVectoring();
 
 	// do the neutral city scan
 	//ccSetPercent(80);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(12);
+	skipDisabledAIArmyDiagnostics(12);
 	neutralCityScan();
 	// set the production of all current cities
 	//ccSetPercent(90);
 	if (waitOn) gTimer.xWaitOrEvent(2000);
-	bugCatch(13);
+	skipDisabledAIArmyDiagnostics(13);
 	doProduction();
 	// and finally let players know what you think of them
-	bugCatch(14);
+	skipDisabledAIArmyDiagnostics(14);
 	setPlayerDiplomacy();
 	buildACityPhase();
-	bugCatch(15);
+	skipDisabledAIArmyDiagnostics(15);
 	//ccSetPercent(95);
 
-	ccSetPercent(99);
+	ccUpdateComputerTurnProgress(99);
 }
 
 /*------------------------------------------------------------*/
@@ -856,9 +856,9 @@ void recalculateAIMatrix(short p_andInit, short p_newGame)
 }
 
 /*------------------------------------------------------------*/
-/* 	bugCatch : 970301
+/* 	skipDisabledAIArmyDiagnostics : 970301
 */
-void bugCatch(short p_num)
+void skipDisabledAIArmyDiagnostics(short p_num)
 {
 	//if (p_num != 15) {
 	//	sprintf(tempStr, "%d-", p_num);

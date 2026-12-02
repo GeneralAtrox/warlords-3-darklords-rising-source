@@ -180,10 +180,10 @@ extern AILinkData g_AIMatrix;
 extern short g_currentPlayer, g_aiPrintOut;
 extern xBOOL g_BailOut;
 
-extern void doAI				(short p_do);
+extern void runComputerPlayerTurnWithDiagnostics				(short p_do);
 extern void aiPrintRoutine		(void);
 extern void recalculateAIMatrix	(short p_andInit, short p_newGame);
-extern void bugCatch			(short p_num);
+extern void skipDisabledAIArmyDiagnostics			(short p_num);
 
 #endif
 // end of ai.h

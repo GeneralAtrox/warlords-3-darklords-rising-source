@@ -37,17 +37,17 @@ class xcBmap
 		xID   xGetID(void);
 		xINT  xGetWidth(void);
 		xINT  xGetHeight(void);
-		xDWORD xGetMutex(void);
+		xDWORD xGetExclusionGroupId(void);
 		BOOL  xIsLoaded(void);
 
 		void  xSetFile(char *p_szFile, xID p_idPath=0);
 
 		void  xBlitScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
-		void  xTransScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
+		void  xBlitTransparentToScreen(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
 		void  xBlitScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
-		void  xTransScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
+		void  xBlitTransparentToAbsoluteScreen(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
 		void  xBlit(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY);
-		void  xTrans(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY);
+		void  xBlitTransparent(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY);
 		void  xBlitFromScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
 		void  xBlitFromScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY);
 
@@ -72,7 +72,7 @@ class xcBmap
 		xDWORD m_lMutex;
 
 
-		xWORD xCreateDD(xWORD p_nFlags);
+		xWORD xCreateIndexedSurface(xWORD p_nFlags);
 		xWORD xLoadPCX(xcFile *p_pFile, xWORD p_nFlags);
 		xWORD xLoadBMP(xcFile *p_pFile, xWORD p_nFlags);
 
@@ -93,7 +93,7 @@ inline xID xcBmap::xGetID(void)
 	return m_id;
 }
 
-inline xDWORD xcBmap::xGetMutex(void)
+inline xDWORD xcBmap::xGetExclusionGroupId(void)
 {
 	return m_lMutex;
 }
@@ -151,14 +151,14 @@ class xcBmapList : public xcList
 		xcBmapList(void);
 		~xcBmapList(void);
 
-		void  xNotifyOfDirectDraw(CDirDraw *p_pDirDraw);
+		void  xSetDisplayRenderer(CDirDraw *p_pDirDraw);
 
 		xWORD xInit(void);
 
 		void xUnloadAll(void);
 		xcBmap *xGetBmap(xID p_id);
- 		xcBmap *xGetLoadedMutex(xDWORD p_lMutex);
-		CDirDraw *xGetDirectDraw(void);
+ 		xcBmap *xFindLoadedBitmapInGroup(xDWORD p_lMutex);
+		CDirDraw *xGetDisplayRenderer(void);
 
 	private:
 		CDirDraw   *m_pDirDraw;
@@ -166,8 +166,8 @@ class xcBmapList : public xcList
 
 };
 
-inline CDirDraw *xcBmapList::xGetDirectDraw(void) {return m_pDirDraw;}
-#define GETDD (gBmapList.xGetDirectDraw())
+inline CDirDraw *xcBmapList::xGetDisplayRenderer(void) {return m_pDirDraw;}
+#define GETDD (gBmapList.xGetDisplayRenderer())
 
 extern xcBmapList gBmapList;
 

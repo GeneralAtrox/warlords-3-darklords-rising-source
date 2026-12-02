@@ -103,7 +103,7 @@ void doInitialRescue(void)
 			if (ncy != -1 && g.City[ncy].bLevel != 0) continue;
 		} else ncy = -1;
 		// this army is in the open - lets test it for functionality (as a group)
-		setThisArmyAndGroup(ar);
+		selectColocatedArmiesWithMatchingTask(ar);
 		sprintf(tempStr, "%d (%d, %d) status %d bonus %d %s",
 			gCurrent[g_currentPlayer].nArmy,
 			g.Army[gCurrent[g_currentPlayer].nArmy].nX,
@@ -114,10 +114,10 @@ void doInitialRescue(void)
 		setupPrintMatrix(l_line++, tempStr);
 
 		armysMaxMove = g.Army[gCurrent[g_currentPlayer].nArmy].bMoveMax;
-		doCurrentBurst(2*armysMaxMove);
+		computeSelectedGroupReachableCosts(2*armysMaxMove);
 		extend = FALSE;
 		if (! findNearbyRescueTargets(xp, yp, &rd, extend)) {
-			doCurrentBurst(200);
+			computeSelectedGroupReachableCosts(200);
 			extend = TRUE;
 			findNearbyRescueTargets(xp, yp, &rd, extend);
 		}
@@ -152,7 +152,7 @@ void doInitialRescue(void)
 			ar, ncy, g.City[ncy].szName, toX, toY, g.City[ncy].nX, g.City[ncy].nY);
 		setupPrintMatrix(5, tempStr);
 		printWaitOrEvent(2000);
-		setThisArmyAndGroup(ar);
+		selectColocatedArmiesWithMatchingTask(ar);
 		moveArmy(toX, toY, FALSE);
 #endif
 	}
@@ -285,7 +285,7 @@ static short findNearbyRescueTargets(short p_fx, short p_fy, AI_Rescue_Data *p_r
 				// this is a neutral city
 				testMps = lowestMpAroundCity(ncy, &nx, &ny, &nsea,  &nops, g_currentPlayer);
 				// must obey the 75% combat rule
-				testCombat = testThisCombat(g.City[ncy].nX, g.City[ncy].nY);
+				testCombat = estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY);
 				//sprintf(tempStr, "city %d '%s', cost %d (%d, %d) low %d / %d [%d]",
 				//	ncy, g.City[ncy].szName, cost, xq, yq, testMps, nops, testCombat);
 				//setupPrintMatrix(line++, tempStr);
@@ -301,7 +301,7 @@ static short findNearbyRescueTargets(short p_fx, short p_fy, AI_Rescue_Data *p_r
 				// this is an enemy city
 				testMps = lowestMpAroundCity(ncy, &nx, &ny, &nsea,  &nops, g_currentPlayer);
 				// must obey the 75% combat rule
-				testCombat = testThisCombat(g.City[ncy].nX, g.City[ncy].nY);
+				testCombat = estimateCombatWinPercentage(g.City[ncy].nX, g.City[ncy].nY);
 				if (testMps && testCombat >= 75 && nops < p_rd->enemyCost) {
 					p_rd->enemyCost = nops;
 					p_rd->enemyCity = ncy;
@@ -346,9 +346,9 @@ static short scoreLinksToCitiesOutsideAIControl(short p_cy)
 }
 
 /*------------------------------------------------------------*/
-/* 	compareFile : 970613
+/* 	compareMultiplayerSaveStateForDebugging : 970613
 */
-void compareFile(char *dir)
+void compareMultiplayerSaveStateForDebugging(char *dir)
 {
 #ifdef WAR3_MULTIPLAY_FILECHECK
 	static GAMEDATA  xg;

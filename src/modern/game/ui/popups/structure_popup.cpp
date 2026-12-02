@@ -44,11 +44,11 @@ static xWORD handleStructurePopupEvent(xcEvent *p_e);
 static void updateStructurePopupControls(void);
 static void updateStructurePopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleStructurePopupLifecycle(xWORD p_nFlag);
-static void popstruDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_popstru(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawStructurePopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawStructurePopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
-static void doAction(xID id);
+static void handleStructurePopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 
@@ -59,9 +59,9 @@ static  xWORD l_nTol;
 
 /////////////////////////////////////////////////////////
 //
-// openPopstru()
+// openStructurePopup()
 //
-void openPopstru(xWORD p_nX, xWORD p_nY)
+void openStructurePopup(xWORD p_nX, xWORD p_nY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -73,13 +73,13 @@ void openPopstru(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPSTRU,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPSTRU, handleStructurePopupEvent, updateStructurePopupControls, updateStructurePopupCursor, handleStructurePopupLifecycle, popstruDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPSTRU, handleStructurePopupEvent, updateStructurePopupControls, updateStructurePopupCursor, handleStructurePopupLifecycle, drawStructurePopupElement, iX, iY);
 
  	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
-    draw_popstru(TRUE,iX,iY);
+    xUpdateActiveControlStates();
+    drawStructurePopupContents(TRUE,iX,iY);
     xRefresh();
     return;
 }
@@ -99,7 +99,7 @@ static xWORD handleStructurePopupEvent(xcEvent *p_e)
         case xk_ET_MOUSEMOVE:
 			if (l_nTol < TOL) break;
  			l_fReadyToClose = TRUE;
-			draw_popstru(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawStructurePopupContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -112,7 +112,7 @@ static xWORD handleStructurePopupEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
- 			doAction(p_e->xGetMessage());
+ 			handleStructurePopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -159,7 +159,7 @@ static xWORD handleStructurePopupEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleStructurePopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -185,22 +185,22 @@ static void updateStructurePopupControls(void)
 	getPossibleArmyCommands(&ac);
 	
 	if (!fLock && gNumCities[g.nThisPlayer] > 0) {
-		xSetButton(PAD_PRODUCTION,xk_UP);
-		xSetButton(PAD_VECTORING,xk_UP);
-		xSetButton(PAD_BUILD,xk_UP);
-		xSetButton(PAD_CAPITOL,xk_UP);
+		xSetButtonState(PAD_PRODUCTION,xk_UP);
+		xSetButtonState(PAD_VECTORING,xk_UP);
+		xSetButtonState(PAD_BUILD,xk_UP);
+		xSetButtonState(PAD_CAPITOL,xk_UP);
 	} else {
-		xSetButton(PAD_PRODUCTION,xk_NOTACTIVE);
-		xSetButton(PAD_VECTORING,xk_NOTACTIVE);
-		xSetButton(PAD_BUILD,xk_NOTACTIVE);
-		xSetButton(PAD_CAPITOL,xk_NOTACTIVE);
+		xSetButtonState(PAD_PRODUCTION,xk_NOTACTIVE);
+		xSetButtonState(PAD_VECTORING,xk_NOTACTIVE);
+		xSetButtonState(PAD_BUILD,xk_NOTACTIVE);
+		xSetButtonState(PAD_CAPITOL,xk_NOTACTIVE);
 	}
 
- 	xSetButton(PAD_RAZE,    (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
+ 	xSetButtonState(PAD_RAZE,    (ac.fRaze) ? xk_UP : xk_NOTACTIVE);
 
-	xSetButton(PAD_RPTCITY,	(!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTRUIN,	((!fLock || fOverride) && g.nMaxRuins > 0) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTSITE,	((!fLock || fOverride) && g.nMaxSites > 0) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTCITY,	(!fLock || fOverride) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTRUIN,	((!fLock || fOverride) && g.nMaxRuins > 0) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTSITE,	((!fLock || fOverride) && g.nMaxSites > 0) ? xk_UP : xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -246,7 +246,7 @@ static void handleStructurePopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -261,9 +261,9 @@ static void handleStructurePopupLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// popstruDraw()
+// drawStructurePopupElement()
 //
-static void popstruDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawStructurePopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -277,9 +277,9 @@ static void popstruDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_popstru()
+// drawStructurePopupContents()
 //
-static void draw_popstru(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawStructurePopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
  	ARMY_COMMANDS ac;
 	xBOOL fLock = gTurn.GetLock();
@@ -288,81 +288,81 @@ static void draw_popstru(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	getPossibleArmyCommands(&ac);
 	
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPSTRUC,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPSTRUC,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_POPSTRUC,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPSTRUC,3));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_POPSTRUC,4));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPSTRUC,5));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPSTRUC,6));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPSTRUC,7));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPSTRUC,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPSTRUC,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_POPSTRUC,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPSTRUC,3));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_POPSTRUC,4));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPSTRUC,5));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPSTRUC,6));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPSTRUC,7));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// Production
 	if (idButt == PAD_PRODUCTION)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else if (!fLock && gNumCities[g.nThisPlayer] > 0)
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT0,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOff,0,0);
 
 	// Vectoring
 	if (idButt == PAD_VECTORING)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (!fLock && gNumCities[g.nThisPlayer] > 0)
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// Building
 	if (idButt == PAD_BUILD)
-		xSetStrvColor(STRV_TEXT2,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextHi,0,0);
 	else if (!fLock && gNumCities[g.nThisPlayer] > 0)
-		xSetStrvColor(STRV_TEXT2,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT2,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOff,0,0);
 
 	// Razing
 	if (idButt == PAD_RAZE)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else if (ac.fRaze)
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// City Report
 	if (idButt == PAD_RPTCITY)
-		xSetStrvColor(STRV_TEXT4,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextHi,0,0);
 	else if (!fLock || fOverride)
-		xSetStrvColor(STRV_TEXT4,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT4,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOff,0,0);
 
 	// Ruin Report
 	if (idButt == PAD_RPTRUIN)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if ((!fLock || fOverride) && g.nMaxRuins > 0)
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 	// Site Report
 	if (idButt == PAD_RPTSITE)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
 	else if ((!fLock || fOverride) && g.nMaxSites > 0)
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// Goto Capitol
 	if (idButt == PAD_CAPITOL)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
 	else if (!fLock && gNumCities[g.nThisPlayer] > 0)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -371,7 +371,7 @@ static void draw_popstru(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 }
 
 
-static void doAction(xID id)
+static void handleStructurePopupCommand(xID id)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD nData,a = gCurrent[nCurr].nArmy;
@@ -379,7 +379,7 @@ static void doAction(xID id)
 	switch (id) {
 	case PAD_PRODUCTION:
 		gDisplay.xCloseDialog();
-		openProdcty();
+		openCityProductionDialog();
 		break;
 	case PAD_VECTORING:
 		gDisplay.xCloseDialog();
@@ -390,7 +390,7 @@ static void doAction(xID id)
 		if (a) {
 			xWORD nData = getSiteAt(g.Army[a].nX,g.Army[a].nY);
 			if (nData >= 0) {
-				openBldsite(nData);
+				openBuildSiteDialog(nData);
 			}
 		}
 		openBuild();
@@ -400,11 +400,11 @@ static void doAction(xID id)
 		if (!a) break;
 		nData = getCityAt(g.Army[a].nX,g.Army[a].nY);
 		if (nData >= 0) {
-			openChkraze(RAZE_CITY,nData);
+			openRazeConfirmation(RAZE_CITY,nData);
 		} else {
 			nData = getSiteAt(g.Army[a].nX,g.Army[a].nY);
 			if (nData >= 0) {
-				openChkraze(RAZE_SITE,nData);
+				openRazeConfirmation(RAZE_SITE,nData);
 			}
 		}
 		break;

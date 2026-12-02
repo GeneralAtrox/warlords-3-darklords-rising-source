@@ -30,31 +30,31 @@
 
 
 // Static function declarations
-static xWORD progresEvent(xcEvent *p_e);
-static void progresLegal(void);
-static void progresCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void progresPrePost(xWORD p_nFlag);
-static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_progres(BOOL p_fDrawAll);
+static xWORD handleProgressEvent(xcEvent *p_e);
+static void updateProgressControls(void);
+static void updateProgressCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleProgressLifecycle(xWORD p_nFlag);
+static void drawProgressElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawProgressDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nPercent;
 
 
 /////////////////////////////////////////////////////////
 //
-// openProgres()
+// openProgressDialog()
 //
-void openProgres(char *p_szTitle)
+void openProgressDialog(char *p_szTitle)
 {
 	l_nPercent = 0;
 
-    gDisplay.xOpenDialog(DLG_PROGRES, progresEvent, progresLegal, progresCursor, progresPrePost, progresDraw);
+    gDisplay.xOpenDialog(DLG_PROGRES, handleProgressEvent, updateProgressControls, updateProgressCursor, handleProgressLifecycle, drawProgressElement);
 
-	xSetStrv(STRV_TITLE,p_szTitle);
+	xSetLabelText(STRV_TITLE,p_szTitle);
 
 
-    draw_progres(TRUE);
-    xLegalButtons();
+    drawProgressDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -62,9 +62,9 @@ void openProgres(char *p_szTitle)
 
 /////////////////////////////////////////////////////////
 //
-// progresEvent()
+// handleProgressEvent()
 //
-static xWORD progresEvent(xcEvent *p_e)
+static xWORD handleProgressEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -111,9 +111,9 @@ static xWORD progresEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// progresLegal()
+// updateProgressControls()
 //
-static void progresLegal(void)
+static void updateProgressControls(void)
 {
     xRefresh();
     return;
@@ -122,9 +122,9 @@ static void progresLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// progresCursor()
+// updateProgressCursor()
 //
-static void progresCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateProgressCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     //xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     //if (idButt) SETCURS(IDC_POINTER)
@@ -135,9 +135,9 @@ static void progresCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// progresPrePost()
+// handleProgressLifecycle()
 //
-static void progresPrePost(xWORD p_nFlag)
+static void handleProgressLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -158,7 +158,7 @@ static void progresPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -173,9 +173,9 @@ static void progresPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// progresDraw()
+// drawProgressElement()
 //
-static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawProgressElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD nPix;
 
@@ -187,10 +187,10 @@ static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			if (nPix > 300) nPix = 300;
 
 			// Completed
-			xTransScr(BM_PROGRESS,0,80,nPix,80, p_iX,p_iY);
+			xBlitTransparentToScreen(BM_PROGRESS,0,80,nPix,80, p_iX,p_iY);
 
 			// Uncompleted
-			xTransScr(BM_PROGRESS,nPix,0,300-nPix,80, p_iX+nPix,p_iY);
+			xBlitTransparentToScreen(BM_PROGRESS,nPix,0,300-nPix,80, p_iX+nPix,p_iY);
 
             break;
         default:
@@ -202,13 +202,13 @@ static void progresDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_progres()
+// drawProgressDialogContents()
 //
-static void draw_progres(BOOL p_fDrawAll)
+static void drawProgressDialogContents(BOOL p_fDrawAll)
 {
-	xSetStrvf(STRV_PERCENT,"%d %%",l_nPercent);
+	xSetFormattedLabelText(STRV_PERCENT,"%d %%",l_nPercent);
 
-	xMarkIcon(IM_PROGRESS);
+	xRequestIconRedraw(IM_PROGRESS);
 	xRefresh();
     return;
 }
@@ -217,7 +217,7 @@ static void draw_progres(BOOL p_fDrawAll)
 void openProgress(char *p_szTitle)
 {
 	//ANIMCURSOFF;
-	openProgres(p_szTitle);
+	openProgressDialog(p_szTitle);
 }
 
 void updateProgress(char *p_szMessage, xWORD p_nPercent)
@@ -228,12 +228,12 @@ void updateProgress(char *p_szMessage, xWORD p_nPercent)
 		l_nPercent = p_nPercent;
 	}
 	if (p_szMessage) {
-		xSetStrv(STRV_MESSAGE,p_szMessage);
+		xSetLabelText(STRV_MESSAGE,p_szMessage);
 	}
 
-	draw_progres(FALSE);
+	drawProgressDialogContents(FALSE);
 
-	gSage.xSystemTask();  // V1.02
+	gSage.xPresentFrameAndPollServices();  // V1.02
 }
 
 void addProgress(xWORD p_nAdd)
@@ -241,9 +241,9 @@ void addProgress(xWORD p_nAdd)
 	if (gDisplay.xGetCurrentView() != V_PROGRES) return;
 
 	l_nPercent += p_nAdd;
-	draw_progres(FALSE);
+	drawProgressDialogContents(FALSE);
 
-	gSage.xSystemTask();  // V1.02
+	gSage.xPresentFrameAndPollServices();  // V1.02
 }
 
 void closeProgress(void)

@@ -63,7 +63,7 @@ void openArmypos(xWORD p_nStartHere)
 			nHumans++;
 		}
 	}
-	if (nHumans > 1 && xCommPlayerNumber() == 1 &&
+	if (nHumans > 1 && xCommPlayerCount() == 1 &&
 		(g.Options.fHiddenMap || g.Options.fFogOfWar)) {
 			fHotSeatSpecial = TRUE;
 	}
@@ -77,7 +77,7 @@ void openArmypos(xWORD p_nStartHere)
 	l_fDelete = FALSE;
 
 	// If I'm player 0, set up the computer players first
-	if (xCommMyNumber() == 0 && p_nStartHere == 0) {
+	if (xCommLocalPlayerSlot() == 0 && p_nStartHere == 0) {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].fAlive && 
 				(g.Player[i].nLevel != HUMAN || g.Options.fEMail)) {
@@ -100,7 +100,7 @@ void openArmypos(xWORD p_nStartHere)
 	// Determine which side we are setting up for
 	for (i=p_nStartHere;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive && 
-			g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber()) {
+			g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 			break;	
 		}
 	}
@@ -114,12 +114,12 @@ void openArmypos(xWORD p_nStartHere)
 			xCloseDialog();
 			initSeen();
 		}
-		openMainscr();
+		openMainScreen();
 		return;
 	}
 	l_nTotalPoints = g.Options.nArmyPoints[p_nStartHere];
 	if (l_nTotalPoints < 0) {
-		openMainscr();
+		openMainScreen();
 		return;
 	}
 
@@ -136,7 +136,7 @@ void openArmypos(xWORD p_nStartHere)
 		//debugMsg((DL+0, "openArmypos() not current - init mem\n"));
 		gAreaArmyPos = (xBYTE *) xAllocMem(MAX_AREAS);
 		if (!gAreaArmyPos)  {
-			openMainscr();
+			openMainScreen();
 			return;
 		}
 		//debugMsg((DL+0, "openArmypos() init areas\n"));
@@ -159,14 +159,14 @@ void openArmypos(xWORD p_nStartHere)
 		l_pmap = new cMapDisplay;
 		if (!l_pmap)  {
 			xFreeMem(gAreaArmyPos);
-			openMainscr();
+			openMainScreen();
 			return;
 		}
 		l_pstrat = new cStratDisplay;
 		if (!l_pstrat) {
 			xFreeMem(gAreaArmyPos);
 			delete l_pmap;
-			openMainscr();
+			openMainScreen();
 			return;
 		}
 
@@ -196,14 +196,14 @@ void openArmypos(xWORD p_nStartHere)
 		initSeenTurn(l_nSide,TRUE);
 		l_pstrat->ForceMode(STRATMODE_ARMYPOS);
 		l_pmap->MoveCentre(g.City[g.Player[l_nSide].nHomeCity].nX,g.City[g.Player[l_nSide].nHomeCity].nY);
-		xMarkIcon(IM_TAC);
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_TAC);
+		xRequestIconRedraw(IM_STRAT);
 
 	}
 	l_nSide = p_nStartHere;
 
     draw_armypos(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -226,7 +226,7 @@ static xWORD handleArmyPositionEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_DONE:
-                    ccDoneArmyPos(l_nSide+1);
+                    reopenStartingArmyPlacement(l_nSide+1);
                     break;
                 case BUTT_AUTO:
                     doAutoPlace(l_nSide);
@@ -244,16 +244,16 @@ static xWORD handleArmyPositionEvent(xcEvent *p_e)
 					if (l_nCurrent == id) {
 						l_nCurrent = -1;
 						for (i=0;i<MAX_AS_REGULAR;i++) {
-							xMarkIcon(IM_ARMY0+i);
+							xRequestIconRedraw(IM_ARMY0+i);
 						}
 					} else {
 						l_nCurrent = id;
 						for (i=0;i<MAX_AS_REGULAR;i++) {
-							xMarkIcon(IM_ARMY0+i);
+							xRequestIconRedraw(IM_ARMY0+i);
 						}
 					}
 					draw_armypos(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
             }
             break;
@@ -262,20 +262,20 @@ static xWORD handleArmyPositionEvent(xcEvent *p_e)
  				case BUTT_DELETE:
 					l_fDelete = (xBOOL) p_e->xGetData();
 					draw_armypos(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
            }
             break;
         case xk_ET_PADDOWN:
 			switch (p_e->xGetMessage()) {
 				case PAD_STRAT:
-            		l_pstrat->ConvertXY(p_e->xGetX(),p_e->xGetY(),&nX,&nY,&nExtraX,&nExtraY);
+            		l_pstrat->OverviewScreenPixelsToMapCoordinates(p_e->xGetX(),p_e->xGetY(),&nX,&nY,&nExtraX,&nExtraY);
 					l_pmap->Centre(nX,nY,nExtraX,nExtraY);
 					l_pstrat->Redraw();
 					break;
 
 				case PAD_TAC:
-					l_pmap->ConvertXY(p_e->xGetX(),p_e->xGetY(),&x,&y);
+					l_pmap->ScreenPixelsToMapCell(p_e->xGetX(),p_e->xGetY(),&x,&y);
 					pmap = PMAPXY(x,y);
 					if (l_fDelete) {
 						// Delete the stack at this point
@@ -299,7 +299,7 @@ static xWORD handleArmyPositionEvent(xcEvent *p_e)
         case xk_ET_PADMOVE:
 			switch (p_e->xGetMessage()) {
 				case PAD_STRAT:
-            		l_pstrat->ConvertXY(p_e->xGetX(),p_e->xGetY(),&nX,&nY,&nExtraX,&nExtraY);
+            		l_pstrat->OverviewScreenPixelsToMapCoordinates(p_e->xGetX(),p_e->xGetY(),&nX,&nY,&nExtraX,&nExtraY);
 					l_pmap->Centre(nX,nY,nExtraX,nExtraY);
 					l_pstrat->Redraw();
 					break;
@@ -374,22 +374,22 @@ static void updateArmyPositionControls(void)
 
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (i >= g.ArmyData.nRegulars[l_nSide]) {
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
 		} else {
 			if (g.ArmyData.Army[l_nSide][i].nSetupPoints > l_nTotalPoints - l_nPoints) {
-				xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);	
+				xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);	
 			} else {
-				xSetButton(BUTT_ARMY0+i,xk_UP);
+				xSetButtonState(BUTT_ARMY0+i,xk_UP);
 			}
 		}
 	}
 
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(PAD_TAC,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(PAD_TAC,xk_UP);
 
-    xSetButton(BUTT_DELETE,xk_UP);
-    xSetButton(BUTT_AUTO,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DELETE,xk_UP);
+    xSetButtonState(BUTT_AUTO,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -438,7 +438,7 @@ static void handleArmyPositionLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -482,9 +482,9 @@ static void drawArmyPositionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 			if (g.ArmyData.Army[l_nSide][id].szCode[0]) {
 				if (g.ArmyData.Army[l_nSide][id].nSetupPoints > l_nTotalPoints - l_nPoints)
-					xTransScrLighten(BM_ARMY0+l_nSide,id*ARMY_WIDTH, 0, ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
+					xBlitLightenedTransparentToScreen(BM_ARMY0+l_nSide,id*ARMY_WIDTH, 0, ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
 				else
-					xTransScr(BM_ARMY0+l_nSide,id*ARMY_WIDTH, 0, ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
+					xBlitTransparentToScreen(BM_ARMY0+l_nSide,id*ARMY_WIDTH, 0, ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
 			}
 			break;
         default:
@@ -503,22 +503,22 @@ static void draw_armypos(BOOL p_fDrawAll)
 	xWORD i;
 
 	if (p_fDrawAll) {
-		xSetStrv(STRV_SIDE,g.Player[l_nSide].szName);
+		xSetLabelText(STRV_SIDE,g.Player[l_nSide].szName);
 		xSetCheckbox(BUTT_DELETE,l_fDelete);
-		xSetImageData(IM_SHIELD,IMD_BSHIELD0+l_nSide);
+		xSetIconImage(IM_SHIELD,IMD_BSHIELD0+l_nSide);
 
 		for (i=0;i<MAX_AS_REGULAR;i++)
-			xMarkIcon(IM_ARMY0+i);
+			xRequestIconRedraw(IM_ARMY0+i);
 
 	}
-	xSetStrvf(STRV_TOTAL,wtText(k_TXT_ARMYPOS_TOSPEND),l_nTotalPoints);
-	xSetStrvf(STRV_SPENT,wtText(k_TXT_ARMYPOS_SPENT),l_nPoints,l_nArmies);
+	xSetFormattedLabelText(STRV_TOTAL,wtText(k_TXT_ARMYPOS_TOSPEND),l_nTotalPoints);
+	xSetFormattedLabelText(STRV_SPENT,wtText(k_TXT_ARMYPOS_SPENT),l_nPoints,l_nArmies);
 
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (i < g.ArmyData.nRegulars[l_nSide]) {
-			xSetStrvf(STRV_COST0+i,wtText(k_TXT_ARMYPOS_POINTS),l_nIndiv[i],g.ArmyData.Army[l_nSide][i].nSetupPoints);
+			xSetFormattedLabelText(STRV_COST0+i,wtText(k_TXT_ARMYPOS_POINTS),l_nIndiv[i],g.ArmyData.Army[l_nSide][i].nSetupPoints);
 		} else {
-			xSetStrv(STRV_COST0+i,"");
+			xSetLabelText(STRV_COST0+i,"");
 		}
 	}
 
@@ -532,7 +532,7 @@ static void draw_armypos(BOOL p_fDrawAll)
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-void msgDoneArmyPos(xWORD p_nStartHere)
+void handleArmyPlacementResume(xWORD p_nStartHere)
 {
 	openArmypos(p_nStartHere);
 
@@ -566,10 +566,10 @@ void msgAddArmyPos(xWORD p_nSide, xWORD p_nType, xWORD p_nX, xWORD p_nY)
 
 		if (fDisplay) {
 			for (i=0;i<MAX_AS_REGULAR;i++)
-				xMarkIcon(IM_ARMY0+i);
+				xRequestIconRedraw(IM_ARMY0+i);
 
 			draw_armypos(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 		}
 
 		if (l_nPoints > l_nTotalPoints) {
@@ -610,9 +610,9 @@ void msgDelArmyPos(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 
 	if (p_nSide == l_nSide) {
 		for (i=0;i<MAX_AS_REGULAR;i++)
-			xMarkIcon(IM_ARMY0+i);
+			xRequestIconRedraw(IM_ARMY0+i);
 		draw_armypos(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 	}
 }
 

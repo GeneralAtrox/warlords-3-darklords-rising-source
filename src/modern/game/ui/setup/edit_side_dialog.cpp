@@ -42,15 +42,15 @@ static xWORD handleEditSideEvent(xcEvent *p_e);
 static void updateEditSideControls(void);
 static void updateEditSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleEditSideLifecycle(xWORD p_nFlag);
-static void sideditDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_sidedit(BOOL p_fDrawAll);
+static void drawEditSideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawEditSideDialogContents(BOOL p_fDrawAll);
 
 static SE_INFO *l_info=NULL;
 
-static xBOOL fillArmyInfo(char *szFile);
-static xWORD getPoints(void);
+static xBOOL loadSideEditorArmyCatalog(char *szFile);
+static xWORD calculateEditedSideRosterCost(void);
 
-static void doClear(void);
+static void clearEditedSideRoster(void);
 
 int armySlotCost(const SE_ARMYINFO& army, int kind, int slot, int price)
 {
@@ -111,22 +111,22 @@ static xWORD manaTypeCost[9] = {35,40,80,40};
 
 /////////////////////////////////////////////////////////
 //
-// openSidedit()
+// openEditSideDialog()
 //
-void openSidedit(char *szFile)
+void openEditSideDialog(char *szFile)
 {
 	//debugMsg((DL+0,"xcDisplay::openSidedit  file=<%s>\n",szFile));
 
-	if (!fillArmyInfo(szFile)) return;
+	if (!loadSideEditorArmyCatalog(szFile)) return;
 
 	//debugMsg((DL+0,"xcDisplay::openSidedit  about to open dialog %d\n",DLG_SIDEDIT));
-    gDisplay.xOpenDialog(DLG_SIDEDIT, handleEditSideEvent, updateEditSideControls, updateEditSideCursor, handleEditSideLifecycle, sideditDraw);
+    gDisplay.xOpenDialog(DLG_SIDEDIT, handleEditSideEvent, updateEditSideControls, updateEditSideCursor, handleEditSideLifecycle, drawEditSideElement);
 	//debugMsg((DL+0,"xcDisplay::openSidedit  opened it\n"));
 
 	xSetScrollbarRange(SBAR_MANA,0,l_info->pgs.nManaLimit);
 
-    draw_sidedit(TRUE);
-    xLegalButtons();
+    drawEditSideDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 	//debugMsg((DL+0,"xcDisplay::openSidedit  exit\n"));
     return;
@@ -155,7 +155,7 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 					{
 						char szName[128],szFile[256];
 						strcpy(szName,l_info->pgs.ArmySet.szName);
-						if (!(str=openString(wtTextId(k_TXT_SIDEDIT,0),
+						if (!(str=openTextEntryDialog(wtTextId(k_TXT_SIDEDIT,0),
 							wtTextId(k_TXT_SIDEDIT,1),
 							wtTextId(k_TXT_SIDEDIT,2),
 							szName,
@@ -205,11 +205,11 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 					if (id == 1 && l_info->nIdxRegular[0] < 0) id = 0;
 					if (id >= MAX_AS_REGULAR-1 || l_info->nIdxRegular[id+1] < 0)
 						fBlank = TRUE;
-					openSelist(l_info->army,l_info->nArmies,fBlank,regMult[id],regDiv[id],0,1,&(l_info->nIdxRegular[id]),l_info->pgs.ArmySet.szRegular[id],SC_REGULAR,id);
+					openSelectionListDialog(l_info->army,l_info->nArmies,fBlank,regMult[id],regDiv[id],0,1,&(l_info->nIdxRegular[id]),l_info->pgs.ArmySet.szRegular[id],SC_REGULAR,id);
 					break;
 				case BUTT_SHIP0:
 					id = p_e->xGetMessage() - BUTT_SHIP0;
-					openSelist(l_info->ship,l_info->nShips,FALSE,1,1,0,1,&(l_info->nIdxShip[id]),l_info->pgs.ArmySet.szShip[id],SC_NULL);
+					openSelectionListDialog(l_info->ship,l_info->nShips,FALSE,1,1,0,1,&(l_info->nIdxShip[id]),l_info->pgs.ArmySet.szShip[id],SC_NULL);
 					break;
 				case BUTT_MERC0:
 				case BUTT_MERC1:
@@ -219,7 +219,7 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 					if (id == 1 && l_info->nIdxMerc[0] < 0) id = 0;
 					if (id >= MAX_AS_MERC-1 || l_info->nIdxMerc[id+1] < 0)
 						fBlank = TRUE;
-					openSelist(l_info->army,l_info->nArmies,fBlank,mercMult[id],mercDiv[id],mercThreshold[id],mercThreshMult[id],&(l_info->nIdxMerc[id]),l_info->pgs.ArmySet.szMerc[id],SC_MERC,id);
+					openSelectionListDialog(l_info->army,l_info->nArmies,fBlank,mercMult[id],mercDiv[id],mercThreshold[id],mercThreshMult[id],&(l_info->nIdxMerc[id]),l_info->pgs.ArmySet.szMerc[id],SC_MERC,id);
 					break;
 				case BUTT_ALLY0:
 				case BUTT_ALLY1:
@@ -231,17 +231,17 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 					if (id == 1 && l_info->nIdxAlly[0] < 0) id = 0;
 					if (id >= MAX_AS_ALLY-1 || l_info->nIdxAlly[id+1] < 0)
 						fBlank = TRUE;
-					openSelist(l_info->army,l_info->nArmies,fBlank,allyMult[id],allyDiv[id],allyThreshold[id],allyThreshMult[id],&(l_info->nIdxAlly[id]),l_info->pgs.ArmySet.szAlly[id],SC_ALLY,id);
+					openSelectionListDialog(l_info->army,l_info->nArmies,fBlank,allyMult[id],allyDiv[id],allyThreshold[id],allyThreshMult[id],&(l_info->nIdxAlly[id]),l_info->pgs.ArmySet.szAlly[id],SC_ALLY,id);
 					break;
 				case BUTT_HERO0:
 				case BUTT_HERO1:
 				case BUTT_HERO2:
 				case BUTT_HERO3:
 					id = p_e->xGetMessage() - BUTT_HERO0;
-					openSelist(l_info->hero,l_info->nHeroes,FALSE,heroMult[id],heroDiv[id],0,1,&(l_info->nIdxHero[id]),l_info->pgs.ArmySet.szHero[id],SC_HERO,id);
+					openSelectionListDialog(l_info->hero,l_info->nHeroes,FALSE,heroMult[id],heroDiv[id],0,1,&(l_info->nIdxHero[id]),l_info->pgs.ArmySet.szHero[id],SC_HERO,id);
 					break;
 				case BUTT_CLEAR:
-					doClear();
+					clearEditedSideRoster();
 					break;
             }
             break;
@@ -267,8 +267,8 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 							xSetScrollbar(SBAR_MANA,l_info->pgs.nMana);
 						}
 					}
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					break;
 			}
 			break;
@@ -276,13 +276,13 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_MERCENARIES:
                     l_info->pgs.fMercenaries = (xBOOL) p_e->xGetData();;
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
                 case BUTT_SELLITEMS:
                     l_info->pgs.fSellItems = (xBOOL) p_e->xGetData();;
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
             }
             break;
@@ -313,13 +313,13 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case SBAR_GOLD:
                     l_info->pgs.lGold = p_e->xGetData();
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_STACK:
                     l_info->pgs.nStackingLimit = p_e->xGetData()+4;
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_MAXMANA:
                     l_info->pgs.nManaLimit = (xWORD) p_e->xGetData();
@@ -328,13 +328,13 @@ static xWORD handleEditSideEvent(xcEvent *p_e)
 					}
 					xSetScrollbarRange(SBAR_MANA,0,l_info->pgs.nManaLimit);
 					xSetScrollbar(SBAR_MANA,l_info->pgs.nMana);
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_MANA:
                     l_info->pgs.nMana = (xWORD) p_e->xGetData();
-					draw_sidedit(FALSE);
-					xLegalButtons();
+					drawEditSideDialogContents(FALSE);
+					xUpdateActiveControlStates();
                     break;
 				default:
                     break;
@@ -364,23 +364,23 @@ static void updateEditSideControls(void)
 	xWORD i;
 
 #ifdef WARLORDS_3_DELUXE
-		xSetButton(BUTT_CLEAR,xk_UP);
+		xSetButtonState(BUTT_CLEAR,xk_UP);
 #endif
 
 	for (i=0;i<MAX_AS_REGULAR;i++) {
-		xSetButton(BUTT_REG0+i,xk_UP);
+		xSetButtonState(BUTT_REG0+i,xk_UP);
 	}
 	for (i=0;i<MAX_AS_MERC;i++) {
-		xSetButton(BUTT_MERC0+i,xk_UP);
+		xSetButtonState(BUTT_MERC0+i,xk_UP);
 	}
 	for (i=0;i<MAX_AS_ALLY;i++) {
-		xSetButton(BUTT_ALLY0+i,xk_UP);
+		xSetButtonState(BUTT_ALLY0+i,xk_UP);
 	}
 	for (i=0;i<MAX_AS_SHIP;i++) {
-		xSetButton(BUTT_SHIP0+i,xk_UP);
+		xSetButtonState(BUTT_SHIP0+i,xk_UP);
 	}
 	for (i=0;i<MAX_AS_HERO;i++) {
-		xSetButton(BUTT_HERO0+i,xk_UP);
+		xSetButtonState(BUTT_HERO0+i,xk_UP);
 	}
 
 	if (l_info->pgs.nManaType == 0) {
@@ -393,19 +393,19 @@ static void updateEditSideControls(void)
     xEnableScrollbar(SBAR_STACK);
     xEnableScrollbar(SBAR_GOLD);
 
-    xSetButton(BUTT_MERCENARIES,xk_UP);
-    xSetButton(BUTT_SELLITEMS,xk_UP);
-    xSetButton(BUTT_MANA0,xk_UP);
-    xSetButton(BUTT_MANA1,xk_UP);
-    xSetButton(BUTT_MANA2,xk_UP);
-    xSetButton(BUTT_MANA3,xk_UP);
+    xSetButtonState(BUTT_MERCENARIES,xk_UP);
+    xSetButtonState(BUTT_SELLITEMS,xk_UP);
+    xSetButtonState(BUTT_MANA0,xk_UP);
+    xSetButtonState(BUTT_MANA1,xk_UP);
+    xSetButtonState(BUTT_MANA2,xk_UP);
+    xSetButtonState(BUTT_MANA3,xk_UP);
 
-	if (getPoints() <= MAXPOINTS)
-		xSetButton(BUTT_OKAY,xk_UP);
+	if (calculateEditedSideRosterCost() <= MAXPOINTS)
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	else
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -456,8 +456,8 @@ static void handleEditSideLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-			draw_sidedit(FALSE);
-			xLegalButtons();
+			drawEditSideDialogContents(FALSE);
+			xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -472,9 +472,9 @@ static void handleEditSideLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// sideditDraw()
+// drawEditSideElement()
 //
-static void sideditDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawEditSideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -488,9 +488,9 @@ static void sideditDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_sidedit()
+// drawEditSideDialogContents()
 //
-static void draw_sidedit(BOOL p_fDrawAll)
+static void drawEditSideDialogContents(BOOL p_fDrawAll)
 {
 	xWORD nLastCost;
 	xWORD nTotal,nPoints;
@@ -510,13 +510,13 @@ static void draw_sidedit(BOOL p_fDrawAll)
 	// Draw regulars
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (l_info->nIdxRegular[i] < 0) {
-			xSetStrvf(STRV_REG0+i,"%d.",i+1);
+			xSetFormattedLabelText(STRV_REG0+i,"%d.",i+1);
 		} else {
 			nPoints = armySlotCost(l_info->army[l_info->nIdxRegular[i]],SC_REGULAR,i,max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]));
-			nTotal = haveIGotOne(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
+			nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
 			nPoints += nTotal*MULTIPLE_PENALTY;
 
-			xSetStrvf(STRV_REG0+i,"%d. %s (%d)",i+1,
+			xSetFormattedLabelText(STRV_REG0+i,"%d. %s (%d)",i+1,
 				l_info->army[l_info->nIdxRegular[i]].szName,
 				nPoints  );
 		}
@@ -527,11 +527,11 @@ static void draw_sidedit(BOOL p_fDrawAll)
 	for (i=0;i<MAX_AS_MERC;i++) {
 		if (l_info->nIdxMerc[i] < 0) {
 			if (l_info->nIdxMerc[0] >= 0 && i == 1) {
-				xSetStrvf(STRV_MERC0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_MERC1);
+				xSetFormattedLabelText(STRV_MERC0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_MERC1);
 			} else if (l_info->nIdxMerc[0] >= 0 && i == 2) {
-				xSetStrvf(STRV_MERC0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_MERC2);
+				xSetFormattedLabelText(STRV_MERC0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_MERC2);
 			} else {
-				xSetStrvf(STRV_MERC0+i,"%d.",i+1);
+				xSetFormattedLabelText(STRV_MERC0+i,"%d.",i+1);
 			}
 		} else {
 			nLastCost = max(1,(l_info->army[l_info->nIdxMerc[i]].nCost*mercMult[i])/mercDiv[i]);
@@ -539,10 +539,10 @@ static void draw_sidedit(BOOL p_fDrawAll)
 				nLastCost *= mercThreshMult[i];
 			}
 			nLastCost = armySlotCost(l_info->army[l_info->nIdxMerc[i]],SC_MERC,i,nLastCost);
-			nTotal = haveIGotOne(l_info->pgs.ArmySet.szMerc[i],SC_MERC,i,TRUE);
+			nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szMerc[i],SC_MERC,i,TRUE);
 			nLastCost += nTotal*MULTIPLE_PENALTY;
 
-			xSetStrvf(STRV_MERC0+i,"%d. %s (%d)",i+1,
+			xSetFormattedLabelText(STRV_MERC0+i,"%d. %s (%d)",i+1,
 				l_info->army[l_info->nIdxMerc[i]].szName, 
 				nLastCost);
 
@@ -554,13 +554,13 @@ static void draw_sidedit(BOOL p_fDrawAll)
 	for (i=0;i<MAX_AS_ALLY;i++) {
 		if (l_info->nIdxAlly[i] < 0) {
 			if (l_info->nIdxAlly[0] >= 0 && i == 1) {
-				xSetStrvf(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY1);
+				xSetFormattedLabelText(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY1);
 			} else if (l_info->nIdxAlly[0] >= 0 && i == 2) {
-				xSetStrvf(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY2);
+				xSetFormattedLabelText(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY2);
 			} else if (l_info->nIdxAlly[0] >= 0 && i == 3) {
-				xSetStrvf(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY3);
+				xSetFormattedLabelText(STRV_ALLY0+i,wtText(k_TXT_SETUP_PENALTY),i+1,PENALTY_ALLY3);
 			} else {
-				xSetStrvf(STRV_ALLY0+i,"%d.",i+1);
+				xSetFormattedLabelText(STRV_ALLY0+i,"%d.",i+1);
 			}
 		} else {
 			nLastCost = max(1,(l_info->army[l_info->nIdxAlly[i]].nCost*allyMult[i])/allyDiv[i]);
@@ -569,10 +569,10 @@ static void draw_sidedit(BOOL p_fDrawAll)
 			}
 			nLastCost = armySlotCost(l_info->army[l_info->nIdxAlly[i]],SC_ALLY,i,nLastCost);
 
-			nTotal = haveIGotOne(l_info->pgs.ArmySet.szAlly[i],SC_ALLY,i,TRUE);
+			nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szAlly[i],SC_ALLY,i,TRUE);
 			nLastCost += nTotal*MULTIPLE_PENALTY;
 
-			xSetStrvf(STRV_ALLY0+i,"%d. %s (%d)",i+1,
+			xSetFormattedLabelText(STRV_ALLY0+i,"%d. %s (%d)",i+1,
 				l_info->army[l_info->nIdxAlly[i]].szName,
 				nLastCost);
 		}
@@ -581,9 +581,9 @@ static void draw_sidedit(BOOL p_fDrawAll)
 	// Draw ships
 	for (i=0;i<MAX_AS_SHIP;i++) {
 		if (l_info->nIdxShip[i] < 0) {
-			xSetStrvf(STRV_SHIP0+i,"%d.",i+1);
+			xSetFormattedLabelText(STRV_SHIP0+i,"%d.",i+1);
 		} else {
-			xSetStrvf(STRV_SHIP0+i,"%d. %s (%d)",i+1,
+			xSetFormattedLabelText(STRV_SHIP0+i,"%d. %s (%d)",i+1,
 				l_info->ship[l_info->nIdxShip[i]].szName,
 				max(1,l_info->ship[l_info->nIdxShip[i]].nCost));
 		}
@@ -592,44 +592,44 @@ static void draw_sidedit(BOOL p_fDrawAll)
 	// Draw heroes
 	for (i=0;i<MAX_AS_HERO;i++) {
 		if (l_info->nIdxHero[i] < 0) {
-			xSetStrvf(STRV_HERO0+i,"%d.",i+1);
+			xSetFormattedLabelText(STRV_HERO0+i,"%d.",i+1);
 		} else {
 
 			nPoints = max(1,(l_info->hero[l_info->nIdxHero[i]].nCost*heroMult[i])/heroDiv[i]);
-			nTotal = haveIGotOne(l_info->pgs.ArmySet.szHero[i],SC_HERO,i,TRUE);
+			nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szHero[i],SC_HERO,i,TRUE);
 			nPoints += nTotal*MULTIPLE_PENALTY;
 
-			xSetStrvf(STRV_HERO0+i,"%d. %s (%d)",i+1,
+			xSetFormattedLabelText(STRV_HERO0+i,"%d. %s (%d)",i+1,
 				l_info->hero[l_info->nIdxHero[i]].szName,
 				nPoints);
 		}
 	}
 
-	xSetStrvf(STRV_STACK,"%d  (%d)",l_info->pgs.nStackingLimit,stackCost[l_info->pgs.nStackingLimit]);
-	xSetStrvf(STRV_GOLD,"%ld  (%ld)",l_info->pgs.lGold,GOLDMULT*l_info->pgs.lGold);
-	xSetStrvf(STRV_MANATYPE,"(%d)",manaTypeCost[l_info->pgs.nManaType]);
+	xSetFormattedLabelText(STRV_STACK,"%d  (%d)",l_info->pgs.nStackingLimit,stackCost[l_info->pgs.nStackingLimit]);
+	xSetFormattedLabelText(STRV_GOLD,"%ld  (%ld)",l_info->pgs.lGold,GOLDMULT*l_info->pgs.lGold);
+	xSetFormattedLabelText(STRV_MANATYPE,"(%d)",manaTypeCost[l_info->pgs.nManaType]);
 
 	if (l_info->pgs.fMercenaries) {
-		xSetStrvf(STRV_MERC,"(%d)",MERCCOST);
+		xSetFormattedLabelText(STRV_MERC,"(%d)",MERCCOST);
 	} else {
-		xSetStrvf(STRV_MERC,"(%d)",0);
+		xSetFormattedLabelText(STRV_MERC,"(%d)",0);
 	}
 
 	if (l_info->pgs.fSellItems) {
-		xSetStrvf(STRV_SELLITEMS,"(%d)",SELLCOST);
+		xSetFormattedLabelText(STRV_SELLITEMS,"(%d)",SELLCOST);
 	} else {
-		xSetStrvf(STRV_SELLITEMS,"(%d)",0);
+		xSetFormattedLabelText(STRV_SELLITEMS,"(%d)",0);
 	}
 
-	xSetStrvf(STRV_MAXMANA,"%d  (%d)",l_info->pgs.nManaLimit,l_info->pgs.nManaLimit*MAXMANAMULT);
-	xSetStrvf(STRV_MANA,"%d  (%d)",l_info->pgs.nMana,l_info->pgs.nMana*MANAMULT);
+	xSetFormattedLabelText(STRV_MAXMANA,"%d  (%d)",l_info->pgs.nManaLimit,l_info->pgs.nManaLimit*MAXMANAMULT);
+	xSetFormattedLabelText(STRV_MANA,"%d  (%d)",l_info->pgs.nMana,l_info->pgs.nMana*MANAMULT);
 
-	xSetStrvf(STRV_POINTS,"%d / %d",getPoints(),MAXPOINTS);
+	xSetFormattedLabelText(STRV_POINTS,"%d / %d",calculateEditedSideRosterCost(),MAXPOINTS);
 
     return;
 }
 
-static xWORD getPoints(void)
+static xWORD calculateEditedSideRosterCost(void)
 {
 	xWORD nPoints = 0;
 	xWORD nLastCost;
@@ -641,7 +641,7 @@ static xWORD getPoints(void)
 	for (i=0;i<MAX_AS_REGULAR;i++) {
 		if (l_info->nIdxRegular[i] >= 0) {
 			nPoints += armySlotCost(l_info->army[l_info->nIdxRegular[i]],SC_REGULAR,i,max(1,(l_info->army[l_info->nIdxRegular[i]].nCost*regMult[i])/regDiv[i]));
-			nTotal = haveIGotOne(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
+			nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szRegular[i],SC_REGULAR,i,TRUE);
 			nPoints += nTotal*MULTIPLE_PENALTY;
 		}
 	}
@@ -661,7 +661,7 @@ static xWORD getPoints(void)
 		} else if (i == 2  &&  l_info->nIdxMerc[0] >= 0) {
 			nPoints += PENALTY_MERC2;
 		}
-		nTotal = haveIGotOne(l_info->pgs.ArmySet.szMerc[i],SC_MERC,i,TRUE);
+		nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szMerc[i],SC_MERC,i,TRUE);
 		nPoints += nTotal*MULTIPLE_PENALTY;
 	}
 
@@ -682,7 +682,7 @@ static xWORD getPoints(void)
 		} else if (i == 3  &&  l_info->nIdxAlly[0] >= 0) {
 			nPoints += PENALTY_ALLY3;
 		}
-		nTotal = haveIGotOne(l_info->pgs.ArmySet.szAlly[i],SC_ALLY,i,TRUE);
+		nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szAlly[i],SC_ALLY,i,TRUE);
 		nPoints += nTotal*MULTIPLE_PENALTY;
 	}
 
@@ -698,7 +698,7 @@ static xWORD getPoints(void)
 		if (l_info->nIdxHero[i] >= 0) {
 			nPoints += max(1,l_info->hero[l_info->nIdxHero[i]].nCost/heroDiv[i]);
 		}
-		nTotal = haveIGotOne(l_info->pgs.ArmySet.szHero[i],SC_HERO,i,TRUE);
+		nTotal = countMatchingSideRosterSlots(l_info->pgs.ArmySet.szHero[i],SC_HERO,i,TRUE);
 		nPoints += nTotal*MULTIPLE_PENALTY;
 	}
 
@@ -725,7 +725,7 @@ static xWORD getPoints(void)
 ///////////////////////////////////////////////////////////////////
 
 
-static xBOOL fillArmyInfo(char *szFile)
+static xBOOL loadSideEditorArmyCatalog(char *szFile)
 {
 	char *fname;
 	xcFile f,sf;
@@ -991,7 +991,7 @@ static xBOOL fillArmyInfo(char *szFile)
 }
 
 
-xBOOL haveIGotOne(char *szCode, xWORD nType, xWORD nExclude, xBOOL fBelowMe)
+xBOOL countMatchingSideRosterSlots(char *szCode, xWORD nType, xWORD nExclude, xBOOL fBelowMe)
 {
 	xBOOL fBoolCount = 0;
 	xWORD i;
@@ -1051,8 +1051,8 @@ xBOOL isLegalPGS(char *file)
 {
 	xBOOL fLegal = FALSE;
 
-	if (!fillArmyInfo(file)) goto ilp_end;
-	if (getPoints() > MAXPOINTS) goto ilp_end;
+	if (!loadSideEditorArmyCatalog(file)) goto ilp_end;
+	if (calculateEditedSideRosterCost() > MAXPOINTS) goto ilp_end;
 	fLegal = TRUE;
 
 ilp_end:
@@ -1064,7 +1064,7 @@ ilp_end:
 }
 
 
-static void doClear(void)
+static void clearEditedSideRoster(void)
 {
 	xWORD i;
 
@@ -1096,8 +1096,8 @@ static void doClear(void)
 
 	// Heroes - Ignore
 
-	draw_sidedit(TRUE);
-	xLegalButtons();
+	drawEditSideDialogContents(TRUE);
+	xUpdateActiveControlStates();
     xRefresh();
 }
 

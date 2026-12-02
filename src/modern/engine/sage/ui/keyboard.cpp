@@ -8,12 +8,12 @@ void xHandleKeys(xWORD p_nKey)
 	if (gButtonSys.xHandleShortcuts(p_nKey)) return;
 
 	// Check input devices
-	if (xIsScrollbarKey(p_nKey)) return;
-	if (xIsListboxKey(p_nKey)) return;
+	if (xHandleScrollbarKey(p_nKey)) return;
+	if (xHandleListboxKey(p_nKey)) return;
 
 	xcEvent evt;
 
 	evt.xCreate(xk_ET_KEY, p_nKey);
-	evt.xAdd();
+	evt.xEnqueueEvent();
 
 }

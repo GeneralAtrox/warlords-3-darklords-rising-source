@@ -13,7 +13,7 @@
 /////////////////////////////////////////////////////////////////////////////////////
 
 
-void xMarkButton(xID p_id)
+void xRequestButtonRedraw(xID p_id)
 {
 	xcButton *pbutt = GETBUTT(p_id);
 
@@ -21,7 +21,7 @@ void xMarkButton(xID p_id)
 		pbutt->xSetRefresh(TRUE);
 }
 
-void xSetButton(xID p_id, xWORD p_nState)
+void xSetButtonState(xID p_id, xWORD p_nState)
 {
 	xcButton *pbutt = GETBUTT(p_id);
 
@@ -50,7 +50,7 @@ void xEnableButton(xID p_id)
 		pbutt->xEnable();
 }
 
-void xGetStre(xID p_id, char *p_str)
+void xGetEditorText(xID p_id, char *p_str)
 {
 	xcEditor *pedit = GETEDITOR(p_id);
 	if (pedit)
@@ -59,21 +59,21 @@ void xGetStre(xID p_id, char *p_str)
 		p_str[0] = 0;
 }
 
-void xSetStre(xID p_id, char *p_str)
+void xSetEditorText(xID p_id, char *p_str)
 {
 	xcEditor *pedit = GETEDITOR(p_id);
 	if (pedit)
 		pedit->xSetText(p_str);
 }
 
-void xActivateStre(xID p_id)
+void xActivateTextEditor(xID p_id)
 {
 	xcEditor *pedit = GETEDITOR(p_id);
 	if (pedit)
 		pedit->xActivate();
 }
 
-void xSetStreMaxChars(xID p_id, xWORD mc)
+void xSetEditorCharacterLimit(xID p_id, xWORD mc)
 {
 	xcEditor *pedit = GETEDITOR(p_id);
 	if (pedit)
@@ -118,7 +118,7 @@ void xClearRadioGroup(xWORD p_group)
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
-void xSetImageData(xID p_id, xID p_imd)
+void xSetIconImage(xID p_id, xID p_imd)
 {
 	xcIcon *picon;
 
@@ -127,7 +127,7 @@ void xSetImageData(xID p_id, xID p_imd)
 		picon->xSetImage(p_imd);
 }
 
-void xMarkIcon(xID p_id)
+void xRequestIconRedraw(xID p_id)
 {
 	xcIcon *picon;
 
@@ -154,12 +154,12 @@ void xDrawImageData(xID p_id, xINT p_iX, xINT p_iY)
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
-xINT xStringLengthId(char *str, xID fontid)
+xINT xMeasureTextWidthForFont(char *str, xID fontid)
 {
 	return gFontList.xGetStringLength(str,fontid);
 }
 
-xINT xStringHeightId(char *str, xID fontid)
+xINT xMeasureTextHeightForFont(char *str, xID fontid)
 {
 	return gFontList.xGetStringHeight(str,fontid);
 }
@@ -169,45 +169,45 @@ void xSetFont(xID id, xWORD col0, xWORD col1, xWORD col2, xWORD style)
 	gFontList.xSet(id,col0,col1,col2,style);
 }
 
-void xStringL(xINT x, xINT y, char *str)
+void xDrawTextLeftAligned(xINT x, xINT y, char *str)
 {
-	gFontList.xDrawL(x,y,str);
+	gFontList.xDrawLeftAlignedText(x,y,str);
 }
 
-void xStringC(xINT x, xINT y, char *str)
+void xDrawTextCentered(xINT x, xINT y, char *str)
 {
-	gFontList.xDrawC(x,y,str);
+	gFontList.xDrawCenteredText(x,y,str);
 }
 
-void xStringR(xINT x, xINT y, char *str)
+void xDrawTextRightAligned(xINT x, xINT y, char *str)
 {
-	gFontList.xDrawR(x,y,str);
+	gFontList.xDrawRightAlignedText(x,y,str);
 }
 
-void xStringLBM(xID bmid, xINT x, xINT y, char *str)
+void xDrawBitmapTextLeftAligned(xID bmid, xINT x, xINT y, char *str)
 {
 	xcBmap *pbm = GETBM(bmid);
 	if (pbm) {
 		pbm->xLoad();
-		gFontList.xDrawL(x,y,str,pbm);
+		gFontList.xDrawLeftAlignedText(x,y,str,pbm);
 	}
 }
 
-void xStringCBM(xID bmid, xINT x, xINT y, char *str)
+void xDrawBitmapTextCentered(xID bmid, xINT x, xINT y, char *str)
 {
 	xcBmap *pbm = GETBM(bmid);
 	if (pbm) {
 		pbm->xLoad();
-		gFontList.xDrawC(x,y,str,pbm);
+		gFontList.xDrawCenteredText(x,y,str,pbm);
 	}
 }
 
-void xStringRBM(xID bmid, xINT x, xINT y, char *str)
+void xDrawBitmapTextRightAligned(xID bmid, xINT x, xINT y, char *str)
 {
 	xcBmap *pbm = GETBM(bmid);
 	if (pbm) {
 		pbm->xLoad();
-		gFontList.xDrawR(x,y,str,pbm);
+		gFontList.xDrawRightAlignedText(x,y,str,pbm);
 	}
 }
 
@@ -220,7 +220,7 @@ void xStringRBM(xID bmid, xINT x, xINT y, char *str)
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
-void xSetStrv(xID p_id, char *p_szText)
+void xSetLabelText(xID p_id, char *p_szText)
 {
 	xcStrv *pstrv;
 
@@ -229,7 +229,7 @@ void xSetStrv(xID p_id, char *p_szText)
 		pstrv->xSetText(p_szText);
 }
 
-void xSetStrvf(xID p_id, char *p_szFmt, ...)
+void xSetFormattedLabelText(xID p_id, char *p_szFmt, ...)
 {
 	va_list marker;
 	xcStrv *pstrv;
@@ -244,7 +244,7 @@ void xSetStrvf(xID p_id, char *p_szFmt, ...)
 	va_end(marker);
 }
 
-void xSetStrvColor(xID p_id, xWORD col0, xWORD col1, xWORD col2)
+void xSetLabelTextColors(xID p_id, xWORD col0, xWORD col1, xWORD col2)
 {
 	xcStrv *pstrv;
 
@@ -280,7 +280,7 @@ void xDocPrevPage(xID p_id)
 {
 	xcDoc *pdoc = GETDOC(p_id);
 	if (!pdoc) return;
-	pdoc->xLastPage();
+	pdoc->xGoToPreviousPage();
 }
 
 
@@ -293,14 +293,14 @@ void xDocPrevPage(xID p_id)
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////
 
-xWORD xCommPlayerNumber(void)
+xWORD xCommPlayerCount(void)
 {
-	return gComm.xPlayerNumber();
+	return gComm.xGetPlayerCount();
 }
 
-xWORD xCommMyNumber(void)
+xWORD xCommLocalPlayerSlot(void)
 {
-	return gComm.xMyNumber();
+	return gComm.xGetLocalPlayerSlot();
 }
 
 void xSendData(xWORD nMessage, void *p_pData, xWORD p_nSize)
@@ -308,15 +308,15 @@ void xSendData(xWORD nMessage, void *p_pData, xWORD p_nSize)
 	gComm.xSendData(nMessage,p_pData,p_nSize);
 }
 
-void xCommUpdate(void)
+void xPollGameCommunications(void)
 {
-	gComm.xUpdate();
+	gComm.xPollChannelMessages();
 }
 
-void xCommUpdateAll(void)
+void xPollGameCommunicationsBatch(void)
 {
 	for (xWORD i=0; i<16; i++)
-		gComm.xUpdate();
+		gComm.xPollChannelMessages();
 }
 
 
@@ -354,7 +354,7 @@ void xShowTransPic(char *p_file, xID p_pathId, xINT p_iX, xINT p_iY)
 {
 	xcBmap bm;
 	bm.xInit(0,p_file,p_pathId,TRUE,0,0,0);
-	bm.xTransScr(0,0,-1,-1, p_iX, p_iY);
+	bm.xBlitTransparentToScreen(0,0,-1,-1, p_iX, p_iY);
 }
 
 void xSetBmapName(xID p_id, char *p_name, xID p_pathId)
@@ -387,19 +387,19 @@ void xBlitFromScr(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_
 }
 
 
-void xTrans(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
+void xBlitTransparent(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xcBmap *psbm = GETBM(p_src);
 	xcBmap *pdbm = GETBM(p_dest);
 	if (!psbm || !pdbm) return;
-	psbm->xTrans(p_ix,p_iy,p_iw,p_ih,pdbm,p_idx,p_idy);
+	psbm->xBlitTransparent(p_ix,p_iy,p_iw,p_ih,pdbm,p_idx,p_idy);
 }
 
-void xTransScr(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
+void xBlitTransparentToScreen(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xcBmap *psbm = GETBM(p_src);
 	if (!psbm) return;
-	psbm->xTransScr(p_ix,p_iy,p_iw,p_ih,p_idx,p_idy);
+	psbm->xBlitTransparentToScreen(p_ix,p_iy,p_iw,p_ih,p_idx,p_idy);
 }
 
 void xWriteBMP(xID p_id, char *file, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih)

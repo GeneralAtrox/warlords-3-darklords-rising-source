@@ -37,15 +37,15 @@ static void updateExploreRuinControls(void);
 static void updateExploreRuinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleExploreRuinLifecycle(xWORD p_nFlag);
 static void drawExploreRuinElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_expruin(BOOL p_fDrawAll);
+static void drawExploreRuinDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openExpruin()
+// openExploreRuinDialog()
 //
-void openExpruin(xWORD p_nRuin, char *p_szMessage)
+void openExploreRuinDialog(xWORD p_nRuin, char *p_szMessage)
 {
  	xSetBmapName(BM_RUINTEMP,g.RuinData[g.Ruin[p_nRuin].bType].szCode,kPathRuin);
     
@@ -54,11 +54,11 @@ void openExpruin(xWORD p_nRuin, char *p_szMessage)
 
 	gDisplay.xOpenDialog(DLG_EXPRUIN, handleExploreRuinEvent, updateExploreRuinControls, updateExploreRuinCursor, handleExploreRuinLifecycle, drawExploreRuinElement);
 
-	xSetStrv(STRV_TITLE,g.Ruin[p_nRuin].szName);
-	xSetStrv(STRV_MESSAGE,p_szMessage);
+	xSetLabelText(STRV_TITLE,g.Ruin[p_nRuin].szName);
+	xSetLabelText(STRV_MESSAGE,p_szMessage);
 
-    draw_expruin(TRUE);
-    xLegalButtons();
+    drawExploreRuinDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
     return;
@@ -134,7 +134,7 @@ static xWORD handleExploreRuinEvent(xcEvent *p_e)
 //
 static void updateExploreRuinControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -179,7 +179,7 @@ static void handleExploreRuinLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -214,9 +214,9 @@ static void drawExploreRuinElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_expruin()
+// drawExploreRuinDialogContents()
 //
-static void draw_expruin(BOOL p_fDrawAll)
+static void drawExploreRuinDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

@@ -77,7 +77,7 @@
 
 //extern void appDebugRoutine(char *str);
 
-void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
+void __FUNCPTR__ dispatchGameNetworkMessage(xMESSAGE *p_msg)
 {
 	xWORD *iarr;
 	char *carr;
@@ -121,7 +121,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommAddArmyPos:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			iarr = (xWORD *) p_msg->baData;
 			ccAddArmyPosReply(iarr[0],iarr[1],iarr[2],iarr[3]);
@@ -136,7 +136,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommAddHero:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			NEWHERO *dat = (NEWHERO *)p_msg->baData;
 			NEWHERO nh = *dat;
@@ -160,7 +160,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommAdjustGold:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			iarr = (short *) p_msg->baData;
 			ccAdjustGoldReply(iarr[0],iarr[1]);
@@ -181,11 +181,11 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommApplyGroups:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			tccApplyGroups *dat = (tccApplyGroups *)p_msg->baData;
 			tccApplyGroups ag = *dat;
-			ccApplyGroupsReply(ag.side,ag.number,ag.armies,ag.groups,ag.army);
+			ccAssignArmiesToGroupsReply(ag.side,ag.number,ag.armies,ag.groups,ag.army);
 			}
 			break;
 
@@ -201,12 +201,12 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			{
 			STACKINFO *dat = (STACKINFO *)p_msg->baData;
 			STACKINFO si = *dat;
-			msgApplyStackInfo(&si);
+			applyStackEditorGroupAssignments(&si);
 			}
 			break;
 
 		case kCommApplyRuinResults:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			RUINSEARCH *dat = (RUINSEARCH *)p_msg->baData;
 			RUINSEARCH rsrch = *dat;
@@ -224,11 +224,11 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommAutoCloseSpells:
 			iarr = (short *) p_msg->baData;
-			msgAutoCloseSpells(iarr[0],iarr[1]);
+			deactivateSideSpellsForMana(iarr[0],iarr[1]);
 			break;
 
 		case kCommBailOutQuest:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccBailOutQuestReply(iarr[0]);
 			break;
@@ -244,18 +244,18 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommBuild:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
-			ccBuildReply(iarr[0],iarr[1],iarr[2]);
+			ccConfirmCityConstruction(iarr[0],iarr[1],iarr[2]);
 			break;
 
 		case kCommBuildReply:
 			iarr = (short *) p_msg->baData;
-			msgBuild(iarr[0],iarr[1],iarr[2]);
+			applyCityConstruction(iarr[0],iarr[1],iarr[2]);
 			break;
 
 		case kCommBuildSite:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccBuildSiteReply(iarr[0],iarr[1],iarr[2]);
 			break;
@@ -266,7 +266,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommBuyHeroAbility:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccBuyHeroAbilityReply(iarr[0],iarr[1]);
 			break;
@@ -287,7 +287,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommCancelQuest:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccCancelQuestReply(iarr[0],iarr[1]);
 			break;
@@ -298,7 +298,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommCastSpell:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			tccCastSpell *dat = (tccCastSpell *)p_msg->baData;
 			tccCastSpell cs = *dat;
@@ -363,11 +363,11 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommCloseSpell:
 			iarr = (short *) p_msg->baData;
-			msgCloseSpell(iarr[0]);
+			deactivateActiveSpell(iarr[0]);
 			break;
 
 		case kCommDefendGroup:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccDefendGroupReply(iarr[0]);
 			break;
@@ -383,7 +383,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommDelArmyPos:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			iarr = (xWORD *) p_msg->baData;
 			ccDelArmyPosReply(iarr[0],iarr[1],iarr[2]);
@@ -398,7 +398,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommDeleteArmy:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			iarr = (xWORD *) p_msg->baData;
 			ccDeleteArmyReply(iarr[0]);
@@ -428,7 +428,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommDisband:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccDisbandReply(iarr[0]);
 			break;
@@ -441,8 +441,8 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 		case kCommDoneArmyPos:
 			{
 			iarr = (short *) p_msg->baData;
-			if (p_msg->nFromPlayer == xCommMyNumber())
-				msgDoneArmyPos(iarr[0]);
+			if (p_msg->nFromPlayer == xCommLocalPlayerSlot())
+				handleArmyPlacementResume(iarr[0]);
 			}
 			break;
 
@@ -451,7 +451,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommDoneAI2:
-			msgDoneAI2();
+			releaseSecondaryAITurnCompletionWait();
 			break;
 
 		case kCommDoneStartup:
@@ -461,15 +461,15 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			g.fRandomMap = (xBOOL) dat->rmap;
 			g.fTutorial = FALSE;
 
-			if (xCommPlayerNumber() > 1)
-				openVerscen();
+			if (xCommPlayerCount() > 1)
+				openScenarioVerificationDialog();
 			else
 				openSetup();
 			}
 			break;
 
 		case kCommDropItem:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccDropItemReply(iarr[0],iarr[1],iarr[2],iarr[3]);
 			break;
@@ -490,7 +490,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommEndTurnRequest:
 			{
-				if (xCommMyNumber() != 0) break;
+				if (xCommLocalPlayerSlot() != 0) break;
 				iarr = (short *) p_msg->baData;
 				ccEndTurnRequestReply(*iarr,p_msg->nFromPlayer);
 			}
@@ -507,7 +507,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommExposeMap:
 			{
-				if (xCommMyNumber() != 0) break;
+				if (xCommLocalPlayerSlot() != 0) break;
 				iarr = (short *) p_msg->baData;
 				ccExposeMapReply(iarr[0],iarr[1],iarr[2],iarr[3],iarr[4]);
 			}
@@ -548,7 +548,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommHeroLevel:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccHeroLevelReply(iarr[0],iarr[1],iarr[2]);
 			break;
@@ -587,22 +587,22 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			{
 			tccLoadChoose *dat = (tccLoadChoose *)p_msg->baData;
 			tccLoadChoose lc = *dat;
-			msgLoadChoose(lc.type,lc.pcid);
+			applySavedGameSideAssignments(lc.type,lc.pcid);
 			}
 			break;
 
 		case kCommLoadChooseCancel:
-			msgLoadChooseCancel();
+			cancelSavedGameSideSelection();
 			break;
 
 		case kCommLoadChooseReply:
 			iarr = (short *) p_msg->baData;
-			msgLoadChooseReply(iarr[0],iarr[1],iarr[2]);
+			handleSavedGameSideClaimReply(iarr[0],iarr[1],iarr[2]);
 			break;
 
 		case kCommLoadChooseRequest:
 			iarr = (short *) p_msg->baData;
-			msgLoadChooseRequest(iarr[0],iarr[1],iarr[2]);
+			handleSavedGameSideClaim(iarr[0],iarr[1],iarr[2]);
 			break;
 
 		case kCommLoadReply:
@@ -625,7 +625,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			msgMove(*iarr);
 			break;
 		case kCommMoveDone:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccMoveDoneReply(iarr[0],iarr[1]);
 			break;
@@ -696,7 +696,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommNextGroup:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccNextGroupReply(iarr[0]);
 			break;
@@ -707,7 +707,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommNewHomeCity:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccNewHomeCityReply(iarr[0],iarr[1]);
 			break;
@@ -728,7 +728,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommPillage:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccPillageReply(iarr[0],iarr[1]);
 			break;
@@ -739,7 +739,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommProdArmy:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccProdArmyReply(iarr[0],iarr[1],iarr[2],(char)iarr[3]);
 			break;
@@ -750,7 +750,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommQuestReward:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			tccQuestReward *dat = (tccQuestReward *)p_msg->baData;
 			tccQuestReward qr = *dat;
@@ -771,7 +771,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommQuitGroup:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccQuitGroupReply(iarr[0]);
 			break;
@@ -856,7 +856,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommRaze:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccRazeReply(iarr[0],iarr[1],iarr[2]);
 			break;
@@ -867,7 +867,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommRazeSite:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccRazeSiteReply(iarr[0],iarr[1]);
 			break;
@@ -888,7 +888,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommResignSide:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccResignSideReply(iarr[0],iarr[1]);
 			break;
@@ -899,7 +899,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSack:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccSackReply(iarr[0],iarr[1]);
 			break;
@@ -918,7 +918,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSelectGroup:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccSelectGroupReply(iarr[0],iarr[1]);
 			break;
@@ -934,7 +934,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSetAsideQuest:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccSetAsideQuestReply(iarr[0]);
 			break;
@@ -945,7 +945,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSetBankruptcy:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccSetBankruptcyReply(iarr[0],iarr[1]);
 			break;
@@ -971,12 +971,12 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 		case kCommSetPercent:
 			{
 			iarr = (short *) p_msg->baData;
-			msgSetPercent(iarr[0],iarr[1],iarr[2]);
+			updateComputerTurnProgress(iarr[0],iarr[1],iarr[2]);
 			}
 			break;
 
 		case kCommSetQuest:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			{
 			tccSetQuest *dat = (tccSetQuest *)p_msg->baData;
 			tccSetQuest qst = *dat;
@@ -1024,9 +1024,9 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSetupLevel:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
-			ccSetupLevelReply(p_msg->nFromPlayer,iarr[0],iarr[1]);
+			ccSetSideControlLevelReply(p_msg->nFromPlayer,iarr[0],iarr[1]);
 			break;
 
 		case kCommSetupLevelReply:
@@ -1084,7 +1084,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSideProduction:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccSideProductionReply(iarr[0]);
 			break;
@@ -1100,11 +1100,11 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommSyncAI:
-			msgSyncAI(p_msg->nFromPlayer);
+			acknowledgePreTurnAIPeerSync(p_msg->nFromPlayer);
 			break;
 
 		case kCommSyncAI2:
-			msgSyncAI2(p_msg->nFromPlayer);
+			acknowledgePostTurnAIPeerSync(p_msg->nFromPlayer);
 			break;
 
 		case kCommSyncStartCombat:
@@ -1119,12 +1119,12 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			{
 			tccSyncdatCrc *dat = (tccSyncdatCrc *)p_msg->baData;
 			tccSyncdatCrc sc = *dat;
-			msgSyncdatCrc(sc.from,sc.crc,sc.type);
+			handlePeerGameStateChecksum(sc.from,sc.crc,sc.type);
 			}
 			break;
 
 		case kCommSyncdatCrcOK:
-			msgSyncdatCrcOK();
+			handleMatchingGameStateChecksums();
 			break;
 
 		case kCommSyncdatCrcBad:
@@ -1132,18 +1132,18 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			iarr = (short *) p_msg->baData;
 			xWORD i,arr[MAX_PLAYERS];
 			for (i=0;i<iarr[0];i++) arr[i] = iarr[i+1];
-			msgSyncdatCrcBad(iarr[0],arr);
+			handleMismatchedGameStateChecksums(iarr[0],arr);
 			}
 			break;
 
 		case kCommSyncdatClose:
-			msgSyncdatClose();
+			closeGameStateSyncDialog();
 			break;
 
 		case kCommSyncdatCheck:
 			{
-				xDWORD crc = calculateSyncdatCrc();
-				ccSyncdatCrc(xCommMyNumber(),crc,SYNCDAT_MIDTURN);
+				xDWORD crc = computeGameStateSyncChecksum();
+				ccSendGameStateChecksum(xCommLocalPlayerSlot(),crc,SYNCDAT_MIDTURN);
 			}
 			break;
 
@@ -1151,7 +1151,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			{
 			tccSyncdatChunk *dat = (tccSyncdatChunk *)p_msg->baData;
 			tccSyncdatChunk sc = *dat;
-			msgSyncdatChunk(sc.state, sc.size, sc.number, sc.data);
+			receiveGameStateSyncChunk(sc.state, sc.size, sc.number, sc.data);
 			}
 			break;
 
@@ -1164,7 +1164,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommTakeItem:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccTakeItemReply(iarr[0],iarr[1]);
 			break;
@@ -1175,7 +1175,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommTeleport:
-			if (xCommMyNumber() != 0) break;
+			if (xCommLocalPlayerSlot() != 0) break;
 			iarr = (short *) p_msg->baData;
 			ccTeleportReply(iarr[0],iarr[1]);
 			break;
@@ -1205,7 +1205,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommUpdateArmy:
 			// Used by AI only (always PC 0)
-			if (xCommMyNumber() == 0) break;
+			if (xCommLocalPlayerSlot() == 0) break;
 			{
 			tccUpdateArmy *dat = (tccUpdateArmy *)p_msg->baData;
 			g.Army[dat->id] = dat->army;
@@ -1214,7 +1214,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommUpdateCity:
 			// Used by AI only (always PC 0)
-			if (xCommMyNumber() == 0) break;
+			if (xCommLocalPlayerSlot() == 0) break;
 			{
 			tccUpdateCity *dat = (tccUpdateCity *)p_msg->baData;
 			g.City[dat->id] = dat->city;
@@ -1223,7 +1223,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 
 		case kCommUpdateGroup:
 			// Used by AI only (always PC 0)
-			if (xCommMyNumber() == 0) break;
+			if (xCommLocalPlayerSlot() == 0) break;
 			{
 			tccUpdateGroup *dat = (tccUpdateGroup *)p_msg->baData;
 			msgUpdateGroup(dat->cd, dat->side);
@@ -1243,7 +1243,7 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 		case kCommVerifyGameData:
 			{
 			tccVerifyGameData *dat = (tccVerifyGameData *)p_msg->baData;
-			msgVergameData(p_msg->nFromPlayer,dat->version,dat->cd);
+			handlePeerGameVersion(p_msg->nFromPlayer,dat->version,dat->cd);
 			}
 			break;
 
@@ -1254,18 +1254,18 @@ void __FUNCPTR__ UpdateComms(xMESSAGE *p_msg)
 			break;
 
 		case kCommVerscenCancel:
-			msgVerscenCancel();
+			handleScenarioVerificationCancel();
 			break;
 
 		case kCommVerscenCRC:
 			{
 			tccVerscenCRC *dat = (tccVerscenCRC *)p_msg->baData;
-			msgVerscenCRC(p_msg->nFromPlayer,dat->gotit,dat->crc);
+			handlePeerScenarioChecksum(p_msg->nFromPlayer,dat->gotit,dat->crc);
 			}
 			break;
 
 		case kCommVerscenOkay:
-			msgVerscenOkay();
+			handleScenarioVerificationSuccess();
 			break;
 
 		case kCommWaitFlag:
@@ -1291,7 +1291,7 @@ void ccQuit(void)
 {
 	xSendData(kCommQuit,NULL,0);
 	xSendData(kCommSync,NULL,0);
-	xCommUpdateAll();
+	xPollGameCommunicationsBatch();
 
 	return;
 }
@@ -1300,7 +1300,7 @@ void ccNewGame(void)
 {
 	xSendData(kCommNewGame,NULL,0);
 	xSendData(kCommSync,NULL,0);
-	xCommUpdateAll();
+	xPollGameCommunicationsBatch();
 
 	return;
 }
@@ -1365,7 +1365,7 @@ void ccTurnSyncDone(void)
 	return;
 }
 
-void ccSetupLevel(short p_side, short p_lvl)
+void ccSetSideControlLevel(short p_side, short p_lvl)
 {
 	short msg[2];
 
@@ -1376,7 +1376,7 @@ void ccSetupLevel(short p_side, short p_lvl)
 	return;
 }
 
-void ccSetupLevelReply(short p_orig, short p_side, short p_lvl)
+void ccSetSideControlLevelReply(short p_orig, short p_side, short p_lvl)
 {
 	short msg[3];
 
@@ -1451,7 +1451,7 @@ void ccSetupDoneNetsave(void)
 }
 
 
-void ccSetupPGS(xWORD side, PREGENERATED_SIDE *p_pPGS)
+void ccSetPregeneratedSide(xWORD side, PREGENERATED_SIDE *p_pPGS)
 {
 	tccSetupPGS	dat;
 
@@ -1548,7 +1548,7 @@ void ccDefendGroupReply(short p_side)
 	return;
 }
 
-void ccDeselect(short p_side)
+void ccDeselectCurrentGroup(short p_side)
 {
 	xSendData(kCommDeselect,&p_side,sizeof(p_side));
 
@@ -1595,7 +1595,7 @@ void ccAddHeroReply(NEWHERO *p_nh)
 	return;
 }
 
-void ccApplyGroups(short p_side, short p_num, short p_armies[MAXGROUP], short p_groups[MAXGROUP], short p_army)
+void ccAssignArmiesToGroups(short p_side, short p_num, short p_armies[MAXGROUP], short p_groups[MAXGROUP], short p_army)
 {
 	tccApplyGroups dat;
 	short i;
@@ -1618,7 +1618,7 @@ void ccApplyGroups(short p_side, short p_num, short p_armies[MAXGROUP], short p_
 }
 
 
-void ccApplyGroupsReply(short p_side, short p_num, short p_armies[MAXGROUP], short p_groups[MAXGROUP], short p_army)
+void ccAssignArmiesToGroupsReply(short p_side, short p_num, short p_armies[MAXGROUP], short p_groups[MAXGROUP], short p_army)
 {
 	tccApplyGroups dat;
 	short i;
@@ -1657,7 +1657,7 @@ void ccMovePath(short p_side, short p_x, short p_y)
 	return;
 }
 
-void ccMove(short p_side)
+void ccStartSelectedGroupMovement(short p_side)
 {
 	xSendData(kCommMove,&p_side,sizeof(p_side));
 
@@ -2120,7 +2120,7 @@ void ccKillSide(short p_side)
 
 	// Sync for continuity
 	xSendData(kCommSync,NULL,0);
-	xCommUpdateAll();
+	xPollGameCommunicationsBatch();
 
 	return;
 }
@@ -2138,7 +2138,7 @@ void ccTidyGroups(short p_side)
 
 	// Sync for continuity
 	xSendData(kCommSync,NULL,0);
-	xCommUpdateAll();
+	xPollGameCommunicationsBatch();
 
 	return;
 }
@@ -2150,7 +2150,7 @@ void ccWaiting(short p_pcid)
 	return;
 }
 
-void ccSetupName(short p_side, char *p_name)
+void ccSetSideName(short p_side, char *p_name)
 {
 	tccSetupName dat;
 	dat.side = p_side;
@@ -2158,10 +2158,10 @@ void ccSetupName(short p_side, char *p_name)
 	xSendData(kCommSetupName,&dat,sizeof(dat));
 }
 
-void ccDoneArmyPos(xWORD p_nStartHere)
+void reopenStartingArmyPlacement(xWORD p_nStartHere)
 {
 	//xSendData(kCommDoneArmyPos,&p_nStartHere,sizeof(p_nStartHere));
-	msgDoneArmyPos(p_nStartHere);
+	handleArmyPlacementResume(p_nStartHere);
 }
 
 void ccAddArmyPos(xWORD p_nSide, xWORD p_nType, xWORD p_nX, xWORD p_nY)
@@ -2282,7 +2282,7 @@ void ccLoad(char *szFile, xWORD nType)
 	xSendData(kCommLoad,&dat,sizeof(dat));
 }
 
-void ccBuild(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
+void ccRequestCityConstruction(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 {
 	xWORD dat[3];
 
@@ -2292,7 +2292,7 @@ void ccBuild(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 	xSendData(kCommBuild,dat,sizeof(dat));
 }
 
-void ccBuildReply(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
+void ccConfirmCityConstruction(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 {
 	xWORD dat[3];
 
@@ -2349,7 +2349,7 @@ void ccExposeRuin(xWORD p_nSide, xWORD p_nRuin, xBOOL p_fMessage, char *str)
 	xSendData(kCommExposeRuin,&dat,sizeof(dat));
 }
 
-void ccDeleteArmy(xWORD p_nArmy)
+void ccRequestArmyRemoval(xWORD p_nArmy)
 {
 	xWORD dat = p_nArmy;
 
@@ -2530,7 +2530,7 @@ void ccCastSpellReply(xWORD p_nArmy, SPELLDATA *p_spell)
 
 }
 
-void ccCloseSpell(xWORD p_nSpell)
+void ccDeactivateActiveSpell(xWORD p_nSpell)
 {
 	xWORD dat[1];
 
@@ -2538,7 +2538,7 @@ void ccCloseSpell(xWORD p_nSpell)
 	xSendData(kCommCloseSpell,dat,sizeof(dat));
 }
 
-void ccAutoCloseSpells(xWORD p_nSide, xWORD p_nMana)
+void ccDeactivateSpellsToManaLimit(xWORD p_nSide, xWORD p_nMana)
 {
 	xWORD dat[2];
 
@@ -2567,7 +2567,7 @@ void ccBuyItem(xWORD p_nArmy, xWORD p_nItem, xWORD p_nGold)
 	xSendData(kCommBuyItem,dat,sizeof(dat));
 }
 
-void ccDoneStartup(char *scen, xWORD rmap)
+void ccConfirmScenarioSelection(char *scen, xWORD rmap)
 {
 	tccDoneStartup dat;
 
@@ -2705,7 +2705,7 @@ void ccLoadReply(xWORD ok)
 	xSendData(kCommLoadReply,dat,sizeof(dat));
 }
 
-void ccLoadChooseRequest(xWORD id, xWORD side, xWORD type)
+void ccRequestSavedGameSide(xWORD id, xWORD side, xWORD type)
 {
 	xWORD dat[3];
 
@@ -2715,7 +2715,7 @@ void ccLoadChooseRequest(xWORD id, xWORD side, xWORD type)
 	xSendData(kCommLoadChooseRequest,dat,sizeof(dat));
 }
 
-void ccLoadChooseReply(xWORD id, xWORD side, xWORD type)
+void ccReplyToSavedGameSideRequest(xWORD id, xWORD side, xWORD type)
 {
 	xWORD dat[3];
 
@@ -2725,7 +2725,7 @@ void ccLoadChooseReply(xWORD id, xWORD side, xWORD type)
 	xSendData(kCommLoadChooseReply,dat,sizeof(dat));
 }
 
-void ccLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
+void ccConfirmSavedGameSideAssignments(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
 {
 	tccLoadChoose dat;
 	xWORD i;
@@ -2738,7 +2738,7 @@ void ccLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
 	xSendData(kCommLoadChoose,&dat,sizeof(dat));
 }
 
-void ccLoadChooseCancel(void)
+void ccCancelSavedGameSideSelection(void)
 {
 	xSendData(kCommLoadChooseCancel,NULL,0);
 }
@@ -2747,7 +2747,7 @@ void ccUpdateArmy(xWORD army, ARMY *parmy)
 {
 	tccUpdateArmy dat;
 
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
 	dat.id = army;
 	dat.army = *parmy;
@@ -2759,7 +2759,7 @@ void ccUpdateCity(xWORD city, CITY *pcity)
 {
 	tccUpdateCity dat;
 
-	if (xCommPlayerNumber() <= 1) return;
+	if (xCommPlayerCount() <= 1) return;
 
 	dat.id = city;
 	dat.city = *pcity;
@@ -2773,19 +2773,19 @@ void ccDoneAI(void)
 	//xSendData(kCommDoneAI,l_garbageData,l_garbageSize);
 }
 
-void ccDoneAI2(void)
+void ccSignalSecondComputerTurnCompletion(void)
 {
 	xSendData(kCommDoneAI2,NULL,0);
 	//xSendData(kCommDoneAI2,l_garbageData,l_garbageSize);
 }
 
-void ccSyncAI(void)
+void ccSynchronizeBeforeComputerTurn(void)
 {
 	xSendData(kCommSyncAI,NULL,0);
 	//xSendData(kCommSyncAI,l_garbageData,l_garbageSize);
 }
 
-void ccSyncAI2(void)
+void ccSynchronizeAfterComputerTurn(void)
 {
 	xSendData(kCommSyncAI2,NULL,0);
 	//xSendData(kCommSyncAI2,l_garbageData,l_garbageSize);
@@ -2836,7 +2836,7 @@ void ccTreachery(xWORD side, xWORD victim)
 	xSendData(kCommTreachery,dat,sizeof(dat));
 }
 
-void ccVerscenCRC(xWORD gotit, xDWORD crc)
+void ccSendScenarioVerificationChecksum(xWORD gotit, xDWORD crc)
 {
 	tccVerscenCRC dat;
 
@@ -2846,12 +2846,12 @@ void ccVerscenCRC(xWORD gotit, xDWORD crc)
 	xSendData(kCommVerscenCRC,&dat,sizeof(dat));
 }
 
-void ccVerscenOkay(void)
+void ccAcceptScenarioVerification(void)
 {
 	xSendData(kCommVerscenOkay,NULL,0);
 }
 
-void ccVerscenCancel(void)
+void ccCancelScenarioVerification(void)
 {
 	xSendData(kCommVerscenCancel,NULL,0);
 }
@@ -2919,7 +2919,7 @@ void ccUpdateGroup(CURRENT *pgrp, xWORD side)
 	return;
 }
 
-void ccDelArmy(xWORD arm, xBOOL fDisbanded)
+void ccBroadcastArmyRemoval(xWORD arm, xBOOL fDisbanded)
 {
 	xWORD dat[2];
 
@@ -2946,7 +2946,7 @@ void ccNewHomeCity(xWORD side,xWORD city)
 }
 
 
-void ccSetPercent(xWORD perc, xWORD add, xWORD maxperc)
+void ccUpdateComputerTurnProgress(xWORD perc, xWORD add, xWORD maxperc)
 {
 	xWORD dat[3];
 
@@ -2959,11 +2959,11 @@ void ccSetPercent(xWORD perc, xWORD add, xWORD maxperc)
 	xSendData(kCommSetPercent,dat,sizeof(dat));
 
 	//gSage.xOneLoop(FALSE);
-	if (xCommPlayerNumber() > 1)
+	if (xCommPlayerCount() > 1)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 }
 
-void ccDebug0(char *str)
+void ccSendDebugMessage(char *str)
 {
 	xSendData(kCommDebug0,str,strlen(str)+1);
 }
@@ -2976,7 +2976,7 @@ void ccRandomSurprise(xWORD on)
 	xSendData(kCommRandomSurprise,dat,sizeof(dat));
 }
 
-void ccSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
+void ccSendGameStateChecksum(xWORD from, xDWORD crc, xWORD type)
 {
 	tccSyncdatCrc dat;
 	dat.from = from;
@@ -2986,12 +2986,12 @@ void ccSyncdatCrc(xWORD from, xDWORD crc, xWORD type)
 	xSendData(kCommSyncdatCrc,&dat,sizeof(dat));
 }
 
-void ccSyncdatCrcOK(void)
+void ccConfirmMatchingGameState(void)
 {
 	xSendData(kCommSyncdatCrcOK,NULL,0);
 }
 
-void ccSyncdatCrcBad(xWORD num, xWORD *idlist)
+void ccReportGameStateMismatch(xWORD num, xWORD *idlist)
 {
 	xWORD dat[MAX_PLAYERS+1],i;
 	xDWORD lSize = (num+1)*sizeof(xWORD);
@@ -3004,12 +3004,12 @@ void ccSyncdatCrcBad(xWORD num, xWORD *idlist)
 	xSendData(kCommSyncdatCrcBad,dat,(xWORD)lSize);
 }
 
-void ccSyncdatClose(void)
+void ccFinishGameStateSync(void)
 {
 	xSendData(kCommSyncdatClose,NULL,0);
 }
 
-void ccSyncdatChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
+void ccSendGameStateChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
 {
 	tccSyncdatChunk chk;
 
@@ -3021,7 +3021,7 @@ void ccSyncdatChunk(xWORD state, xWORD size, xWORD number, xBYTE *data)
 	xSendData(kCommSyncdatChunk,&chk,sizeof(chk));
 }
 
-void ccSyncdatCheck(void)
+void ccRequestGameStateChecksum(void)
 {
 	xSendData(kCommSyncdatCheck,NULL,0);
 }
@@ -3094,7 +3094,7 @@ void ccBailOutQuestReply(xWORD side)
 }
 
 
-void ccObserve(xWORD side, xWORD on)
+void ccSetSideObserverMode(xWORD side, xWORD on)
 {
 	xWORD dat[2];
 
@@ -3150,13 +3150,13 @@ void ccAllInSetup(void)
 	xSendData(kCommAllInSetup,NULL,0);
 }
 
-void cc101Additions(ADDITIONS_101 *p101)
+void ccSendExtendedGameOptions(ADDITIONS_101 *p101)
 {
 	xSendData(kComm101Additions,p101,sizeof(ADDITIONS_101));
 }
 
 
-void ccChooseCapsRequest(xWORD side, xWORD choice)
+void ccRequestStartingCapital(xWORD side, xWORD choice)
 {
 	xWORD dat[2];
 
@@ -3165,7 +3165,7 @@ void ccChooseCapsRequest(xWORD side, xWORD choice)
 	xSendData(kCommChooseCapsRequest,dat,sizeof(dat));
 }
 
-void ccChooseCapsReply(xWORD side, xWORD choice)
+void ccReplyToStartingCapitalRequest(xWORD side, xWORD choice)
 {
 	xWORD dat[2];
 
@@ -3174,7 +3174,7 @@ void ccChooseCapsReply(xWORD side, xWORD choice)
 	xSendData(kCommChooseCapsReply,dat,sizeof(dat));
 }
 
-void ccChooseCapsAI(xWORD side, xWORD choice)
+void ccSelectComputerStartingCapital(xWORD side, xWORD choice)
 {
 	xWORD dat[2];
 
@@ -3183,7 +3183,7 @@ void ccChooseCapsAI(xWORD side, xWORD choice)
 	xSendData(kCommChooseCapsAI,dat,sizeof(dat));
 }
 
-void ccChooseCapsDone(xWORD id)
+void ccFinishPlayerCapitalSelection(xWORD id)
 {
 	xWORD dat[1];
 
@@ -3191,7 +3191,7 @@ void ccChooseCapsDone(xWORD id)
 	xSendData(kCommChooseCapsDone,dat,sizeof(dat));
 }
 
-void ccChooseCapsAllDone(void)
+void ccFinishAllCapitalSelections(void)
 {
 	xSendData(kCommChooseCapsAllDone,NULL,0);
 }

@@ -220,17 +220,17 @@ void xcComm::xSendData(xWORD p_nMessage, void *p_pData, xWORD p_nSize)
 
 //////////////////////////////////////////////////////////////
 //
-//	xcComm::xUpdate(void)
+//	xcComm::xPollChannelMessages(void)
 //
 //		Receive any pending messages
 //
-void xcComm::xUpdate(void)
+void xcComm::xPollChannelMessages(void)
 {
 	if (!lpIDC)
 		return;
 
 #ifdef RELIABLE_COMMS
-	gRelCom.xHousekeep();
+	gRelCom.xServiceReliablePackets();
 #else
 	ReceiveGameMessages();
 #endif
@@ -269,12 +269,12 @@ xWORD xcComm::xSetup(char *p_szFormalName, char *p_szFriendlyName)
 
 //////////////////////////////////////////////////////////////
 //
-//	xcComm::xFindMyNumber(void)
+//	xcComm::xUpdatePlayerCountAndLocalSlot(void)
 //
 //		Look through a list of player ID's supplied
 //		by DPlay and find my index into it
 //
-void xcComm::xFindMyNumber(void)
+void xcComm::xUpdatePlayerCountAndLocalSlot(void)
 {
 	xWORD i;
 
@@ -519,7 +519,7 @@ void ReceiveGameMessages( void )
                 {
 					CommBuff = ReceiveCommBuff[ReceiveCommIndex];
  					ReceiveCommIndex = (ReceiveCommIndex+1) % MAX_COMM_BUFFERS;
-                    EvaluateMessage( nBytes );
+                    dispatchReceivedMessage( nBytes );
                }
                 break;
 
@@ -535,16 +535,16 @@ void ReceiveGameMessages( void )
 }
 
 
-void ActOnMessage(xMESSAGE *msg, DWORD len)
+void dispatchNetworkPacket(xMESSAGE *msg, DWORD len)
 {
 	CommBuff = (xBYTE *) msg;
-	EvaluateMessage(len);
+	dispatchReceivedMessage(len);
 }
 
 
 //////////////////////////////////////////////////////////////
 //
-//	void EvaluateMessage( DWORD len )
+//	void dispatchReceivedMessage( DWORD len )
 //
 //		Look at one of MY messages and act accordingly
 //		Messages here are not DPlay system messages
@@ -554,7 +554,7 @@ void ActOnMessage(xMESSAGE *msg, DWORD len)
 //		APP messages call gComm.xCommCallback(lpMsg);
 //		SAGE messages call gComm.xCommNotify(...)
 //
-void EvaluateMessage( DWORD len )
+void dispatchReceivedMessage( DWORD len )
 {
     xMESSAGE        *lpMsg;
 	//xWORD			*pnNumber;
@@ -589,7 +589,7 @@ void EvaluateMessage( DWORD len )
 				gComm.m_lSessionID[i] = plSessionIDs[i];
 				//DEBUG2("DPSYS_DESTROYPLAYERORGROUP <%d> <%ld>",i,gComm.m_lSessionID[i]);
 			}
-			gComm.xFindMyNumber();
+			gComm.xUpdatePlayerCountAndLocalSlot();
 			//gComm.xSetPlayerNumber(*pnNumber);
 			CanIStartNow = TRUE;
 			openStreams();
@@ -638,19 +638,19 @@ void SendGameMessage( xINT nmsg, void *data, short size, BOOL fStartMsg)
  	SendCommIndex = (SendCommIndex+1) % MAX_COMM_BUFFERS;
 
 	msg->nMessage = nmsg;
-	msg->nFromPlayer = (gComm.xMyNumber());
+	msg->nFromPlayer = (gComm.xGetLocalPlayerSlot());
 	msg->lMessageId = l_lMyId;
 	l_lMyId += 1;
 	memcpy(msg->baData, data, size);
     nBytes = size + 2*sizeof(xWORD) + sizeof(xDWORD) + sizeof(xDWORD);
 
 #ifdef RELIABLE_COMMS
-	if (lpIDC && (gComm.xPlayerNumber() > 1 || fStartMsg)) {
+	if (lpIDC && (gComm.xGetPlayerCount() > 1 || fStartMsg)) {
 		gRelCom.xSend((xMESSAGE *) sendbuff,nBytes,(fStartMsg)?TRUE:FALSE);
 	}
 #else
 
-	if (lpIDC && (gComm.xPlayerNumber() > 1 || fStartMsg)) {
+	if (lpIDC && (gComm.xGetPlayerCount() > 1 || fStartMsg)) {
 
     	// Broadcast it to everyone in the group.
 		HRESULT hr;
@@ -683,7 +683,7 @@ void SendGameMessage( xINT nmsg, void *data, short size, BOOL fStartMsg)
 			gComm.m_lSessionID[i] = plSessionIDs[i];
 			//DEBUG2("DPSYS_DESTROYPLAYERORGROUP <%d> <%ld>",i,gComm.m_lSessionID[i]);
 		}
-		gComm.xFindMyNumber();
+		gComm.xUpdatePlayerCountAndLocalSlot();
 		//gComm.xSetPlayerNumber(*pnNumber);
 		CanIStartNow = TRUE;
 

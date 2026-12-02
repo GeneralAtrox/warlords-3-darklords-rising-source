@@ -20,9 +20,9 @@
 
 // Static function declarations
 static xWORD deathEvent(xcEvent *p_e);
-static void deathLegal(void);
+static void updateDeathControls(void);
 static void deathCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void deathPrePost(xWORD p_nFlag);
+static void handleDeathLifecycle(xWORD p_nFlag);
 static void deathDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_death(BOOL p_fDrawAll, xWORD p_nSide);
 
@@ -34,13 +34,13 @@ static void draw_death(BOOL p_fDrawAll, xWORD p_nSide);
 //
 void openDeath(xWORD p_nSide)
 {
-    gDisplay.xOpenDialog(DLG_DEATH, deathEvent, deathLegal, deathCursor, deathPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_DEATH, deathEvent, updateDeathControls, deathCursor, handleDeathLifecycle, NULL);
 
     draw_death(TRUE,p_nSide);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		gTimer.xWait(18,TIMER_10THS,FALSE);
 	} else {
 		gTimer.xWait(30);
@@ -91,9 +91,9 @@ static xWORD deathEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// deathLegal()
+// updateDeathControls()
 //
-static void deathLegal(void)
+static void updateDeathControls(void)
 {
     xRefresh();
     return;
@@ -115,9 +115,9 @@ static void deathCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// deathPrePost()
+// handleDeathLifecycle()
 //
-static void deathPrePost(xWORD p_nFlag)
+static void handleDeathLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -138,7 +138,7 @@ static void deathPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -157,19 +157,19 @@ static void deathPrePost(xWORD p_nFlag)
 //
 static void draw_death(BOOL p_fDrawAll, xWORD p_nSide)
 {
-	xSetStrvColor(STRV_SIDE,g.Player[p_nSide].nColor[0],g.Player[p_nSide].nColor[1],g.Player[p_nSide].nColor[1]);
-	xSetStrvColor(STRV_MESSAGE,g.Player[p_nSide].nColor[0],g.Player[p_nSide].nColor[1],g.Player[p_nSide].nColor[1]);
-	xSetStrv(STRV_SIDE,g.Player[p_nSide].szName);
-	xSetStrv(STRV_MESSAGE,wtTextId(k_TXT_EOG,xk_TEXT_RANDOM));
+	xSetLabelTextColors(STRV_SIDE,g.Player[p_nSide].nColor[0],g.Player[p_nSide].nColor[1],g.Player[p_nSide].nColor[1]);
+	xSetLabelTextColors(STRV_MESSAGE,g.Player[p_nSide].nColor[0],g.Player[p_nSide].nColor[1],g.Player[p_nSide].nColor[1]);
+	xSetLabelText(STRV_SIDE,g.Player[p_nSide].szName);
+	xSetLabelText(STRV_MESSAGE,wtTextId(k_TXT_EOG,xk_TEXT_RANDOM));
 
-	xSetImageData(IM_SHIELD0,IMD_BSHIELD0+p_nSide);
-	xSetImageData(IM_SHIELD1,IMD_BSHIELD0+p_nSide);
+	xSetIconImage(IM_SHIELD0,IMD_BSHIELD0+p_nSide);
+	xSetIconImage(IM_SHIELD1,IMD_BSHIELD0+p_nSide);
 
     return;
 }
 
 
-BOOL CheckDeath(xWORD p_nSide)
+BOOL hasSideLostAllCities(xWORD p_nSide)
 {
 	xWORD i;
 

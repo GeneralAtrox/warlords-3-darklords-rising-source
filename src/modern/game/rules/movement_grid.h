@@ -21,13 +21,13 @@
 extern void setRandomMapAI(xBOOL p_fOn);
 
 extern void doInitMapScan		(void);
-extern void setRedoInitMovement	(void);
+extern void invalidateMovementGridCache	(void);
 extern short getMapCost			(short p_player, short p_x, short p_y);
 extern short doStackMovePath	(short p_player, short p_opsOn);
-extern short doMoveXY			(short p_player, short p_fromX, short p_fromY, short p_toX, short p_toY, short p_bonus, short p_status);
-extern void rjkDisplayRoutine	(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_down, short p_across);
-extern void rjkTestRoutine		(void);
-extern short doBurst			(short p_player, short p_fromX, short p_fromY, short p_ops, short p_bonus, short p_status);
+extern short computeMovementPathBetweenTiles			(short p_player, short p_fromX, short p_fromY, short p_toX, short p_toY, short p_bonus, short p_status);
+extern void drawAIDiagnosticOverlay	(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_down, short p_across);
+extern void runPathfindingTimingDiagnostic		(void);
+extern short computeReachableMovementCosts			(short p_player, short p_fromX, short p_fromY, short p_ops, short p_bonus, short p_status);
 extern xBYTE *getMovePath		(short p_side);
 extern short evaluateMovePathCosts	(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_sea);
 extern void getTerrainInfo		(short p_x, short p_y, xBYTE *p_info, xBYTE *p_cost);

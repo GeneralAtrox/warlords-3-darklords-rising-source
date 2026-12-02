@@ -3,6 +3,6 @@
 // Header for file SCNARMY.CPP (V_SCNARMY)
 //
 
-extern void openScnarmy(void);
+extern void openScenarioArmyDialog(void);
 
 // End of SCNARMY.H

@@ -77,7 +77,7 @@ xcEvent *xcTimer::xWaitOrEvent(xWORD p_n10ths, xWORD p_nMode)	// True if an even
 		lTime = timeGetTime();
 		gSage.xOneLoop(FALSE);
 
-		pe = xGetNextEvent();
+		pe = xDequeueViewEvent();
 		if (pe) {
 #if 1
 			if (pe->xGetType() == xk_ET_KEY || 
@@ -134,7 +134,7 @@ void  xcTimer::xFutureWait(xBOOL p_fSystemTask/*=TRUE*/)
 	while (lTime < m_lTime) {
 		lTime = timeGetTime();
 		if (p_fSystemTask)
-			gSage.xSystemTask();
+			gSage.xPresentFrameAndPollServices();
 	}
 }
 
@@ -148,7 +148,7 @@ xcEvent *xcTimer::xFutureWaitOrEvent(void)
 		//gSage.xSystemTask();
 		gSage.xOneLoop(FALSE);
 
-		pe = xGetNextEvent();
+		pe = xDequeueViewEvent();
 		if (pe) {
 			if (pe->xGetType() == xk_ET_KEY || 
 				pe->xGetType() == xk_ET_PADDOWN ||
@@ -200,7 +200,7 @@ void  xcTimer::xHandleTimerEvents(void)
 	// Timer message to event loop
 	xcEvent evt;
 	evt.xCreate(xk_ET_TIMER,0,0,pt.x,pt.y);
-	evt.xAdd();
+	evt.xEnqueueEvent();
 
 	// Test Callback fns
 	if (m_pfnCallback0) {

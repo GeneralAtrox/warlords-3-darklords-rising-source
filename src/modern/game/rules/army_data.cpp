@@ -176,7 +176,7 @@ void  msgDelArmy(xWORD p_army, xBOOL p_fDisbanded/*=FALSE*/)
 }
 
 
-xWORD findArmy(xWORD p_x, xWORD p_y, xWORD *p_armynum)
+xWORD findHighestDisplayPriorityArmyAt(xWORD p_x, xWORD p_y, xWORD *p_armynum)
 {
 	xWORD i,thisarmy=0,bestpri=-1;
 	xWORD own;
@@ -336,10 +336,10 @@ void doDisband()
 			  wtTextId(k_TXT_DISBAND,2),
 			  str,
 			  (fHero)?wtTextId(k_TXT_DISBAND,5):NULL,
-			  doActualDisband);
+			  confirmSelectedGroupDisband);
 }
 
-void doActualDisband(xBOOL p_fDoIt)
+void confirmSelectedGroupDisband(xBOOL p_fDoIt)
 {
 	if (!p_fDoIt) return;
 
@@ -354,7 +354,7 @@ void doActualDisband(xBOOL p_fDoIt)
 	}
 
 
-	ccDeselect(nSide);
+	ccDeselectCurrentGroup(nSide);
 	for (i=0;i<cnt;i++) {
 		ccDisband(arr[i]);
 	}

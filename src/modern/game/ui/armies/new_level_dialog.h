@@ -10,6 +10,6 @@ extern xBOOL checkHeroLevels(void);
 extern void msgHeroLevel(xWORD p_army, xWORD p_level, xWORD p_abilitypts);
 
 
-extern void openNewlvl(void);
+extern void openNewLevelDialog(void);
 
 // End of NEWLVL.H

@@ -48,12 +48,12 @@ void xSetPixelBM(xID p_idBmap, xINT p_iX, xINT p_iY, xWORD p_nColor)
 	
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX, p_iY, 1, 1);
+			gAnimCursor->BeginSurfaceUpdate(p_iX, p_iY, 1, 1);
 
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -62,7 +62,7 @@ void xSetPixelBM(xID p_idBmap, xINT p_iX, xINT p_iY, xWORD p_nColor)
 		*(pmem + lOffset) = (xBYTE) p_nColor;
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -106,11 +106,11 @@ xWORD xGetPixelBM(xID p_idBmap, xINT p_iX, xINT p_iY)
 		rect.bottom = p_iY+1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX, p_iY, 1, 1);
+			gAnimCursor->BeginSurfaceUpdate(p_iX, p_iY, 1, 1);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch,&fNeedOffset,&rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return 0;
 		}
@@ -119,7 +119,7 @@ xWORD xGetPixelBM(xID p_idBmap, xINT p_iX, xINT p_iY)
 		nColor = *(pmem + lOffset);
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -176,11 +176,11 @@ static void xHLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xWORD p_nCol
 		rect.bottom = p_iY+1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX, p_iY, p_iW, 1);
+			gAnimCursor->BeginSurfaceUpdate(p_iX, p_iY, p_iW, 1);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -192,7 +192,7 @@ static void xHLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xWORD p_nCol
 		}
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -234,11 +234,11 @@ static void xVLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iH, xWORD p_nCol
 		rect.bottom = p_iY+p_iH;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX, p_iY, 1, p_iH);
+			gAnimCursor->BeginSurfaceUpdate(p_iX, p_iY, 1, p_iH);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -251,7 +251,7 @@ static void xVLineBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iH, xWORD p_nCol
 		}
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -297,11 +297,11 @@ static void xDLineBM(xID p_idBmap, xINT p_iX, xINT p_iY,  xINT p_iX2, xINT p_iY2
 		rect.bottom = max(p_iY,p_iY2)+1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top);
+			gAnimCursor->BeginSurfaceUpdate(rect.left, rect.top, rect.right-rect.left, rect.bottom-rect.top);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -359,7 +359,7 @@ static void xDLineBM(xID p_idBmap, xINT p_iX, xINT p_iY,  xINT p_iX2, xINT p_iY2
 
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -549,11 +549,11 @@ void xFillRectBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xWORD
 		rect.bottom = p_iY+p_iH;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX, p_iY, p_iW, p_iH);
+			gAnimCursor->BeginSurfaceUpdate(p_iX, p_iY, p_iW, p_iH);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -568,7 +568,7 @@ void xFillRectBM(xID p_idBmap, xINT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xWORD
 		}
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 		//DEBUG4("RECT %d %d %d %d",rect.left,rect.top,rect.right,rect.bottom);
 		//DEBUG4("%d %ld %ld 0x%lx",fNeedOffset,lOffset,lPitch,pmem);
@@ -662,9 +662,9 @@ xBOOL xcLine::xLoad(xcFile *f)
 
 	m_iType = xk_VO_LINE;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -706,9 +706,9 @@ xBOOL xcRect::xLoad(xcFile *f)
 
 	m_iType = xk_VO_RECT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 
@@ -749,9 +749,9 @@ xBOOL xcFilledRect::xLoad(xcFile *f)
 
 	m_iType = xk_VO_FILLEDRECT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 //.................................SHADOW RECT.............................
@@ -793,9 +793,9 @@ xBOOL xcShadowRect::xLoad(xcFile *f)
 
 	m_iType = xk_VO_SHADOWRECT;
 
-	if (!xViewModXY(m_id,&m_iX1,&m_iY1)) return FALSE;
-	if (!xViewModX2Y2(m_id,&m_iX2,&m_iY2)) return FALSE;
-	if (!xViewModWH(m_id,&m_iWidth,&m_iHeight)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX1,&m_iY1)) return FALSE;
+	if (!xApplyViewCornerModifier(m_id,&m_iX2,&m_iY2)) return FALSE;
+	if (!xApplyViewSizeModifier(m_id,&m_iWidth,&m_iHeight)) return FALSE;
 	return TRUE;
 }
 

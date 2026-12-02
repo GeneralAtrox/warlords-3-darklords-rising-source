@@ -29,7 +29,26 @@ The source map identifies 3,642 maintained function definitions in Deluxe US 1.0
 
 ## Function names in the maintained source
 
-The [function index](function-name-index.tsv) lists the old and current qualified names, signatures and source IDs for **3,690 distinct function definitions** active in Standard, Deluxe 1.01 or Deluxe US 1.02. Each row identifies the defining module, line and configurations. For a rename it also gives the linked address in each applicable build where the linker emitted a symbol. Of the 486 renamed functions, 467 have a separate or folded linker entry in Deluxe US 1.02. All 486 are searchable in its source graph. A retained name in the index means its spelling carried forward.
+The [function index](function-name-index.tsv) lists the old and current identities of **3,690 distinct function definitions** active in Standard, Deluxe 1.01 or Deluxe US 1.02. Each row identifies the defining module, line and configurations. The two naming passes explicitly renamed 1,187 definitions. For names emitted by the linker, the index also gives the address in each applicable build.
+
+### Review of the remaining 3,204 definitions
+
+The review identified 701 definitions to rename and 2,503 whose names already described their role. The [701-row map](reviewed-function-renames.tsv) gives each original qualified name and signature, new qualified name, stable pre-change ID, location, editions and reason. Its baseline is [56f01ea](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/tree/56f01eaf92e4dd884a6ee2fec3881d4fbeff7313).
+
+| Area | Definitions renamed |
+| --- | ---: |
+| Game interface | 407 |
+| SAGE engine | 122 |
+| AI, game rules and world generation | 115 |
+| Networking, platform, scenario loading and patch helpers | 57 |
+
+`haveIGotOne` became `countMatchingSideRosterSlots` because its callers use a count. `xcDoc::xLastPage` became `xcDoc::xGoToPreviousPage` because it subtracts one from the page number. The three scrollbar implementations of `xPart` share the new name `xHitTestScrollRegion` to preserve virtual dispatch. The compiler-generated lambda inside `darklords101::collectStackCombatPowers` inherits its enclosing function’s new name and is counted separately from the 701 explicit renames. [Source call verification](callgraph/source-method.md) · [Executable verification](callgraph/build-method.md)
+
+Standard compiles 674 of the reviewed definitions, and each Deluxe configuration compiles 687. Across the 371 changed source and header files, comparison with the pre-change revision accounted for 6,617 identifier substitutions and 348 function-heading comments. All 6,976 string and character literals in those files matched. All three builds passed the 304 message-area cases per executable, and both Deluxe builds passed the nine applicable retail comparison runs in total.
+
+All 77,852 source relationship records and all 61,892 compiled transfer sites matched the pre-change builds. The linker assigned new addresses to some functions. Comparisons used symbol identity, instruction offset and destination wherever the executable establishes one. The Deluxe compiler also gave the local stack-power lambda a new internal name. Its member code and relocation targets matched under that name. [Compiled comparison details](callgraph/build-method.md)
+
+### First naming pass
 
 The [evidence map](refactor-symbol-map.tsv) records **486 applied renames** and the 16 names explicitly reviewed and retained in the initial pilot. For 481 renames it links the donated definition, a symbol from the original-source rebuild PDB, and separate retail 1.00 and 1.02 addresses. The other five are helpers introduced during reconstruction. Their maintained names describe the operation in the source. Their evidence points to callers or the containing retail routine.
 
@@ -38,7 +57,7 @@ The [evidence map](refactor-symbol-map.tsv) records **486 applied renames** and 
 | Dialog and menu callbacks | 411 | Each callback has a dialog registration, a SAGE dispatch slot and a body that establishes its role. The 88 modules cover armies, reports, setup, the world, networking, campaigns, popups, turns and messages. |
 | AI, map generation, rules and scenario loading | 46 | Callers, branch conditions and the values or records read and written establish the operation. Examples include configuring King of the Hill maps and loading army type definitions. |
 | Engine, platform, networking, media and patch helpers | 27 | Operations performed on resources, connections, messages, media or game state establish the name. |
-| Message-area members | 2 | `GetMessageAt` became `GetMessageIndexAt` because the main screen uses its signed result as a row index. `ActOnMessage` became `CentreOnMessageLocation` because a valid message on a seen tile centers the map, then redraws the strategic view. The SAGE network dispatcher also has the historical name `ActOnMessage` and remains independently searchable. |
+| Message-area members | 2 | `GetMessageAt` became `GetMessageIndexAt` because the main screen uses its signed result as a row index. `ActOnMessage` became `CentreOnMessageLocation` because a valid message on a seen tile centers the map, then redraws the strategic view. The free SAGE function originally called `ActOnMessage` is separately indexed as `dispatchNetworkPacket`. |
 
 To follow a rename, try either `python tools/query_callgraph.py source-102 callers cMessageArea::GetMessageAt` or the same query with `cMessageArea::GetMessageIndexAt`. The historical name resolves to the maintained definition. The equivalent `build-102` query follows the compiled callers. Choose the edition-specific retail label or address from the evidence map when querying a shipped executable.
 

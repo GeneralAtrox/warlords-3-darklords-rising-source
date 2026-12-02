@@ -5,8 +5,8 @@
 
 extern void openEmail(void);
 
-extern void initDetectSwitches(void);
-extern xBOOL detectSwitches(void);
+extern void recordEmailHumanPlayerCount(void);
+extern xBOOL hasEmailHumanPlayerCountChanged(void);
 
 #define EMAILREG_LOAD 0
 #define EMAILREG_SWITCH 1

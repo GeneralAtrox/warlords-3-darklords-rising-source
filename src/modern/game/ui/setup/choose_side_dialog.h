@@ -3,7 +3,7 @@
 // Header for file SIDCHOS.CPP (V_SIDCHOS)
 //
 
-extern void openSidchos(xWORD p_nSide);
+extern void openChooseSideDialog(xWORD p_nSide);
 
 extern void notifyNewPGS(char *str);
 

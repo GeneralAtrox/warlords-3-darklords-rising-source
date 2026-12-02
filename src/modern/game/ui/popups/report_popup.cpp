@@ -47,11 +47,11 @@ static xWORD handleReportPopupEvent(xcEvent *p_e);
 static void updateReportPopupControls(void);
 static void updateReportPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleReportPopupLifecycle(xWORD p_nFlag);
-static void poprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_poprpt(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawReportPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawReportPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
-static void doAction(xID id);
+static void handleReportPopupCommand(xID id);
 
 static xBOOL l_fReadyToClose;
 static xBOOL l_fMainScr;
@@ -61,9 +61,9 @@ static  xWORD l_nTol;
 
 /////////////////////////////////////////////////////////
 //
-// openPoprpt()
+// openReportPopup()
 //
-void openPoprpt(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr/*=TRUE*/)
+void openReportPopup(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr/*=TRUE*/)
 {
 	xINT iX=-1, iY=-1;
 
@@ -75,12 +75,12 @@ void openPoprpt(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr/*=TRUE*/)
 		xGetDialogCentreCoords(DLG_POPRPT,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPRPT, handleReportPopupEvent, updateReportPopupControls, updateReportPopupCursor, handleReportPopupLifecycle, poprptDraw,iX,iY);
+    gDisplay.xOpenDialog(DLG_POPRPT, handleReportPopupEvent, updateReportPopupControls, updateReportPopupCursor, handleReportPopupLifecycle, drawReportPopupElement,iX,iY);
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    xLegalButtons();
-    draw_poprpt(TRUE,iX,iY);
+    xUpdateActiveControlStates();
+    drawReportPopupContents(TRUE,iX,iY);
     xRefresh();
 
     return;
@@ -100,7 +100,7 @@ static xWORD handleReportPopupEvent(xcEvent *p_e)
         case xk_ET_MOUSEMOVE:
 			if (l_nTol < TOL) break;
 			l_fReadyToClose = TRUE;
-			draw_poprpt(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawReportPopupContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -113,7 +113,7 @@ static xWORD handleReportPopupEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
- 			doAction(p_e->xGetMessage());
+ 			handleReportPopupCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			if (l_nTol < TOL) break;
@@ -160,7 +160,7 @@ static xWORD handleReportPopupEvent(xcEvent *p_e)
 						gDisplay.xCloseDialog();
 						break;
 					}
-					doAction(id);
+					handleReportPopupCommand(id);
 				} else {
 					l_fReadyToClose = TRUE;
 				}
@@ -183,18 +183,18 @@ static void updateReportPopupControls(void)
 
 	getPossibleReportCommands(&rc);
 	
-	xSetButton(PAD_RPTARMY,			(rc.fArmy) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTCITY,			(rc.fCity) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTDIPLOMACY,    (rc.fDiplomacy) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTEVENTS,       (rc.fEvents) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTGOLD,			(rc.fGold) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTKILLS,		(rc.fKills) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTMANA,			(rc.fMana) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTPRODUCTION,	(rc.fProduction) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTRUINS,		(rc.fRuins) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTSITES,		(rc.fSites) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTSPELLS,		(rc.fSpells) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_RPTWINNERS,		(rc.fWinners) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTARMY,			(rc.fArmy) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTCITY,			(rc.fCity) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTDIPLOMACY,    (rc.fDiplomacy) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTEVENTS,       (rc.fEvents) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTGOLD,			(rc.fGold) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTKILLS,		(rc.fKills) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTMANA,			(rc.fMana) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTPRODUCTION,	(rc.fProduction) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTRUINS,		(rc.fRuins) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTSITES,		(rc.fSites) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTSPELLS,		(rc.fSpells) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_RPTWINNERS,		(rc.fWinners) ? xk_UP : xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -240,7 +240,7 @@ static void handleReportPopupLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -255,9 +255,9 @@ static void handleReportPopupLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// poprptDraw()
+// drawReportPopupElement()
 //
-static void poprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawReportPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -271,9 +271,9 @@ static void poprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_poprpt()
+// drawReportPopupContents()
 //
-static void draw_poprpt(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawReportPopupContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
 
 	REPORT_COMMANDS rc;
@@ -281,117 +281,117 @@ static void draw_poprpt(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	getPossibleReportCommands(&rc);
 	
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_POPRPT,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_POPRPT,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_POPRPT,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_POPRPT,3));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_POPRPT,4));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_POPRPT,5));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_POPRPT,6));
-		xSetStrv(STRV_TEXT7,wtTextId(k_TXT_POPRPT,7));
-		xSetStrv(STRV_TEXT8,wtTextId(k_TXT_POPRPT,8));
-		xSetStrv(STRV_TEXT9,wtTextId(k_TXT_POPRPT,9));
-		xSetStrv(STRV_TEXT10,wtTextId(k_TXT_POPRPT,10));
-		xSetStrv(STRV_TEXT11,wtTextId(k_TXT_POPRPT,11));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_POPRPT,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_POPRPT,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_POPRPT,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_POPRPT,3));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_POPRPT,4));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_POPRPT,5));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_POPRPT,6));
+		xSetLabelText(STRV_TEXT7,wtTextId(k_TXT_POPRPT,7));
+		xSetLabelText(STRV_TEXT8,wtTextId(k_TXT_POPRPT,8));
+		xSetLabelText(STRV_TEXT9,wtTextId(k_TXT_POPRPT,9));
+		xSetLabelText(STRV_TEXT10,wtTextId(k_TXT_POPRPT,10));
+		xSetLabelText(STRV_TEXT11,wtTextId(k_TXT_POPRPT,11));
 	}
 
     xID idButt = xGetButtonAt(nX,nY,xk_GB_UPDOWN);
 
 	// Army Report
 	if (idButt == PAD_RPTARMY)
-		xSetStrvColor(STRV_TEXT0,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextHi,0,0);
 	else if (rc.fArmy)
-		xSetStrvColor(STRV_TEXT0,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT0,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT0,kBrownTextOff,0,0);
 
 	// City Report
 	if (idButt == PAD_RPTCITY)
-		xSetStrvColor(STRV_TEXT1,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextHi,0,0);
 	else if (rc.fCity)
-		xSetStrvColor(STRV_TEXT1,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT1,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT1,kBrownTextOff,0,0);
 
 	// Diplomacy Report
 	if (idButt == PAD_RPTDIPLOMACY)
-		xSetStrvColor(STRV_TEXT2,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextHi,0,0);
 	else if (rc.fDiplomacy)
-		xSetStrvColor(STRV_TEXT2,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT2,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT2,kBrownTextOff,0,0);
 
 	// Events Report
 	if (idButt == PAD_RPTEVENTS)
-		xSetStrvColor(STRV_TEXT3,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextHi,0,0);
 	else if (rc.fEvents)
-		xSetStrvColor(STRV_TEXT3,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT3,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT3,kBrownTextOff,0,0);
 
 	// Gold Report
 	if (idButt == PAD_RPTGOLD)
-		xSetStrvColor(STRV_TEXT4,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextHi,0,0);
 	else if (rc.fGold)
-		xSetStrvColor(STRV_TEXT4,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT4,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT4,kBrownTextOff,0,0);
 
 	// Kills Report
 	if (idButt == PAD_RPTKILLS)
-		xSetStrvColor(STRV_TEXT5,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextHi,0,0);
 	else if (rc.fKills)
-		xSetStrvColor(STRV_TEXT5,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT5,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT5,kBrownTextOff,0,0);
 
 	// Mana Report
 	if (idButt == PAD_RPTMANA)
-		xSetStrvColor(STRV_TEXT6,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextHi,0,0);
 	else if (rc.fMana)
-		xSetStrvColor(STRV_TEXT6,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT6,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT6,kBrownTextOff,0,0);
 
 	// Production Report
 	if (idButt == PAD_RPTPRODUCTION)
-		xSetStrvColor(STRV_TEXT7,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextHi,0,0);
 	else if (rc.fProduction)
-		xSetStrvColor(STRV_TEXT7,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT7,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT7,kBrownTextOff,0,0);
 
 	// Ruins Report
 	if (idButt == PAD_RPTRUINS)
-		xSetStrvColor(STRV_TEXT8,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextHi,0,0);
 	else if (rc.fRuins)
-		xSetStrvColor(STRV_TEXT8,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT8,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT8,kBrownTextOff,0,0);
 
 	// Site Report
 	if (idButt == PAD_RPTSITES)
-		xSetStrvColor(STRV_TEXT9,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextHi,0,0);
 	else if (rc.fSites)
-		xSetStrvColor(STRV_TEXT9,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT9,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT9,kBrownTextOff,0,0);
 
 	// Spells Report
 	if (idButt == PAD_RPTSPELLS)
-		xSetStrvColor(STRV_TEXT10,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextHi,0,0);
 	else if (rc.fSpells)
-		xSetStrvColor(STRV_TEXT10,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT10,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT10,kBrownTextOff,0,0);
 
 	// Winners Report
 	if (idButt == PAD_RPTWINNERS)
-		xSetStrvColor(STRV_TEXT11,kBrownTextHi,0,0);
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextHi,0,0);
 	else if (rc.fWinners)
-		xSetStrvColor(STRV_TEXT11,kBrownTextOn,0,0);
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextOn,0,0);
 	else
-		xSetStrvColor(STRV_TEXT11,kBrownTextOff,0,0);
+		xSetLabelTextColors(STRV_TEXT11,kBrownTextOff,0,0);
 
 
 	xRefresh();
@@ -400,7 +400,7 @@ static void draw_poprpt(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 }
 
 
-static void doAction(xID id)
+static void handleReportPopupCommand(xID id)
 {
 	switch (id) {
 	case PAD_RPTARMY:
@@ -416,12 +416,12 @@ static void doAction(xID id)
 	case PAD_RPTDIPLOMACY:
 		gDisplay.xCloseDialog();
 		if (!l_fMainScr) gDisplay.xCloseDialog();
-		openDiprpt();
+		openDiplomacyReport();
 		break;
 	case PAD_RPTEVENTS:
 		gDisplay.xCloseDialog();
 		if (!l_fMainScr) gDisplay.xCloseDialog();
-		openRptevt();
+		openEventReport();
 		break;
 	case PAD_RPTGOLD:
 		gDisplay.xCloseDialog();
@@ -441,7 +441,7 @@ static void doAction(xID id)
 	case PAD_RPTPRODUCTION:
 		gDisplay.xCloseDialog();
 		if (!l_fMainScr) gDisplay.xCloseDialog();
-		openRptprod();
+		openProductionReport();
 		break;
 	case PAD_RPTRUINS:
 		gDisplay.xCloseDialog();
@@ -456,7 +456,7 @@ static void doAction(xID id)
 	case PAD_RPTSPELLS:
 		gDisplay.xCloseDialog();
 		if (!l_fMainScr) gDisplay.xCloseDialog();
-		openViewspl();
+		openViewSpellDialog();
 		break;
 	case PAD_RPTWINNERS:
 		gDisplay.xCloseDialog();

@@ -37,7 +37,7 @@ void buildShield(short p)
 		if (i == 0) {
 			xBlit(BM_SHIELDDATA,1,1,52,36, BM_SHIELDS,x,y);
 		} else {
-			xTrans(BM_SHIELDDATA,1,1,52,36, BM_SHIELDS,x,y);
+			xBlitTransparent(BM_SHIELDDATA,1,1,52,36, BM_SHIELDS,x,y);
 		}
 
 	}

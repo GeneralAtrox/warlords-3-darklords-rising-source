@@ -5,7 +5,7 @@
 
 extern void openArmypos(xWORD p_nStartHere);
 
-extern void msgDoneArmyPos(xWORD p_nStartHere);
+extern void handleArmyPlacementResume(xWORD p_nStartHere);
 extern void msgAddArmyPos(xWORD p_nSide, xWORD p_nType, xWORD p_nX, xWORD p_nY);
 extern void msgDelArmyPos(xWORD p_nSide, xWORD p_nX, xWORD p_nY);
 

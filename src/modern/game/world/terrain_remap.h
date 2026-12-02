@@ -1,8 +1,8 @@
 // remap.h
 
-extern void remapAll(xBOOL p_fBig);
+extern void loadOrGenerateStrategicMapBitmaps(xBOOL p_fBig);
 
-extern void doRemap(RANDOMMAP *p_rm, xBOOL fSave=TRUE);
+extern void generateAndSaveStrategicMapArtwork(RANDOMMAP *p_rm, xBOOL fSave=TRUE);
 
 #define GFP_TERRAIN 0
 #define GFP_ROAD 1

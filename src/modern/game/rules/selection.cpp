@@ -37,7 +37,7 @@ static short l_ForceCurrY[MAX_PLAYERS] = {0,0,0,0,0,0,0,0};
 STACKINFO far gStackInfo;
 
 
-void doInitForce(void)
+void resetTurnArmySelections(void)
 {
 	short a,i;
 
@@ -96,7 +96,7 @@ void msgNextGroup(xWORD p_side)
 	if (arm)
 		requestCentre(p_side,g.Army[arm].nX,g.Army[arm].nY);
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	return;
@@ -238,7 +238,7 @@ void msgSelectForce(short p_side, short p_army, xBOOL p_display, xBOOL p_delay, 
 		xWORD y = g.Army[currentSelect].nY;
 		xWORD l,t,w,h;
 		xBOOL fRedraw = FALSE;
-		gMapDisplay.WhereIsMap(&l,&t,&w,&h);
+		gMapDisplay.GetMapViewportBounds(&l,&t,&w,&h);
 		if (x < l+w/2-2 || x > l+w/2+2 || 
 			y < t+h/2-2 || y > t+h/2+2) {
 			fRedraw = TRUE;
@@ -256,16 +256,16 @@ void msgSelectForce(short p_side, short p_army, xBOOL p_display, xBOOL p_delay, 
 			}
 
 			gInfoDisplay.SetMode(ID_STACK);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 
 			// Check for a sound
 			armySoundTrigger(currentSelect,ST_SELECT);
 
 			if (g.fTutorial && !g.tutorialFlags.fGroupAll) {
-				openTute(wtTextId(k_TXT_TUTE,11),"T_GRPALL.TXT",kPathScenario);
+				openTutorialDialog(wtTextId(k_TXT_TUTE,11),"T_GRPALL.TXT",kPathScenario);
 				g.tutorialFlags.fGroupAll = TRUE;
 			} else if (g.fTutorial && !g.tutorialFlags.fMovement && gCurrent[p_side].nNumber == countArmy(xtemp,ytemp)) {
-				openTute(wtTextId(k_TXT_TUTE,12),"T_MOVE.TXT",kPathScenario);
+				openTutorialDialog(wtTextId(k_TXT_TUTE,12),"T_MOVE.TXT",kPathScenario);
 				g.tutorialFlags.fMovement = TRUE;
 			}
 		}
@@ -291,7 +291,7 @@ void msgCommandDeselect(xWORD p_side)
 
 	if (g.Player[p_side].nLevel == HUMAN && p_side == gTurn.GetCurrentPlayer()) {
 		gInfoDisplay.SetMode(ID_BLANK);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 
 	}
@@ -390,7 +390,7 @@ void msgMovePath(xWORD p_side, xWORD p_x, xWORD p_y)
 		}
 
 		// Only the host machine & PC-0 need the path...
-		if (p_side == g.nThisPlayer || xCommMyNumber() == 0) {
+		if (p_side == g.nThisPlayer || xCommLocalPlayerSlot() == 0) {
 			// Find the path
 			mplen = findMovePath(p_side, &mp);
 			//DEBUG1("Mplen = %d",mplen);
@@ -427,7 +427,7 @@ void msgMovePath(xWORD p_side, xWORD p_x, xWORD p_y)
 	//	redrawSquare(p_side,p_x,p_y,0);
 	//}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 
 	return;
 }
@@ -513,7 +513,7 @@ void sortGroup(xWORD p_side, xWORD n, xWORD grp[MAXGROUP], xWORD fMoved)
 	xWORD i, j;
 	xWORD temparmy;
 	xBOOL cg[MAXGROUP];
-	xWORD *dispPri = GetDispPri(p_side);
+	xWORD *dispPri = getArmyDisplayPriorities(p_side);
 
 	for (i=0; i<n; i++) {
 		cg[i] = FALSE;
@@ -607,7 +607,7 @@ void findStackInfo(STACKINFO *p_si)
 		return;
 	}
 
-	findArmy(g.Army[gCurrent[s].nArmy].nX,g.Army[gCurrent[s].nArmy].nY,&anum);
+	findHighestDisplayPriorityArmyAt(g.Army[gCurrent[s].nArmy].nX,g.Army[gCurrent[s].nArmy].nY,&anum);
 	sortFindGroup(anum, FALSE);
 
 	p_si->nCurrentGroup = -1;
@@ -752,7 +752,7 @@ void setUpGroup(xWORD p_side, xWORD p_orderToX, xWORD p_orderToY)
 
 
 			if (type == AT_HERO) {
-				canifly  = findHeroFly(curr->nGroup[a]);
+				canifly  = getHeroFlightCapability(curr->nGroup[a]);
 				if (canifly == GROUP_CAN_FLY)
 					realFlyer = TRUE;
 				else if (!inBoat)
@@ -803,7 +803,7 @@ void setUpGroup(xWORD p_side, xWORD p_orderToX, xWORD p_orderToY)
 
 			if (type == AT_HERO) {
 				cla = g.Hero[arm[a]->bHeroId].bClass;
-				canifly  = findHeroFly(curr->nGroup[a]);
+				canifly  = getHeroFlightCapability(curr->nGroup[a]);
 				bonus1   = (g.ArmyData.Hero[p_side][cla].bMoveBonus == TB_BONUS1);
 				bonus2   = (g.ArmyData.Hero[p_side][cla].bMoveBonus == TB_BONUS2);
 				bonus12  = (g.ArmyData.Hero[p_side][cla].bMoveBonus == TB_BONUS12 ||
@@ -919,7 +919,7 @@ void setUpGroup(xWORD p_side, xWORD p_orderToX, xWORD p_orderToY)
 		pathId = kPathArmy;
 		strcpy(file,g.ArmyData.Army[arm[0]->bOwner][arm[0]->bType].szCode);
 	}
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		xSetBmapName(BM_CURRARMY0+arm[0]->bOwner,file,pathId);
 		curr->idBmap = BM_CURRARMY0+arm[0]->bOwner;
 	} else {

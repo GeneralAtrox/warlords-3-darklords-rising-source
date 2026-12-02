@@ -41,18 +41,18 @@ static void updateStackInformationControls(void);
 static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleStackInformationLifecycle(xWORD p_nFlag);
 static void drawStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+static void drawStackInformationDialogContents(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
-static void doAction(xID id);
+static void handleStackInformationCommand(xID id);
 static xBOOL l_fReadyToClose;
 static xWORD l_nArmy;
 static xID   l_idPad;
 
 /////////////////////////////////////////////////////////
 //
-// openStakinf()
+// openStackInformationDialog()
 //
-void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
+void openStackInformationDialog(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 {
 
  	xINT iX=-1, iY=-1;
@@ -60,7 +60,7 @@ void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 
 	l_nArmy = p_nArmy;
 	if (g.Army[gStackInfo.nArmy[l_nArmy]].bType == AT_HERO) {
-		openHstkinf(p_nX,p_nY,p_nArmy);
+		openHeroStackInformationDialog(p_nX,p_nY,p_nArmy);
 		return;
 	}
 
@@ -78,8 +78,8 @@ void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
-    draw_stakinf(TRUE,iX,iY);
-    xLegalButtons();
+    drawStackInformationDialogContents(TRUE,iX,iY);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -97,7 +97,7 @@ static xWORD handleStackInformationEvent(xcEvent *p_e)
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
 			l_fReadyToClose = TRUE;
-			draw_stakinf(FALSE,p_e->xGetX(),p_e->xGetY());
+			drawStackInformationDialogContents(FALSE,p_e->xGetX(),p_e->xGetY());
             break;
         case xk_ET_COMMAND:
             break;
@@ -110,7 +110,7 @@ static xWORD handleStackInformationEvent(xcEvent *p_e)
         case xk_ET_PADDOWN:
             break;
         case xk_ET_PADUP:
-			doAction(p_e->xGetMessage());
+			handleStackInformationCommand(p_e->xGetMessage());
             break;
         case xk_ET_PADMOVE:
 			l_fReadyToClose = TRUE;
@@ -156,7 +156,7 @@ static xWORD handleStackInformationEvent(xcEvent *p_e)
 					gDisplay.xCloseDialog();
 					break;
 				}
-				doAction(id);
+				handleStackInformationCommand(id);
 			} else {
 				l_fReadyToClose = TRUE;
 			}
@@ -176,14 +176,14 @@ static void updateStackInformationControls(void)
 {
  	STAKINF_COMMANDS c;
 
-	getPossibleStackinfCommands(&c);
+	getAvailableStackInformationCommands(&c);
 	
-	xSetButton(PAD_ADD,		 (c.fAdd) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_REMOVE,   (c.fRemove) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_SELECT,   (c.fSelect) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_DESELECT, (c.fDeselect) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_GROUPALL, (c.fGroupAll) ? xk_UP : xk_NOTACTIVE);
-	xSetButton(PAD_UNGROUPALL,(c.fUngroupAll) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_ADD,		 (c.fAdd) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_REMOVE,   (c.fRemove) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_SELECT,   (c.fSelect) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_DESELECT, (c.fDeselect) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_GROUPALL, (c.fGroupAll) ? xk_UP : xk_NOTACTIVE);
+	xSetButtonState(PAD_UNGROUPALL,(c.fUngroupAll) ? xk_UP : xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -215,22 +215,22 @@ static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 
 			if (l_idPad) {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 			}
 
 			if (idButt >= PAD_ADD &&
 				idButt <= PAD_UNGROUPALL) {
 					l_idPad = idButt;
-					xMarkButton(l_idPad);
+					xRequestButtonRedraw(l_idPad);
 					xcButton *pbutt = GETBUTT(l_idPad);
 					char shorthelp[32],longhelp[64];
 					pbutt->xGetHelp(shorthelp,longhelp);
-					xSetStrvColor(STRV_HELP,kWhite,kBlack);
-					xSetStrv(STRV_HELP,longhelp);
+					xSetLabelTextColors(STRV_HELP,kWhite,kBlack);
+					xSetLabelText(STRV_HELP,longhelp);
 			} else {
-				xMarkButton(l_idPad);
+				xRequestButtonRedraw(l_idPad);
 				l_idPad = 0;
-				xSetStrv(STRV_HELP,"");
+				xSetLabelText(STRV_HELP,"");
 			}
 			xRefresh();
 
@@ -240,9 +240,9 @@ static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 	} else {
 
 		if (l_idPad) {
-			xMarkButton(l_idPad);
+			xRequestButtonRedraw(l_idPad);
 			l_idPad = 0;
-			xSetStrv(STRV_HELP,"");
+			xSetLabelText(STRV_HELP,"");
 			xRefresh();
 		}
 
@@ -250,8 +250,8 @@ static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 			xcButton *pbutt = GETBUTT(idButt2);
 			char shorthelp[32],longhelp[64];
 			pbutt->xGetHelp(shorthelp,longhelp);
-			xSetStrvColor(STRV_HELP,kTextColor,kBlack);
-			xSetStrv(STRV_HELP,longhelp);
+			xSetLabelTextColors(STRV_HELP,kTextColor,kBlack);
+			xSetLabelText(STRV_HELP,longhelp);
 			xRefresh();
 		}
 
@@ -286,7 +286,7 @@ static void handleStackInformationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -367,9 +367,9 @@ static void drawStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_i
 
 /////////////////////////////////////////////////////////
 //
-// draw_stakinf()
+// drawStackInformationDialogContents()
 //
-static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+static void drawStackInformationDialogContents(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 {
 	STAKINF_COMMANDS c;
 	ARMYSTATS stats;
@@ -379,31 +379,31 @@ static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 	POWER power;
 	char name[32];
 
-	getPossibleStackinfCommands(&c);
+	getAvailableStackInformationCommands(&c);
 	
 	if (p_fDrawAll) {
 		findArmyStats(a, FALSE, &stats);
 
 		// Stats
-		xSetStrv(STRV_NAME,g.ArmyData.Army[nCurr][g.Army[a].bType].szName);
+		xSetLabelText(STRV_NAME,g.ArmyData.Army[nCurr][g.Army[a].bType].szName);
 
 		// Bonuses
 		bonus = g.ArmyData.Army[nCurr][g.Army[a].bType].bMoveBonus;
 		switch (bonus) {
 				case TB_NONE:
-					xSetStrv(STRV_MOVEBONUS,wtText(k_TXT_NOMOVEBONUS));
+					xSetLabelText(STRV_MOVEBONUS,wtText(k_TXT_NOMOVEBONUS));
 					break;
 				case TB_BONUS1:
-					xSetStrv(STRV_MOVEBONUS,gTerrainList.szBonusName[0]);
+					xSetLabelText(STRV_MOVEBONUS,gTerrainList.szBonusName[0]);
 					break;
 				case TB_BONUS2:
-					xSetStrv(STRV_MOVEBONUS,gTerrainList.szBonusName[1]);
+					xSetLabelText(STRV_MOVEBONUS,gTerrainList.szBonusName[1]);
 					break;
 				case TB_BONUS12:
-					xSetStrv(STRV_MOVEBONUS,gTerrainList.szBonusName[2]);
+					xSetLabelText(STRV_MOVEBONUS,gTerrainList.szBonusName[2]);
 					break;
 				case TB_FLIER:
-					xSetStrv(STRV_MOVEBONUS,wtText(k_TXT_FLYING));
+					xSetLabelText(STRV_MOVEBONUS,wtText(k_TXT_FLYING));
 					break;
 		}
 
@@ -413,11 +413,11 @@ static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
 		else
 			getPowerName(&power,TRUE,name);
 
-		xSetStrv(STRV_ABILITY,name);
+		xSetLabelText(STRV_ABILITY,name);
 		getCombatBonus(g.ArmyData.Army[nCurr][g.Army[a].bType].szCombatTerrainCode,
 						g.ArmyData.Army[nCurr][g.Army[a].bType].bCombatTerrainBonus,
 						name);
-		xSetStrv(STRV_COMBATBONUS,name);
+		xSetLabelText(STRV_COMBATBONUS,name);
 
 	}
 
@@ -429,32 +429,32 @@ static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY)
     return;
 }
 
-static void doAction(xID id)
+static void handleStackInformationCommand(xID id)
 {
 	switch (id) {
 	case PAD_ADD:
 		gDisplay.xCloseDialog();
-		doArmy(l_nArmy);
+		toggleSelectedGroupMembership(l_nArmy);
 		break;
 	case PAD_REMOVE:
 		gDisplay.xCloseDialog();
-		doArmy(l_nArmy);
+		toggleSelectedGroupMembership(l_nArmy);
 		break;
 	case PAD_SELECT:
 		gDisplay.xCloseDialog();
-		doArmyGroup(l_nArmy);
+		selectGroupForArmySlot(l_nArmy);
 		break;
 	case PAD_DESELECT:
 		gDisplay.xCloseDialog();
-		ccDeselect(gTurn.GetCurrentPlayer());
+		ccDeselectCurrentGroup(gTurn.GetCurrentPlayer());
 		break;
 	case PAD_GROUPALL:
 		gDisplay.xCloseDialog();
-		doGroup(TRUE);
+		mergeOrSplitCurrentStack(TRUE);
 		break;
 	case PAD_UNGROUPALL:
 		gDisplay.xCloseDialog();
-		doGroup(FALSE,TRUE);
+		mergeOrSplitCurrentStack(FALSE,TRUE);
 		break;
 	default:
 		gDisplay.xCloseDialog();
@@ -462,7 +462,7 @@ static void doAction(xID id)
 	}
 }
 
-void getPossibleStackinfCommands(STAKINF_COMMANDS *pc)
+void getAvailableStackInformationCommands(STAKINF_COMMANDS *pc)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD a = gCurrent[nCurr].nArmy;

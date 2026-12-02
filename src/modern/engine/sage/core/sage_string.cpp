@@ -74,7 +74,7 @@ xcString::xcString(const xWORD n)
   strPtr = 0;
   strLen = 0;
   bufferLen = 0;
-  ltos((long)n);
+  SetFromLong((long)n);
 }
 
 xcString::xcString(const long n)
@@ -82,7 +82,7 @@ xcString::xcString(const long n)
   strPtr = 0;
   strLen = 0;
   bufferLen = 0;
-  ltos(n);
+  SetFromLong(n);
 }
 
 xcString::xcString(const float n, const char* format)
@@ -90,7 +90,7 @@ xcString::xcString(const float n, const char* format)
   strPtr = 0;
   strLen = 0;
   bufferLen = 0;
-  dtos((double)n, format);
+  SetFromDouble((double)n, format);
 }
 
 xcString::xcString(const double n, const char* format)
@@ -98,7 +98,7 @@ xcString::xcString(const double n, const char* format)
   strPtr = 0;
   strLen = 0;
   bufferLen = 0;
-  dtos(n, format);
+  SetFromDouble(n, format);
 }
 
 xcString::~xcString(void)
@@ -124,7 +124,7 @@ void xcString::SetStr(const char c, const xUWORD n)
     if(strPtr)
       delete strPtr;
 
-    strPtr = new char[GetSize(strLen)];	// allocate the memory
+    strPtr = new char[CalculateBufferCapacity(strLen)];	// allocate the memory
 
     for(i=0; i<strLen; i++)
       strPtr[i] = c; 			// copy n chars
@@ -140,7 +140,7 @@ void xcString::SetStr(const char* p)
     memcpy(strPtr, p, strLen);		// copy the xcString
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen)];
+    char* tmp = new char[CalculateBufferCapacity(strLen)];
     memcpy(tmp, p, strLen);		// copy the xcString
 
     if(strPtr)
@@ -165,7 +165,7 @@ void xcString::SetStr(const char* p, const xUWORD pos, const xUWORD len)
     memcpy(strPtr, p+pos, strLen);	// copy the substring
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen)];
+    char* tmp = new char[CalculateBufferCapacity(strLen)];
     memcpy(tmp, p+pos, strLen);		// copy the substring
 
     if(strPtr)
@@ -183,7 +183,7 @@ void xcString::SetStr(const xcString& s)
     memcpy(strPtr, s.strPtr, strLen);	// copy the xcString
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen)];
+    char* tmp = new char[CalculateBufferCapacity(strLen)];
     memcpy(tmp, s.strPtr, strLen);	// copy the xcString
 
     if(strPtr)
@@ -206,7 +206,7 @@ void xcString::SetStr(const xcString& s, const xUWORD pos, const xUWORD len)
     memcpy(strPtr, s.strPtr+pos, strLen);  // copy the substring
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(len)];	// allocate new memory
+    char* tmp = new char[CalculateBufferCapacity(len)];	// allocate new memory
     memcpy(tmp, s.strPtr+pos, len);	// copy the subString
 
     if(strPtr)
@@ -224,7 +224,7 @@ void xcString::AddStr(const char c)
     strPtr[strLen-1] = c;		// append character c
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen)];
+    char* tmp = new char[CalculateBufferCapacity(strLen)];
     memcpy(tmp, strPtr, strLen-1);	// copy the original xcString
     tmp[strLen-1] = c;			// append character c
 
@@ -243,7 +243,7 @@ void xcString::AddStr(const char* p)
     memcpy(strPtr+strLen, p, s_len);	// append xcString p
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen+s_len)];
+    char* tmp = new char[CalculateBufferCapacity(strLen+s_len)];
     memcpy(tmp, strPtr, strLen);	// copy the original xcString
     memcpy(tmp+strLen, p, s_len);	// append xcString p
 
@@ -261,7 +261,7 @@ void xcString::AddStr(const xcString& s)
     memcpy(strPtr+strLen, s.strPtr, s.strLen);	// append xcString s
   else					// else create a new buffer
   {
-    char* tmp = new char[GetSize(strLen+s.strLen)];
+    char* tmp = new char[CalculateBufferCapacity(strLen+s.strLen)];
     memcpy(tmp, strPtr, strLen);	// copy the original xcString
     memcpy(tmp+strLen, s.strPtr, s.strLen);	// append xcString s
 
@@ -273,7 +273,7 @@ void xcString::AddStr(const xcString& s)
   strPtr[strLen] = 0;			// add NULL termination
 }
 
-void xcString::ltos(const long n)
+void xcString::SetFromLong(const long n)
 {
   char num[15];
   ltoa(n, num, 10);
@@ -281,7 +281,7 @@ void xcString::ltos(const long n)
   SetStr(num);
 }
 
-void xcString::dtos(const double n, const char* format)
+void xcString::SetFromDouble(const double n, const char* format)
 {
   char num[40];
 
@@ -293,7 +293,7 @@ void xcString::dtos(const double n, const char* format)
   SetStr(num);
 }
 
-xUWORD xcString::GetSize(xUWORD n)
+xUWORD xcString::CalculateBufferCapacity(xUWORD n)
 {
   bufferLen = strMinLength;		// start with strMinLength
 
@@ -307,7 +307,7 @@ xUWORD xcString::GetSize(xUWORD n)
   return bufferLen;
 }
 
-xUWORD xcString::SetSize(xUWORD len)
+xUWORD xcString::ResizeBuffer(xUWORD len)
 {
   if(len < strLen)
     return 0;
@@ -325,10 +325,10 @@ xUWORD xcString::SetSize(xUWORD len)
   return bufferLen-1;
 }
 
-void xcString::Minimize(void)
+void xcString::ShrinkBufferToFit(void)
 {
   if(strLen < bufferLen-1)
-    SetSize(strLen);
+    ResizeBuffer(strLen);
 }
 
 void xcString::SetFloatFormat(const char* format) const
@@ -403,25 +403,25 @@ xcString& xcString::toLower(void)
   return *this;
 }
 
-xWORD& xcString::Value(xWORD& n) const
+xWORD& xcString::ParseNumber(xWORD& n) const
 {
   n = atoi(strPtr);
   return n;
 }
 
-long& xcString::Value(long& n) const
+long& xcString::ParseNumber(long& n) const
 {
   n = atol(strPtr);
   return n;
 }
 
-float& xcString::Value(float& n) const
+float& xcString::ParseNumber(float& n) const
 {
   n = (float)atof(strPtr);
   return n;
 }
 
-double& xcString::Value(double& n) const
+double& xcString::ParseNumber(double& n) const
 {
   n = atof(strPtr);
   return n;
@@ -439,7 +439,7 @@ xcString& xcString::Insert(xUWORD pos, const xcString& s)
   }
   else
   {
-    GetSize(strLen + s.strLen);
+    CalculateBufferCapacity(strLen + s.strLen);
     char* tmp = new char[bufferLen];
 
     memcpy(tmp, strPtr, pos);
@@ -626,13 +626,13 @@ xcString& xcString::operator=(const xcString& s)
 
 xcString& xcString::operator=(const long n)
 {
-  ltos(n);
+  SetFromLong(n);
   return *this;
 }
 
 xcString& xcString::operator=(const double n)
 {
-  dtos(n, "");
+  SetFromDouble(n, "");
   return *this;
 }
 

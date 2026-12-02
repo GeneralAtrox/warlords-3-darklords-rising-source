@@ -35,9 +35,9 @@
 DECLARE_SAGE4_APP
 DECLARE_SAGE4_DOC
 
-static xBOOL cdCallback(xWORD nTracks);
+static xBOOL hasExpectedGameDiscTrackCount(xWORD nTracks);
 
-static char *pathFn(xID p_idId, char *p_szFile);
+static char *resolveGameResourceDirectory(xID p_idId, char *p_szFile);
 char gScenario[12]="";
 char gCampaign[12]="";
 BOOL gIsNetworkGame=FALSE;
@@ -82,7 +82,7 @@ BOOL SageInit(void)
 	detectCD();
 
 	// Perform user initialization code here...
-	if (gComm.xOpen("NET.INI",UpdateComms, openConnectionWindow)) {
+	if (gComm.xOpen("NET.INI",dispatchGameNetworkMessage, openConnectionWindow)) {
 		exit(0);
 	}
 	gGameIsActive=TRUE;
@@ -109,19 +109,19 @@ short SageMain(void)
 	short sageErr = gSage.xOpen();
 	if (sageErr != xk_NO_INIT_ERROR)
 		return sageErr;
-	gSage.xSetQuitFn(myQuitFn);
+	gSage.xSetQuitFn(confirmGameWindowClose);
 	
 
 	CString s;
 	s.LoadString(IDS_WARLORDS3);
 	gSage.xSetAppName((char *)(LPCTSTR)s);
 	gSage.xSetIcon(AfxGetApp()->LoadIcon(IDI_WAR3));
-	gSage.xSetPathFn(pathFn);
+	gSage.xSetPathFn(resolveGameResourceDirectory);
 
 
 	// Perform user initialization code here...						 
-	gMultimediaList.xCheckCDDevice(cdCallback);  // Check the CDs
-	gWasNetworkGame = gIsNetworkGame = (xCommPlayerNumber() > 1) ? TRUE : FALSE;
+	gMultimediaList.xCheckCDDevice(hasExpectedGameDiscTrackCount);  // Check the CDs
+	gWasNetworkGame = gIsNetworkGame = (xCommPlayerCount() > 1) ? TRUE : FALSE;
 	gPalette.xLoad("WAR3.PAL");
 	gPalette.xBlackPalette();
 	xDice(1,1,1);
@@ -155,7 +155,7 @@ BOOL SageEnd(void)
 	return TRUE;
 }
 
-static char *pathFn(xID p_idId, char *name)
+static char *resolveGameResourceDirectory(xID p_idId, char *name)
 {	
 	static char str[128];
 	char filestr[128];
@@ -291,7 +291,7 @@ static char *pathFn(xID p_idId, char *name)
 	return str;
 }          
           
-BOOL myQuitFn(void)
+BOOL confirmGameWindowClose(void)
 {
 	/*
 	xINT iret;
@@ -324,7 +324,7 @@ BOOL myQuitFn(void)
 }
 
 
-static xBOOL cdCallback(xWORD nTracks)
+static xBOOL hasExpectedGameDiscTrackCount(xWORD nTracks)
 {
 	if (nTracks == 19) return TRUE;
 	return FALSE;

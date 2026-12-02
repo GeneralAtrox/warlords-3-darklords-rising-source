@@ -38,7 +38,7 @@ static void updateSellItemControls(void);
 static void updateSellItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleSellItemLifecycle(xWORD p_nFlag);
 static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_sellitm(BOOL p_fDrawAll);
+static void drawSellItemDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nCurr,l_nTotal,l_nItem,l_nArmy,l_nTotalItems;
 
@@ -54,9 +54,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openSellitm()
+// openSellItemDialog()
 //
-void openSellitm(void)
+void openSellItemDialog(void)
 {
 	xWORD i,nCurr=gTurn.GetCurrentPlayer();
 
@@ -94,8 +94,8 @@ void openSellitm(void)
 	// Dialog
     gDisplay.xOpenDialog(DLG_SELLITM, handleSellItemEvent, updateSellItemControls, updateSellItemCursor, handleSellItemLifecycle, drawSellItemElement,-1,-1,-1,TRUE);
 
-    draw_sellitm(TRUE);
-    xLegalButtons();
+    drawSellItemDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -137,9 +137,9 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
 					l_nItem = -1;
 					l_nArmy = getHeroIndex(l_nCurr);
 					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
-					xMarkIcon(IM_STRAT);
-					draw_sellitm(TRUE);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					drawSellItemDialogContents(TRUE);
+					xUpdateActiveControlStates();
  					xRefresh();
                     break;
                 case BUTT_PREV:
@@ -148,9 +148,9 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
 					if (l_nCurr < 0) l_nCurr = l_nTotal-1;
 					l_nArmy = getHeroIndex(l_nCurr);
 					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
-					xMarkIcon(IM_STRAT);
-					draw_sellitm(TRUE);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					drawSellItemDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_DONE:
@@ -170,7 +170,7 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 
 					besti = l_nArmy;
 					for (i=1,cnt=0,bestd=10000;i<g.nMaxArmies;i++) {
@@ -197,9 +197,9 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
 					l_nArmy = besti;
 					l_nItem = -1;
 					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
-					xMarkIcon(IM_STRAT);
-					draw_sellitm(TRUE);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					drawSellItemDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -222,7 +222,7 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case LB_ITEMS:
 					l_nItem = (xWORD) p_e->xGetData();
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -244,7 +244,7 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
 						ix = p_e->xGetX();
 						iy = p_e->xGetY();
 						gDisplay.xModifyForOffsetNeg(&ix,&iy);
-						openIteminf(id,ix,iy);
+						openItemInformationDialog(id,ix,iy);
 					}
                     break;
             }
@@ -275,21 +275,21 @@ static xWORD handleSellItemEvent(xcEvent *p_e)
 static void updateSellItemControls(void)
 {
 	if (l_nTotal <= 1) {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_PREV,xk_UP);
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	}
 
 	if (l_nItem < 0) {
-		xSetButton(BUTT_SELL,xk_NOTACTIVE);
+		xSetButtonState(BUTT_SELL,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_SELL,xk_UP);
+		xSetButtonState(BUTT_SELL,xk_UP);
 	}
 
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -336,9 +336,9 @@ static void handleSellItemLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifySellitm(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleSellItemCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -388,7 +388,7 @@ static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			
 			picid = g.Item[id].bIconId;
 			xFillRect(p_iX,p_iY,ITEM_WIDTH,ITEM_HEIGHT,xk_BLACK);
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
 			if (fCurr)
@@ -398,7 +398,7 @@ static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 
 			sprintf(str,"%s (%s)",g.Item[id].szName,goldString(SELL_VALUE(getItemValue(id))));
-			xStringL(p_iX+ITEM_WIDTH+4, p_iY+9, str);
+			xDrawTextLeftAligned(p_iX+ITEM_WIDTH+4, p_iY+9, str);
             break;
 
         default:
@@ -410,9 +410,9 @@ static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_sellitm()
+// drawSellItemDialogContents()
 //
-static void draw_sellitm(BOOL p_fDrawAll)
+static void drawSellItemDialogContents(BOOL p_fDrawAll)
 {
 
 	xWORD i;
@@ -420,9 +420,9 @@ static void draw_sellitm(BOOL p_fDrawAll)
 
 	xcListboxGfx *plb;
 
-	xSetStrvf(STRV_HERO,wtText(k_TXT_HEROID),l_nCurr+1,l_nTotal);
-	xSetStrvf(STRV_GOLD,wtText(k_TXT_BUYPROD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
-	xSetStrv(STRV_NAME,g.Hero[g.Army[l_nArmy].bHeroId].szName);
+	xSetFormattedLabelText(STRV_HERO,wtText(k_TXT_HEROID),l_nCurr+1,l_nTotal);
+	xSetFormattedLabelText(STRV_GOLD,wtText(k_TXT_BUYPROD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
+	xSetLabelText(STRV_NAME,g.Hero[g.Army[l_nArmy].bHeroId].szName);
 
 	plb = GETLBOXGFX(LB_ITEMS);
 	if (plb) {
@@ -460,8 +460,8 @@ void msgSellItem(xWORD p_nSide, xWORD p_nItem, xWORD p_nGold)
 
 	if (gDisplay.xGetCurrentView() == V_SELLITM && g.nThisPlayer == p_nSide) {
 		l_nItem = -1;
-		draw_sellitm(TRUE);
-		xLegalButtons();
+		drawSellItemDialogContents(TRUE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -492,7 +492,7 @@ static xWORD getHeroIndex(xWORD p_nIndex)
 
 }
 
-void msgNotifySellitm(xWORD p_nX, xWORD p_nY)
+void handleSellItemCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

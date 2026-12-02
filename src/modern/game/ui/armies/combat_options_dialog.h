@@ -3,7 +3,7 @@
 // Header for file COMBOPT.CPP (V_COMBOPT)
 //
 
-extern void openCombopt(void);
+extern void openCombatOptionsDialog(void);
 
 #define COMBOPT_FILE "DATA\\COMBAT.DAT"
 
@@ -29,22 +29,22 @@ public:
 	xWORD GetSpeed(void);
 
 	void  SetAnimation(xBOOL p_flag);
-	void  SetHvH(xBOOL p_flag);
-	void  SetHvC(xBOOL p_flag);
-	void  SetHvN(xBOOL p_flag);
-	void  SetCvH(xBOOL p_flag);
-	void  SetCvC(xBOOL p_flag);
-	void  SetCvN(xBOOL p_flag);
+	void  SetDisplayHumanVsHuman(xBOOL p_flag);
+	void  SetDisplayHumanVsComputer(xBOOL p_flag);
+	void  SetDisplayHumanVsNeutral(xBOOL p_flag);
+	void  SetDisplayComputerVsHuman(xBOOL p_flag);
+	void  SetDisplayComputerVsComputer(xBOOL p_flag);
+	void  SetDisplayComputerVsNeutral(xBOOL p_flag);
 	void  SetOpening(xWORD p_val);
 	void  SetClosing(xWORD p_val);
 	void  SetSpeed(xWORD p_val);
 
-	xBOOL GetHvH(void);
-	xBOOL GetHvC(void);
-	xBOOL GetHvN(void);
-	xBOOL GetCvH(void);
-	xBOOL GetCvC(void);
-	xBOOL GetCvN(void);
+	xBOOL GetDisplayHumanVsHuman(void);
+	xBOOL GetDisplayHumanVsComputer(void);
+	xBOOL GetDisplayHumanVsNeutral(void);
+	xBOOL GetDisplayComputerVsHuman(void);
+	xBOOL GetDisplayComputerVsComputer(void);
+	xBOOL GetDisplayComputerVsNeutral(void);
 
 private:
 	xBOOL m_fAnimation;
@@ -68,22 +68,22 @@ inline xWORD cCombatOptions::GetClosing(void)	{return m_nClosing;}
 inline xWORD cCombatOptions::GetSpeed(void)		{return m_nSpeed;}
 
 inline void  cCombatOptions::SetAnimation(xBOOL p_flag)	{m_fAnimation = p_flag;}
-inline void  cCombatOptions::SetHvH(xBOOL p_flag)		{m_fHumanVsHuman = p_flag;}
-inline void  cCombatOptions::SetHvC(xBOOL p_flag)		{m_fHumanVsComputer = p_flag;}
-inline void  cCombatOptions::SetHvN(xBOOL p_flag)		{m_fHumanVsNeutral = p_flag;}
-inline void  cCombatOptions::SetCvH(xBOOL p_flag)		{m_fComputerVsHuman = p_flag;}
-inline void  cCombatOptions::SetCvC(xBOOL p_flag)		{m_fComputerVsComputer = p_flag;}
-inline void  cCombatOptions::SetCvN(xBOOL p_flag)		{m_fComputerVsNeutral = p_flag;}
+inline void  cCombatOptions::SetDisplayHumanVsHuman(xBOOL p_flag)		{m_fHumanVsHuman = p_flag;}
+inline void  cCombatOptions::SetDisplayHumanVsComputer(xBOOL p_flag)		{m_fHumanVsComputer = p_flag;}
+inline void  cCombatOptions::SetDisplayHumanVsNeutral(xBOOL p_flag)		{m_fHumanVsNeutral = p_flag;}
+inline void  cCombatOptions::SetDisplayComputerVsHuman(xBOOL p_flag)		{m_fComputerVsHuman = p_flag;}
+inline void  cCombatOptions::SetDisplayComputerVsComputer(xBOOL p_flag)		{m_fComputerVsComputer = p_flag;}
+inline void  cCombatOptions::SetDisplayComputerVsNeutral(xBOOL p_flag)		{m_fComputerVsNeutral = p_flag;}
 inline void  cCombatOptions::SetOpening(xWORD p_val)	{m_nOpening = p_val;}
 inline void  cCombatOptions::SetClosing(xWORD p_val)	{m_nClosing = p_val;}
 inline void  cCombatOptions::SetSpeed(xWORD p_val)		{m_nSpeed = p_val;}
 
-inline xBOOL cCombatOptions::GetHvH(void) {return m_fHumanVsHuman;}
-inline xBOOL cCombatOptions::GetHvC(void) {return m_fHumanVsComputer;}
-inline xBOOL cCombatOptions::GetHvN(void) {return m_fHumanVsNeutral;}
-inline xBOOL cCombatOptions::GetCvH(void) {return m_fComputerVsHuman;}
-inline xBOOL cCombatOptions::GetCvC(void) {return m_fComputerVsComputer;}
-inline xBOOL cCombatOptions::GetCvN(void) {return m_fComputerVsNeutral;}
+inline xBOOL cCombatOptions::GetDisplayHumanVsHuman(void) {return m_fHumanVsHuman;}
+inline xBOOL cCombatOptions::GetDisplayHumanVsComputer(void) {return m_fHumanVsComputer;}
+inline xBOOL cCombatOptions::GetDisplayHumanVsNeutral(void) {return m_fHumanVsNeutral;}
+inline xBOOL cCombatOptions::GetDisplayComputerVsHuman(void) {return m_fComputerVsHuman;}
+inline xBOOL cCombatOptions::GetDisplayComputerVsComputer(void) {return m_fComputerVsComputer;}
+inline xBOOL cCombatOptions::GetDisplayComputerVsNeutral(void) {return m_fComputerVsNeutral;}
 
 
 // End of COMBOPT.H

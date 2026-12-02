@@ -122,14 +122,14 @@ private:
 public:
 	BOOL Open (HDC , char *, xID, int x = 0, int y = 0);
 	void Close (void);
-	BOOL Service (HDC);
+	BOOL AdvancePlaybackFrame (HDC);
 	void Draw (HDC);
 	BOOL Rewind (HDC);
 	BOOL FrameBack (HDC);
 	void Stop (void);
 	BOOL Start (HDC);
 	BOOL FrameForward (HDC);
-	BOOL Forward (HDC);
+	BOOL SeekToLastFrame (HDC);
 	void SetPal (HDC);
 	int GetWidth (void);
 	int GetHeight (void);
@@ -138,8 +138,8 @@ public:
 private:
 	BOOL Restart (HDC);
 	BOOL NextFrame (HDC);
-	BOOL OpenAndRead (char *, xID);
-	BOOL FillFrame2 (void);
+	BOOL OpenFileAndReadHeader (char *, xID);
+	BOOL LocateSecondFrame (void);
 	void DecodeFrame (FRAMEHEAD *, unsigned char *, HDC);
 	void DecodeColor (unsigned char *, HDC);
 	void DecodeByteRun (unsigned char *);
@@ -148,8 +148,8 @@ private:
 	void DecodeLiteral (unsigned char *);
 	void PutPixel (int, int, PIXEL);
 	void CopySeg (int, int, PIXEL *, int);
-	void RepeatOne (int, int, PIXEL, int);
-	void RepeatTwo (int,int, PIXELS2, int);
+	void FillSinglePixelRun (int, int, PIXEL, int);
+	void FillPixelPairRun (int,int, PIXELS2, int);
 	void SetColors (int, COLOR far *, int, HDC);
 	BOOL ClipLine (int *, int *, int *);
 	unsigned char GetNearestEntry (COLOR far *);
@@ -181,7 +181,7 @@ class xcAnimation : public xcMultimedia
 		void  xResume(void);
 		void  xSetVolume(xDWORD p_lVolume);
 
-		void  xHousekeep(void);
+		void  xServiceAnimationPlayback(void);
 
 	private:
 		xcFlic m_flic;

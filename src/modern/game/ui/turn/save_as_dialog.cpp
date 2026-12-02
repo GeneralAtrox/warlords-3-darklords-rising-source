@@ -33,9 +33,9 @@
 
 // Static function declarations
 static xWORD saveasEvent(xcEvent *p_e);
-static void saveasLegal(void);
+static void updateSaveAsControls(void);
 static void saveasCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void saveasPrePost(xWORD p_nFlag);
+static void handleSaveAsLifecycle(xWORD p_nFlag);
 static void saveasDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_saveas(BOOL p_fDrawAll);
 
@@ -53,12 +53,12 @@ void openSaveas(xBOOL p_fBetweenCampaign/*=FALSE*/)
 	l_fBetweenCampaign = p_fBetweenCampaign;
 	strcpy(l_szSave,gSaveGame.szName);
 
-    gDisplay.xOpenDialog(DLG_SAVEAS, saveasEvent, saveasLegal, saveasCursor, saveasPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_SAVEAS, saveasEvent, updateSaveAsControls, saveasCursor, handleSaveAsLifecycle, NULL);
 
 
     draw_saveas(TRUE);
-	xActivateStre(EDIT_SAVE);
-    xLegalButtons();
+	xActivateTextEditor(EDIT_SAVE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -103,7 +103,7 @@ static xWORD saveasEvent(xcEvent *p_e)
 					}
 					xSetListboxSelection(LB_SAVE,-1);
 					draw_saveas(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
                 case BUTT_OKAY:
@@ -142,15 +142,15 @@ static xWORD saveasEvent(xcEvent *p_e)
             }
             break;
         case xk_ET_STRING:
-			xGetStre(EDIT_SAVE,l_szSave);
+			xGetEditorText(EDIT_SAVE,l_szSave);
 			draw_saveas(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LISTBOX:
 			strcpy(l_szSave,xGetListboxText(LB_SAVE));
 			draw_saveas(FALSE);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LBDCLICK:
@@ -174,19 +174,19 @@ static xWORD saveasEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// saveasLegal()
+// updateSaveAsControls()
 //
-static void saveasLegal(void)
+static void updateSaveAsControls(void)
 {
 	if (l_szSave[0]) {
-		xSetButton(BUTT_OKAY,xk_UP);
-		xSetButton(BUTT_DELETE,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_DELETE,xk_UP);
 	} else {
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-		xSetButton(BUTT_DELETE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DELETE,xk_NOTACTIVE);
 	}
-    xSetButton(BUTT_CANCEL,xk_UP);
-    xSetButton(EDIT_SAVE,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
+    xSetButtonState(EDIT_SAVE,xk_UP);
     xRefresh();
     return;
 }
@@ -208,9 +208,9 @@ static void saveasCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// saveasPrePost()
+// handleSaveAsLifecycle()
 //
-static void saveasPrePost(xWORD p_nFlag)
+static void handleSaveAsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -231,7 +231,7 @@ static void saveasPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -299,7 +299,7 @@ static void draw_saveas(BOOL p_fDrawAll)
 	}
 
 	// Set default
-	xSetStre(EDIT_SAVE,l_szSave);
+	xSetEditorText(EDIT_SAVE,l_szSave);
 
     return;
 }

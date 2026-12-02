@@ -24,16 +24,16 @@ static void updateCustomArmyControls(void);
 static void updateCustomArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCustomArmyLifecycle(xWORD p_nFlag);
 static void custarmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_custarm(BOOL p_fDrawAll);
+static void drawCustomArmyDialogContents(BOOL p_fDrawAll);
 
 static OPTIONS *l_pOptions,*l_pSaveOptions;
 
 
 /////////////////////////////////////////////////////////
 //
-// openCustarm()
+// openCustomArmyDialog()
 //
-void openCustarm(OPTIONS *p_pOpt)
+void openCustomArmyDialog(OPTIONS *p_pOpt)
 {
 	l_pOptions = p_pOpt;
 	l_pSaveOptions = (OPTIONS *) xAllocMem(sizeof(OPTIONS));
@@ -42,8 +42,8 @@ void openCustarm(OPTIONS *p_pOpt)
 
     gDisplay.xOpenDialog(DLG_CUSTARM, handleCustomArmyEvent, updateCustomArmyControls, updateCustomArmyCursor, handleCustomArmyLifecycle, NULL);
 
-    draw_custarm(TRUE);
-    xLegalButtons();
+    drawCustomArmyDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -103,8 +103,8 @@ static xWORD handleCustomArmyEvent(xcEvent *p_e)
                 case SBAR_AP6:
                 case SBAR_AP7:
 					l_pOptions->nArmyPoints[p_e->xGetMessage()-SBAR_AP0] = (xUWORD) 5*(p_e->xGetData()/5);
-					draw_custarm(FALSE);
-					xLegalButtons();
+					drawCustomArmyDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					break;
 			}
             break;
@@ -139,8 +139,8 @@ static void updateCustomArmyControls(void)
 		}
 	}
 
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -185,7 +185,7 @@ static void handleCustomArmyLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -200,9 +200,9 @@ static void handleCustomArmyLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_custarm()
+// drawCustomArmyDialogContents()
 //
-static void draw_custarm(BOOL p_fDrawAll)
+static void drawCustomArmyDialogContents(BOOL p_fDrawAll)
 {
  	xWORD i;
 
@@ -210,10 +210,10 @@ static void draw_custarm(BOOL p_fDrawAll)
 		// Draw the side
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].nLevel != PLAYEROFF) {
-				xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+				xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
 			} else {
-				xSetStrvColor(STRV_SIDE0+i,kGray,kBlack,kBlack);
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
+				xSetLabelTextColors(STRV_SIDE0+i,kGray,kBlack,kBlack);
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
 			}
 		}
 	}
@@ -221,14 +221,14 @@ static void draw_custarm(BOOL p_fDrawAll)
 	for (i=0;i<MAX_PLAYERS;i++)	{
 		if (g.Player[i].fUsed && g.Player[i].nLevel != PLAYEROFF) {
 			if (l_pOptions->nArmyPoints[i] == 1)
-				xSetStrvf(STRV_AP0+i,wtTextId(k_TXT_CUSTARM_ARMYPOINTS,0),l_pOptions->nArmyPoints[i]);
+				xSetFormattedLabelText(STRV_AP0+i,wtTextId(k_TXT_CUSTARM_ARMYPOINTS,0),l_pOptions->nArmyPoints[i]);
 			else
-				xSetStrvf(STRV_AP0+i,wtTextId(k_TXT_CUSTARM_ARMYPOINTS,1),l_pOptions->nArmyPoints[i]);
+				xSetFormattedLabelText(STRV_AP0+i,wtTextId(k_TXT_CUSTARM_ARMYPOINTS,1),l_pOptions->nArmyPoints[i]);
 
 			if (5*(xGetScrollbar(SBAR_AP0+i)/5) != l_pOptions->nArmyPoints[i])
 				xSetScrollbar(SBAR_AP0+i,l_pOptions->nArmyPoints[i]);
 		} else {
-			xSetStrv(STRV_AP0+i,"");
+			xSetLabelText(STRV_AP0+i,"");
 		}
 	}
     return;

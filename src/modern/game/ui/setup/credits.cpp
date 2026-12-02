@@ -46,7 +46,7 @@ static xcBmap *l_pBM[MAXBMS+1] = {NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL};
 static xcBmap *l_pHeadingBM = NULL;
 
 static void shade(xcBmap *pbm, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE *table);
-static xBYTE *dtable(void);
+static xBYTE *buildCreditsDarkeningTable(void);
 
 #define WAIT(n) {if (gTimer.xWaitOrEvent(n)) {goto endOfCredits;} }
 
@@ -56,10 +56,10 @@ void runCredits(void)
 	xBOOL fDone = FALSE;
 	char szLine[256],*str;
 	xWORD ty,tx,i,j;
-	xBYTE *darken = dtable();
+	xBYTE *darken = buildCreditsDarkeningTable();
 	xWORD starty;
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		openMessage("Not available in Multiplayer Mode");
 		return;
 	}
@@ -120,7 +120,7 @@ void runCredits(void)
 			l_pBM[MAXBMS]->xBlit(0,0,LINE_WIDTH,LINE_HEIGHT, l_pBM[0],0,0);
 			xSetFont(FO_LARGE,kTextColor,kBlack,0,xk_FONTSHADOW);
 			l_pHeadingBM->xBlit(0,0,300,MAX_LINE_HEIGHT, l_pBM[0],170,0);
-			gFontList.xDrawC(LINE_WIDTH/2, 13, str, l_pBM[0]);
+			gFontList.xDrawCenteredText(LINE_WIDTH/2, 13, str, l_pBM[0]);
 			for (i=1;i<MAXBMS;i++) {
 				l_pBM[0]->xBlit(0,0,LINE_WIDTH,MAX_LINE_HEIGHT, l_pBM[i],0,0);
 			}
@@ -144,7 +144,7 @@ void runCredits(void)
 			str = &(szLine[3]);
 			l_pBM[MAXBMS]->xBlit(0,0,LINE_WIDTH,LINE_HEIGHT, l_pBM[0],0,0);
 			xSetFont(FO_LARGE,kTextColor,0,0,0x00);
-			gFontList.xDrawC(LINE_WIDTH/2, 1, str, l_pBM[0]);
+			gFontList.xDrawCenteredText(LINE_WIDTH/2, 1, str, l_pBM[0]);
 			for (i=1;i<MAXBMS;i++) {
 				l_pBM[0]->xBlit(0,0,LINE_WIDTH,LINE_HEIGHT, l_pBM[i],0,0);
 			}
@@ -167,7 +167,7 @@ void runCredits(void)
 			str = &(szLine[3]);
 			l_pBM[MAXBMS]->xBlit(0,0,LINE_WIDTH,LINE_HEIGHT, l_pBM[0],0,0);
 			xSetFont(FO_MEDIUM,kTextColor,0,0,0x00);
-			gFontList.xDrawC(LINE_WIDTH/2, 1, str, l_pBM[0]);
+			gFontList.xDrawCenteredText(LINE_WIDTH/2, 1, str, l_pBM[0]);
 			for (i=1;i<MAXBMS;i++) {
 				l_pBM[0]->xBlit(0,0,LINE_WIDTH,LINE_HEIGHT, l_pBM[i],0,0);
 			}
@@ -235,7 +235,7 @@ static void shade(xcBmap *pbm, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE 
 }
 
 
-static xBYTE *dtable(void)
+static xBYTE *buildCreditsDarkeningTable(void)
 {
 	// Create the darken table
 	unsigned char br,bb,bg;

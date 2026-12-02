@@ -40,7 +40,7 @@ static void updateCityProductionControls(void);
 static void updateCityProductionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCityProductionLifecycle(xWORD p_nFlag);
 static void drawCityProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_prodcty(BOOL p_fDrawAll);
+static void drawCityProductionDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_city=-1;
 static xBOOL l_fShowVector = TRUE;
@@ -53,14 +53,14 @@ static xWORD l_nMissedNotifyData;
 
 /////////////////////////////////////////////////////////
 //
-// openProdcty()
+// openCityProductionDialog()
 //
-void openProdcty(xWORD p_nX, xWORD p_nY, xBOOL p_fFirstTurn/*=FALSE*/)
+void openCityProductionDialog(xWORD p_nX, xWORD p_nY, xBOOL p_fFirstTurn/*=FALSE*/)
 {
 	if (p_nX < 0 || p_nY < 0) {
 		// Use screen coords
 		xWORD nX,nY,nW,nH;
-		gMapDisplay.WhereIsMap(&nX,&nY,&nW,&nH);
+		gMapDisplay.GetMapViewportBounds(&nX,&nY,&nW,&nH);
 		p_nX = nX+nW/2;
 		p_nY = nY+nH/2;
 	}
@@ -81,19 +81,19 @@ void openProdcty(xWORD p_nX, xWORD p_nY, xBOOL p_fFirstTurn/*=FALSE*/)
     gDisplay.xOpenDialog(DLG_PRODCTY, handleCityProductionEvent, updateCityProductionControls, updateCityProductionCursor, handleCityProductionLifecycle, drawCityProductionElement,
 		-1,-1,-1,TRUE);
 
-    draw_prodcty(TRUE);
-    xLegalButtons();
+    drawCityProductionDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (g.fTutorial && !g.tutorialFlags.fProduction) {
 		g.tutorialFlags.fProduction = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,4),"T_PROD0.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,4),"T_PROD0.TXT",kPathScenario);
 	}
 
 	recalcNumCities();
 	if (g.fTutorial && !g.tutorialFlags.fProduction2 && gNumCities[g.nThisPlayer] > 1) {
 		g.tutorialFlags.fProduction2 = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,4),"T_PROD1.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,4),"T_PROD1.TXT",kPathScenario);
 	}
 
     return;
@@ -137,7 +137,7 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 					break;
 
 				case BUTT_INCOMING:
-					openIncomng(l_city);
+					openIncomingDialog(l_city);
 					break;
 
 				case BUTT_BUYPROD:
@@ -158,8 +158,8 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 						gBigStratDisplay.ForceMode(STRATMODE_PRODUCTION,l_city);
 					else
 						gBigStratDisplay.ForceMode(STRATMODE_VECTORING,l_city);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
             }
@@ -173,7 +173,7 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 					nMouseButt = (p_e->xGetData() & xk_RIGHTMOUSE) ? xk_RIGHTMOUSE : xk_LEFTMOUSE;
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 
 					if (l_fShowVector && 
@@ -184,8 +184,8 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 							if (g.City[l_city].bOrderTo >= 0) {
 								ccCityVector(l_city,-1);
 								gBigStratDisplay.ForceMode(STRATMODE_VECTORING,l_city);
-								xMarkIcon(IM_STRAT);
-								xLegalButtons();
+								xRequestIconRedraw(IM_STRAT);
+								xUpdateActiveControlStates();
 								xRefresh();
 							}
 						} else {
@@ -193,8 +193,8 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 							if (g.City[l_city].bOrderTo != c) {
 								ccCityVector(l_city,c);
 								gBigStratDisplay.ForceMode(STRATMODE_VECTORING,l_city);
-								xMarkIcon(IM_STRAT);
-								xLegalButtons();
+								xRequestIconRedraw(IM_STRAT);
+								xUpdateActiveControlStates();
 								xRefresh();
 							}
 						}
@@ -202,8 +202,8 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 						// Current city
 						if (c == l_city) break;
 						l_city = c;
-						draw_prodcty(TRUE);
-						xLegalButtons();
+						drawCityProductionDialogContents(TRUE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
 					break;
@@ -240,8 +240,8 @@ static xWORD handleCityProductionEvent(xcEvent *p_e)
 						gBigStratDisplay.SetMode(STRATMODE_PRODUCTION,l_city);
 					else
 						gBigStratDisplay.SetMode(STRATMODE_VECTORING,l_city);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
                     break;
             }
             break;
@@ -279,22 +279,22 @@ static void updateCityProductionControls(void)
 
 	// STRAT MAP
 	xEnableButton(PAD_STRAT);
-	xSetButton(PAD_STRAT,xk_UP);
+	xSetButtonState(PAD_STRAT,xk_UP);
 
 	for (i=0;i<MAX_PROD;i++) {
 		if (i < pcit->bNumProd) {
-			xSetButton(BUTT_PROD0+i,xk_UP);
+			xSetButtonState(BUTT_PROD0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_PROD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_PROD0+i,xk_NOTACTIVE);
 		}
 	}
 
 	if (pcit->bTime > 0) {
 		//xSetButton(BUTT_VECTOR,xk_UP);
-		xSetButton(BUTT_STOP,xk_UP);
+		xSetButtonState(BUTT_STOP,xk_UP);
 	} else {
 		//xSetButton(BUTT_VECTOR,xk_NOTACTIVE);
-		xSetButton(BUTT_STOP,xk_NOTACTIVE);
+		xSetButtonState(BUTT_STOP,xk_NOTACTIVE);
 	}
 
 	// Incoming vectors
@@ -308,17 +308,17 @@ static void updateCityProductionControls(void)
 			break;
 		}
 	}
-	xSetButton(BUTT_INCOMING,(fIncoming)?xk_UP:xk_NOTACTIVE);
+	xSetButtonState(BUTT_INCOMING,(fIncoming)?xk_UP:xk_NOTACTIVE);
 
 
-    xSetButton(BUTT_SHOWVECT,xk_UP);
+    xSetButtonState(BUTT_SHOWVECT,xk_UP);
 
-    xSetButton(BUTT_SETVECT,xk_UP);
-    xSetButton(BUTT_BUYPROD,xk_UP);
+    xSetButtonState(BUTT_SETVECT,xk_UP);
+    xSetButtonState(BUTT_BUYPROD,xk_UP);
 
-    xSetButton(BUTT_CANCELALL,xk_UP);
+    xSetButtonState(BUTT_CANCELALL,xk_UP);
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -367,12 +367,12 @@ static void handleCityProductionLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyProdcty(l_nMissedNotifyData);
+				handleCityProductionOwnershipChange(l_nMissedNotifyData);
 			} else if (g.City[l_city].bOwner != g.nThisPlayer) {
 				gDisplay.xCloseDialog();
 			}
-			draw_prodcty(TRUE);
-			xLegalButtons();
+			drawCityProductionDialogContents(TRUE);
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_REDRAW:
@@ -490,9 +490,9 @@ static void drawCityProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iDa
 
 /////////////////////////////////////////////////////////
 //
-// draw_prodcty()
+// drawCityProductionDialogContents()
 //
-static void draw_prodcty(BOOL p_fDrawAll)
+static void drawCityProductionDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,ind;
 	CITY *pcit = &(g.City[l_city]);
@@ -502,7 +502,7 @@ static void draw_prodcty(BOOL p_fDrawAll)
 
 
 	if (p_fDrawAll) {
-		xSetStrv(STRV_CITYNAME,pcit->szName);
+		xSetLabelText(STRV_CITYNAME,pcit->szName);
 
 		xSetCheckbox(BUTT_SHOWVECT,l_fShowVector);
 		//xSetCheckbox(BUTT_VECTOR,pcit->fOrderOn);
@@ -511,46 +511,46 @@ static void draw_prodcty(BOOL p_fDrawAll)
 			gBigStratDisplay.ForceMode(STRATMODE_PRODUCTION,l_city);
 		else
 			gBigStratDisplay.ForceMode(STRATMODE_VECTORING,l_city);
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_STRAT);
 	}
 
 	for (i=0;i<MAX_PROD;i++) {
-		xMarkIcon(IM_PROD0+i);
+		xRequestIconRedraw(IM_PROD0+i);
 		if (i < pcit->bNumProd) {
 			findProdStats(l_city, pcit->bOwner, pcit->bProd[i], &ps);
-			xSetStrvf(STRV_TIME0+i,wtText(k_TXT_TIMEABBREVIATION),ps.bTime);
+			xSetFormattedLabelText(STRV_TIME0+i,wtText(k_TXT_TIMEABBREVIATION),ps.bTime);
 		} else {
-			xSetStrv(STRV_TIME0+i,"");
+			xSetLabelText(STRV_TIME0+i,"");
 		}
 	}
-	xMarkIcon(IM_CURRENT);
-	xMarkIcon(IM_CURRARMY);
-	xMarkIcon(IM_STRENGTH);
-	xMarkIcon(IM_HITS);
-	xMarkIcon(IM_MOVE);
-	xMarkIcon(IM_UPKEEP);
+	xRequestIconRedraw(IM_CURRENT);
+	xRequestIconRedraw(IM_CURRARMY);
+	xRequestIconRedraw(IM_STRENGTH);
+	xRequestIconRedraw(IM_HITS);
+	xRequestIconRedraw(IM_MOVE);
+	xRequestIconRedraw(IM_UPKEEP);
 
 	if (pcit->bTime == 0) {
-		xSetStrv(STRV_CURRTIME,"");
+		xSetLabelText(STRV_CURRTIME,"");
 	} else {
-		xSetStrvf(STRV_CURRTIME,wtText(k_TXT_TIMEABBREVIATION),pcit->bTime);
+		xSetFormattedLabelText(STRV_CURRTIME,wtText(k_TXT_TIMEABBREVIATION),pcit->bTime);
 	}
 
 	// Current Army LARGE Info
 	if (pcit->bTime == 0) {
 		//xSetImageData(IM_CURRARMY,IMD_NULL);
-		xSetImageData(IM_ISTRENGTH,IMD_NULL);
-		xSetImageData(IM_IHITS,IMD_NULL);
-		xSetImageData(IM_IMOVE,IMD_NULL);
-		xSetImageData(IM_IUPKEEP,IMD_NULL);
-		xSetStrv(STRV_ARMYNAME,"");
+		xSetIconImage(IM_ISTRENGTH,IMD_NULL);
+		xSetIconImage(IM_IHITS,IMD_NULL);
+		xSetIconImage(IM_IMOVE,IMD_NULL);
+		xSetIconImage(IM_IUPKEEP,IMD_NULL);
+		xSetLabelText(STRV_ARMYNAME,"");
 		//xSetStrv(STRV_STRENGTH,"");
 		//xSetStrv(STRV_HITS,"");
 		//xSetStrv(STRV_MOVE,"");
 		//xSetStrv(STRV_VIEWRANGE,"");
-		xSetStrv(STRV_BONUS0,"");
-		xSetStrv(STRV_BONUS1,"");
-		xSetStrv(STRV_BONUS2,"");
+		xSetLabelText(STRV_BONUS0,"");
+		xSetLabelText(STRV_BONUS1,"");
+		xSetLabelText(STRV_BONUS2,"");
 	} else {
 		ind = pcit->bCurrent;
 
@@ -558,12 +558,12 @@ static void draw_prodcty(BOOL p_fDrawAll)
 		xSetBmapName(BM_ARMYTEMP,g.ArmyData.Army[pcit->bOwner][ind].szCode,kPathArmy);
 
 		//xSetImageData(IM_CURRARMY,IMD_ARMYBIGPIC);
-		xSetImageData(IM_ISTRENGTH,IMD_ICON_STRENGTH);
-		xSetImageData(IM_IHITS,IMD_ICON_HITS);
-		xSetImageData(IM_IMOVE,IMD_ICON_MOVE);
-		xSetImageData(IM_IUPKEEP,IMD_ICON_UPKEEP);
+		xSetIconImage(IM_ISTRENGTH,IMD_ICON_STRENGTH);
+		xSetIconImage(IM_IHITS,IMD_ICON_HITS);
+		xSetIconImage(IM_IMOVE,IMD_ICON_MOVE);
+		xSetIconImage(IM_IUPKEEP,IMD_ICON_UPKEEP);
 
-		xSetStrv(STRV_ARMYNAME,g.ArmyData.Army[pcit->bOwner][ind].szName);
+		xSetLabelText(STRV_ARMYNAME,g.ArmyData.Army[pcit->bOwner][ind].szName);
 		//xSetStrvf(STRV_STRENGTH,"%d",ps.bStrength);
 		//xSetStrvf(STRV_HITS,"%d",ps.bHits);
 		//xSetStrvf(STRV_MOVE,"%d",ps.bMoveMax);
@@ -586,18 +586,18 @@ static void draw_prodcty(BOOL p_fDrawAll)
 				strcpy(szString,wtText(k_TXT_FLYING));
 				break;
 		}
-		xSetStrv(STRV_BONUS0,szString);
+		xSetLabelText(STRV_BONUS0,szString);
 
 		if (g.ArmyData.Army[pcit->bOwner][ind].Power.nType == POWER_NULL)
 			strcpy(szString,wtText(k_TXT_NOSPECIALABILITIES));
 		else
 			getPowerName(&g.ArmyData.Army[pcit->bOwner][ind].Power,TRUE,szString);
-		xSetStrv(STRV_BONUS1,szString);
+		xSetLabelText(STRV_BONUS1,szString);
 
 		getCombatBonus( g.ArmyData.Army[pcit->bOwner][ind].szCombatTerrainCode,
 						g.ArmyData.Army[pcit->bOwner][ind].bCombatTerrainBonus,
 						szString);
-		xSetStrv(STRV_BONUS2,szString);
+		xSetLabelText(STRV_BONUS2,szString);
 	}
 
     return;
@@ -618,15 +618,15 @@ void msgCityProduction(xWORD p_city, xWORD p_type)
 	}
 
 	if (l_inCity && l_city == p_city && gDisplay.xGetCurrentView() == V_PRODCTY) {
-		draw_prodcty(TRUE);
-		xLegalButtons();
+		drawCityProductionDialogContents(TRUE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
 	return;
 }
 
-void msgNotifyProdcty(xWORD p_city)
+void handleCityProductionOwnershipChange(xWORD p_city)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyData = p_city;
@@ -642,8 +642,8 @@ void msgNotifyProdcty(xWORD p_city)
 			gBigStratDisplay.ForceMode(STRATMODE_PRODUCTION,l_city);
 		else
 			gBigStratDisplay.ForceMode(STRATMODE_VECTORING,l_city);
-		xMarkIcon(IM_STRAT);
-		xLegalButtons();
+		xRequestIconRedraw(IM_STRAT);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }

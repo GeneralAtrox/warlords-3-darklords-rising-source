@@ -3,7 +3,7 @@
 // Header for file EMLPWD.CPP (V_EMLPWD)
 //
 
-extern void openEmlpwd(char *p_szFile);
+extern void openEmailPasswordDialog(char *p_szFile);
 
 extern void setNewPassword(void);
 

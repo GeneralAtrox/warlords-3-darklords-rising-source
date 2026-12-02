@@ -158,7 +158,7 @@ class xcMultimediaList : public xcList
 		~xcMultimediaList(void);
 
 		xWORD xInit(void);
-		void  xHousekeep(void);
+		void  xServiceActiveMedia(void);
 		void  xStopCDChecking(void);	// put in by rjk
 		void  xStartCDChecking(void);	// put in by rjk
 		void  xStopAll(void);

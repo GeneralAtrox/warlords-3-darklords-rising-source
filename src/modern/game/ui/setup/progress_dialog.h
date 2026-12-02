@@ -3,7 +3,7 @@
 // Header for file PROGRES.CPP (V_PROGRES)
 //
 
-extern void openProgres(char *p_szTitle);
+extern void openProgressDialog(char *p_szTitle);
 
 extern void openProgress(char *p_szTitle);
 extern void updateProgress(char *p_szMessage, xWORD p_nPercent);

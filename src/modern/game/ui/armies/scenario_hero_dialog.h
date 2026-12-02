@@ -3,6 +3,6 @@
 // Header for file SCNHERO.CPP (V_SCNHERO)
 //
 
-extern void openScnhero(void);
+extern void openScenarioHeroDialog(void);
 
 // End of SCNHERO.H

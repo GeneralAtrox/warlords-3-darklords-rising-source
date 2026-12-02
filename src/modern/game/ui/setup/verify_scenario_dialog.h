@@ -3,13 +3,13 @@
 // Header for file VERSCEN.CPP (V_VERSCEN)
 //
 
-extern void openVerscen(void);
+extern void openScenarioVerificationDialog(void);
 
-extern void initVerscen(void);
+extern void resetScenarioVerificationReplies(void);
 
-extern void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc);
-extern void msgVerscenOkay(void);
-extern void msgVerscenCancel(void);
-extern void msgVerscenDropout(xWORD p_nData);
+extern void handlePeerScenarioChecksum(xWORD id, xWORD gotit, xDWORD crc);
+extern void handleScenarioVerificationSuccess(void);
+extern void handleScenarioVerificationCancel(void);
+extern void handleScenarioVerificationDropout(xWORD p_nData);
 
 // End of VERSCEN.H

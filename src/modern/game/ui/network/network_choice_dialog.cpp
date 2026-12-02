@@ -40,8 +40,8 @@ static xWORD handleNetworkChoiceEvent(xcEvent *p_e);
 static void updateNetworkChoiceControls(void);
 static void updateNetworkChoiceCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleNetworkChoiceLifecycle(xWORD p_nFlag);
-static void netchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_netchos(BOOL p_fDrawAll);
+static void drawNetworkChoiceElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawNetworkChoiceDialogContents(BOOL p_fDrawAll);
 
 #define k_TYPE_FREE		0
 #define k_TYPE_ME		1
@@ -55,9 +55,9 @@ static xBOOL l_fAllowed = TRUE;
 
 /////////////////////////////////////////////////////////
 //
-// openNetchos()
+// openNetworkChoiceDialog()
 //
-void openNetchos(void)
+void openNetworkChoiceDialog(void)
 {
 	xWORD i;
 
@@ -77,10 +77,10 @@ void openNetchos(void)
 		}
 	}
 
-    gDisplay.xOpenDialog(DLG_NETCHOS, handleNetworkChoiceEvent, updateNetworkChoiceControls, updateNetworkChoiceCursor, handleNetworkChoiceLifecycle, netchosDraw);
+    gDisplay.xOpenDialog(DLG_NETCHOS, handleNetworkChoiceEvent, updateNetworkChoiceControls, updateNetworkChoiceCursor, handleNetworkChoiceLifecycle, drawNetworkChoiceElement);
 
-    draw_netchos(TRUE);
-    xLegalButtons();
+    drawNetworkChoiceDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -104,12 +104,12 @@ static xWORD handleNetworkChoiceEvent(xcEvent *p_e)
                 case BUTT_OKAY:
 					l_fAllowed = FALSE;
                     gDisplay.xCloseDialog();
-					ccLoadChoose(l_bType,l_bPCid);
+					ccConfirmSavedGameSideAssignments(l_bType,l_bPCid);
                     break;
                 case BUTT_CANCEL:
 					l_fAllowed = FALSE;
                     gDisplay.xCloseDialog();
-					ccLoadChooseCancel();
+					ccCancelSavedGameSideSelection();
                     break;
 				case BUTT_SIDE0:
 				case BUTT_SIDE1:
@@ -128,16 +128,16 @@ static xWORD handleNetworkChoiceEvent(xcEvent *p_e)
 							}
 						}
 						if (i < MAX_PLAYERS) {
-							ccLoadChooseRequest(xCommMyNumber(),id,k_TYPE_COMPUTER);
+							ccRequestSavedGameSide(xCommLocalPlayerSlot(),id,k_TYPE_COMPUTER);
 						} else {
-							ccLoadChooseRequest(xCommMyNumber(),id,k_TYPE_ME);
+							ccRequestSavedGameSide(xCommLocalPlayerSlot(),id,k_TYPE_ME);
 						}
 						break;
 					case k_TYPE_ME:
-						ccLoadChooseRequest(xCommMyNumber(),id,k_TYPE_COMPUTER);
+						ccRequestSavedGameSide(xCommLocalPlayerSlot(),id,k_TYPE_COMPUTER);
 						break;
 					case k_TYPE_COMPUTER:
-						ccLoadChooseRequest(xCommMyNumber(),id,k_TYPE_FREE);
+						ccRequestSavedGameSide(xCommLocalPlayerSlot(),id,k_TYPE_FREE);
 						break;
 					}
 					break;
@@ -200,17 +200,17 @@ static void updateNetworkChoiceControls(void)
 		if (g.Player[i].fUsed && g.Player[i].fAlive) {
 		
 			if (l_bType[i] == k_TYPE_REMOTE)
-				xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 			else
-				xSetButton(BUTT_SIDE0+i,xk_UP);
+				xSetButtonState(BUTT_SIDE0+i,xk_UP);
 			
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
 		}
 	}
 
 	// Test if we can go yet...
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		xWORD cnt;
 		for (i=0,cnt=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].fAlive) {
@@ -219,16 +219,16 @@ static void updateNetworkChoiceControls(void)
 				}
 			}
 		}
-		if (cnt >= xCommPlayerNumber())
+		if (cnt >= xCommPlayerCount())
 			fOkay = TRUE;
 	}
 
-    xSetButton(BUTT_OKAY,(fOkay)?xk_UP:xk_NOTACTIVE);
+    xSetButtonState(BUTT_OKAY,(fOkay)?xk_UP:xk_NOTACTIVE);
 
-	if (xCommMyNumber() == 0)
-		xSetButton(BUTT_CANCEL,xk_UP);
+	if (xCommLocalPlayerSlot() == 0)
+		xSetButtonState(BUTT_CANCEL,xk_UP);
 	else
-		xSetButton(BUTT_CANCEL,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CANCEL,xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -273,7 +273,7 @@ static void handleNetworkChoiceLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -288,9 +288,9 @@ static void handleNetworkChoiceLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// netchosDraw()
+// drawNetworkChoiceElement()
 //
-static void netchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawNetworkChoiceElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -304,20 +304,20 @@ static void netchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_netchos()
+// drawNetworkChoiceDialogContents()
 //
-static void draw_netchos(BOOL p_fDrawAll)
+static void drawNetworkChoiceDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
 	if (p_fDrawAll) {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].fAlive) {
-				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
-				xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+				xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
+				xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
 			} else {
-				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
+				xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
 			}
 		}
 	}
@@ -327,24 +327,24 @@ static void draw_netchos(BOOL p_fDrawAll)
 		if (g.Player[i].fUsed && g.Player[i].fAlive) {
 			switch (l_bType[i]) {
 			case k_TYPE_FREE:
-				xSetStrvColor(STRV_TYPE0+i,kWhite,kBlack);
-				xSetStrv(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,0));
+				xSetLabelTextColors(STRV_TYPE0+i,kWhite,kBlack);
+				xSetLabelText(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,0));
 				break;
 			case k_TYPE_ME:
-				xSetStrvColor(STRV_TYPE0+i,kLightBlue,kBlack);
-				xSetStrv(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,1));
+				xSetLabelTextColors(STRV_TYPE0+i,kLightBlue,kBlack);
+				xSetLabelText(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,1));
 				break;
 			case k_TYPE_REMOTE:
-				xSetStrvColor(STRV_TYPE0+i,kGreen,kBlack);
-				xSetStrv(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,2));
+				xSetLabelTextColors(STRV_TYPE0+i,kGreen,kBlack);
+				xSetLabelText(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,2));
 				break;
 			case k_TYPE_COMPUTER:
-				xSetStrvColor(STRV_TYPE0+i,kLightGray,kBlack);
-				xSetStrv(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,3));
+				xSetLabelTextColors(STRV_TYPE0+i,kLightGray,kBlack);
+				xSetLabelText(STRV_TYPE0+i,wtTextId(k_TXT_NETLOAD_TYPE,3));
 				break;
 			}
 		} else {
-			xSetStrv(STRV_TYPE0+i,"");
+			xSetLabelText(STRV_TYPE0+i,"");
 		}
 	}
 
@@ -352,11 +352,11 @@ static void draw_netchos(BOOL p_fDrawAll)
 }
 
 
-void msgLoadChooseRequest(xWORD id, xWORD side, xWORD type)
+void handleSavedGameSideClaim(xWORD id, xWORD side, xWORD type)
 {
 	xWORD i;
 
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
 	// Sanity Check
 	if (type == k_TYPE_ME) {
@@ -371,10 +371,10 @@ void msgLoadChooseRequest(xWORD id, xWORD side, xWORD type)
 	}
 	if (!l_fAllowed) return;
 
-	ccLoadChooseReply(id,side,type);
+	ccReplyToSavedGameSideRequest(id,side,type);
 }
 
-void msgLoadChooseReply(xWORD id, xWORD side, xWORD type)
+void handleSavedGameSideClaimReply(xWORD id, xWORD side, xWORD type)
 {
 	if (gDisplay.xGetCurrentView() != V_NETCHOS) return;
 
@@ -384,7 +384,7 @@ void msgLoadChooseReply(xWORD id, xWORD side, xWORD type)
 		l_bPCid[side] = 0;
 		break;
 	case k_TYPE_ME:
-		l_bType[side] = (id == xCommMyNumber()) ? k_TYPE_ME : k_TYPE_REMOTE;
+		l_bType[side] = (id == xCommLocalPlayerSlot()) ? k_TYPE_ME : k_TYPE_REMOTE;
 		l_bPCid[side] = (xBYTE) id;
 		break;
 	case k_TYPE_FREE:
@@ -393,12 +393,12 @@ void msgLoadChooseReply(xWORD id, xWORD side, xWORD type)
 		break;
 	}
 	
-	draw_netchos(FALSE);
-	xLegalButtons();
+	drawNetworkChoiceDialogContents(FALSE);
+	xUpdateActiveControlStates();
 	xRefresh();
 }
 
-void msgLoadChooseDropout(xWORD p_nFrom)
+void handleSavedGameSideSelectionDropout(xWORD p_nFrom)
 {
 	if (gDisplay.xGetCurrentView() != V_NETCHOS) return;
 	char str[80];
@@ -407,14 +407,14 @@ void msgLoadChooseDropout(xWORD p_nFrom)
 	gDisplay.xCloseDialog();
 }
 
-void msgLoadChooseCancel(void)
+void cancelSavedGameSideSelection(void)
 {
 	if (gDisplay.xGetCurrentView() == V_NETCHOS) 
 		gDisplay.xCloseDialog();
 	openStartup();
 }
 
-void msgLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
+void applySavedGameSideAssignments(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
 {
 	xWORD i,me=0;
 
@@ -440,7 +440,7 @@ void msgLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
 			case k_TYPE_REMOTE:
 				g.Player[i].nLevel = HUMAN;
 				g.Player[i].bPCid = bPCid[i];
-				if (bPCid[i] == xCommMyNumber())
+				if (bPCid[i] == xCommLocalPlayerSlot())
 					me = i;
 				break;
 			}
@@ -456,19 +456,19 @@ void msgLoadChoose(xBYTE bType[MAX_PLAYERS], xBYTE bPCid[MAX_PLAYERS])
 
 	// We may need to fiddle with the turn structure here (???)
 	g.fEOG = FALSE;
-	gTurn.NetFix(me);
+	gTurn.RestoreNetworkTurnOrder(me);
 	gTurn.ReSortTurnOrder(TRUE);
 
 	// Start the display
 	initDisplay();
-	remapAll((gResolutionX>640)?TRUE:FALSE);
+	loadOrGenerateStrategicMapBitmaps((gResolutionX>640)?TRUE:FALSE);
 	recalcFog(gTurn.GetCurrentPlayer());  // TRY THESE
 	initSeenTurn(gTurn.GetCurrentPlayer());
 
 	// Draw each side at its capitol
 	gMapDisplay.Centre(g.City[g.Player[me].nHomeCity].nX,g.City[g.Player[me].nHomeCity].nY);
 
-	openMainscr(TRUE);
+	openMainScreen(TRUE);
 
 	if (g.Options.bTimeLimit) {
 		startTheCountdown((xDWORD)g.Options.bTimeLimit);

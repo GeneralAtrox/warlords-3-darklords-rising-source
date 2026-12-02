@@ -27,17 +27,17 @@ static void updateShieldDesignControls(void);
 static void updateShieldDesignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleShieldDesignLifecycle(xWORD p_nFlag);
 static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_shlddes(BOOL p_fDrawAll);
+static void drawShieldDesignDialogContents(BOOL p_fDrawAll);
 
-static void create_list(void);
+static void collectAvailableShieldDesigns(void);
 static SHIELDLIST *l_sl = NULL;
 static char l_preShield[3] = {'b','o','c'};
 
 /////////////////////////////////////////////////////////
 //
-// openShlddes(short p)
+// openShieldDesignDialog(short p)
 //
-void openShlddes(short p)
+void openShieldDesignDialog(short p)
 {
  	short i;
 
@@ -54,7 +54,7 @@ void openShlddes(short p)
 		l_sl->List[i] = 0;
 		l_sl->Top[i] = 0;
 	}
-	create_list();
+	collectAvailableShieldDesigns();
 
     gDisplay.xOpenDialog(DLG_SHLDDES, handleShieldDesignEvent, updateShieldDesignControls, updateShieldDesignCursor, handleShieldDesignLifecycle, drawShieldDesignElement);
 
@@ -71,9 +71,9 @@ void openShlddes(short p)
 	} 
 	//debugMsg((DL+1,"openShlddes: set scrollbars\n",p));
 
-    draw_shlddes(TRUE);
+    drawShieldDesignDialogContents(TRUE);
 	//debugMsg((DL+1,"openShlddes: drawn\n",p));
-    xLegalButtons();
+    xUpdateActiveControlStates();
 	//debugMsg((DL+1,"openShlddes: legal'ed\n",p));
     xRefresh();
 	//debugMsg((DL+0,"openShlddes: exit\n",p));
@@ -124,13 +124,13 @@ static xWORD handleShieldDesignEvent(xcEvent *p_e)
 					l_sl->List[t] = l_sl->Top[t]+n;
 					strcpy(l_sl->Shield[t],l_sl->Name[t][l_sl->List[t]]);
 
-					xMarkIcon(IM_INFO);
-					xMarkIcon(IM_SHLD0a+t*3);
-					xMarkIcon(IM_SHLD0a+t*3+1);
-					xMarkIcon(IM_SHLD0a+t*3+2);
+					xRequestIconRedraw(IM_INFO);
+					xRequestIconRedraw(IM_SHLD0a+t*3);
+					xRequestIconRedraw(IM_SHLD0a+t*3+1);
+					xRequestIconRedraw(IM_SHLD0a+t*3+2);
 
-					draw_shlddes(FALSE);
-					xLegalButtons();
+					drawShieldDesignDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 
 					break;
@@ -153,9 +153,9 @@ static xWORD handleShieldDesignEvent(xcEvent *p_e)
 					if (n >= l_sl->Num[id]) break;
 
 					l_sl->Top[id] = n;
-					xMarkIcon(IM_SHLD0a+id*3);
-					xMarkIcon(IM_SHLD0a+id*3+1);
-					xMarkIcon(IM_SHLD0a+id*3+2);
+					xRequestIconRedraw(IM_SHLD0a+id*3);
+					xRequestIconRedraw(IM_SHLD0a+id*3+1);
+					xRequestIconRedraw(IM_SHLD0a+id*3+2);
 					xRefresh();
 					break;
 				default:
@@ -186,11 +186,11 @@ static void updateShieldDesignControls(void)
 	short i;
 
 	for (i=0;i<3*3;i++) {
-		xSetButton(BUTT_SHLD0a+i,xk_UP);
+		xSetButtonState(BUTT_SHLD0a+i,xk_UP);
 	}
 
-	xSetButton(BUTT_OKAY,xk_UP);
-	xSetButton(BUTT_CANCEL,xk_UP);
+	xSetButtonState(BUTT_OKAY,xk_UP);
+	xSetButtonState(BUTT_CANCEL,xk_UP);
 	xRefresh();
     return;
 }
@@ -239,7 +239,7 @@ static void handleShieldDesignLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         default:
@@ -276,7 +276,7 @@ static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 					sprintf(filename,"%s",l_sl->Pict[t][l_sl->List[t]]);
 					xSetBmapName(BM_SHIELDDATA,filename,kPathShield);
 					xLoadPic(BM_SHIELDDATA);
-					xTransScr(BM_SHIELDDATA,1,1,w,h, ix,iy);
+					xBlitTransparentToScreen(BM_SHIELDDATA,1,1,w,h, ix,iy);
 					xUnloadPic(BM_SHIELDDATA);
 				}
 			}
@@ -312,7 +312,7 @@ static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 				//debugMsg((DL+4,"drawShieldDesignElement: name=<%s>\n",filename));  
 				xSetBmapName(BM_SHIELDDATA,filename,kPathShield);
 				xLoadPic(BM_SHIELDDATA);
-				xTransScr(BM_SHIELDDATA,1,1,w,h, ix,iy);
+				xBlitTransparentToScreen(BM_SHIELDDATA,1,1,w,h, ix,iy);
 			}
 			//debugMsg((DL+4,"drawShieldDesignElement: done image\n"));  
 
@@ -337,17 +337,17 @@ static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData
 
 /////////////////////////////////////////////////////////
 //
-// draw_shlddes()
+// drawShieldDesignDialogContents()
 //
-static void draw_shlddes(BOOL p_fDrawAll)
+static void drawShieldDesignDialogContents(BOOL p_fDrawAll)
 {
 	short p,d,i;
 	//char name[128];
 
 	p = l_sl->Side;
 
-	xSetStrvColor(STRV_SIDE,g.Player[p].nColor[0],kBlack);
-	xSetStrv(STRV_SIDE,g.Player[p].szName);
+	xSetLabelTextColors(STRV_SIDE,g.Player[p].nColor[0],kBlack);
+	xSetLabelText(STRV_SIDE,g.Player[p].szName);
 
 
 	for (i=0;i<3;i++) {
@@ -365,7 +365,7 @@ static void draw_shlddes(BOOL p_fDrawAll)
     return;
 }
 
-static void create_list(void)
+static void collectAvailableShieldDesigns(void)
 {
 	short p,n,t,i;
 	char filename[80],*fname;

@@ -210,7 +210,7 @@ static short goExploreRuins			(short rn, short p_hero);
 static void exposeHiddenMap			(short p_hiddenCities[MAX_HIDDEN_CHOICES]);
 static short numberOfHiddenCities	(short p_cx, short p_cy, short p_rx, short p_ry);
 static void heroScanForRuins		(short p_hero);
-static void clearThisStack			(short p_hero);
+static void clearRuinGroupArmyTasks			(short p_hero);
 
 /*------------------------------------------------------------*/
 /* 	scanForRuins : 970319
@@ -268,10 +268,10 @@ static void heroScanForRuins(short p_hero)
 		//sprintf(tempStr, "##2 Hero number %d alive %d \n", p_hero, g.Army[p_hero].fUsed);
 		//debugMsg((0, tempStr));
 		// lets see if there are any sites around
-		setTestArmy(p_hero);
+		selectSingleArmyForAIAction(p_hero);
 		scanArea = g.Army[p_hero].bMoveMax;
 		//scanArea = g.Army[gCurrent[g_currentPlayer].nArmy].bMoveMax;
-		doCurrentBurst(scanArea);
+		computeSelectedGroupReachableCosts(scanArea);
 
 		nFlag = 0x01 << g_currentPlayer;
 
@@ -306,7 +306,7 @@ static void heroScanForRuins(short p_hero)
 		if (count++ > 4) break;
 
 		if (bestRuin == -1) {
-			clearThisStack(p_hero);
+			clearRuinGroupArmyTasks(p_hero);
 			break;
 		}
 
@@ -315,7 +315,7 @@ static void heroScanForRuins(short p_hero)
 		// did the hero die in this attempt
 		if (! g.Army[p_hero].fUsed) break;
 		// do we form an 'A' grade stack
-		if (doWeFormAnAGradeStack(p_hero)) break;
+		if (tryFormAGradeStackForHero(p_hero)) break;
 		}
 }
 
@@ -336,10 +336,10 @@ static short goExploreRuins(short p_rn, short p_hero)
 	if (g.Army[p_hero].nX != rx || g.Army[p_hero].nY != ry) return FALSE;
 	if (! g.Army[p_hero].bMoveLeft) return FALSE;
 
-	setTestArmy(p_hero);
+	selectSingleArmyForAIAction(p_hero);
 	sprintf(tempStr, "Hero at ruin %s - now explore", g.Ruin[p_rn].szName);
 	setupPrintMatrix(l_line++, tempStr);
-	aiSearch(p_rn);
+	searchRuinByIndexForAI(p_rn);
 	deselectGroup();
 	return TRUE;
 }
@@ -498,9 +498,9 @@ static short numberOfHiddenCities(short p_cx, short p_cy, short p_rx, short p_ry
 }
 
 /*------------------------------------------------------------*/
-/* 	continuedRuin : 970320
+/* 	resumeRuinSearchWithHeroGroup : 970320
 */
-void continuedRuin(short p_ar)
+void resumeRuinSearchWithHeroGroup(short p_ar)
 {
 	short k, ar, xp = g.Army[p_ar].nX , yp = g.Army[p_ar].nY;
 	short hero = -1, pnum = 0;
@@ -522,7 +522,7 @@ void continuedRuin(short p_ar)
 	}
 	// no hero then -> rescue
 	if (hero == -1) {
-		clearThisStack(p_ar);
+		clearRuinGroupArmyTasks(p_ar);
 		return;
 	}
 
@@ -531,9 +531,9 @@ void continuedRuin(short p_ar)
 }
 
 /*------------------------------------------------------------*/
-/* 	clearThisStack : 970320
+/* 	clearRuinGroupArmyTasks : 970320
 */
-static void clearThisStack(short p_ar)
+static void clearRuinGroupArmyTasks(short p_ar)
 {
 	short ar;
 	short xp = g.Army[p_ar].nX , yp = g.Army[p_ar].nY;

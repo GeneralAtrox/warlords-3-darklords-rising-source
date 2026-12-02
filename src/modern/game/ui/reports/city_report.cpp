@@ -78,7 +78,7 @@ void openRptcity(void)
  	xSetRadioGroup(BUTT_TYPE0);
 
     draw_rptcity(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -98,7 +98,7 @@ static xWORD handleCityReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -109,20 +109,20 @@ static xWORD handleCityReportEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_TYPE0:
 					gfHistory = FALSE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_CITYREPORT,-1);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptcity(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_TYPE1:
 					gfHistory = TRUE;
-					xMarkIcon(IM_REPORT);
+					xRequestIconRedraw(IM_REPORT);
 					gBigStratDisplay.ForceMode(STRATMODE_CITYREPORT,l_nCurrentTurn);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptcity(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -143,10 +143,10 @@ static xWORD handleCityReportEvent(xcEvent *p_e)
 						l_nCurrentTurn = nValue+1;
 
 						gBigStratDisplay.SetMode(STRATMODE_CITYREPORT,l_nCurrentTurn);
-						xMarkIcon(IM_STRAT);
+						xRequestIconRedraw(IM_STRAT);
 
 						draw_rptcity(TRUE);
-						xLegalButtons();
+						xUpdateActiveControlStates();
 						xRefresh();
 
 						xcIcon *picon=GETICON(IM_REPORT);
@@ -202,20 +202,20 @@ static xWORD handleCityReportEvent(xcEvent *p_e)
 //
 static void updateCityReportControls(void)
 {
-	xSetButton(BUTT_TYPE0,xk_UP);
+	xSetButtonState(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plNumCitiesHistory)
-		xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_TYPE1,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_TYPE1,xk_UP);
+		xSetButtonState(BUTT_TYPE1,xk_UP);
 
 	if (!gfHistory)
-		xSetButton(PAD_REPORT,xk_NOTACTIVE);
+		xSetButtonState(PAD_REPORT,xk_NOTACTIVE);
 	else
-		xSetButton(PAD_REPORT,xk_UP);
+		xSetButtonState(PAD_REPORT,xk_UP);
 
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -268,7 +268,7 @@ static void handleCityReportLifecycle(xWORD p_nFlag)
 			if (l_fMissedNotify) {
 				msgNotifyRptcity(0);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -300,7 +300,7 @@ static void drawCityReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			} else {
 				for (i=0;i<MAX_PLAYERS;i++)
 					lArray[i] = gNumCities[i];
-				drawReport(p_iX,p_iY,lArray);
+				drawSideComparisonBars(p_iX,p_iY,lArray);
 			}
             break;
         default:
@@ -318,14 +318,14 @@ static void draw_rptcity(BOOL p_fDrawAll)
 {
 	if (!gfHistory) {
 		if (gNumCities[g.nThisPlayer] == 1) 
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTCITY,0),gNumCities[g.nThisPlayer]);
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTCITY,0),gNumCities[g.nThisPlayer]);
 		else
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTCITY,1),gNumCities[g.nThisPlayer]);
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTCITY,1),gNumCities[g.nThisPlayer]);
 	} else {
 		if (GETTURNDATA(l_plNumCitiesHistory,l_nCurrentTurn-1,g.nThisPlayer) == 1)
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_HISTCITY,0),l_nCurrentTurn,GETTURNDATA(l_plNumCitiesHistory,l_nCurrentTurn-1,g.nThisPlayer));
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_HISTCITY,0),l_nCurrentTurn,GETTURNDATA(l_plNumCitiesHistory,l_nCurrentTurn-1,g.nThisPlayer));
 		else
-			xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_HISTCITY,1),l_nCurrentTurn,GETTURNDATA(l_plNumCitiesHistory,l_nCurrentTurn-1,g.nThisPlayer));
+			xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_HISTCITY,1),l_nCurrentTurn,GETTURNDATA(l_plNumCitiesHistory,l_nCurrentTurn-1,g.nThisPlayer));
 	}
 
 	return;
@@ -345,10 +345,10 @@ void msgNotifyRptcity(xWORD p_city)
 			getNumCitiesHistory(l_plNumCitiesHistory);
 		}
 		gBigStratDisplay.ForceMode(STRATMODE_CITYREPORT);
-		xMarkIcon(IM_STRAT);
-		xMarkIcon(IM_REPORT);
+		xRequestIconRedraw(IM_STRAT);
+		xRequestIconRedraw(IM_REPORT);
 		draw_rptcity(TRUE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }

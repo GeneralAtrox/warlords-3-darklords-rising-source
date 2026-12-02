@@ -23,9 +23,9 @@
 
 // Static function declarations
 static xWORD syncEvent(xcEvent *p_e);
-static void syncLegal(void);
+static void updateSyncControls(void);
 static void syncCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void syncPrePost(xWORD p_nFlag);
+static void handleSyncLifecycle(xWORD p_nFlag);
 static void syncDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sync(BOOL p_fDrawAll);
 
@@ -39,10 +39,10 @@ static xBOOL l_fTurnSync[MAX_PLAYERS]={0,0,0,0,0,0,0,0};
 //
 void openSync(void)
 {
-    gDisplay.xOpenDialog(DLG_SYNC, syncEvent, syncLegal, syncCursor, syncPrePost, syncDraw);
+    gDisplay.xOpenDialog(DLG_SYNC, syncEvent, updateSyncControls, syncCursor, handleSyncLifecycle, syncDraw);
 
     draw_sync(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	ccTurnSync();
@@ -90,8 +90,8 @@ static xWORD syncEvent(xcEvent *p_e)
 				if (l_count >= maxcount) {
 					l_count = 0;
 					l_nAnim = (l_nAnim+1) % xkl_MAXANIM;
-					xMarkIcon(IM_SYNC0);
-					xMarkIcon(IM_SYNC1);
+					xRequestIconRedraw(IM_SYNC0);
+					xRequestIconRedraw(IM_SYNC1);
 					xRefresh();
 				} else {
 					l_count++;
@@ -107,9 +107,9 @@ static xWORD syncEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// syncLegal()
+// updateSyncControls()
 //
-static void syncLegal(void)
+static void updateSyncControls(void)
 {
     xRefresh();
     return;
@@ -131,9 +131,9 @@ static void syncCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// syncPrePost()
+// handleSyncLifecycle()
 //
-static void syncPrePost(xWORD p_nFlag)
+static void handleSyncLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -154,7 +154,7 @@ static void syncPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -200,9 +200,9 @@ static void draw_sync(BOOL p_fDrawAll)
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fAlive && g.Player[i].fUsed &&
 				g.Player[i].nLevel == HUMAN) {
-				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
+				xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
 			} else {
-				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
 			}
 		}
 	}
@@ -210,9 +210,9 @@ static void draw_sync(BOOL p_fDrawAll)
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fAlive && g.Player[i].fUsed &&
 			g.Player[i].nLevel == HUMAN && l_fTurnSync[g.Player[i].bPCid]) {
-			xSetImageData(IM_TICK0+i,IMD_TICK);
+			xSetIconImage(IM_TICK0+i,IMD_TICK);
 		} else {
-			xSetImageData(IM_TICK0+i,IMD_NULL);
+			xSetIconImage(IM_TICK0+i,IMD_NULL);
 		}
 	}
 
@@ -235,10 +235,10 @@ void msgTurnSync(xWORD p_nFrom)
 		}
 	}
 
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 
 		// Which side am I?
 		for (j=0;j<MAX_PLAYERS;j++) {
@@ -270,8 +270,8 @@ void msgTurnSyncDone(void)
 	}
 
 
-	xDWORD crc = calculateSyncdatCrc();
-	ccSyncdatCrc(xCommMyNumber(),crc,SYNCDAT_STARTTURN);
+	xDWORD crc = computeGameStateSyncChecksum();
+	ccSendGameStateChecksum(xCommLocalPlayerSlot(),crc,SYNCDAT_STARTTURN);
 
 	/*
 	msgNetSave();
@@ -303,7 +303,7 @@ void msgTurnSyncDropout(xWORD p_nFrom)
 
 	// Redraw
 	draw_sync(TRUE);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 	// See if we can exit yet

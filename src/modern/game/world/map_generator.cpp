@@ -288,7 +288,7 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 #endif
 
 	// Sides
-	setupRandomSides();
+	skipUnimplementedRandomSideSetup();
 
 	
 	// CITIES ROADS et al
@@ -317,7 +317,7 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 	generateMapFile(szPath);
 	if (p_rm->nGameType != RMT_STANDARD) generateSpecialMap(p_rm,szPath);
 	ccRandomProgress(95);
-	doRemap(p_rm,TRUE);
+	generateAndSaveStrategicMapArtwork(p_rm,TRUE);
 	// The scenario browser discovers newly generated maps by this file.
 	sprintf(szFile[1],"%s\\SCENARIO.DAT",szPath);
 	if (!f.xOpen(szFile[1],xk_MODE_WRITE) || f.xWrite(&si,sizeof(si)) != sizeof(si))

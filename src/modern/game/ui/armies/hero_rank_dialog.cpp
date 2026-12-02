@@ -47,9 +47,9 @@ static void updateHeroRankControls(void);
 static void updateHeroRankCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleHeroRankLifecycle(xWORD p_nFlag);
 static void drawHeroRankElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_herornk(BOOL p_fDrawAll);
+static void drawHeroRankDialogContents(BOOL p_fDrawAll);
 
-static void getInfo(void);
+static void collectHeroRankingRecords(void);
 
 static xWORD l_nOffset=0;
 static xBOOL l_fMyHeroes = TRUE;
@@ -58,22 +58,22 @@ static HERORNK *l_hr=NULL;
 
 /////////////////////////////////////////////////////////
 //
-// openHerornk()
+// openHeroRankDialog()
 //
-void openHerornk(void)
+void openHeroRankDialog(void)
 {
 	l_hr = (HERORNK *) xAllocMem(sizeof(HERORNK)*MAX_HERORNK);
 	if (!l_hr) return;
 
 	l_fMyHeroes = TRUE;
-	getInfo();
+	collectHeroRankingRecords();
 	l_nOffset=0;
 
     gDisplay.xOpenDialog(DLG_HERORNK, handleHeroRankEvent, updateHeroRankControls, updateHeroRankCursor, handleHeroRankLifecycle, drawHeroRankElement,
 		-1,-1,-1,TRUE);
 
-    draw_herornk(TRUE);
-    xLegalButtons();
+    drawHeroRankDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -104,17 +104,17 @@ static xWORD handleHeroRankEvent(xcEvent *p_e)
                 case BUTT_TYPE0:
                     l_fMyHeroes = TRUE;
 					l_nOffset=0;
-					getInfo();
-				    draw_herornk(TRUE);
-					xLegalButtons();
+					collectHeroRankingRecords();
+				    drawHeroRankDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_TYPE1:
                     l_fMyHeroes = FALSE;
 					l_nOffset=0;
-					getInfo();
-				    draw_herornk(TRUE);
-					xLegalButtons();
+					collectHeroRankingRecords();
+				    drawHeroRankDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
 				case BUTT_HERO0:
@@ -153,8 +153,8 @@ static xWORD handleHeroRankEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case SBAR_LIST:
 					l_nOffset = (xWORD) p_e->xGetData();
- 					draw_herornk(FALSE);
-					xLegalButtons();
+ 					drawHeroRankDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
             }
@@ -195,9 +195,9 @@ static void updateHeroRankControls(void)
 
 	for (i=0;i<MAX_HERODISP;i++) {
 		if (i+l_nOffset < n)
-			xSetButton(BUTT_HERO0+i,xk_UP);
+			xSetButtonState(BUTT_HERO0+i,xk_UP);
 		else
-			xSetButton(BUTT_HERO0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_HERO0+i,xk_NOTACTIVE);
 	}
 
 	if (l_fMyHeroes)
@@ -207,9 +207,9 @@ static void updateHeroRankControls(void)
 	else
 		xEnableScrollbar(SBAR_LIST);
 
-    xSetButton(BUTT_TYPE0,xk_UP);
-    xSetButton(BUTT_TYPE1,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_TYPE0,xk_UP);
+    xSetButtonState(BUTT_TYPE1,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
 
     return;
@@ -258,7 +258,7 @@ static void handleHeroRankLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -290,7 +290,7 @@ static void drawHeroRankElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			if (l_hr[id].nArmy) {
 				xDrawImageData(IMD_SELFRAME0+l_hr[id].nSide, p_iX,p_iY);
 				t = AT_HERO + g.Hero[l_hr[id].nHeroId].bClass*2 + g.Hero[l_hr[id].nHeroId].bSex;;
-				xTransScr(BM_ARMY0+l_hr[id].nSide, (t%12)*ARMY_WIDTH, (t/12)*ARMY_HEIGHT,
+				xBlitTransparentToScreen(BM_ARMY0+l_hr[id].nSide, (t%12)*ARMY_WIDTH, (t/12)*ARMY_HEIGHT,
 								ARMY_WIDTH,ARMY_HEIGHT, p_iX,p_iY);
 			} else {
 				xDrawImageData(IMD_FRAME8, p_iX,p_iY);
@@ -305,9 +305,9 @@ static void drawHeroRankElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_herornk()
+// drawHeroRankDialogContents()
 //
-static void draw_herornk(BOOL p_fDrawAll)
+static void drawHeroRankDialogContents(BOOL p_fDrawAll)
 {
 	xWORD mycount=0,totcount=0;
 	xWORD i,cla;
@@ -328,14 +328,14 @@ static void draw_herornk(BOOL p_fDrawAll)
 
 
 	if (mycount == 1) {
-		xSetStrvf(STRV_COUNT0,wtTextId(k_TXT_HEROCOUNT,0),mycount);
+		xSetFormattedLabelText(STRV_COUNT0,wtTextId(k_TXT_HEROCOUNT,0),mycount);
 	} else {
-		xSetStrvf(STRV_COUNT0,wtTextId(k_TXT_HEROCOUNT,1),mycount);
+		xSetFormattedLabelText(STRV_COUNT0,wtTextId(k_TXT_HEROCOUNT,1),mycount);
 	}
 	if (totcount == 1) {
-		xSetStrvf(STRV_COUNT1,wtTextId(k_TXT_HEROCOUNT,2),totcount);
+		xSetFormattedLabelText(STRV_COUNT1,wtTextId(k_TXT_HEROCOUNT,2),totcount);
 	} else {
-		xSetStrvf(STRV_COUNT1,wtTextId(k_TXT_HEROCOUNT,3),totcount);
+		xSetFormattedLabelText(STRV_COUNT1,wtTextId(k_TXT_HEROCOUNT,3),totcount);
 	}
 
 
@@ -352,28 +352,28 @@ static void draw_herornk(BOOL p_fDrawAll)
 	}
 
 	for (i=0;i<MAX_HERODISP;i++) {
-		xMarkIcon(IM_ARMY0+i);
+		xRequestIconRedraw(IM_ARMY0+i);
 		if (l_hr[i+l_nOffset].nArmy) {
 			cla = g.Hero[l_hr[i+l_nOffset].nHeroId].bClass;
-			xSetStrv(STRV_NAME0+i,l_hr[i+l_nOffset].szName);
-			xSetStrvf(STRV_LEVEL0+i,"%s (%d)",g.ArmyData.Hero[l_hr[i+l_nOffset].nSide][cla].szLevelNames[l_hr[i+l_nOffset].nSex][l_hr[i+l_nOffset].nLevel],l_hr[i+l_nOffset].nLevel+1);
-			xSetStrvf(STRV_XP0+i,"%d",l_hr[i+l_nOffset].nXP);
+			xSetLabelText(STRV_NAME0+i,l_hr[i+l_nOffset].szName);
+			xSetFormattedLabelText(STRV_LEVEL0+i,"%s (%d)",g.ArmyData.Hero[l_hr[i+l_nOffset].nSide][cla].szLevelNames[l_hr[i+l_nOffset].nSex][l_hr[i+l_nOffset].nLevel],l_hr[i+l_nOffset].nLevel+1);
+			xSetFormattedLabelText(STRV_XP0+i,"%d",l_hr[i+l_nOffset].nXP);
 			if (l_hr[i+l_nOffset].nNeeds < 0)
-				xSetStrv(STRV_NEEDS0+i,"-");
+				xSetLabelText(STRV_NEEDS0+i,"-");
 			else
-				xSetStrvf(STRV_NEEDS0+i,"%d",l_hr[i+l_nOffset].nNeeds);
+				xSetFormattedLabelText(STRV_NEEDS0+i,"%d",l_hr[i+l_nOffset].nNeeds);
 		} else {
-			xSetStrv(STRV_NAME0+i,"");
-			xSetStrv(STRV_LEVEL0+i,"");
-			xSetStrv(STRV_XP0+i,"");
-			xSetStrv(STRV_NEEDS0+i,"");
+			xSetLabelText(STRV_NAME0+i,"");
+			xSetLabelText(STRV_LEVEL0+i,"");
+			xSetLabelText(STRV_XP0+i,"");
+			xSetLabelText(STRV_NEEDS0+i,"");
 		}
 	}
 
     return;
 }
 
-static void getInfo(void)
+static void collectHeroRankingRecords(void)
 {
 	xWORD i,cnt,j;
 

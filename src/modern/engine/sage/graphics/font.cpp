@@ -232,7 +232,7 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 	                  
 	WaitForSingleObject(ghScreenMutex, INFINITE);
 	if (gAnimCursor)
-		gAnimCursor->startUpd(iX-1, iY-1, size.cx+2, size.cy+2);
+		gAnimCursor->BeginSurfaceUpdate(iX-1, iY-1, size.cx+2, size.cy+2);
 
 
 	if (p_hdc) {  
@@ -240,7 +240,7 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 	} else {       
 		hdc = screen->AcquireDC(gpDirectDraw->Colors());
 		if (!hdc) {
-			if (gAnimCursor) gAnimCursor->endUpd();
+			if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -286,11 +286,11 @@ void  xcFontList::xDraw(HFONT hfont, xINT iX, xINT iY, char *szString,
 	if (!p_hdc) {
 		//gMainWindow.xReleaseDC(hdc);
 		screen->ReleaseDC(hdc);
-		gpDirectDraw->Changed();
+		gpDirectDraw->MarkFrameDirty();
 	}
 	
 	if (gAnimCursor)
-		gAnimCursor->endUpd();
+		gAnimCursor->EndSurfaceUpdate();
 	ReleaseMutex(ghScreenMutex);
 	              
 	return;
@@ -310,7 +310,7 @@ xWORD xcFontList::xGetIndex(xID p_idFont)
 }
   
               
-void xcFontList::xDrawL(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
+void xcFontList::xDrawLeftAlignedText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
 {
 	if (m_nCurrInd < 0) return;
 	
@@ -332,7 +332,7 @@ void xcFontList::xDrawL(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
 	}
 }             
 
-void xcFontList::xDrawC(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
+void xcFontList::xDrawCenteredText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
 {
 	if (m_nCurrInd < 0) return;
 	
@@ -354,7 +354,7 @@ void xcFontList::xDrawC(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
 	}
 }             
 
-void xcFontList::xDrawR(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
+void xcFontList::xDrawRightAlignedText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm)
 {
 	if (m_nCurrInd < 0) return;
 	

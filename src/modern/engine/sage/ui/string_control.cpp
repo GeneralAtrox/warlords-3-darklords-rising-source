@@ -28,11 +28,11 @@ void xcStrc::xDraw(void)
 
 	gFontList.xSet(m_idFont, m_nColor0, m_nColor1, m_nColor2, m_nStyle);
 	if (m_nJustify == xk_LEFT)
-		gFontList.xDrawL(m_iX, m_iY, m_szText);
+		gFontList.xDrawLeftAlignedText(m_iX, m_iY, m_szText);
 	else if (m_nJustify == xk_CENTRE)
-		gFontList.xDrawC(m_iX, m_iY, m_szText);
+		gFontList.xDrawCenteredText(m_iX, m_iY, m_szText);
 	else if (m_nJustify == xk_RIGHT)
-		gFontList.xDrawR(m_iX, m_iY, m_szText);
+		gFontList.xDrawRightAlignedText(m_iX, m_iY, m_szText);
 
 	m_fRefresh = FALSE;
 }
@@ -68,7 +68,7 @@ xBOOL xcStrc::xLoad(xcFile *f)
 	m_idFont = (xWORD) rstrc.lFont;
 	strcpy(m_szText,rstrc.szText);
 
-	if (!xViewModXY(m_id,&m_iX,&m_iY)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX,&m_iY)) return FALSE;
 
 	// Extents
 	xINT w = gFontList.xGetStringLength(m_szText,m_idFont);
@@ -171,7 +171,7 @@ xBOOL xcStrv::xLoad(xcFile *f)
 
 	m_iType = xk_VO_STRV;
 
-	if (!xViewModXY(m_id,&m_iX,&m_iY)) return FALSE;
+	if (!xApplyViewOriginModifier(m_id,&m_iX,&m_iY)) return FALSE;
 	return TRUE;
 }
 

@@ -55,7 +55,7 @@ void openRptarmy(void)
     gDisplay.xOpenDialog(DLG_RPTARMY, handleArmyReportEvent, updateArmyReportControls, updateArmyReportCursor, handleArmyReportLifecycle, drawArmyReportElement,-1,-1,-1,TRUE);
 
     draw_rptarmy(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -78,7 +78,7 @@ static xWORD handleArmyReportEvent(xcEvent *p_e)
                     gDisplay.xCloseDialog();
                     break;
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
             }
             break;
@@ -133,8 +133,8 @@ static xWORD handleArmyReportEvent(xcEvent *p_e)
 //
 static void updateArmyReportControls(void)
 {
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -180,7 +180,7 @@ static void handleArmyReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -217,7 +217,7 @@ static void drawArmyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 						lArray[g.Army[i].bOwner] += 1;
 				}
 			}
-			drawReport(p_iX,p_iY,lArray);
+			drawSideComparisonBars(p_iX,p_iY,lArray);
             break;
         default:
             break;
@@ -244,9 +244,9 @@ static void draw_rptarmy(BOOL p_fDrawAll)
 	}
 
 	if (nArmies == 1) {
-		xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTARMY,0),nArmies);
+		xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTARMY,0),nArmies);
 	} else {
-		xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_RPTARMY,1),nArmies);
+		xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_RPTARMY,1),nArmies);
 	}
 
     return;

@@ -37,16 +37,16 @@ static void updateItemInformationControls(void);
 static void updateItemInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleItemInformationLifecycle(xWORD p_nFlag);
 static void drawItemInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_iteminf(BOOL p_fDrawAll);
+static void drawItemInformationDialogContents(BOOL p_fDrawAll);
 
 
 static xWORD l_nItem;
 
 /////////////////////////////////////////////////////////
 //
-// openIteminf()
+// openItemInformationDialog()
 //
-void openIteminf(xWORD p_nItem, xINT p_iX, xINT p_iY)
+void openItemInformationDialog(xWORD p_nItem, xINT p_iX, xINT p_iY)
 {
 	xINT iX=-1, iY=-1;
 
@@ -57,8 +57,8 @@ void openIteminf(xWORD p_nItem, xINT p_iX, xINT p_iY)
 
     gDisplay.xOpenDialog(DLG_ITEMINF, handleItemInformationEvent, updateItemInformationControls, updateItemInformationCursor, handleItemInformationLifecycle, drawItemInformationElement, iX, iY);
 
-    draw_iteminf(TRUE);
-    xLegalButtons();
+    drawItemInformationDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -165,7 +165,7 @@ static void handleItemInformationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -189,7 +189,7 @@ static void drawItemInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iD
     switch (p_id) {
         case IM_ITEM:
 			picid = g.Item[l_nItem].bIconId;
-			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+			xBlitTransparentToScreen(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
 					  ITEM_WIDTH,ITEM_HEIGHT,
 					  p_iX,p_iY);
             break;
@@ -202,22 +202,22 @@ static void drawItemInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iD
 
 /////////////////////////////////////////////////////////
 //
-// draw_iteminf()
+// drawItemInformationDialogContents()
 //
-static void draw_iteminf(BOOL p_fDrawAll)
+static void drawItemInformationDialogContents(BOOL p_fDrawAll)
 {
 	char str[80];
 
-	xSetStrv(STRV_TITLE,g.Item[l_nItem].szName);
+	xSetLabelText(STRV_TITLE,g.Item[l_nItem].szName);
 
 	if (g.Item[l_nItem].Power[1].nType > 0) {
 		getPowerName(&(g.Item[l_nItem].Power[0]),TRUE,str);
-		xSetStrv(STRV_POWER0,str);
+		xSetLabelText(STRV_POWER0,str);
 		getPowerName(&(g.Item[l_nItem].Power[1]),TRUE,str);
-		xSetStrv(STRV_POWER1,str);
+		xSetLabelText(STRV_POWER1,str);
 	} else {
 		getPowerName(&(g.Item[l_nItem].Power[0]),TRUE,str);
-		xSetStrv(STRV_POWER2,str);
+		xSetLabelText(STRV_POWER2,str);
 	}
 
 	xSetDocString(DOC_ITEM,g.Item[l_nItem].szDescription);

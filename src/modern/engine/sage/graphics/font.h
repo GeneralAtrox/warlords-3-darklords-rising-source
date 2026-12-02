@@ -59,9 +59,9 @@ class xcFontList
 		xWORD  xAdd(xID p_idFont, char *p_szName, xWORD p_nSize);
 		void   xRemove(xID p_idFont);
 
-		void   xDrawL(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
-		void   xDrawR(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
-		void   xDrawC(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
+		void   xDrawLeftAlignedText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
+		void   xDrawRightAlignedText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
+		void   xDrawCenteredText(xINT p_iX, xINT p_iY, char *p_szString, xcBmap *p_pbm=NULL);
 
 		xINT   xGetStringLength(char *p_szString, xID p_idFont=-1);
  		xINT   xGetStringHeight(char *p_szString, xID p_idFont=-1);

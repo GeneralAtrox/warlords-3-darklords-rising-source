@@ -39,7 +39,7 @@ static void updateLoadGameControls(void);
 static void updateLoadGameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleLoadGameLifecycle(xWORD p_nFlag);
 static void loadgmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_loadgm(BOOL p_fDrawAll);
+static void drawLoadGameDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nType;
 static xBOOL l_fWaitOnNetLoad=FALSE;
@@ -49,9 +49,9 @@ static char  l_szName[40];
 
 /////////////////////////////////////////////////////////
 //
-// openLoadgm()
+// openLoadGameDialog()
 //
-void openLoadgm(void)
+void openLoadGameDialog(void)
 {
 	xWORD i;
 
@@ -65,8 +65,8 @@ void openLoadgm(void)
 
     gDisplay.xOpenDialog(DLG_LOADGM, handleLoadGameEvent, updateLoadGameControls, updateLoadGameCursor, handleLoadGameLifecycle, NULL);
 
-    draw_loadgm(TRUE);
-    xLegalButtons();
+    drawLoadGameDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -109,8 +109,8 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
 						break;
 					}
 					xSetListboxSelection(LB_LOAD,-1);
-					draw_loadgm(TRUE);
-					xLegalButtons();
+					drawLoadGameDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
                 case BUTT_OKAY:
@@ -121,7 +121,7 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
 					else if (l_nType == 1)
 						ccLoadRequest(name);
 					else
-						openEmlpwd(name);
+						openEmailPasswordDialog(name);
                     break;
                 case BUTT_CANCEL:
                     gDisplay.xCloseDialog();
@@ -134,8 +134,8 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
                 case BUTT_TYPE1:
                 case BUTT_TYPE2:
 					l_nType = p_e->xGetMessage() - BUTT_TYPE0;
-					draw_loadgm(TRUE);
-					xLegalButtons();
+					drawLoadGameDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -164,7 +164,7 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
         case xk_ET_STRING:
             break;
         case xk_ET_LISTBOX:
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LBDCLICK:
@@ -175,7 +175,7 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
 			else if (l_nType == 1)
 				ccLoadRequest(name);
 			else
-				openEmlpwd(name);
+				openEmailPasswordDialog(name);
             break;
         case xk_ET_SCROLLBAR:
             break;
@@ -201,26 +201,26 @@ static xWORD handleLoadGameEvent(xcEvent *p_e)
 static void updateLoadGameControls(void)
 {
 	if (xGetListboxSelection(LB_LOAD) < 0 || l_fWaitOnNetLoad) {
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-		xSetButton(BUTT_DELETE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DELETE,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_OKAY,xk_UP);
-		xSetButton(BUTT_DELETE,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_DELETE,xk_UP);
 	}
 	if (!l_fWaitOnNetLoad)
-		xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_CANCEL,xk_UP);
 	else
-		xSetButton(BUTT_CANCEL,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CANCEL,xk_NOTACTIVE);
 
 	if (gIsNetworkGame) {
 		if (!gMainScreenOn && !l_fWaitOnNetLoad)
-			xSetButton(BUTT_TYPE1,xk_UP);
+			xSetButtonState(BUTT_TYPE1,xk_UP);
 		else
-			xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
+			xSetButtonState(BUTT_TYPE1,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_TYPE0,xk_UP);
-		xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
-		xSetButton(BUTT_TYPE2,xk_UP);
+		xSetButtonState(BUTT_TYPE0,xk_UP);
+		xSetButtonState(BUTT_TYPE1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_TYPE2,xk_UP);
 	}
     xRefresh();
     return;
@@ -265,7 +265,7 @@ static void handleLoadGameLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -280,9 +280,9 @@ static void handleLoadGameLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_loadgm()
+// drawLoadGameDialogContents()
 //
-static void draw_loadgm(BOOL p_fDrawAll)
+static void drawLoadGameDialogContents(BOOL p_fDrawAll)
 {
 	char deflt[40];
 	char lbname[40],realname[40];
@@ -367,9 +367,9 @@ void msgLoadRequest(char *szFile)
 	sprintf(filename,"NETSAVES\\%s.SAV",szFile);
 	strcpy(l_szName,szFile);
 
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 		l_fWaitOnNetLoad = TRUE;
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -386,7 +386,7 @@ void msgLoadRequest(char *szFile)
 
 void msgLoadReply(xWORD side, xWORD ok)
 {
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 	if (!l_fWaitOnNetLoad) return;
 
 	xWORD i;
@@ -395,13 +395,13 @@ void msgLoadReply(xWORD side, xWORD ok)
 		openMessage(wtTextId(k_TXT_NETLOAD_ERROR,0),
 					wtTextId(k_TXT_NETLOAD_ERROR,1));
 		l_fWaitOnNetLoad = FALSE;
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 		for (i=0;i<MAX_PLAYERS;i++)
 			l_fGotTheGame[i] = FALSE;
 	} else {
 		xBOOL fGotAll=TRUE;
-		for (i=0;i<xCommPlayerNumber();i++) {
+		for (i=0;i<xCommPlayerCount();i++) {
 			if (!l_fGotTheGame[i]) {
 				fGotAll = FALSE;
 				break;

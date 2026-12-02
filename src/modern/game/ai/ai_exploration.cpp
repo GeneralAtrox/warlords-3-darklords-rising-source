@@ -48,7 +48,7 @@ static void doSearchPhase			(void);
 static void doArmySearch			(short p_ar, short p_city);
 static void chooseScoutDestinationNearArmy		(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
 static void chooseScoutDestinationNearCity			(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
-static short newAttackThisCity		(short p_ar);
+static short tryCityAttackWithSearchArmy		(short p_ar);
 static short scoreNearestHiddenCityProximity		(short p_x, short p_y);
 
 /*------------------------------------------------------------*/
@@ -261,7 +261,7 @@ static short scoreNearestHiddenCityProximity(short p_x, short p_y)
 	for (cy=g.nMaxCities; cy--;) {
 		if (! (g.AI_PD[g_currentPlayer].cityFlags[cy] & CF_HIDDEN)) continue;
 
-		temp = lordsDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
+		temp = truncatedEuclideanTileDistance(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
 		if (temp < dist) {
 			dist = temp;
 		}
@@ -301,7 +301,7 @@ static void assignHiddenCityToExplorer(short p_index)
 
 		xq = g.City[cy].nX;
 		yq = g.City[cy].nY;
-		temp = 500 - lordsDistance(xp, yp, xq, yq);
+		temp = 500 - truncatedEuclideanTileDistance(xp, yp, xq, yq);
 		temp += xDice(1, 20, 0);
 		if (! isHostileToCurrentAI(g.City[cy].bOwner)) temp += 10;
 
@@ -335,10 +335,10 @@ static void doSearchPhase(void)
 		city = g.AI_PD[g_currentPlayer].aexp.city[k];
 		if (city == MAX_CITIES) continue;
 
-		setTestArmy(ar);
+		selectSingleArmyForAIAction(ar);
 		scan = 0;
 		for (;;) {
-			if (newAttackThisCity(ar))
+			if (tryCityAttackWithSearchArmy(ar))
 				break;
 			doArmySearch(ar, city);
 
@@ -358,7 +358,7 @@ static void doArmySearch(short p_ar, short p_city)
 
 	xp = g.Army[p_ar].nX;
 	yp = g.Army[p_ar].nY;
-	dist = lordsDistance(xp, yp, g.City[p_city].nX, g.City[p_city].nY);
+	dist = truncatedEuclideanTileDistance(xp, yp, g.City[p_city].nX, g.City[p_city].nY);
 
 	if (dist >= 15) {
 		chooseScoutDestinationNearCity(p_ar, &xp, &yp, g.City[p_city].nX, g.City[p_city].nY);
@@ -394,7 +394,7 @@ static void chooseScoutDestinationNearArmy(short p_ar, short *p_xp, short *p_yp,
 	short searchRadius  = SEARCH_RADIUS;
 	short burstOPs		= max(20, 2*armysMaxMove);
 
-	doCurrentBurst(burstOPs);
+	computeSelectedGroupReachableCosts(burstOPs);
 	fX = g.Army[p_ar].nX;
 	fY = g.Army[p_ar].nY;
 
@@ -418,7 +418,7 @@ static void chooseScoutDestinationNearArmy(short p_ar, short *p_xp, short *p_yp,
 				hiddenNum++;
 		}
 		// and the distance to the 'hidden' city
-		dist = lordsDistance(xq, yq, p_cx, p_cy);
+		dist = truncatedEuclideanTileDistance(xq, yq, p_cx, p_cy);
 		if (dist < 6) dist = 6;
 
 		// go to the point that has the most hidden areas and is close to the 'hidden' city
@@ -450,7 +450,7 @@ static void chooseScoutDestinationNearCity(short p_ar, short *p_xp, short *p_yp,
 	short searchRadius  = SEARCH_RADIUS;
 	short burstOPs		= 100;
 
-	doCurrentBurst(burstOPs);
+	computeSelectedGroupReachableCosts(burstOPs);
 	fX = p_cx;
 	fY = p_cy;
 	*p_xp = fX; 
@@ -475,7 +475,7 @@ static void chooseScoutDestinationNearCity(short p_ar, short *p_xp, short *p_yp,
 				hiddenNum++;
 		}
 		// and the distance to the 'hidden' city
-		dist = lordsDistance(xq, yq, p_cx, p_cy);
+		dist = truncatedEuclideanTileDistance(xq, yq, p_cx, p_cy);
 		//if (dist < 6) dist = 6;
 
 		// go to the point that has the most hidden areas and is close to the 'hidden' city
@@ -496,9 +496,9 @@ static void chooseScoutDestinationNearCity(short p_ar, short *p_xp, short *p_yp,
 }
 
 /*------------------------------------------------------------*/
-/* 	newAttackThisCity : 970603
+/* 	tryCityAttackWithSearchArmy : 970603
 */				 
-static short newAttackThisCity(short p_ar)
+static short tryCityAttackWithSearchArmy(short p_ar)
 {
 	short cy, tx, ty, testCombat, bestCity, bestOps;
 	short scan, enemy = mostHatedPlayer();
@@ -509,7 +509,7 @@ static short newAttackThisCity(short p_ar)
 	//sprintf(tempStr, "****** Test for attack city ******");
 	//setupPrintMatrix(l_line++, tempStr);
 	for (scan=5; scan--;) {
-		doCurrentBurst(g.Army[p_ar].bMoveMax);
+		computeSelectedGroupReachableCosts(g.Army[p_ar].bMoveMax);
 
 		bestCity = -1;
 		bestOps = 10000;
@@ -525,7 +525,7 @@ static short newAttackThisCity(short p_ar)
 			yp = g.City[cy].nY;
 			if (! lowestMpAroundCity(cy, &xq, &yq, &sea, &ops, g_currentPlayer)) continue;
 
-			testCombat = testThisCombat(g.City[cy].nX, g.City[cy].nY);
+			testCombat = estimateCombatWinPercentage(g.City[cy].nX, g.City[cy].nY);
 			// treachory no use unless successful
 			if (testCombat < 95 && ! isHostileToCurrentAI(g.City[cy].bOwner))
 				continue;
@@ -547,7 +547,7 @@ static short newAttackThisCity(short p_ar)
 		short toX = g.City[bestCity].nX;
 		short toY = g.City[bestCity].nY;
 		// and modify to the closest corner
-		modifyCityXY(g.Army[p_ar].nX, g.Army[p_ar].nY, &toX, &toY);
+		adjustCityTargetForApproach(g.Army[p_ar].nX, g.Army[p_ar].nY, &toX, &toY);
 		sprintf(tempStr, "Search Army %d capture City (%d, %d) %d %s",
 			p_ar, toX, toY, bestCity, bestCity == -1 ? "" : g.City[bestCity].szName);
 		setupPrintMatrix(l_line++, tempStr);
@@ -571,7 +571,7 @@ static short newAttackThisCity(short p_ar)
 		// 25% chance of staying
 		if (idealGarrison(cy) && xDice(1, 4, 0) != 1) return TRUE;
 		// no we can continue
-		setTestArmy(p_ar);
+		selectSingleArmyForAIAction(p_ar);
 	}
 
 	return FALSE;

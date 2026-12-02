@@ -32,7 +32,7 @@ xcList::xcList(xWORD p_nSize, xWORD p_nNumPerBlock)
 
 	xSetIndex(0);
 	xSetCurrent(NULL);
-	xSearchFor(0L);
+	xSetSearchFlags(0L);
 
 }
 
@@ -96,7 +96,7 @@ void xcList::xRemoveAll(void)
 
 	xSetIndex(0);
 	xSetCurrent(NULL);
-	xSearchFor(0L);
+	xSetSearchFlags(0L);
 #endif
 
 }
@@ -217,7 +217,7 @@ void *xcList::xGetFirst(xDWORD p_lFlags)
 {
 	xSetCurrent(m_pHead);
 	xSetIndex(0);
-	xSearchFor(p_lFlags);
+	xSetSearchFlags(p_lFlags);
 	return (m_pHead) ? m_pHead->pData : NULL;
 }
 
@@ -225,7 +225,7 @@ void *xcList::xGetLast(xDWORD p_lFlags)
 {
 	xSetCurrent(m_pTail);
 	xSetIndex(m_nCount-1);
-	xSearchFor(p_lFlags);
+	xSetSearchFlags(p_lFlags);
 	return (m_pTail) ? m_pTail->pData : NULL;
 }
 

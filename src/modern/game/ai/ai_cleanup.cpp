@@ -42,19 +42,19 @@ static short l_armyNum, l_heroNum, l_maxStack, l_fliers, l_specials, l_skipNum, 
 static void sortAttackStack		(short p_garrison);
 static void removeArmyFromList	(short p_ar);
 static void updateCityArmy		(short p_ar, short p_task, short p_x, short p_y, short p_cy);
-static void disburseThisArmy	(short p_ar, short p_cy);
+static void disbandOrVectorSurplusArmy	(short p_ar, short p_cy);
 
 /*------------------------------------------------------------*/
 /*	  DisbandCurrent : 930620
 */
-void DisbandCurrentGroup(short display)
+void skipDisabledAIGroupDisband(short display)
 {
 }
 
 /*------------------------------------------------------------*/
 /*	  DisbandGroup : 930512
 */
-void DisbandGroup(short armies[MAXGROUP], short display)
+void skipDisabledAIArmyGroupDisband(short armies[MAXGROUP], short display)
 {
 }
 
@@ -74,7 +74,7 @@ void DisbandArmy(short p_ar, short p_display)
 	// msgDelArmy(p_ar); XSCF
 
 	// XSCF - Going thru the official channels
-	ccDelArmy(p_ar);
+	ccBroadcastArmyRemoval(p_ar);
 }
 
 /*------------------------------------------------------------*/
@@ -182,7 +182,7 @@ void cleanUpCity(short p_cy, short p_forced)
 			// XTBD - and update
 			g.Army[ar].nX = cxp+1;
 			g.Army[ar].nY = cyp;
-			doUpdateArmy(ar);
+			sendAIArmyRecordUpdate(ar);
 			removeArmyFromList(ar);
 			num++;
 		}
@@ -257,7 +257,7 @@ void cleanUpCity(short p_cy, short p_forced)
 		if (! (ar = l_armyId[k])) continue;
 		//sprintf(tempStr, "Disband Stack %d", num); 
 		//if (p_cy == 27) setupPrintMatrix(l_line++, tempStr);
-		disburseThisArmy(ar, p_cy);
+		disbandOrVectorSurplusArmy(ar, p_cy);
 		removeArmyFromList(ar);
 	}
 }
@@ -287,7 +287,7 @@ static void updateCityArmy(short p_ar, short p_task, short p_x, short p_y, short
 	}
 	if (! update) return;
 
-	doUpdateArmy(p_ar);
+	sendAIArmyRecordUpdate(p_ar);
 }
 
 /*------------------------------------------------------------*/
@@ -462,7 +462,7 @@ void pickUpItemsInCity(short p_cy, short p_hero)
 /*------------------------------------------------------------*/
 /* 	doCleanCityCheck : 970306
 */				 
-void doCleanCityCheck(void)
+void runGarrisonCleanupForOwnedCities(void)
 {
 	short cy;
 	MAP *pmap;
@@ -479,7 +479,7 @@ void doCleanCityCheck(void)
 /*------------------------------------------------------------*/
 /*	  disburseThisArmy : 970423
 */
-static void disburseThisArmy(short p_ar, short p_cy)
+static void disbandOrVectorSurplusArmy(short p_ar, short p_cy)
 {
 	short value = getArmyValue(p_ar, FALSE);
 
@@ -510,12 +510,12 @@ static void sortAttackStack		(short p_garrison);
 static void removeArmyFromList	(short p_ar);
 static void pickUpItemsInCity	(short p_cy, short p_hero);
 static void updateCityArmy		(short p_ar, short p_task, short p_x, short p_y, short p_cy);
-static void disburseThisArmy	(short p_ar, short p_cy);
+static void disbandOrVectorSurplusArmy	(short p_ar, short p_cy);
 
 /*------------------------------------------------------------*/
 /*	  DisbandCurrent : 930620
 */
-void DisbandCurrentGroup(short display)
+void skipDisabledAIGroupDisband(short display)
 {
 #if 0
 	short k, ar, x = -1, y = -1;
@@ -539,9 +539,9 @@ void DisbandCurrentGroup(short display)
 }
 
 /*------------------------------------------------------------*/
-/*	  DisbandGroup : 930512
+/*	  skipDisabledAIArmyGroupDisband : 930512
 */
-void DisbandGroup(short armies[MAXGROUP], short display)
+void skipDisabledAIArmyGroupDisband(short armies[MAXGROUP], short display)
 {
 #if 0
 	short k, x = -1, y = -1;
@@ -575,7 +575,7 @@ void DisbandArmy(short p_ar, short p_display)
 	// msgDelArmy(p_ar); XSCF
 
 	// XSCF - Going thru the official channels
-	ccDelArmy(p_ar);
+	ccBroadcastArmyRemoval(p_ar);
 
 
 #if 0
@@ -694,7 +694,7 @@ void cleanUpCity(short p_cy, short p_forced)
 			// XTBD - and update
 			g.Army[ar].nX = cxp+1;
 			g.Army[ar].nY = cyp;
-			doUpdateArmy(ar);
+			sendAIArmyRecordUpdate(ar);
 			removeArmyFromList(ar);
 			num++;
 		}
@@ -769,7 +769,7 @@ void cleanUpCity(short p_cy, short p_forced)
 		if (! (ar = l_armyId[k])) continue;
 		//sprintf(tempStr, "Disband Stack %d", num); 
 		//if (p_cy == 27) setupPrintMatrix(l_line++, tempStr);
-		disburseThisArmy(ar, p_cy);
+		disbandOrVectorSurplusArmy(ar, p_cy);
 		removeArmyFromList(ar);
 	}
 }
@@ -799,7 +799,7 @@ static void updateCityArmy(short p_ar, short p_task, short p_x, short p_y, short
 	}
 	if (! update) return;
 
-	doUpdateArmy(p_ar);
+	sendAIArmyRecordUpdate(p_ar);
 }
 
 /*------------------------------------------------------------*/
@@ -969,9 +969,9 @@ static void pickUpItemsInCity(short p_cy, short p_hero)
 }
 
 /*------------------------------------------------------------*/
-/* 	doCleanCityCheck : 970306
+/* 	runGarrisonCleanupForOwnedCities : 970306
 */				 
-void doCleanCityCheck(void)
+void runGarrisonCleanupForOwnedCities(void)
 {
 	short cy;
 	MAP *pmap;
@@ -986,9 +986,9 @@ void doCleanCityCheck(void)
 }
 
 /*------------------------------------------------------------*/
-/*	  disburseThisArmy : 970423
+/*	  disbandOrVectorSurplusArmy : 970423
 */
-static void disburseThisArmy(short p_ar, short p_cy)
+static void disbandOrVectorSurplusArmy(short p_ar, short p_cy)
 {
 	short value = getArmyValue(p_ar, FALSE);
 

@@ -48,7 +48,7 @@ static short l_line;
 // WARLORDS 3 DELUXE now accept links to and from razed cities
 
 static short l_currentPlayer = 0;	// Use the AI/Sirian database for calculating data
-static void assignTemporaryCityValues	(short p_x, short p_y, short p_restore);
+static void togglePathfindingCityOwnerOverride	(short p_x, short p_y, short p_restore);
 static short buildConnectCities			(short p_cy, short p_moveType);
 static short getTempLinkIndex			(short p_cy);
 static void clearTempLinks				(void);
@@ -106,8 +106,8 @@ void initMapMatrix(void)
 #endif		
 		scanOPs = NORMAL_SCAN_OPS;
 		clearTempLinks();
-		assignTemporaryCityValues(xp, yp, FALSE);
-		doBurst(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
+		togglePathfindingCityOwnerOverride(xp, yp, FALSE);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
 		if (buildConnectCities(cy, LINK_NORMAL) <= 2) {
 			sprintf(tempStr, "Extended %2d Check City %2d (%2d, %2d) is '%s'", g.nMaxCities, cy, 
 				xp, yp, g.City[cy].szName);
@@ -115,7 +115,7 @@ void initMapMatrix(void)
 			printWaitOrEvent(2000);
 
 			scanOPs = EXTENDED_SCAN_OPS;
-			doBurst(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
+			computeReachableMovementCosts(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
 			buildConnectCities(cy, LINK_NORMAL);
 			scanOPs = NORMAL_SCAN_OPS;
 		}
@@ -124,9 +124,9 @@ void initMapMatrix(void)
 		//buildConnectCities(cy, LINK_TYPE1);
 		//doBurst(l_currentPlayer, xp, yp, scanOPs, BONUS_TYPE2, GROUP_NORMAL);
 		//buildConnectCities(cy, LINK_TYPE2);
-		doBurst(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_FLY);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_FLY);
 		buildConnectCities(cy, LINK_FLY);
-		assignTemporaryCityValues(xp, yp, TRUE);
+		togglePathfindingCityOwnerOverride(xp, yp, TRUE);
 		evaluateTempLinks();
 		buildLinksForCity(cy);
 
@@ -301,9 +301,9 @@ static short getTempLinkIndex(short p_cy)
 }
 
 /*------------------------------------------------------------*/
-/* 	assignTemporaryCityValues : 970108
+/* 	togglePathfindingCityOwnerOverride : 970108
 */				 
-static void assignTemporaryCityValues(short p_x, short p_y, short p_restore)
+static void togglePathfindingCityOwnerOverride(short p_x, short p_y, short p_restore)
 {
 	static short oldCityOwner;
 	short xp, yp;
@@ -641,7 +641,7 @@ static void checkLinkUpForAllCities(void)
 				if (g.City[k].bLevel == 0) continue;
 				if (satisfied[k]) continue;
 
-				temp = lordsDistance(g.City[k].nX, g.City[k].nY, g.City[cy].nX, g.City[cy].nY);
+				temp = truncatedEuclideanTileDistance(g.City[k].nX, g.City[k].nY, g.City[cy].nX, g.City[cy].nY);
 				if (temp < dist) {
 					dist = temp;
 					cityFrom = cy;
@@ -658,7 +658,7 @@ static void checkLinkUpForAllCities(void)
 		// now link up cityFrom to an unsatisfied city
 		xp = g.City[cityFrom].nX;
 		yp = g.City[cityFrom].nY;
-		doBurst(l_currentPlayer, xp, yp, DESPERATE_SCAN_OPS, NULL, GROUP_NORMAL);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, DESPERATE_SCAN_OPS, NULL, GROUP_NORMAL);
 
 		bestOps1 = 1000;
 		bestCity1 = -1;
@@ -686,7 +686,7 @@ static void checkLinkUpForAllCities(void)
 		// now link cityTo to a satisfied city 
 		xp = g.City[cityTo].nX;
 		yp = g.City[cityTo].nY;
-		doBurst(l_currentPlayer, xp, yp, DESPERATE_SCAN_OPS, NULL, GROUP_NORMAL);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, DESPERATE_SCAN_OPS, NULL, GROUP_NORMAL);
 
 		bestOps2 = 1000;
 		bestCity2 = -1;
@@ -784,7 +784,7 @@ static void initRuins(void)
 	for (k=0;k<g.nMaxRuins; k++) {
 		xp = g.Ruin[k].nX;
 		yp = g.Ruin[k].nY;
-		doBurst(l_currentPlayer, xp, yp, NORMAL_SCAN_OPS, NULL, GROUP_NORMAL);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, NORMAL_SCAN_OPS, NULL, GROUP_NORMAL);
 
 		// now attempt to find the nearest city
 		if (nearestCityToRuins(xp, yp, &city, &ops)) {
@@ -869,7 +869,7 @@ void testCityLink(void)
 		// and test this city
 		xp = g.City[currentCity].nX;
 		yp = g.City[currentCity].nY;
-		doBurst(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
+		computeReachableMovementCosts(l_currentPlayer, xp, yp, scanOPs, NULL, GROUP_NORMAL);
 
 		// now tag the cities
 		testCy = -1;
@@ -905,7 +905,7 @@ void testCityLink(void)
 		yp = g.City[testCy].nY;
 		for (cy=0;cy<g.nMaxCities;cy++) {
 			if (! legalCities[cy]) continue;
-			temp = lordsDistance(xp, yp, g.City[cy].nX, g.City[cy].nY);
+			temp = truncatedEuclideanTileDistance(xp, yp, g.City[cy].nX, g.City[cy].nY);
 			if (temp < dist) {
 				dist = temp;
 				closeCy = cy;

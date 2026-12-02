@@ -3,6 +3,6 @@
 // Header for file SCENINF.CPP (V_SCENINF)
 //
 
-extern void openSceninf(void);
+extern void openScenarioInformationDialog(void);
 
 // End of SCENINF.H

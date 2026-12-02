@@ -181,13 +181,13 @@ void recalcIncome(void)
 	// Sites
 	for (i=0;i<g.nMaxSites;i++) {
 		if (!g.Site[i].fRazed && g.SiteData[g.Site[i].bType].Power.nType == POWER_GOLD) {
-			nData = getSiteCity(i);
+			nData = findNearestCityForSite(i);
 			if (nData >= 0 && g.City[nData].bOwner < MAX_PLAYERS) {
 				gIncome[g.City[nData].bOwner] += g.SiteData[g.Site[i].bType].Power.nData[0];
 			}
 		}
 		else if (!g.Site[i].fRazed && g.SiteData[g.Site[i].bType].Power.nType == POWER_INCOME) {
-			nData = getSiteCity(i);
+			nData = findNearestCityForSite(i);
 			if (nData >= 0 && g.City[nData].bOwner < MAX_PLAYERS) {
 				gIncome[g.City[nData].bOwner] += g.SiteData[g.Site[i].bType].Power.nData[0];
 			}
@@ -530,7 +530,7 @@ xWORD getNearestSiteAt(xWORD p_nX, xWORD p_nY, BOOL p_fSeen)
     return s;
 }
 
-xWORD getSiteCity(xWORD p_nSite)
+xWORD findNearestCityForSite(xWORD p_nSite)
 {
 	xWORD c = -1;
 	xWORD sx,sy,sarea,cx,cy;
@@ -697,7 +697,7 @@ void recalcMap(void)
 
 
 
-xWORD *GetDispPri(xWORD p_nSide)
+xWORD *getArmyDisplayPriorities(xWORD p_nSide)
 {
 	return g.Player[p_nSide].nDisplayPriority;
 }
@@ -968,7 +968,7 @@ void updateSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide, xBOOL p_f
 		}
 	}																				
 	thishuman = (g.Player[p_nSide].nLevel == HUMAN);
-	mySide = (g.Player[p_nSide].bPCid == xCommMyNumber());
+	mySide = (g.Player[p_nSide].bPCid == xCommLocalPlayerSlot());
 	if (!mySide) {
 		//if (xCommMyNumber() == 0) {
 			clearSeen(p_nX,p_nY,p_nRange,p_nSide);

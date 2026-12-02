@@ -24,13 +24,13 @@
 #include "game/world/map_generator.h"
 #include "game/world/terrain_remap.h"
 
-static void actualRemap(xID bm, xWORD nWidth, xWORD nHeight);
+static void renderStrategicMapTiles(xID bm, xWORD nWidth, xWORD nHeight);
 static void remapSquare(xID bm, MAP *pmap, xWORD destx, xWORD desty, xWORD w, xWORD h, xWORD mapx, xWORD mapy);
 
 #define kl_DEFAULT_HEIGHT 9
 
 static void  setupFractal(void);
-static short getValue(short p_x, short p_y, short p_type);
+static short averageNeighboringFractalSamples(short p_x, short p_y, short p_type);
 static short getFractalIndex(short p_x, short p_y, short p_ind);
 
 #define AROUND 4
@@ -47,7 +47,7 @@ TERRAIN_COLOR gTerrCol;
 static char *FracMap;
 #define FRACXY(x,y) (FracMap[(y*MAP_X_MAX) + (x)])
 
-void remapAll(xBOOL p_fBig)
+void loadOrGenerateStrategicMapBitmaps(xBOOL p_fBig)
 {
 	//return;
 
@@ -94,8 +94,8 @@ void remapAll(xBOOL p_fBig)
 		xLoadPic(BM_BIGSTRAT);
 
 		// Do the remapping
-		actualRemap(BM_STRAT,100,125);
-		actualRemap(BM_BIGSTRAT,200,250);
+		renderStrategicMapTiles(BM_STRAT,100,125);
+		renderStrategicMapTiles(BM_BIGSTRAT,200,250);
 
 		// Free
 		xFreeMem(FracMap);
@@ -130,7 +130,7 @@ void remapAll(xBOOL p_fBig)
 	return;
 }
 
-void doRemap(RANDOMMAP *p_rm, xBOOL fSave/*=TRUE*/)
+void generateAndSaveStrategicMapArtwork(RANDOMMAP *p_rm, xBOOL fSave/*=TRUE*/)
 {
 	// Load colors
 	char szFile[80];
@@ -151,8 +151,8 @@ void doRemap(RANDOMMAP *p_rm, xBOOL fSave/*=TRUE*/)
 	xUnloadPic(BM_BIGSTRAT);
 	xLoadPic(BM_STRAT);
 	xLoadPic(BM_BIGSTRAT);
-	actualRemap(BM_STRAT,100,125);
-	actualRemap(BM_BIGSTRAT,200,250);
+	renderStrategicMapTiles(BM_STRAT,100,125);
+	renderStrategicMapTiles(BM_BIGSTRAT,200,250);
 
 	// Free
 	xFreeMem(FracMap);
@@ -173,7 +173,7 @@ void doRemap(RANDOMMAP *p_rm, xBOOL fSave/*=TRUE*/)
 	}
 }
 
-static void actualRemap(xID bm, xWORD nWidth, xWORD nHeight)
+static void renderStrategicMapTiles(xID bm, xWORD nWidth, xWORD nHeight)
 {
 	xWORD nDivX,nRemainX,nDivY,nRemainY;
 	xWORD x,y,w=0,h=0,ycnt,ycntmax,xcnt,xcntmax,destx,desty;
@@ -890,7 +890,7 @@ static void setupFractal(void)
 			if (gTerrCol.terrColor[typ].bType == CS_COLORFRACTAL) {
 
 				// Get values around square
-				val = getValue(x,y,AROUND);
+				val = averageNeighboringFractalSamples(x,y,AROUND);
 				smooth = (FRACXY(x,y) + val)/2;
 				FRACXY(x,y) = (char) smooth;
 
@@ -938,7 +938,7 @@ static void setupFractal(void)
 			    gTerrCol.terrColor[typ].nPeak) {
 
 				// Get values around square
-				val = getValue(x,y,AROUND);
+				val = averageNeighboringFractalSamples(x,y,AROUND);
 				smooth = (FRACXY(x,y) + val)/2;
 				FRACXY(x,y) = (char) smooth;
 
@@ -949,7 +949,7 @@ static void setupFractal(void)
 	return;
 }
 
-static short getValue(short p_x, short p_y, short p_type)
+static short averageNeighboringFractalSamples(short p_x, short p_y, short p_type)
 {
 	short x,y,i,num=0,val = 0;
 	static short arndx[] = {0,1,1,1,0,-1,-1,-1};
@@ -1064,20 +1064,20 @@ static short getFractalIndex(short p_x, short p_y, short p_ind)
 
 	switch (p_ind) {
 		case TL:
-			start = getValue(p_x-1,p_y-1,AROUND);
-			end   = getValue(p_x,p_y,AROUND);
+			start = averageNeighboringFractalSamples(p_x-1,p_y-1,AROUND);
+			end   = averageNeighboringFractalSamples(p_x,p_y,AROUND);
 			break;
 		case TR:
-			start = getValue(p_x,p_y-1,AROUND);
-			end   = getValue(p_x+1,p_y,AROUND);
+			start = averageNeighboringFractalSamples(p_x,p_y-1,AROUND);
+			end   = averageNeighboringFractalSamples(p_x+1,p_y,AROUND);
 			break;
 		case BL:
-			start = getValue(p_x-1,p_y,AROUND);
-			end   = getValue(p_x,p_y+1,AROUND);
+			start = averageNeighboringFractalSamples(p_x-1,p_y,AROUND);
+			end   = averageNeighboringFractalSamples(p_x,p_y+1,AROUND);
 			break;
 		case BR:
-			start = getValue(p_x,p_y,AROUND);
-			end   = getValue(p_x+1,p_y+1,AROUND);
+			start = averageNeighboringFractalSamples(p_x,p_y,AROUND);
+			end   = averageNeighboringFractalSamples(p_x+1,p_y+1,AROUND);
 			break;
 	}
 

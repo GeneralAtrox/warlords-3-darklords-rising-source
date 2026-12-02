@@ -44,7 +44,7 @@ void  initUndo(void)
 
 xBOOL canUndo(void)
 {
-	if (xCommPlayerNumber() > 1) return FALSE;
+	if (xCommPlayerCount() > 1) return FALSE;
 	return l_fValid;
 }
 
@@ -54,7 +54,7 @@ void  saveUndo(void)
 	CURRENT *pcurr = &(gCurrent[g.nThisPlayer]);
 
 	l_fValid = FALSE;
-	if (xCommPlayerNumber() > 1) return;
+	if (xCommPlayerCount() > 1) return;
 
 	// Save army data
 	for (i=0;i<pcurr->nNumber;i++) {
@@ -71,7 +71,7 @@ void  saveUndo(void)
 
 void  doUndo(void)
 {
-	if (xCommPlayerNumber() > 1) return;
+	if (xCommPlayerCount() > 1) return;
 	if (!l_fValid) return;
 
 	CURRENT *pcurr = &(gCurrent[g.nThisPlayer]);

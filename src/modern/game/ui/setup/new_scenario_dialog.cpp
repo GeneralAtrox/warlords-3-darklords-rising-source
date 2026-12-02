@@ -43,7 +43,7 @@ void openNewscen(void)
 
     gDisplay.xOpenDialog(DLG_NEWSCEN, handleNewScenarioEvent, updateNewScenarioControls, updateNewScenarioCursor, handleNewScenarioLifecycle, drawNewScenarioElement);
     draw_newscen( TRUE );
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -63,7 +63,7 @@ static xWORD handleNewScenarioEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
 			switch (p_e->xGetMessage()) {
 				case BUTT_OKAY:
-					ccDoneStartup(l_scenario,l_fRandomMap);
+					ccConfirmScenarioSelection(l_scenario,l_fRandomMap);
 					break;
 				case BUTT_CANCEL:
 					gDisplay.xCloseDialog();
@@ -88,23 +88,23 @@ static xWORD handleNewScenarioEvent(xcEvent *p_e)
         case xk_ET_LBDCLICK:
 			if (p_e->xGetMessage() == LB_SCENARIO) {
 				xWORD nWorld = xGetListboxSelection(LB_WORLD);
-				if (nWorld == 1 && xCommPlayerNumber() > 1) break;
-				xMarkIcon(IM_SCENARIOPIC);
-				xLegalButtons();
+				if (nWorld == 1 && xCommPlayerCount() > 1) break;
+				xRequestIconRedraw(IM_SCENARIOPIC);
+				xUpdateActiveControlStates();
 				xRefresh();
-				ccDoneStartup(l_scenario,l_fRandomMap);
+				ccConfirmScenarioSelection(l_scenario,l_fRandomMap);
 			}            
 			break;
         case xk_ET_LISTBOX:
 			if (p_e->xGetMessage() == LB_WORLD) {
 				draw_newscen(FALSE);
-				xMarkIcon(IM_SCENARIOPIC);
-				xLegalButtons();
+				xRequestIconRedraw(IM_SCENARIOPIC);
+				xUpdateActiveControlStates();
 				xRefresh();
 			} else if (p_e->xGetMessage() == LB_SCENARIO) {
-				xMarkIcon(IM_SCENARIOPIC);
+				xRequestIconRedraw(IM_SCENARIOPIC);
 				//xSetStrv(STRV_SCENNAME,xGetListboxText(LB_SCENARIO,(xWORD)p_e->xGetData()));
-				xLegalButtons();
+				xUpdateActiveControlStates();
 				xRefresh();
 			}
             break;
@@ -122,14 +122,14 @@ static xWORD handleNewScenarioEvent(xcEvent *p_e)
 static void updateNewScenarioControls(void)
 {			  
 	if (xGetListboxSelection(LB_WORLD) < 0)
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-	else if (xGetListboxSelection(LB_WORLD) == 1 && xCommPlayerNumber() > 1)
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+	else if (xGetListboxSelection(LB_WORLD) == 1 && xCommPlayerCount() > 1)
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 	else if (xGetListboxSelection(LB_SCENARIO) < 0)
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_OKAY,xk_UP);
-	xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
+	xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -219,7 +219,7 @@ static void drawNewScenarioElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 					SCENARIO_INFO si;
 					char world[9];
 			
-					sprintf(filestr,"%sSCENARIO.DAT",xFileBelowPath());
+					sprintf(filestr,"%sSCENARIO.DAT",xGetRecursiveSearchDirectory());
  					if (!f.xOpen(filestr,xk_MODE_READ)) {
 						fname = xFileFindNextBelow();
 						continue;
@@ -231,13 +231,13 @@ static void drawNewScenarioElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 					SCENARIO_STATS ss;
 					getScenarioStats(si.szScenarioId,&ss);
-					if (ss.nSides < xCommPlayerNumber()) {
+					if (ss.nSides < xCommPlayerCount()) {
 						fname = xFileFindNextBelow();
 						continue;
 					}
 
 
-					sprintf(filestr,"%sWORLD.DAT",xFileBelowPath());
+					sprintf(filestr,"%sWORLD.DAT",xGetRecursiveSearchDirectory());
 					if (f.xOpen(filestr,xk_MODE_READ)) {
 						f.xRead(world,9);
 						f.xClose();
@@ -361,7 +361,7 @@ static void draw_newscen(BOOL p_fDrawAll)
 			char filestr[256];
 			WORLD world;
 
-			sprintf(filestr,"%s%s",xFileBelowPath(),fname);
+			sprintf(filestr,"%s%s",xGetRecursiveSearchDirectory(),fname);
 			if (f.xOpen(filestr,xk_MODE_READ)) {
 				f.xRead(&world,sizeof(world));
 				f.xClose();
@@ -406,7 +406,7 @@ static void draw_newscen(BOOL p_fDrawAll)
 		char world[9];
 
 		SCENARIO_INFO si;
-		sprintf(filestr,"%sSCENARIO.DAT",xFileBelowPath());
+		sprintf(filestr,"%sSCENARIO.DAT",xGetRecursiveSearchDirectory());
  		if (!f.xOpen(filestr,xk_MODE_READ)) {
 			fname = xFileFindNextBelow();
 			continue;
@@ -416,12 +416,12 @@ static void draw_newscen(BOOL p_fDrawAll)
 
 		SCENARIO_STATS ss;
 		getScenarioStats(si.szScenarioId,&ss);
-		if (ss.nSides < xCommPlayerNumber()) {
+		if (ss.nSides < xCommPlayerCount()) {
 			fname = xFileFindNextBelow();
 			continue;
 		}
 
-		sprintf(filestr,"%sWORLD.DAT",xFileBelowPath());
+		sprintf(filestr,"%sWORLD.DAT",xGetRecursiveSearchDirectory());
 		if (f.xOpen(filestr,xk_MODE_READ)) {
 			f.xRead(world,9);
 			f.xClose();
@@ -492,24 +492,24 @@ static void drawScenarioStats(SCENARIO_STATS *pss, xINT p_iX, xINT p_iY)
 	strcpy(szString,pss->szName);
 	//strupr(szString);
 	//xStringC(p_iX+SSW/2, p_iY+10, pss->szName);
-	xStringC(p_iX+SSW/2, p_iY+10, szString);
+	xDrawTextCentered(p_iX+SSW/2, p_iY+10, szString);
 	xLine(p_iX+12,p_iY+29,p_iX+SSW-12,p_iY+29,kWhite);
 
 	sprintf(szString,"%d",pss->nSides);
-	xStringR(p_iX+SSW/2+10, p_iY+40,wtText(k_TXT_NEWSCEN_PLAYERS));
-	xStringL(p_iX+SSW/2+18, p_iY+40,szString);
+	xDrawTextRightAligned(p_iX+SSW/2+10, p_iY+40,wtText(k_TXT_NEWSCEN_PLAYERS));
+	xDrawTextLeftAligned(p_iX+SSW/2+18, p_iY+40,szString);
 
 	sprintf(szString,"%d",pss->nCities);
-	xStringR(p_iX+SSW/2+10, p_iY+60,wtText(k_TXT_NEWSCEN_CITIES));
-	xStringL(p_iX+SSW/2+18, p_iY+60,szString);
+	xDrawTextRightAligned(p_iX+SSW/2+10, p_iY+60,wtText(k_TXT_NEWSCEN_CITIES));
+	xDrawTextLeftAligned(p_iX+SSW/2+18, p_iY+60,szString);
 
 	sprintf(szString,"%d",pss->nRuins);
-	xStringR(p_iX+SSW/2+10, p_iY+80,wtText(k_TXT_NEWSCEN_RUINS));
-	xStringL(p_iX+SSW/2+18, p_iY+80,szString);
+	xDrawTextRightAligned(p_iX+SSW/2+10, p_iY+80,wtText(k_TXT_NEWSCEN_RUINS));
+	xDrawTextLeftAligned(p_iX+SSW/2+18, p_iY+80,szString);
 
 	sprintf(szString,"%d x %d",pss->nWidth,pss->nHeight);
-	xStringC(p_iX+SSW/2, p_iY+105,wtText(k_TXT_NEWSCEN_MAPSIZE));
-	xStringC(p_iX+SSW/2, p_iY+123,szString);
+	xDrawTextCentered(p_iX+SSW/2, p_iY+105,wtText(k_TXT_NEWSCEN_MAPSIZE));
+	xDrawTextCentered(p_iX+SSW/2, p_iY+123,szString);
 
 }
 

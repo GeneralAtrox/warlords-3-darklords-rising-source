@@ -55,12 +55,12 @@ class xcComm
 			   xWORD (*p_pfnCommSetup)(char *p_szFormalName, char *p_szFriendlyName));
 		void xClose(void);
 
-		xWORD xPlayerNumber(void);
-		xWORD xMyNumber(void);
+		xWORD xGetPlayerCount(void);
+		xWORD xGetLocalPlayerSlot(void);
 		void  xSendData(xWORD nMessage, void *p_pData, xWORD p_nSize);
 
 		xWORD xSetup(char *p_szFormalName, char *p_szFriendlyName);
-		void  xUpdate(void);
+		void  xPollChannelMessages(void);
 		xWORD xCommError(void);
 		void  xCommCallback(xMESSAGE *p_msg);
 
@@ -69,9 +69,9 @@ class xcComm
 
 		void  xIncPlayers(void);
 		void  xDecPlayers(void);
-		void  xSetPlayerNumber(xWORD p_nNumber);
+		void  xSetPlayerCount(xWORD p_nNumber);
 		xWORD  xGetPlayerNumber(DPID p_id);
-		void  xFindMyNumber(void);
+		void  xUpdatePlayerCountAndLocalSlot(void);
 		void  xDeletePlayer(xWORD p_nNumber);
 		void  xKickPlayer(xWORD p_nId);
 		void  xSetGUID(GUID *pGUID);
@@ -102,12 +102,12 @@ inline void  xcComm::xSetGUID(GUID *pGUID)
 	gpGUID = pGUID;
 }
 
-inline xWORD xcComm::xPlayerNumber(void)
+inline xWORD xcComm::xGetPlayerCount(void)
 {
 	return m_nPlayerNumber;
 }
 
-inline xWORD xcComm::xMyNumber(void)
+inline xWORD xcComm::xGetLocalPlayerSlot(void)
 {
 	return m_nMyNumber;
 }
@@ -138,16 +138,16 @@ inline void xcComm::xDecPlayers(void)
 	m_nPlayerNumber -= 1;
 }
 
-inline void xcComm::xSetPlayerNumber(xWORD p_nNumber)
+inline void xcComm::xSetPlayerCount(xWORD p_nNumber)
 {
 	m_nPlayerNumber = p_nNumber;
 }
 
 extern void ReceiveGameMessages( void );
-extern void EvaluateMessage( DWORD len );
+extern void dispatchReceivedMessage( DWORD len );
 extern void SendGameMessage( xINT nmsg, void *data, short size, BOOL fStartMsg);
 
-extern void ActOnMessage(xMESSAGE *msg, DWORD len);
+extern void dispatchNetworkPacket(xMESSAGE *msg, DWORD len);
 
 extern xcComm gComm;
 

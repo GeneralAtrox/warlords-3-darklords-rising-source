@@ -15,8 +15,8 @@ typedef struct {
 
 extern void msgBuyHeroAbility(short p_army, short p_abil);
 
-extern void openAbilpts(xWORD p_nArmy, xBOOL p_fStartTurn=TRUE);
+extern void openAbilityPointsDialog(xWORD p_nArmy, xBOOL p_fStartTurn=TRUE);
 
-extern void msgNotifyAbilpts(xWORD p_nX, xWORD p_nY);
+extern void handleAbilityPointsCombatNotification(xWORD p_nX, xWORD p_nY);
 
 // End of ABILPTS.H

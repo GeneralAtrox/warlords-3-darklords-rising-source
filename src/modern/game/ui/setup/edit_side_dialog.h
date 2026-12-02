@@ -31,7 +31,7 @@ typedef struct {
 } SE_INFO;
 
 extern int armySlotCost(const SE_ARMYINFO& army, int kind, int slot, int price);
-extern void openSidedit(char *szFile);
+extern void openEditSideDialog(char *szFile);
 
 
 #define SC_NULL    -1
@@ -42,7 +42,7 @@ extern void openSidedit(char *szFile);
 #define SC_SHIP    4
 #define SC_HERO    5
 
-extern xBOOL haveIGotOne(char *szCode, xWORD nType=SC_ANY, xWORD nExclude=-1, xBOOL fBelowMe=FALSE);
+extern xBOOL countMatchingSideRosterSlots(char *szCode, xWORD nType=SC_ANY, xWORD nExclude=-1, xBOOL fBelowMe=FALSE);
 
 extern xBOOL isLegalPGS(char *file);
 

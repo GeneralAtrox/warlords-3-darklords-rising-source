@@ -3,7 +3,7 @@
 // Header for file SHOWQST.CPP (V_SHOWQST)
 //
 
-extern void openShowqst(void);
+extern void openShowQuestDialog(void);
 
 extern void msgSetAsideQuest(xWORD p_nSide);
 

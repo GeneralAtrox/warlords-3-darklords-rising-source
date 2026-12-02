@@ -39,17 +39,17 @@ static void updateShowQuestControls(void);
 static void updateShowQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleShowQuestLifecycle(xWORD p_nFlag);
 static void drawShowQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_showqst(BOOL p_fDrawAll);
+static void drawShowQuestDialogContents(BOOL p_fDrawAll);
 
-static void saqCallback(xBOOL p_fResult);
+static void handleSetAsideQuestConfirmation(xBOOL p_fResult);
 
 static xDWORD l_lTime=0;
 
 /////////////////////////////////////////////////////////
 //
-// openShowqst()
+// openShowQuestDialog()
 //
-void openShowqst(void)
+void openShowQuestDialog(void)
 {
 	l_lTime = gTimer.xGetTimer();
 
@@ -60,8 +60,8 @@ void openShowqst(void)
 
     gDisplay.xOpenDialog(DLG_SHOWQST, handleShowQuestEvent, updateShowQuestControls, updateShowQuestCursor, handleShowQuestLifecycle, drawShowQuestElement);
 
-    draw_showqst(TRUE);
-    xLegalButtons();
+    drawShowQuestDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -94,7 +94,7 @@ static xWORD handleShowQuestEvent(xcEvent *p_e)
 						wtTextId(k_TXT_SETASIDEQUEST_YN,2),
 						wtTextId(k_TXT_SETASIDEQUEST_YN,3),
 						str,
-						saqCallback,TRUE,FALSE);
+						handleSetAsideQuestConfirmation,TRUE,FALSE);
                     break;
             }
             break;
@@ -150,9 +150,9 @@ static xWORD handleShowQuestEvent(xcEvent *p_e)
 static void updateShowQuestControls(void)
 {
 #ifdef WARLORDS_3_DELUXE
-    xSetButton(BUTT_SETASIDE,xk_UP);
+    xSetButtonState(BUTT_SETASIDE,xk_UP);
 #endif
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -197,7 +197,7 @@ static void handleShowQuestLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -229,9 +229,9 @@ static void drawShowQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_showqst()
+// drawShowQuestDialogContents()
 //
-static void draw_showqst(BOOL p_fDrawAll)
+static void drawShowQuestDialogContents(BOOL p_fDrawAll)
 {
 	char str[512];
 
@@ -239,7 +239,7 @@ static void draw_showqst(BOOL p_fDrawAll)
 		getQuestLongName(&(g.Quest[g.nThisPlayer]),str);
 		xSetDocString(DOC_QUEST,str);
 
-		xSetStrv(STRV_QUEST,wtTextId(k_TXT_QUESTRATING,g.Quest[g.nThisPlayer].nDifficulty));
+		xSetLabelText(STRV_QUEST,wtTextId(k_TXT_QUESTRATING,g.Quest[g.nThisPlayer].nDifficulty));
 	}
     return;
 }
@@ -283,12 +283,12 @@ void msgSetAsideQuest(xWORD p_nSide)
 
 #endif
 
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 	return;
 }
 
-static void saqCallback(xBOOL p_fResult)
+static void handleSetAsideQuestConfirmation(xBOOL p_fResult)
 {
 	if (p_fResult) {
 		gDisplay.xCloseDialog();

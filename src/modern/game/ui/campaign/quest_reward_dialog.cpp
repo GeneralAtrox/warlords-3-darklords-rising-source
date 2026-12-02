@@ -52,7 +52,7 @@ static void updateQuestRewardControls(void);
 static void updateQuestRewardCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleQuestRewardLifecycle(xWORD p_nFlag);
 static void drawQuestRewardElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_rwdqst(BOOL p_fDrawAll);
+static void drawQuestRewardDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nDiff;
 static xWORD l_nArmy;
@@ -68,9 +68,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openRwdqst()
+// openQuestRewardDialog()
 //
-void openRwdqst(void)
+void openQuestRewardDialog(void)
 {
 	xWORD nCurr = g.nThisPlayer;
 	xWORD i,hid;
@@ -105,8 +105,8 @@ void openRwdqst(void)
 
     gDisplay.xOpenDialog(DLG_RWDQST, handleQuestRewardEvent, updateQuestRewardControls, updateQuestRewardCursor, handleQuestRewardLifecycle, drawQuestRewardElement);
 
-    draw_rwdqst(TRUE);
-    xLegalButtons();
+    drawQuestRewardDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	playMusic(MUSIC_DONEQUEST);
@@ -201,13 +201,13 @@ static void updateQuestRewardControls(void)
 {
 	xWORD i;
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
 
 	for (i=0;i<3;i++) {
 		if (i < l_num)
-			xSetButton(BUTT_REWARD0+i,xk_UP);
+			xSetButtonState(BUTT_REWARD0+i,xk_UP);
 		else
-			xSetButton(BUTT_REWARD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_REWARD0+i,xk_NOTACTIVE);
 
 	}
 
@@ -256,9 +256,9 @@ static void handleQuestRewardLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
  			if (l_fMissedNotify) {
-				msgNotifyRwdqst(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleQuestRewardCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -290,22 +290,22 @@ static void drawQuestRewardElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_rwdqst()
+// drawQuestRewardDialogContents()
 //
-static void draw_rwdqst(BOOL p_fDrawAll)
+static void drawQuestRewardDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,nCurr = g.nThisPlayer;
 	char str[80];
 
 	if (p_fDrawAll) {
-		xSetStrvf(STRV_HERO,wtText(k_TXT_REWARD_HERO),g.Hero[g.Army[g.Quest[nCurr].nHero].bHeroId].szName);
+		xSetFormattedLabelText(STRV_HERO,wtText(k_TXT_REWARD_HERO),g.Hero[g.Army[g.Quest[nCurr].nHero].bHeroId].szName);
 
 		for (i=0;i<3;i++) {
 			if (i < l_num) 
 				getRewardShortName(l_nDiff,&(l_qr[i]),str);
 			else
 				strcpy(str,"-");
-			xSetStrv(STRV_REWARD0+i,str);
+			xSetLabelText(STRV_REWARD0+i,str);
 		}
 	}
 
@@ -377,7 +377,7 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 					msgSelectForce( g.Army[p_nArmy].bOwner,
 									gCurrent[g.Army[p_nArmy].bOwner].nArmy,
 									TRUE, FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 				}
 			}
@@ -401,7 +401,7 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 					msgSelectForce( g.Army[p_nArmy].bOwner,
 									gCurrent[g.Army[p_nArmy].bOwner].nArmy,
 									TRUE, FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 				}
 			}
@@ -419,7 +419,7 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 				//openMessage(str);
 				//writeScreenMessage(wtText(k_TXT_YOURREWARD),WAIT0);
 				//writeScreenMessage(str,WAIT1);
-				openExpruin(p_reward.nData,str);
+				openExploreRuinDialog(p_reward.nData,str);
 			} else {
 				// Do nothing... only humans get this reward
 			}
@@ -428,8 +428,8 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 	case QUESTREWARD_TRAINING:
 		g.Hero[g.Army[p_nArmy].bHeroId].nAbilityPoints += p_reward.nAmount;
 		if (fDisplay) {
-			openAbilpts(p_nArmy,FALSE);
-		} else if (g.Player[g.Army[p_nArmy].bOwner].nLevel != HUMAN && xCommMyNumber() == 0) {
+			openAbilityPointsDialog(p_nArmy,FALSE);
+		} else if (g.Player[g.Army[p_nArmy].bOwner].nLevel != HUMAN && xCommLocalPlayerSlot() == 0) {
 			// Computer spend ability points
 			compSpendAbilityPoints(p_nArmy);
 		}
@@ -471,14 +471,14 @@ void msgQuestReward(xWORD p_nArmy, QUEST_REWARD p_reward)
 		gDisplay.xGetCurrentView() == V_MAINSCR) {
 			findStackInfo(&gStackInfo);
 			gInfoDisplay.SetMode(ID_STACK);
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
 	}
 
 
 }
 
-void msgNotifyRwdqst(xWORD p_nX, xWORD p_nY)
+void handleQuestRewardCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

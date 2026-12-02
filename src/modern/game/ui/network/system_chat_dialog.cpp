@@ -55,11 +55,11 @@ void openSyschat(void)
 {
     gDisplay.xOpenDialog(DLG_SYSCHAT, handleSystemChatEvent, updateSystemChatControls, updateSystemChatCursor, handleSystemChatLifecycle, syschatDraw);
 
- 	xActivateStre(EDIT_MESSAGE);
+ 	xActivateTextEditor(EDIT_MESSAGE);
 	xSetCheckbox(BUTT_MUTE,l_fMute);
 
    draw_syschat(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
     return;
@@ -112,12 +112,12 @@ static xWORD handleSystemChatEvent(xcEvent *p_e)
 					// Transmit my message
 					{
 						char str[80];
-						xGetStre(EDIT_MESSAGE,str);
+						xGetEditorText(EDIT_MESSAGE,str);
 						if (!str[0]) break;
-						ccSyschat(str,gNickName,xCommMyNumber());
-						xSetStre(EDIT_MESSAGE,"");
-						xActivateStre(EDIT_MESSAGE);
-						xLegalButtons();
+						ccSyschat(str,gNickName,xCommLocalPlayerSlot());
+						xSetEditorText(EDIT_MESSAGE,"");
+						xActivateTextEditor(EDIT_MESSAGE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
 					break;
@@ -152,9 +152,9 @@ static xWORD handleSystemChatEvent(xcEvent *p_e)
 //
 static void updateSystemChatControls(void)
 {
-    xSetButton(EDIT_MESSAGE,xk_UP);
-    xSetButton(BUTT_MUTE,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(EDIT_MESSAGE,xk_UP);
+    xSetButtonState(BUTT_MUTE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -201,7 +201,7 @@ static void handleSystemChatLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			draw_syschat(FALSE);
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -254,12 +254,12 @@ static void draw_syschat(BOOL p_fDrawAll)
 
 
 		if (szString[0]) {
-			xSetStrv(STRV_TEXT0+i,szString);
-			xSetStrvf(STRV_NAME0+i,"%s:",l_szName[i]);
-			xSetStrvColor(STRV_NAME0+i,l_nColor[l_bFrom[i]],kBlack,0);
+			xSetLabelText(STRV_TEXT0+i,szString);
+			xSetFormattedLabelText(STRV_NAME0+i,"%s:",l_szName[i]);
+			xSetLabelTextColors(STRV_NAME0+i,l_nColor[l_bFrom[i]],kBlack,0);
 		} else {
-			xSetStrv(STRV_TEXT0+i,"");
-			xSetStrv(STRV_NAME0+i,"");
+			xSetLabelText(STRV_TEXT0+i,"");
+			xSetLabelText(STRV_NAME0+i,"");
 		}
 	}
 
@@ -310,7 +310,7 @@ void msgSyschat(char *p_szMessage, char *p_szName, xWORD p_nFrom)
 		openSyschat();
 	} else {
 		draw_syschat(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 }

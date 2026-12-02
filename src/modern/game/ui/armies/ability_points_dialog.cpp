@@ -37,7 +37,7 @@ static void updateAbilityPointsControls(void);
 static void updateAbilityPointsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleAbilityPointsLifecycle(xWORD p_nFlag);
 static void drawAbilityPointsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_abilpts(BOOL p_fDrawAll);
+static void drawAbilityPointsDialogContents(BOOL p_fDrawAll);
 
 static void findLegalAbilities(void);
 
@@ -51,9 +51,9 @@ static xWORD l_nMissedNotifyY;
 
 /////////////////////////////////////////////////////////
 //
-// openAbilpts()
+// openAbilityPointsDialog()
 //
-void openAbilpts(xWORD p_nArmy, xBOOL p_fStartTurn)
+void openAbilityPointsDialog(xWORD p_nArmy, xBOOL p_fStartTurn)
 {
 	//char name[40];
 
@@ -85,15 +85,15 @@ void openAbilpts(xWORD p_nArmy, xBOOL p_fStartTurn)
 
     gDisplay.xOpenDialog(DLG_ABILPTS, handleAbilityPointsEvent, updateAbilityPointsControls, updateAbilityPointsCursor, handleAbilityPointsLifecycle, drawAbilityPointsElement);
 
-    draw_abilpts(TRUE);
-    xLegalButtons();
+    drawAbilityPointsDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	xFlushEvents();
 
 	if (g.fTutorial && !g.tutorialFlags.fHeroAbilityPoints && l_ap->nAbilpts) {
 		g.tutorialFlags.fHeroAbilityPoints = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,1),"T_HABIL.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,1),"T_HABIL.TXT",kPathScenario);
 	}
     return;
 }
@@ -172,7 +172,7 @@ static xWORD handleAbilityPointsEvent(xcEvent *p_e)
 				if (l_ap->Power[id].nType) {
 					char str[512],heading[80];
 					getPowerDescription(&(l_ap->Power[id]),heading,str);
-					openTextinf(heading,str,p_e->xGetX(),p_e->xGetY());
+					openTextInformationDialog(heading,str,p_e->xGetX(),p_e->xGetY());
 				}
 				break;
 			}
@@ -201,14 +201,14 @@ static void updateAbilityPointsControls(void)
 
 	for (i=0;i<MAX_HEROABILITY;i++) {
 		if (i < l_ap->nNum)
-			xSetButton(BUTT_ABILITY0+i,xk_UP);
+			xSetButtonState(BUTT_ABILITY0+i,xk_UP);
 		else
-			xSetButton(BUTT_ABILITY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ABILITY0+i,xk_NOTACTIVE);
 	}
 
 	//xSetButton(BUTT_HERO,xk_UP);
 
-	xSetButton(BUTT_DONE,xk_UP);
+	xSetButtonState(BUTT_DONE,xk_UP);
 	xRefresh();
     return;
 }
@@ -255,9 +255,9 @@ static void handleAbilityPointsLifecycle(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			if (l_fMissedNotify) {
-				msgNotifyAbilpts(l_nMissedNotifyX,l_nMissedNotifyY);
+				handleAbilityPointsCombatNotification(l_nMissedNotifyX,l_nMissedNotifyY);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -321,50 +321,50 @@ static void drawAbilityPointsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iDat
 
 /////////////////////////////////////////////////////////
 //
-// draw_abilpts()
+// drawAbilityPointsDialogContents()
 //
-static void draw_abilpts(BOOL p_fDrawAll)
+static void drawAbilityPointsDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 	char str[80];
 
 
 	// Name
-	xSetStrv(STRV_NAME,g.Hero[l_ap->nHero].szName);
+	xSetLabelText(STRV_NAME,g.Hero[l_ap->nHero].szName);
 
 	// Stats
 	//xSetStrvf(STRV_STRENGTH, "%d",g.Army[l_ap->nArmy].bStrength);
 	//xSetStrvf(STRV_HITS,     "%d",g.Army[l_ap->nArmy].bHits);
 	//xSetStrvf(STRV_MOVE,     "%d",g.Army[l_ap->nArmy].bMoveMax);
 	//xSetStrvf(STRV_VIEWRANGE,"%d",g.Army[l_ap->nArmy].bViewRange);
-	xMarkIcon(IM_STRENGTH);
-	xMarkIcon(IM_HITS);
-	xMarkIcon(IM_MOVE);
-	xMarkIcon(IM_VIEWRANGE);
-	xMarkIcon(IM_LEADERSHIP);
-	xMarkIcon(IM_MORALE);
-	xMarkIcon(IM_FEAR);
-	xMarkIcon(IM_CHAOS);
+	xRequestIconRedraw(IM_STRENGTH);
+	xRequestIconRedraw(IM_HITS);
+	xRequestIconRedraw(IM_MOVE);
+	xRequestIconRedraw(IM_VIEWRANGE);
+	xRequestIconRedraw(IM_LEADERSHIP);
+	xRequestIconRedraw(IM_MORALE);
+	xRequestIconRedraw(IM_FEAR);
+	xRequestIconRedraw(IM_CHAOS);
 
 	// Points
-	xSetStrvf(STRV_ABILPTS,wtText(k_TXT_ABILITYPOINTS),l_ap->nAbilpts);
+	xSetFormattedLabelText(STRV_ABILPTS,wtText(k_TXT_ABILITYPOINTS),l_ap->nAbilpts);
 
 	// Abilities available
 	for (i=0;i<MAX_HEROABILITY;i++) {
 		if (i < l_ap->nNum) {
 			getPowerName(&(l_ap->Power[i]), TRUE, str);
-			xSetStrv(STRV_ABILITY0+i,str);
-			xSetStrvf(STRV_COST0+i,"%d",l_ap->nCost[i]);
+			xSetLabelText(STRV_ABILITY0+i,str);
+			xSetFormattedLabelText(STRV_COST0+i,"%d",l_ap->nCost[i]);
 			if (l_ap->Power[i].nType == POWER_SPELL) {
-				xSetStrvColor(STRV_ABILITY0+i,kPurple,kBlack,0);
-				xSetStrvColor(STRV_COST0+i,kPurple,kBlack,0);
+				xSetLabelTextColors(STRV_ABILITY0+i,kPurple,kBlack,0);
+				xSetLabelTextColors(STRV_COST0+i,kPurple,kBlack,0);
 			} else {
-				xSetStrvColor(STRV_ABILITY0+i,kLightBlue,kBlack,0);
-				xSetStrvColor(STRV_COST0+i,kLightBlue,kBlack,0);
+				xSetLabelTextColors(STRV_ABILITY0+i,kLightBlue,kBlack,0);
+				xSetLabelTextColors(STRV_COST0+i,kLightBlue,kBlack,0);
 			}
 		} else {
-			xSetStrv(STRV_ABILITY0+i,"");
-			xSetStrv(STRV_COST0+i,"");
+			xSetLabelText(STRV_ABILITY0+i,"");
+			xSetLabelText(STRV_COST0+i,"");
 		}
 	}
 
@@ -422,8 +422,8 @@ void msgBuyHeroAbility(xWORD p_army, xWORD p_abil)
 	if (gDisplay.xGetCurrentView() == V_ABILPTS && l_ap->nArmy == p_army) {
 		l_ap->nAbilpts = g.Hero[hid].nAbilityPoints;
 		findLegalAbilities();
-		draw_abilpts(FALSE);
-		xLegalButtons();
+		drawAbilityPointsDialogContents(FALSE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 
@@ -431,7 +431,7 @@ void msgBuyHeroAbility(xWORD p_army, xWORD p_abil)
 }
 
 
-void msgNotifyAbilpts(xWORD p_nX, xWORD p_nY)
+void handleAbilityPointsCombatNotification(xWORD p_nX, xWORD p_nY)
 {
 	l_fMissedNotify = TRUE;
 	l_nMissedNotifyX = p_nX;

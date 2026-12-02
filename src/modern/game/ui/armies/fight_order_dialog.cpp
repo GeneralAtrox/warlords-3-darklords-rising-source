@@ -35,7 +35,7 @@ static void updateFightOrderControls(void);
 static void updateFightOrderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleFightOrderLifecycle(xWORD p_nFlag);
 static void drawFightOrderElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_ftorder(BOOL p_fDrawAll);
+static void drawFightOrderDialogContents(BOOL p_fDrawAll);
 
 static void defaultTypeOrder(xWORD p_nSide);
 
@@ -51,9 +51,9 @@ static xBOOL l_fMoved;
 
 /////////////////////////////////////////////////////////
 //
-// openFtorder()
+// openFightOrderDialog()
 //
-void openFtorder(void)
+void openFightOrderDialog(void)
 {
 	xWORD i,temp,j,dp[MAXFO];
 
@@ -83,8 +83,8 @@ void openFtorder(void)
 	// Open dialog
     gDisplay.xOpenDialog(DLG_FTORDER, handleFightOrderEvent, updateFightOrderControls, updateFightOrderCursor, handleFightOrderLifecycle, drawFightOrderElement);
 
-    draw_ftorder(TRUE);
-    xLegalButtons();
+    drawFightOrderDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	//DEBUG5("FTORDER: max=%d type=%d,%d,%d,%d",l_nMax,l_nType[0],l_nType[1],l_nType[2],l_nType[3]);
@@ -121,8 +121,8 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
                     break;
 				case BUTT_DEFAULT:
 					defaultTypeOrder(g.nThisPlayer);
-					draw_ftorder(FALSE);
-					xLegalButtons();
+					drawFightOrderDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
                 case BUTT_CANCEL:
@@ -135,8 +135,8 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
 						l_nType[l_nIndex] = l_nType[l_nIndex+1];
 						l_nType[l_nIndex+1] = temp;
 						l_nIndex++;
-						draw_ftorder(FALSE);
-						xLegalButtons();
+						drawFightOrderDialogContents(FALSE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
                     break;
@@ -147,8 +147,8 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
 						l_nType[l_nIndex] = l_nType[l_nIndex-1];
 						l_nType[l_nIndex-1] = temp;
 						l_nIndex--;
-						draw_ftorder(FALSE);
-						xLegalButtons();
+						drawFightOrderDialogContents(FALSE);
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
                     break;
@@ -169,8 +169,8 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
 				// Cancel
 				l_fMoved = FALSE;
 				l_nIndex = -1;
-				draw_ftorder(FALSE);
-				xLegalButtons();
+				drawFightOrderDialogContents(FALSE);
+				xUpdateActiveControlStates();
 				xRefresh();
 			} else if (l_nIndex >= 0 && !l_fMoved) {
 				// Swap
@@ -178,15 +178,15 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
 				l_nType[l_nIndex] = l_nType[id];
 				l_nType[id] = temp;
 				l_nIndex = -1;
-				draw_ftorder(FALSE);
-				xLegalButtons();
+				drawFightOrderDialogContents(FALSE);
+				xUpdateActiveControlStates();
 				xRefresh();
 			} else {
 				// Set
 				l_nIndex = id;
 				l_fMoved = FALSE;
-				draw_ftorder(FALSE);
-				xLegalButtons();
+				drawFightOrderDialogContents(FALSE);
+				xUpdateActiveControlStates();
 				xRefresh();
 			}
             break;
@@ -236,19 +236,19 @@ static xWORD handleFightOrderEvent(xcEvent *p_e)
 static void updateFightOrderControls(void)
 {
 	if (l_nIndex >= 0 && l_nIndex < l_nMax-1)
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	else
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 
 	if (l_nIndex >= 1)
-		xSetButton(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
 	else
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
 
-    xSetButton(BUTT_DEFAULT,xk_UP);
-    xSetButton(PAD_FTORDER,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_DEFAULT,xk_UP);
+    xSetButtonState(PAD_FTORDER,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -293,7 +293,7 @@ static void handleFightOrderLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -333,11 +333,11 @@ static void drawFightOrderElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_ftorder()
+// drawFightOrderDialogContents()
 //
-static void draw_ftorder(BOOL p_fDrawAll)
+static void drawFightOrderDialogContents(BOOL p_fDrawAll)
 {
-	xMarkIcon(IM_FTORDER);
+	xRequestIconRedraw(IM_FTORDER);
 
     return;
 }

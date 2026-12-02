@@ -39,16 +39,16 @@
 
 // Static function declarations
 static xWORD thesageEvent(xcEvent *p_e);
-static void thesageLegal(void);
+static void updateSageControls(void);
 static void thesageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void thesagePrePost(xWORD p_nFlag);
+static void handleSageLifecycle(xWORD p_nFlag);
 static void thesageDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_thesage(BOOL p_fDrawAll);
 
-static void findSageList(void);
-static void doSage(void);
+static void collectSageRewardChoices(void);
+static void applySelectedSageReward(void);
 
-static void doSageInfo(xWORD p_nChoice);
+static void showSageRewardDetails(xWORD p_nChoice);
 
 static xWORD l_nArmy, l_nRuin, l_nChoice,l_nGold,l_nSubChoice,l_nSide;
 static SAGELIST	*l_psl;
@@ -69,11 +69,11 @@ void openThesage(xWORD p_nArmy, xWORD p_nRuin)
 	l_psl = (SAGELIST *) xAllocMem(sizeof(SAGELIST));
 	if (!l_psl) return;
 
-	findSageList();
+	collectSageRewardChoices();
 
 	if (g.Player[g.nThisPlayer].nLevel != HUMAN) {
 		doComputerSage(p_nArmy,p_nRuin,l_nGold,l_psl, &l_nChoice, &l_nSubChoice);
-		doSage();
+		applySelectedSageReward();
 		if (l_nChoice == CHOICE_MAPS) {
 			updateHiddenStatus();
 		}
@@ -81,11 +81,11 @@ void openThesage(xWORD p_nArmy, xWORD p_nRuin)
 		return;					// xrjk .. computer will not carry on
 	}
 
-    gDisplay.xOpenDialog(DLG_THESAGE, thesageEvent, thesageLegal, thesageCursor, thesagePrePost, thesageDraw);
+    gDisplay.xOpenDialog(DLG_THESAGE, thesageEvent, updateSageControls, thesageCursor, handleSageLifecycle, thesageDraw);
 
     draw_thesage(TRUE);
 	xSetRadioGroup(BUTT_OPTION0+l_nChoice);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -105,7 +105,7 @@ static xWORD thesageEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_DONE:
-					doSage();
+					applySelectedSageReward();
                     break;
             }
             break;
@@ -116,7 +116,7 @@ static xWORD thesageEvent(xcEvent *p_e)
                 case BUTT_OPTION2:
 					l_nChoice = p_e->xGetMessage() - BUTT_OPTION0;
 				    draw_thesage(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -145,15 +145,15 @@ static xWORD thesageEvent(xcEvent *p_e)
             break;
         case xk_ET_LISTBOX:
 			l_nSubChoice = (xWORD) p_e->xGetData();
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LBDCLICK:
 			l_nSubChoice = (xWORD) p_e->xGetData();
-			doSage();
+			applySelectedSageReward();
             break;
         case xk_ET_LBRCLICK:
-			doSageInfo((xWORD) p_e->xGetData());
+			showSageRewardDetails((xWORD) p_e->xGetData());
             break;
         case xk_ET_SCROLLBAR:
             break;
@@ -174,26 +174,26 @@ static xWORD thesageEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// thesageLegal()
+// updateSageControls()
 //
-static void thesageLegal(void)
+static void updateSageControls(void)
 {
-    xSetButton(BUTT_OPTION0,xk_UP);
+    xSetButtonState(BUTT_OPTION0,xk_UP);
 
 	if (l_psl->nCount)
-		xSetButton(BUTT_OPTION1,xk_UP);
+		xSetButtonState(BUTT_OPTION1,xk_UP);
 	else
-		xSetButton(BUTT_OPTION1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPTION1,xk_NOTACTIVE);
 
 	if (g.Options.fHiddenMap)
-		xSetButton(BUTT_OPTION2,xk_UP);
+		xSetButtonState(BUTT_OPTION2,xk_UP);
 	else
-		xSetButton(BUTT_OPTION2,xk_NOTACTIVE);
+		xSetButtonState(BUTT_OPTION2,xk_NOTACTIVE);
 
 	if (l_nSubChoice >= 0)
-		xSetButton(BUTT_DONE,xk_UP);
+		xSetButtonState(BUTT_DONE,xk_UP);
 	else
-		xSetButton(BUTT_DONE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DONE,xk_NOTACTIVE);
 
     xRefresh();
     return;
@@ -216,9 +216,9 @@ static void thesageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// thesagePrePost()
+// handleSageLifecycle()
 //
-static void thesagePrePost(xWORD p_nFlag)
+static void handleSageLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -240,7 +240,7 @@ static void thesagePrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -329,7 +329,7 @@ static void draw_thesage(BOOL p_fDrawAll)
 }
 
 
-static void findSageList(void)
+static void collectSageRewardChoices(void)
 {
 	xWORD i,x,y,dist,n;
 
@@ -357,7 +357,7 @@ static void findSageList(void)
 	}
 }
 
-static void doSage(void)
+static void applySelectedSageReward(void)
 {
 	xBOOL fDisplay = (gDisplay.xGetCurrentView() == V_THESAGE);
 	xWORD cx,cy,x,y,w,h,rx,ry;
@@ -453,7 +453,7 @@ static void doSage(void)
 
 }
 
-static void doSageInfo(xWORD p_nItem)
+static void showSageRewardDetails(xWORD p_nItem)
 {
 	xINT x,y;
 	xWORD rui,itm,typ;
@@ -475,34 +475,34 @@ static void doSageInfo(xWORD p_nItem)
 	case CHOICE_GOLD:
 		strcpy (head,wtTextId(k_TXT_SAGE_GEM,1));
 		sprintf(str, wtTextId(k_TXT_SAGE_GEM,2),goldString(l_nGold));
-		openTextinf(head,str,x,y);
+		openTextInformationDialog(head,str,x,y);
 		break;
 
 	case CHOICE_TREASURE:
 
 		switch (typ) {
 		case RC_ITEM:
-			openIteminf(itm,x,y);
+			openItemInformationDialog(itm,x,y);
 			break;
 		case RC_GOLD:
 			strcpy (head,wtTextId(k_TXT_SAGE_GOLD,1));
 			sprintf(str, wtTextId(k_TXT_SAGE_GOLD,2));
-			openTextinf(head,str,x,y);
+			openTextInformationDialog(head,str,x,y);
 			break;
 		case RC_ALLIES:
 			strcpy (head,wtTextId(k_TXT_SAGE_ALLIES,1));
 			sprintf(str, wtTextId(k_TXT_SAGE_ALLIES,2));
-			openTextinf(head,str,x,y);
+			openTextInformationDialog(head,str,x,y);
 			break;
 		case RC_MANA:
 			strcpy (head,wtTextId(k_TXT_SAGE_MANA,1));
 			sprintf(str, wtTextId(k_TXT_SAGE_MANA,2));
-			openTextinf(head,str,x,y);
+			openTextInformationDialog(head,str,x,y);
 			break;
 		case RC_SPECIAL:
 			strcpy (head,wtTextId(k_TXT_SAGE_SPECIAL,1));
 			sprintf(str, wtTextId(k_TXT_SAGE_SPECIAL,2));
-			openTextinf(head,str,x,y);
+			openTextInformationDialog(head,str,x,y);
 			break;
 		}
 		break;
@@ -511,7 +511,7 @@ static void doSageInfo(xWORD p_nItem)
 
 		strcpy (head,wtTextId(k_TXT_SAGE_MAPS,0));
 		sprintf(str, wtTextId(k_TXT_SAGE_MAPS,1));
-		openTextinf(head,str,x,y);
+		openTextInformationDialog(head,str,x,y);
 		break;
 	}
 

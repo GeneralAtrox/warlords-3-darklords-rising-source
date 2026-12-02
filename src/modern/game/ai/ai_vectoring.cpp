@@ -41,7 +41,7 @@ static short l_line;
 #define PHASE_TWO 1
 
 static void doAttackVectoring	(short p_phase, short p_neutrals);
-static void selectVectorArmies	(short p_num, short p_cy, short p_phase);
+static void dispatchEligibleAttackVectors	(short p_num, short p_cy, short p_phase);
 static short isHeroAtOrGoingTo	(short p_cy);
 static xWORD getVectorTime		(short p_ar, short p_toCy);
 
@@ -93,7 +93,7 @@ static void doAttackVectoring(short p_phase, short p_neutrals)
 	// do I own the 'King of the Hill' city
 	if (! p_phase && g.nVictoryConditions == VIC_KINGOFTHEHILL) {
 		if (g.City[g.nKingCity].bLevel > 0 && g.City[g.nKingCity].bOwner == g_currentPlayer) {
-			selectVectorArmies((stack+1)/2, g.nKingCity, NULL);
+			dispatchEligibleAttackVectors((stack+1)/2, g.nKingCity, NULL);
 		}
 	}
 
@@ -147,7 +147,7 @@ static void doAttackVectoring(short p_phase, short p_neutrals)
 		setupPrintMatrix(l_line++, tempStr);
 
 		// and lets go round then up
-		selectVectorArmies(selectNumber, bestCy, p_phase);
+		dispatchEligibleAttackVectors(selectNumber, bestCy, p_phase);
 
 		printWaitOrEvent(2000);
 	}
@@ -175,7 +175,7 @@ static short isHeroAtOrGoingTo(short p_cy)
 /*------------------------------------------------------------*/
 /* 	selectVectorArmies : 970301
 */
-static void selectVectorArmies(short p_count, short p_cy, short p_phase)
+static void dispatchEligibleAttackVectors(short p_count, short p_cy, short p_phase)
 {
 	short ar, cy, type, value, pnum = 0;
 	short heroTaken, bestValue, bestArmy;
@@ -246,7 +246,7 @@ void doVectorThisArmy(short p_ar, short p_toCy)
 	g.Army[p_ar].nY			= nTime;
 	g.Army[p_ar].bOrigin	= (xBYTE) g.Army[p_ar].aiCity;
 
-	doUpdateArmy(p_ar);
+	sendAIArmyRecordUpdate(p_ar);
 }
 
 /*------------------------------------------------------------*/
@@ -269,7 +269,7 @@ static xWORD getVectorTime(short p_ar, short p_toCy)
 static short l_line;
 
 static void doAttackVectoring	(short p_phase, short p_neutrals);
-static void selectVectorArmies	(short p_num, short p_cy, short p_type);
+static void dispatchEligibleAttackVectors	(short p_num, short p_cy, short p_type);
 static short isHeroAtOrGoingTo	(short p_cy);
 
 /*------------------------------------------------------------*/
@@ -366,7 +366,7 @@ static void doAttackVectoring(short p_phase, short p_neutrals)
 		setupPrintMatrix(l_line++, tempStr);
 
 		// and lets go round then up
-		selectVectorArmies(selectNumber, bestCy, NULL);
+		dispatchEligibleAttackVectors(selectNumber, bestCy, NULL);
 
 		printWaitOrEvent(2000);
 	}
@@ -392,9 +392,9 @@ static short isHeroAtOrGoingTo(short p_cy)
 }
 
 /*------------------------------------------------------------*/
-/* 	selectVectorArmies : 970301
+/* 	dispatchEligibleAttackVectors : 970301
 */
-static void selectVectorArmies(short p_count, short p_cy, short p_type)
+static void dispatchEligibleAttackVectors(short p_count, short p_cy, short p_type)
 {
 	short ar, cy, type, value, pnum = 0;
 	short heroTaken, bestValue, bestArmy;
@@ -461,7 +461,7 @@ void doVectorThisArmy(short p_ar, short p_toCy)
 	g.Army[p_ar].nY			= nTime;
 	g.Army[p_ar].bOrigin	= (xBYTE) g.Army[p_ar].aiCity;
 
-	doUpdateArmy(p_ar);
+	sendAIArmyRecordUpdate(p_ar);
 }
 
 #endif

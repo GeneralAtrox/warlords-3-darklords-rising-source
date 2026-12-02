@@ -48,7 +48,7 @@
 
 //extern void appDebugRoutine(char *str);
 
-static void updateStages(void);
+static void advanceArmyMovementAnimationStages(void);
 
 static void notifyMoveCountdown(xWORD p_nSide);
 
@@ -170,7 +170,7 @@ short findMovePath(short p_side, MOVEPATH *p_mp)
 	status	= gCurrent[p_side].nStatus;
 	bonus	= gCurrent[p_side].nMoveBonus;
 
-	if (doMoveXY(side, fX, fY, toX, toY, bonus, status) == ERROR)
+	if (computeMovementPathBetweenTiles(side, fX, fY, toX, toY, bonus, status) == ERROR)
 		return 0;
 	//if (testMovement(&mv) == ERROR) {
 	//	return 0;
@@ -221,10 +221,10 @@ short doMove(xWORD p_side)
 	// Send message to start movement
 	l_doneMove = FALSE;
 	//WAITCURS;
-	ccMove(p_side);
+	ccStartSelectedGroupMovement(p_side);
 
 	// Timeout checks ...on...
-	if (xCommMyNumber() != 0) {
+	if (xCommLocalPlayerSlot() != 0) {
 		g_fMoveTimeout = TRUE;
 		g_lMoveTimeout = gTimer.xGetTimer() + MOVE_TIMEOUT*1000L;
 	}
@@ -250,7 +250,7 @@ short doMove(xWORD p_side)
 			g_fMoveTimeout = FALSE;
 			g_fMoveCountdown = TRUE;
 			g_lMoveCountdown = gTimer.xGetTimer() + MOVE_COUNTDOWN*1000L;
-			openSyncmov();
+			openSyncMovementDialog();
 		}
 		if (g_fMoveCountdown && gTimer.xGetTimer() > g_lMoveCountdown) {
 			// Bail out
@@ -294,7 +294,7 @@ short doMove(xWORD p_side)
 			pmap->bOvrType == OVR_RUIN &&
 			!pmap->ovr.ruin.fDone) {
 				g.tutorialFlags.fSearching = TRUE;
-				openTute(wtTextId(k_TXT_TUTE,9),"T_SEARCH.TXT",kPathScenario);
+				openTutorialDialog(wtTextId(k_TXT_TUTE,9),"T_SEARCH.TXT",kPathScenario);
 		}
 
 		if (!g.tutorialFlags.fAttacking && gCurrent[p_side].nArmy) {
@@ -310,7 +310,7 @@ short doMove(xWORD p_side)
 				(amap[3]->bOvrType == OVR_CITY && amap[3]->bOwner != p_side)) {
 
 				g.tutorialFlags.fAttacking = TRUE;
-				openTute(wtTextId(k_TXT_TUTE,10),"T_FIGHT.TXT",kPathScenario);
+				openTutorialDialog(wtTextId(k_TXT_TUTE,10),"T_FIGHT.TXT",kPathScenario);
 			}
 		}
 	}
@@ -404,7 +404,7 @@ void msgMoveGroup(MOVECHUNK *p_mc)
 			break;
 
 		case MOVE_NOCOMBAT:
-			msgFightActual(p_mc->side,-1,-1);
+			resolveSynchronizedBattle(p_mc->side,-1,-1);
 			break;
 
 		case MOVE_COMBAT:
@@ -415,7 +415,7 @@ void msgMoveGroup(MOVECHUNK *p_mc)
 
 			//debugMsg((DL+2,"msgMoveGroup() MOVE_COMBAT side=%d\n",p_mc->side));
 
-			msgFightActual(p_mc->side,p_mc->x,p_mc->y);
+			resolveSynchronizedBattle(p_mc->side,p_mc->x,p_mc->y);
 
 			//debugMsg((DL+1,"msgMoveGroup() done fight\n"));
 
@@ -469,7 +469,7 @@ void msgMoveGroup(MOVECHUNK *p_mc)
 			pmap->bOwner = p_mc->side;
 
 			// Fix previous square	    
-			fixPreviousSquare(oldx,oldy);
+			refreshVacatedTileArmyState(oldx,oldy);
 
 			//debugMsg((DL+2,"msgMoveGroup() fixed prev data\n"));
 
@@ -517,7 +517,7 @@ void msgMoveGroup(MOVECHUNK *p_mc)
 					drw = 1;
 					stk = 1;
 
-					if (gMapDisplay.GetUnseen(p_mc->x,p_mc->y,TRUE) != 0xff)
+					if (gMapDisplay.GetUnseenNeighborMask(p_mc->x,p_mc->y,TRUE) != 0xff)
 						hidden = 0;
 					findStackInfo(&gStackInfo);
 					gInfoDisplay.SetMode(ID_STACK);
@@ -534,7 +534,7 @@ void msgMoveGroup(MOVECHUNK *p_mc)
 
 				} else if (gMapDisplay.NearScreen(p_mc->x, p_mc->y)) {
 
-					if (gMapDisplay.GetUnseen(p_mc->x,p_mc->y,TRUE) != 0xff)
+					if (gMapDisplay.GetUnseenNeighborMask(p_mc->x,p_mc->y,TRUE) != 0xff)
 						hidden = 0;
 					drw = 1;
 				}
@@ -599,7 +599,7 @@ void  msgMoveGroupEnd(void)
 					//gMessageArea.Redraw();
 					//appDebugRoutine("msgMoveGroupEnd() about to update stages");
 
-					updateStages();
+					advanceArmyMovementAnimationStages();
 
 					//debugMsg((DL+1,"msgMoveGroupEnd() loop (%d) about to wait\n",i));
 					//gMessageArea.Redraw();
@@ -624,7 +624,7 @@ void  msgMoveGroupEnd(void)
 					//requestCentre(g.nThisPlayer,drawx,drawy);
 					if (!hidden && gDisplay.xGetCurrentView() == V_MAINSCR && g.nTurnType != TV_IGNOREALL)
 						gMapDisplay.Redraw();
-					updateStages();
+					advanceArmyMovementAnimationStages();
 					if (!hidden && gDisplay.xGetCurrentView() == V_MAINSCR && g.nTurnType != TV_IGNOREALL)
 						gTimer.xFutureWait(FALSE);
 					//if (gAnimCursor) gAnimCursor->xService();
@@ -646,13 +646,13 @@ void  msgMoveGroupEnd(void)
 		if (stk)
 			gInfoDisplay.Redraw();
 		//appDebugRoutine("msgMoveGroupEnd() redrawn infodisplay");
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		//appDebugRoutine("msgMoveGroupEnd() done legal buttons");
 	} else {
 		if (g.fDiscreteMovement) {
 		} else {
 			for (i=1;i<MAX_MOVE_PORTION;i++) {
-				updateStages();
+				advanceArmyMovementAnimationStages();
 			}
 		}
 	}
@@ -666,7 +666,7 @@ void  msgMoveGroupEnd(void)
 
 
 
-void fixPreviousSquare(xWORD p_x, xWORD p_y)
+void refreshVacatedTileArmyState(xWORD p_x, xWORD p_y)
 {
 	xWORD a;
 	MAP *pmap = PMAPXY(p_x,p_y);
@@ -835,7 +835,7 @@ void checkBoatsOnMove(xWORD p_side, xWORD p_oldx, xWORD p_oldy, xWORD p_x, xWORD
 	return;
 }
 
-static void updateStages(void)
+static void advanceArmyMovementAnimationStages(void)
 {
 	xWORD i;
 
@@ -871,7 +871,7 @@ static void updateStages(void)
 
 static void notifyMoveCountdown(xWORD p_nSide)
 {
-	if (xCommMyNumber() == 0) return;
+	if (xCommLocalPlayerSlot() == 0) return;
 	if (g.nThisPlayer != p_nSide) return;
 	if (g.Player[p_nSide].nLevel != HUMAN) return;
 
@@ -898,7 +898,7 @@ void initMovementManager(void)
 		l_moving[i] = FALSE;
 	}
 
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
 	gTimer.xSetTimerCallbackFn(0,movementManager);
 	//xSetSage3Interrupt(0,movementManager);
@@ -948,7 +948,7 @@ void movementManager(void)
 				cnt++;
 			}
 
-		} else if (fightManager(i,&(mc[cnt]))) {
+		} else if (emitPendingCombatMovementChunk(i,&(mc[cnt]))) {
 
 			//debugMsg((DL+1,"movementManager() fight side %d\n",i));
 

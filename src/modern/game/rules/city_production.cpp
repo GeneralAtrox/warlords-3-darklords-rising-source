@@ -54,7 +54,7 @@ void msgProdArmyXY(xWORD p_side, xWORD p_x, xWORD p_y, xWORD p_type, xWORD p_num
 	for (i=0;i<p_num;i++) { 
 
 		own = p_side;
-		res = msgFreeXY(own, p_x, p_y, &x,&y, fFlier);
+		res = findAvailableArmyPlacementTile(own, p_x, p_y, &x,&y, fFlier);
 		if (!res) return;
 		arm = msgAddArmy(own);
 		if (!arm) return;
@@ -131,7 +131,7 @@ void msgAddHero(NEWHERO *p_nh)
 	}
 	if (her >= MAX_HEROES) return;
 
-	res = msgFreeXY(own, hx, hy, &x,&y, FALSE);
+	res = findAvailableArmyPlacementTile(own, hx, hy, &x,&y, FALSE);
 	if (!res) return;
 	arm = msgAddArmy(own);
 	if (!arm) return;
@@ -235,7 +235,7 @@ void msgProdArmy(xWORD p_city, xWORD p_type, xWORD p_num/*=1*/, xBOOL p_fPay/*=T
 
 	for (i=0;i<p_num;i++) {
 
-		res = msgFreeXY(own, g.City[p_city].nX, g.City[p_city].nY, &x,&y, fFlier);
+		res = findAvailableArmyPlacementTile(own, g.City[p_city].nX, g.City[p_city].nY, &x,&y, fFlier);
 		if (!res) return;
 		arm = msgAddArmy(own);
 		if (!arm) return;
@@ -314,7 +314,7 @@ void msgVectorArmy(xWORD p_city, xWORD p_type, xWORD p_dest)
 	return;
 }
 
-xWORD msgFreeXY(xWORD p_side, xWORD p_sx, xWORD p_sy, xWORD *p_x, xWORD *p_y, xBOOL p_fFlier/*=FALSE*/)
+xWORD findAvailableArmyPlacementTile(xWORD p_side, xWORD p_sx, xWORD p_sy, xWORD *p_x, xWORD *p_y, xBOOL p_fFlier/*=FALSE*/)
 {
 	static xWORD aroundX[]  = {0,1,0,1,-1,-1,-1, 0, 1, 0, 1, 2, 2, 2, 2, 2, 1, 0,-1,-2,-2,-2,-2,-2,-1};
 	static xWORD aroundY[]  = {0,0,1,1, 1, 0,-1,-1,-1,-2,-2,-2,-1, 0, 1, 2, 2, 2, 2, 2, 1, 0,-1,-2,-2};
@@ -403,7 +403,7 @@ xBOOL findProdStats(xWORD p_city, xWORD p_side, xWORD p_type, PRODSTATS *p_ps)
 	// Modifications for sites
 	if (p_city >= 0) {
 		for (i=0;i<g.nMaxSites;i++) {
-			if (!g.Site[i].fRazed && getSiteCity(i)==p_city) {
+			if (!g.Site[i].fRazed && findNearestCityForSite(i)==p_city) {
 				nType = g.Site[i].bType;
 				pwr = g.SiteData[nType].Power;
 				switch (pwr.nType) {
@@ -494,7 +494,7 @@ void msgSideProduction(xWORD p_side)
 				}
 			} else {
 				// Arrived!
-				res = msgFreeXY(p_side, g.City[cit].nX, g.City[cit].nY, &x,&y, FALSE);
+				res = findAvailableArmyPlacementTile(p_side, g.City[cit].nX, g.City[cit].nY, &x,&y, FALSE);
 				if (!res) {
 					msgDelArmy(i);
 				} else {
@@ -761,7 +761,7 @@ xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 		// Hero has some special cases to check
 		if (fHero) {
 			// Intrinsic stuff
-			nData = findHeroFly(i);
+			nData = getHeroFlightCapability(i);
 			if (nData != HERO_CANT_FLY) return FALSE;
 
 			// Carriage
@@ -769,7 +769,7 @@ xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 				if (arr[j] == i) continue;
 				if (g.Army[i].bGroupId != g.Army[arr[j]].bGroupId) continue;
 				if (g.Army[arr[j]].bType == AT_HERO) {
-					nData = findHeroFly(arr[j]);
+					nData = getHeroFlightCapability(arr[j]);
 					if (nData != HERO_CANT_FLY) {
 						fFly = TRUE;
 						break;
@@ -792,7 +792,7 @@ xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 		// A hero causing me to fly...
 		for (j=0;j<cnt;j++) {
 			if (g.Army[arr[j]].bType == AT_HERO) {
-				nData = findHeroFly(arr[j]);
+				nData = getHeroFlightCapability(arr[j]);
 				if (nData == GROUP_CAN_FLY) {
 					fFly = TRUE;
 					break;

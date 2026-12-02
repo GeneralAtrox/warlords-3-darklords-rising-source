@@ -54,7 +54,7 @@ void openRptsite(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 
 	l_nSite = -1;
 	if (p_nX < 0 || p_nY < 0) {
-		gMapDisplay.WhereIsMap(&l,&t,&w,&h);
+		gMapDisplay.GetMapViewportBounds(&l,&t,&w,&h);
 		x = l+w/2;
 		y = t+h/2;
 	} else {
@@ -69,7 +69,7 @@ void openRptsite(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
     gDisplay.xOpenDialog(DLG_RPTSITE, handleSiteReportEvent, updateSiteReportControls, updateSiteReportCursor, handleSiteReportLifecycle, drawSiteReportElement,-1,-1,-1,TRUE);
 
     draw_rptsite(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -91,7 +91,7 @@ static xWORD handleSiteReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -108,13 +108,13 @@ static xWORD handleSiteReportEvent(xcEvent *p_e)
 				case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					s = getNearestSiteAt(x,y,TRUE);
 					if (s == l_nSite) break;
 					l_nSite = s;
 					draw_rptsite(TRUE);
 					gBigStratDisplay.SetMode(STRATMODE_SITES,l_nSite);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -162,9 +162,9 @@ static xWORD handleSiteReportEvent(xcEvent *p_e)
 //
 static void updateSiteReportControls(void)
 {
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -210,7 +210,7 @@ static void handleSiteReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -238,7 +238,7 @@ static void drawSiteReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 				xWORD typ = g.Site[l_nSite].bType;
 				xWORD raz = g.Site[l_nSite].fRazed;
 				gDisplay.xRedrawBackdrop(p_iX,p_iY,BIT_WIDTH,BIT_HEIGHT);
-				xTransScr(BM_SITES,typ*BIT_WIDTH,raz*BIT_HEIGHT*4,
+				xBlitTransparentToScreen(BM_SITES,typ*BIT_WIDTH,raz*BIT_HEIGHT*4,
 							BIT_WIDTH, BIT_HEIGHT, 
 							p_iX,p_iY);
 			}
@@ -267,28 +267,28 @@ static void draw_rptsite(BOOL p_fDrawAll)
 
 		getPowerName( &(g.SiteData[g.Site[l_nSite].bType].Power), TRUE, str );
 
-		xSetStrv(STRV_NAME,g.Site[l_nSite].szName);
-		xSetStrv(STRV_POWER,str);
-		xSetStrv(STRV_STATUS,wtTextId(k_TXT_SITESTATUS,nStatus));
+		xSetLabelText(STRV_NAME,g.Site[l_nSite].szName);
+		xSetLabelText(STRV_POWER,str);
+		xSetLabelText(STRV_STATUS,wtTextId(k_TXT_SITESTATUS,nStatus));
 		xSetDocString(DOC_SITE,g.Site[l_nSite].szDescription);
-		xMarkIcon(IM_SITE);
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_SITE);
+		xRequestIconRedraw(IM_STRAT);
 
-		nCity = getSiteCity(l_nSite);
+		nCity = findNearestCityForSite(l_nSite);
 		if (nCity >= 0) {
-			xSetStrv(STRV_CITYNAME,g.City[nCity].szName);
+			xSetLabelText(STRV_CITYNAME,g.City[nCity].szName);
 		} else {
-			xSetStrv(STRV_CITYNAME,"Nowhere");
+			xSetLabelText(STRV_CITYNAME,"Nowhere");
 		}
 
 	} else {
-		xSetStrv(STRV_NAME,"");
-		xSetStrv(STRV_POWER,"");
-		xSetStrv(STRV_STATUS,"");
-		xSetStrv(STRV_CITYNAME,"");
+		xSetLabelText(STRV_NAME,"");
+		xSetLabelText(STRV_POWER,"");
+		xSetLabelText(STRV_STATUS,"");
+		xSetLabelText(STRV_CITYNAME,"");
 		xSetDocString(DOC_SITE,"");
-		xMarkIcon(IM_SITE);
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_SITE);
+		xRequestIconRedraw(IM_STRAT);
 	}
     return;
 }

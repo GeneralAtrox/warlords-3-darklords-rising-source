@@ -61,7 +61,7 @@ void xcDialog::xDropShadow(void)
 			rect.bottom = iy+ih+8;
 			WaitForSingleObject(ghScreenMutex, INFINITE);
 			if (gAnimCursor)
-				gAnimCursor->startUpd(ix+8,iy+8,iw,ih);
+				gAnimCursor->BeginSurfaceUpdate(ix+8,iy+8,iw,ih);
 			pscrmem = gpDirectDraw->xLockScreenForDirectAccess(&lScrPitch,&fNeedOffset,&rect);
 			if (pscrmem) {
 				if (fNeedOffset)
@@ -94,7 +94,7 @@ void xcDialog::xDropShadow(void)
 				gpDirectDraw->xFreeScreenForDirectAccess();
 			}
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 
 			pbm->xFreeForDirectAccess();
@@ -142,7 +142,7 @@ void xcDialog::xLightenBehind(void)
 			rect.bottom = iy+ih;
 			WaitForSingleObject(ghScreenMutex, INFINITE);
 			if (gAnimCursor)
-				gAnimCursor->startUpd(ix,iy,iw,ih);
+				gAnimCursor->BeginSurfaceUpdate(ix,iy,iw,ih);
 			pscrmem = gpDirectDraw->xLockScreenForDirectAccess(&lScrPitch,&fNeedOffset,&rect);
 			if (pscrmem) {
 				if (fNeedOffset)
@@ -173,7 +173,7 @@ void xcDialog::xLightenBehind(void)
 				gpDirectDraw->xFreeScreenForDirectAccess();
 			}
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 
 			pbm->xFreeForDirectAccess();

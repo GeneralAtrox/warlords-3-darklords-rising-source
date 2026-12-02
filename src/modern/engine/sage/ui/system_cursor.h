@@ -86,7 +86,7 @@ class xcCursor {
       		return m_id;
     	}
 
-		BOOL xActiveCursor(void)
+		BOOL xActivateCursorHandle(void)
 		{
 			if (m_hCurs) {
 				SetCursor(m_hCurs);

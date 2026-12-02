@@ -163,7 +163,7 @@ class xcSage
 		xBOOL			 xForceExit(BOOL p_fChoice=TRUE);
 		short			 xMainLoop(void);
 		short			 xOneLoop(BOOL p_fActOnMessages);
-		void		     xSystemTask(void);
+		void		     xPresentFrameAndPollServices(void);
 		void			 xMinimize(void);
 
 	private:

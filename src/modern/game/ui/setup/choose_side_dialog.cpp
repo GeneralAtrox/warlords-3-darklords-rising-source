@@ -37,8 +37,8 @@ static xWORD handleChooseSideEvent(xcEvent *p_e);
 static void updateChooseSideControls(void);
 static void updateChooseSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleChooseSideLifecycle(xWORD p_nFlag);
-static void sidchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_sidchos(BOOL p_fDrawAll);
+static void drawChooseSideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawChooseSideDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nSide;
 
@@ -46,16 +46,16 @@ static void createNewPGS(char *str);
 
 /////////////////////////////////////////////////////////
 //
-// openSidchos()
+// openChooseSideDialog()
 //
-void openSidchos(xWORD p_nSide)
+void openChooseSideDialog(xWORD p_nSide)
 {
 	l_nSide = p_nSide;
 
-    gDisplay.xOpenDialog(DLG_SIDCHOS, handleChooseSideEvent, updateChooseSideControls, updateChooseSideCursor, handleChooseSideLifecycle, sidchosDraw);
+    gDisplay.xOpenDialog(DLG_SIDCHOS, handleChooseSideEvent, updateChooseSideControls, updateChooseSideCursor, handleChooseSideLifecycle, drawChooseSideElement);
 
-    draw_sidchos(TRUE);
-    xLegalButtons();
+    drawChooseSideDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -80,19 +80,19 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
 
-					if (g.Player[l_nSide].bPCid != xCommMyNumber() &&
+					if (g.Player[l_nSide].bPCid != xCommLocalPlayerSlot() &&
 						g.Player[l_nSide].nLevel == HUMAN) {
 						gDisplay.xCloseDialog();
 						break;
 					}
 
 					nData = xGetListboxSelection(LB_PGS);
-  					xGetStre(EDIT_NAME,str);
+  					xGetEditorText(EDIT_NAME,str);
 					gDisplay.xCloseDialog();
 
 					// Check name
 					if (str[0] && strcmp(str,g.Player[l_nSide].szName)!=0) {
-						ccSetupName(l_nSide,str);
+						ccSetSideName(l_nSide,str);
 					}
 
 					// Check PGS
@@ -114,7 +114,7 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
 									f.xRead(&pgs,sizeof(pgs));
 									f.xClose();
 
-									ccSetupPGS(l_nSide,&pgs);
+									ccSetPregeneratedSide(l_nSide,&pgs);
 								}
 								break;
 							}
@@ -128,7 +128,7 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
                     break;
 
                 case BUTT_NEW:
- 					newstr = openString(wtTextId(k_TXT_SETUP_NEWSIDE,0), 
+ 					newstr = openTextEntryDialog(wtTextId(k_TXT_SETUP_NEWSIDE,0), 
 										wtTextId(k_TXT_SETUP_NEWSIDE,1), 
 										wtTextId(k_TXT_SETUP_NEWSIDE,2), 
 										"", 
@@ -149,8 +149,8 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
 						if (!fLegal) break;;
 
 						createNewPGS(newstr);
-						draw_sidchos(FALSE);
-						xLegalButtons();
+						drawChooseSideDialogContents(FALSE);
+						xUpdateActiveControlStates();
 						xRefresh();
 
 						notifyNewPGS(newstr);
@@ -166,7 +166,7 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
 							sprintf(szFile,"PGS\\%s",fname);
 							fname = xFileFindNext();
 							if (cnt == nData) {
-								openSidedit(szFile);
+								openEditSideDialog(szFile);
 								break;
 							}
 							cnt++;
@@ -192,13 +192,13 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
 						}
 						xFileFindClose();
 					}
-					draw_sidchos(FALSE);
+					drawChooseSideDialogContents(FALSE);
 					xSetListboxSelection(LB_PGS,-1);
 					xcListbox *plbox = GETLBOX(LB_PGS);
 					if (plbox) {
 						plbox->xSetTop(0);
 					}
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
            }
@@ -227,7 +227,7 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
         case xk_ET_STRING:
             break;
         case xk_ET_LISTBOX:
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_ET_LBDCLICK:
@@ -241,7 +241,7 @@ static xWORD handleChooseSideEvent(xcEvent *p_e)
 					sprintf(szFile,"PGS\\%s",fname);
 					fname = xFileFindNext();
 					if (cnt == nData) {
-						openSidedit(szFile);
+						openEditSideDialog(szFile);
 						break;
 					}
 					cnt++;
@@ -274,17 +274,17 @@ static void updateChooseSideControls(void)
 {
 	
 	if (xGetListboxSelection(LB_PGS) < 0) {
-		xSetButton(BUTT_EDIT,xk_NOTACTIVE);
-		xSetButton(BUTT_DELETE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_EDIT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DELETE,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_EDIT,xk_UP);
-		xSetButton(BUTT_DELETE,xk_UP);
+		xSetButtonState(BUTT_EDIT,xk_UP);
+		xSetButtonState(BUTT_DELETE,xk_UP);
 	}
 
-    xSetButton(EDIT_NAME,xk_UP);
-    xSetButton(BUTT_NEW,xk_UP);
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(EDIT_NAME,xk_UP);
+    xSetButtonState(BUTT_NEW,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -328,7 +328,7 @@ static void handleChooseSideLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         case xk_REDRAW:
@@ -343,9 +343,9 @@ static void handleChooseSideLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// sidchosDraw()
+// drawChooseSideElement()
 //
-static void sidchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawChooseSideElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -359,15 +359,15 @@ static void sidchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_sidchos()
+// drawChooseSideDialogContents()
 //
-static void draw_sidchos(BOOL p_fDrawAll)
+static void drawChooseSideDialogContents(BOOL p_fDrawAll)
 {
 	if (p_fDrawAll) {
-		xSetImageData(IM_SHIELD0,IMD_BSHIELD0+l_nSide);
-		xSetImageData(IM_SHIELD1,IMD_BSHIELD0+l_nSide);
+		xSetIconImage(IM_SHIELD0,IMD_BSHIELD0+l_nSide);
+		xSetIconImage(IM_SHIELD1,IMD_BSHIELD0+l_nSide);
 
-		xSetStre(EDIT_NAME,g.Player[l_nSide].szName);
+		xSetEditorText(EDIT_NAME,g.Player[l_nSide].szName);
 
 	}
 
@@ -459,7 +459,7 @@ static void createNewPGS(char *str)
 
 void notifyNewPGS(char *str)
 {
-	draw_sidchos(FALSE);
+	drawChooseSideDialogContents(FALSE);
 
 	xWORD i,nSel=-1;
 	xcListboxTxt *plbox = GETLBOXTXT(LB_PGS);
@@ -481,7 +481,7 @@ void notifyNewPGS(char *str)
 		}
 	}
 
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 }
 

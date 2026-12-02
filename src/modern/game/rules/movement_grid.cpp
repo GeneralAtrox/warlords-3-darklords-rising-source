@@ -76,9 +76,9 @@ static short l_testX, l_testY, l_noHiddenEffect = FALSE;
 
 //static xBOOL stepMapCoordinates	(short *xc, short *yc, short kyprs);
 static void generateGrid	(short p_type);
-static short doScan			(short scanNumber);
-static short realScan		(short p_x, short p_y);
-static void assignTemporaryCityValues	(short p_x, short p_y, short p_restore);
+static short scanPendingMovementGridCells			(short scanNumber);
+static short relaxNeighborMovementCosts		(short p_x, short p_y);
+static void skipDisabledMovementCityOwnerOverride	(short p_x, short p_y, short p_restore);
 static short generatePath	(void);
 static short terrainCost	(short p_side, short p_x, short p_y, short p_bonus, short p_status);
 static short gridCompletelyHidden	(short p_x, short p_y);
@@ -94,14 +94,14 @@ void setRandomMapAI(xBOOL p_fOn)
 {
 	if (p_fOn != l_fRandomMapAI) {
 		l_fRandomMapAI = p_fOn;
-		setRedoInitMovement();
+		invalidateMovementGridCache();
 	}
 }
 
 /*------------------------------------------------------------*/
-/* 	setRedoInitMovement : 961115
+/* 	invalidateMovementGridCache : 961115
 */				 
-void setRedoInitMovement(void)
+void invalidateMovementGridCache(void)
 {
 	short k;
 
@@ -248,9 +248,9 @@ void doInitMapScan(void)
 
 
 /*------------------------------------------------------------*/
-/* 	assignTemporaryCityValues : 961119
+/* 	skipDisabledMovementCityOwnerOverride : 961119
 */				 
-static void assignTemporaryCityValues(short p_x, short p_y, short p_restore)
+static void skipDisabledMovementCityOwnerOverride(short p_x, short p_y, short p_restore)
 {
 #if 0
 	static short oldCityOwner;
@@ -291,7 +291,7 @@ static void assignTemporaryCityValues(short p_x, short p_y, short p_restore)
 /* 	doMove : 961118
 	set move data from within module
 */				 
-short doMoveXY(short p_player, short p_fromX, short p_fromY, short p_toX, short p_toY, short p_bonus, short p_status)
+short computeMovementPathBetweenTiles(short p_player, short p_fromX, short p_fromY, short p_toX, short p_toY, short p_bonus, short p_status)
 {
 
 	l_mveData[p_player].from.x = p_fromX;
@@ -305,9 +305,9 @@ short doMoveXY(short p_player, short p_fromX, short p_fromY, short p_toX, short 
 }
 
 /*------------------------------------------------------------*/
-/* 	doBurst : 961118
+/* 	computeReachableMovementCosts : 961118
 */				 
-short doBurst(short p_player, short p_fromX, short p_fromY, short p_ops, short p_bonus, short p_status)
+short computeReachableMovementCosts(short p_player, short p_fromX, short p_fromY, short p_ops, short p_bonus, short p_status)
 {
 	short error;
 
@@ -352,7 +352,7 @@ short doStackMovePath(short p_player, short p_opsOn)
 	ty = l_mveData[p_player].to.y;
 	if (PMAPXY(tx,ty)->bOvrType == OVR_CITY && PMAPXY(tx,ty)->bOwner != p_player) {
 		l_lastStartX = l_lastStartY = -1;	
-		assignTemporaryCityValues(tx, ty, FALSE);
+		skipDisabledMovementCityOwnerOverride(tx, ty, FALSE);
 		fModifiedCityValues = TRUE;	 
 	}
 
@@ -393,7 +393,7 @@ short doStackMovePath(short p_player, short p_opsOn)
 #endif
 	// set Targets back to -1 so that it 'switches off' target type
 	if (/*PMAPXY(tx,ty)->bOvrType == OVR_CITY*/fModifiedCityValues) { 
-		assignTemporaryCityValues(tx, ty, TRUE);
+		skipDisabledMovementCityOwnerOverride(tx, ty, TRUE);
 	}
 	l_targetX = l_targetY = -1;
 	return status;
@@ -459,15 +459,15 @@ static void generateGrid(short p_type)
 	delayCount = 8;
 	for (;;) {
 		if (l_targetHit && ! (delayCount--)) return;
-		if (! doScan(scanNumber)) return;
+		if (! scanPendingMovementGridCells(scanNumber)) return;
 		l_lastScanNumber = scanNumber++;
 	}
 }
 
 /*-------------------------------------------------------------*/
-/* 	doScan : 961115
+/* 	scanPendingMovementGridCells : 961115
 */
-static short doScan(short scanNumber)
+static short scanPendingMovementGridCells(short scanNumber)
 {
 	short xp, yp;
 	short minx, miny, maxx, maxy;
@@ -483,7 +483,7 @@ static short doScan(short scanNumber)
 		for (xp=minx; xp < maxx; xp++) {
 			for (yp=miny; yp < maxy; yp++) {
 				if (l_cp->mapCost[xp][yp] < 0) {
-					repeatScan |= realScan(xp, yp);
+					repeatScan |= relaxNeighborMovementCosts(xp, yp);
 					if (xp == l_targetX && yp == l_targetY) l_targetHit = TRUE;
 				}
 			}
@@ -492,7 +492,7 @@ static short doScan(short scanNumber)
 		for (xp=maxx-1; xp >= minx; xp--) {
 			for (yp=maxy-1; yp >= miny; yp--) {
 				if (l_cp->mapCost[xp][yp] < 0) {
-					repeatScan |= realScan(xp, yp);
+					repeatScan |= relaxNeighborMovementCosts(xp, yp);
 					if (xp == l_targetX && yp == l_targetY) l_targetHit = TRUE;
 				}
 			}
@@ -501,7 +501,7 @@ static short doScan(short scanNumber)
 		for (xp=minx; xp < maxx; xp++) {
 			for (yp=maxy-1; yp >= miny; yp--) {
 				if (l_cp->mapCost[xp][yp] < 0) {
-					repeatScan |= realScan(xp, yp);
+					repeatScan |= relaxNeighborMovementCosts(xp, yp);
 					if (xp == l_targetX && yp == l_targetY) l_targetHit = TRUE;
 				}
 			}
@@ -510,7 +510,7 @@ static short doScan(short scanNumber)
 		for (xp=maxx-1; xp >= minx; xp--) {
 			for (yp=miny; yp < maxy; yp++) {
 				if (l_cp->mapCost[xp][yp] < 0) {
-					repeatScan |= realScan(xp, yp);
+					repeatScan |= relaxNeighborMovementCosts(xp, yp);
 					if (xp == l_targetX && yp == l_targetY) l_targetHit = TRUE;
 				}
 			}
@@ -521,9 +521,9 @@ static short doScan(short scanNumber)
 }
 
 /*-------------------------------------------------------------*/
-/* 	realScan : 961115
+/* 	relaxNeighborMovementCosts : 961115
 */
-static short realScan(short p_x, short p_y)
+static short relaxNeighborMovementCosts(short p_x, short p_y)
 {
 	xBYTE legalMove = l_flyer ? l_mve.legalFly[p_x][p_y] : l_mve.legalNormal[p_x][p_y];
 	short k, cost, xp, yp, mps; //value;
@@ -873,9 +873,9 @@ void setNoHiddenEffect(short p_hidden)
 }
 
 /*------------------------------------------------------------*/
-/* 	 rjkDisplayRoutine : 961119
+/* 	 drawAIDiagnosticOverlay : 961119
 */
-void rjkDisplayRoutine(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_down, short p_across)
+void drawAIDiagnosticOverlay(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_down, short p_across)
 {
 	static short oldLeft = -1, oldTop = -1;
 	short x, y, dx, dy, player; 
@@ -901,31 +901,31 @@ void rjkDisplayRoutine(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_do
 			sprintf(tempStr, "%s, %s", 
 				l_mve.terrainInfo[p_left+x][p_top+y] & TERN_I_SEA ? "Se" : " - ",
 				l_mve.terrainInfo[p_left+x][p_top+y] & TERN_I_LAND ? "Ld" : " - ");
-			xStringLBM(BM_OSBM, dx+2, dy+12, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+12, tempStr);
 			sprintf(tempStr, "%s %s %s %s", 
 				l_mve.terrainCost[p_left+x][p_top+y] & TERN_C_CITY ? "C" : "-",
 				l_mve.terrainCost[p_left+x][p_top+y] & TERN_C_ROAD ? "R" : "-",
 				l_mve.terrainCost[p_left+x][p_top+y] & TERN_C_TYPE1 ? "1" : "-",
 				l_mve.terrainCost[p_left+x][p_top+y] & TERN_C_TYPE2 ? "2" : "-");
-			xStringLBM(BM_OSBM, dx+2, dy+22, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+22, tempStr);
 			sprintf(tempStr, "C %d", l_mve.terrainCost[p_left+x][p_top+y] & TERN_C_COST);
-			xStringLBM(BM_OSBM, dx+2, dy+32, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+32, tempStr);
 #endif
 #if 0
 			sprintf(tempStr, "%s %s %s", 
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x80 ? "*" : ".",
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x01 ? "*" : ".",
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x02 ? "*" : ".");
-			xStringLBM(BM_OSBM, dx+2, dy+12, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+12, tempStr);
 			sprintf(tempStr, "%s   %s", 
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x40 ? "*" : ".",
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x04 ? "*" : ".");
-			xStringLBM(BM_OSBM, dx+2, dy+22, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+22, tempStr);
 			sprintf(tempStr, "%s %s %s", 
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x20 ? "*" : ".",
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x10 ? "*" : ".",
 				l_mve.legalNormal[p_left+x][p_top+y] & 0x08 ? "*" : ".");
-			xStringLBM(BM_OSBM, dx+2, dy+32, tempStr);
+			xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+32, tempStr);
 #endif
 			player = 6;
 			if (l_allocatedPlayerMemory[player]) {
@@ -935,12 +935,12 @@ void rjkDisplayRoutine(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_do
 				sprintf(tempStr, "%d", cost);
 				xSetFont(FO_SMALL, kWhite, 0, 0, xk_FONTSHADOW);
 				if (abs(l_pmve[player]->mapCost[p_left+x][p_top+y])) {
-					xStringLBM(BM_OSBM, dx+2, dy+12, tempStr);
+					xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+12, tempStr);
 #if 0
 					// and print the co-ords as well
 					xSetFont(FO_SMALL, kYellow, 0, 0, xk_FONTSHADOW);
 					sprintf(tempStr, "(%d, %d)", p_left+x, p_top+y);
-					xStringLBM(BM_OSBM, dx+2, dy+2, tempStr);
+					xDrawBitmapTextLeftAligned(BM_OSBM, dx+2, dy+2, tempStr);
 					xSetFont(FO_SMALL, kWhite, 0, 0, xk_FONTSHADOW);
 #endif
 				}
@@ -956,14 +956,14 @@ void rjkDisplayRoutine(MAPDRAWDATA *p_mdd, short p_left, short p_top, short p_do
 }
 
 /*------------------------------------------------------------*/
-/* 	 rjkTestRoutine : 961119
+/* 	 runPathfindingTimingDiagnostic : 961119
 */
-void rjkTestRoutine(void)
+void runPathfindingTimingDiagnostic(void)
 {
 	sprintf(tempStr, "Testing for terrain values");
 	xErrorBox(tempStr);
 	doInitMapScan();
-	doMoveXY(0, 25, 21, 3, 6, BONUS_TYPE2, GROUP_NORMAL);
+	computeMovementPathBetweenTiles(0, 25, 21, 3, 6, BONUS_TYPE2, GROUP_NORMAL);
 	//doBurst(0, 25, 21, 25, NULL, GROUP_NORMAL);
 	sprintf(tempStr, "%d %d %d %d - %d %d %d %d", 
 		l_mveData[l_currentPlayer].movePath[0], l_mveData[l_currentPlayer].movePath[1],
@@ -979,7 +979,7 @@ void rjkTestRoutine(void)
 	startTime = gTimer.xGetTimer();
 	for (k=1000; k--;) {
 		l_lastStartX = -1;
-		doMoveXY(0, 25, 21, 3, 6, BONUS_TYPE2, GROUP_FLY);
+		computeMovementPathBetweenTiles(0, 25, 21, 3, 6, BONUS_TYPE2, GROUP_FLY);
 	}
 	stopTime = gTimer.xGetTimer();
 	sec = (stopTime-startTime)/1000;

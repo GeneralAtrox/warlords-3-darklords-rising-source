@@ -32,9 +32,9 @@
 
 // Static function declarations
 static xWORD kickEvent(xcEvent *p_e);
-static void kickLegal(void);
+static void updateKickPlayerControls(void);
 static void kickCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void kickPrePost(xWORD p_nFlag);
+static void handleKickPlayerLifecycle(xWORD p_nFlag);
 static void kickDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_kick(BOOL p_fDrawAll);
 
@@ -46,10 +46,10 @@ static void draw_kick(BOOL p_fDrawAll);
 //
 void openKick(void)
 {
-    gDisplay.xOpenDialog(DLG_KICK, kickEvent, kickLegal, kickCursor, kickPrePost, kickDraw);
+    gDisplay.xOpenDialog(DLG_KICK, kickEvent, updateKickPlayerControls, kickCursor, handleKickPlayerLifecycle, kickDraw);
 
     draw_kick(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -133,20 +133,20 @@ static xWORD kickEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// kickLegal()
+// updateKickPlayerControls()
 //
-static void kickLegal(void)
+static void updateKickPlayerControls(void)
 {
 	xWORD i;
 
-	for (i=0;i<xCommPlayerNumber()-1;i++) {
-		xSetButton(BUTT_PLAYER0+i, xk_UP);
+	for (i=0;i<xCommPlayerCount()-1;i++) {
+		xSetButtonState(BUTT_PLAYER0+i, xk_UP);
 	}
 	for (;i<MAX_PLAYERS-1;i++) {
-		xSetButton(BUTT_PLAYER0+i, xk_NOTACTIVE);
+		xSetButtonState(BUTT_PLAYER0+i, xk_NOTACTIVE);
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -167,9 +167,9 @@ static void kickCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// kickPrePost()
+// handleKickPlayerLifecycle()
 //
-static void kickPrePost(xWORD p_nFlag)
+static void handleKickPlayerLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -190,7 +190,7 @@ static void kickPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -227,8 +227,8 @@ static void draw_kick(BOOL p_fDrawAll)
 {
 	xWORD i;
 
-	for (i=1;i<xCommPlayerNumber();i++) {
-		xSetStrv(STRV_PLAYER0+i-1, gPlayerNames[i]);
+	for (i=1;i<xCommPlayerCount();i++) {
+		xSetLabelText(STRV_PLAYER0+i-1, gPlayerNames[i]);
 	}
 
     return;

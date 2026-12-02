@@ -5,7 +5,7 @@
 
 extern void openNewhero(NEWHERO *p_nh);
 
-extern xBOOL checkHero(NEWHERO *p_nh);
+extern xBOOL prepareNewHeroOffer(NEWHERO *p_nh);
 
 
 // End of NEWHERO.H

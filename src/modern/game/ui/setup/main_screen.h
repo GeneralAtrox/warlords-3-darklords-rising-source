@@ -3,11 +3,11 @@
 // Header for file MAINSCR.CPP (V_MAINSCR)
 //
 
-extern void openMainscr(xBOOL p_fLoadedGame=FALSE);
+extern void openMainScreen(xBOOL p_fLoadedGame=FALSE);
 
 extern BOOL doNextPlayer(void);
 extern BOOL doEndTurn(xBOOL p_fSendMessage=FALSE);
-extern BOOL doEndTurn1(void);
+extern BOOL deselectAndAdvanceTurn(void);
 
 extern void msgEndTurnRequest(xWORD p_nFrom);
 extern void msgEndTurnDropout(xWORD p_nFrom);
@@ -18,7 +18,7 @@ extern void msgEndTurnFlag(xBOOL on);
 extern void startTheCountdown(xDWORD p_lMinutes);
 extern void continueTheCountdown(xBOOL p_fCanEndTurn=TRUE);
 extern xDWORD getTheCountdownTarget(void);
-extern void startTheCountdownTarget(xDWORD p_lRemain);
+extern void restoreTurnCountdownDeadline(xDWORD p_lRemain);
 
 extern xBOOL checkCountdownCursor(void);
 extern xBOOL checkCountdown(void);
@@ -26,13 +26,13 @@ extern void  initCheckCountdown(void);
 
 extern void drawCurrTurnInfo(xWORD p_nPercent=-1, char *p_szString=NULL, xID p_idBmap=0, xWORD p_nX=-1, xWORD p_nY=-1);
 
-extern void timeUpdateMainscr(xBOOL p_fCanEndTurn);
+extern void updateMainScreenTurnTimer(xBOOL p_fCanEndTurn);
 
 extern void disableGroupButtons(void);
-extern void doGroup(xBOOL p_forceAll=FALSE, xBOOL p_forceAlone=FALSE);
+extern void mergeOrSplitCurrentStack(xBOOL p_forceAll=FALSE, xBOOL p_forceAlone=FALSE);
 extern void doVectorGroup(void);
-extern void doArmy(xWORD p_id);
-extern void doArmyGroup(xWORD p_id);
+extern void toggleSelectedGroupMembership(xWORD p_id);
+extern void selectGroupForArmySlot(xWORD p_id);
 extern void doMoveAll(void);
 extern void msgMoveAllDropout(xWORD p_nData);
 
@@ -40,9 +40,9 @@ extern void drawMainFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY);
 extern void drawStratFrame(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nSX, xWORD p_nSY, xWORD p_nW, xWORD p_nH);
 
 extern void doQuit(void);
-extern void doActualQuit(xBOOL p_fDoIt);
+extern void handleQuitGameConfirmation(xBOOL p_fDoIt);
 extern void doNewGame(void);
-extern void doActualNewGame(xBOOL p_fDoIt);
+extern void handleNewGameConfirmation(xBOOL p_fDoIt);
 
 
 extern void drawNumberBox(xWORD p_nX, xWORD p_nY, 
@@ -81,6 +81,6 @@ extern void   notifyOfAutoCentre(xDWORD p_lDelay);
 extern xWORD l_nAIPercent;
 extern xWORD l_nAIPercentSide;
 
-extern void msgDebug0(char *str);
+extern void showArmyStateChecksumForDebug(char *str);
 
 // End of MAINSCR.H

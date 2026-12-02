@@ -37,15 +37,15 @@ static void updateNewLevelControls(void);
 static void updateNewLevelCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleNewLevelLifecycle(xWORD p_nFlag);
 static void drawNewLevelElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_newlvl(BOOL p_fDrawAll);
+static void drawNewLevelDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openNewlvl()
+// openNewLevelDialog()
 //
-void openNewlvl(void)
+void openNewLevelDialog(void)
 {
 	char name[40];
 	xWORD nCurr = gTurn.GetCurrentPlayer();
@@ -61,13 +61,13 @@ void openNewlvl(void)
 
     gDisplay.xOpenDialog(DLG_NEWLVL, handleNewLevelEvent, updateNewLevelControls, updateNewLevelCursor, handleNewLevelLifecycle, drawNewLevelElement);
 
-    draw_newlvl(TRUE);
-    xLegalButtons();
+    drawNewLevelDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
 
 	if (g.fTutorial && !g.tutorialFlags.fHeroLevel) {
 		g.tutorialFlags.fHeroLevel = TRUE;
-		openTute(wtTextId(k_TXT_TUTE,3),"T_HLEVEL.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,3),"T_HLEVEL.TXT",kPathScenario);
 	}
     return;
 }
@@ -137,7 +137,7 @@ static xWORD handleNewLevelEvent(xcEvent *p_e)
 //
 static void updateNewLevelControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -181,7 +181,7 @@ static void handleNewLevelLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -205,9 +205,9 @@ static void drawNewLevelElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_newlvl()
+// drawNewLevelDialogContents()
 //
-static void draw_newlvl(BOOL p_fDrawAll)
+static void drawNewLevelDialogContents(BOOL p_fDrawAll)
 {
 	char sex[10];
 	xBOOL fSame = FALSE;
@@ -225,36 +225,36 @@ static void draw_newlvl(BOOL p_fDrawAll)
 	}
 
 	if (g.Hero[l_chl.nHero].bSex == SEX_MALE || fSame) { // Male
-		xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWLVL_TEXT,0),
+		xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWLVL_TEXT,0),
 			g.Hero[l_chl.nHero].szName,
 			//g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szName[g.Hero[l_chl.nHero].bSex]);
 			g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szName[0]);
 	} else {
-		xSetStrvf(STRV_TEXT0,wtTextId(k_TXT_NEWLVL_TEXT,7),
+		xSetFormattedLabelText(STRV_TEXT0,wtTextId(k_TXT_NEWLVL_TEXT,7),
 			g.Hero[l_chl.nHero].szName,
 			//g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szName[g.Hero[l_chl.nHero].bSex]);
 			g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szName[1]);
 	}
-	xSetStrv(STRV_TEXT1,wtTextId(k_TXT_NEWLVL_TEXT,1));
+	xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_NEWLVL_TEXT,1));
 
-	xSetStrvf(STRV_TEXT2,wtTextId(k_TXT_NEWLVL_TEXT,2),
+	xSetFormattedLabelText(STRV_TEXT2,wtTextId(k_TXT_NEWLVL_TEXT,2),
 		  sex,l_chl.nLevel+1,
 		  g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szLevelNames[g.Hero[l_chl.nHero].bSex][l_chl.nLevel]);
 
 	if (l_chl.nNextlevel >= MAX_HEROLEVEL-1) {
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_NEWLVL_TEXT,5));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_NEWLVL_TEXT,6));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_NEWLVL_TEXT,5));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_NEWLVL_TEXT,6));
 	} else {
-		xSetStrvf(STRV_TEXT3,wtTextId(k_TXT_NEWLVL_TEXT,3),
+		xSetFormattedLabelText(STRV_TEXT3,wtTextId(k_TXT_NEWLVL_TEXT,3),
 		  l_chl.nNextxp-g.Hero[l_chl.nHero].nXP);
-		xSetStrvf(STRV_TEXT4,wtTextId(k_TXT_NEWLVL_TEXT,4),l_chl.nNextlevel+1);
+		xSetFormattedLabelText(STRV_TEXT4,wtTextId(k_TXT_NEWLVL_TEXT,4),l_chl.nNextlevel+1);
 	}
 
 	if (l_chl.nAbilitypts == 1)
-		xSetStrvf(STRV_TEXT5,wtTextId(k_TXT_NEWLVL_AP,0),
+		xSetFormattedLabelText(STRV_TEXT5,wtTextId(k_TXT_NEWLVL_AP,0),
 		  	sex,l_chl.nAbilitypts);
 	else
-		xSetStrvf(STRV_TEXT5,wtTextId(k_TXT_NEWLVL_AP,1),
+		xSetFormattedLabelText(STRV_TEXT5,wtTextId(k_TXT_NEWLVL_AP,1),
 		  	sex,l_chl.nAbilitypts);
 
 }
@@ -334,7 +334,7 @@ void msgHeroLevel(xWORD p_army, xWORD p_level, xWORD p_abilitypts)
 
 
 	if (g.Army[p_army].bOwner == g.nThisPlayer && g.Player[g.Army[p_army].bOwner].nLevel == HUMAN)
-		openAbilpts(p_army);
+		openAbilityPointsDialog(p_army);
 
 	return;
 }

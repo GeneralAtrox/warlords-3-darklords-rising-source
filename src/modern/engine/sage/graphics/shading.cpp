@@ -56,7 +56,7 @@ void xBlitDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_de
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,darken);
 }
 
-void xTransDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
+void xBlitDarkenedTransparent(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,darken);
@@ -68,7 +68,7 @@ void xBlitScrDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT 
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,darken);
 }
 
-void xTransScrDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
+void xBlitDarkenedTransparentToScreen(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,darken);
@@ -81,7 +81,7 @@ void xBlitLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_d
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,lighten);
 }
 
-void xTransLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
+void xBlitLightenedTransparent(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,lighten);
@@ -93,7 +93,7 @@ void xBlitScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,lighten);
 }
 
-void xTransScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
+void xBlitLightenedTransparentToScreen(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
 	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,lighten);
@@ -148,11 +148,11 @@ static void remapRectanglePaletteIndices(xID p_idBmap, INT p_iX, xINT p_iY, xINT
 		rect.bottom = p_iY+p_iH-1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_iX,p_iY,p_iW,p_iH);
+			gAnimCursor->BeginSurfaceUpdate(p_iX,p_iY,p_iW,p_iH);
 		pmem = gpDirectDraw->xLockScreenForDirectAccess(&lPitch, &fNeedOffset, &rect);
 		if (!pmem) {
 			if (gAnimCursor)
-				gAnimCursor->endUpd();
+				gAnimCursor->EndSurfaceUpdate();
 			ReleaseMutex(ghScreenMutex);
 			return;
 		}
@@ -168,7 +168,7 @@ static void remapRectanglePaletteIndices(xID p_idBmap, INT p_iX, xINT p_iY, xINT
 		}
 		gpDirectDraw->xFreeScreenForDirectAccess();
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 	} else {
 		// Offscreen
@@ -222,7 +222,7 @@ static void blitRemappedPaletteIndices(xID p_src, xINT p_ix, xINT p_iy, xINT p_i
 		rect.bottom = p_idy+p_ih-1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_idx,p_idy,p_iw,p_ih);
+			gAnimCursor->BeginSurfaceUpdate(p_idx,p_idy,p_iw,p_ih);
 		pdestmem = gpDirectDraw->xLockScreenForDirectAccess(&lDestPitch, &fNeedOffset, &rect);
 		if (pdestmem) {
 			if (fNeedOffset)
@@ -266,7 +266,7 @@ static void blitRemappedPaletteIndices(xID p_src, xINT p_ix, xINT p_iy, xINT p_i
 			gpDirectDraw->xFreeScreenForDirectAccess();
 		}
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 
 	} else {
@@ -353,7 +353,7 @@ static void remapDestinationThroughMask(xID p_src, xINT p_ix, xINT p_iy, xINT p_
 		rect.bottom = p_idy+p_ih-1;
 		WaitForSingleObject(ghScreenMutex, INFINITE);
 		if (gAnimCursor)
-			gAnimCursor->startUpd(p_idx,p_idy,p_iw,p_ih);
+			gAnimCursor->BeginSurfaceUpdate(p_idx,p_idy,p_iw,p_ih);
 		pdestmem = gpDirectDraw->xLockScreenForDirectAccess(&lDestPitch, &fNeedOffset, &rect);
 		if (pdestmem) {
 			if (fNeedOffset)
@@ -392,7 +392,7 @@ static void remapDestinationThroughMask(xID p_src, xINT p_ix, xINT p_iy, xINT p_
 			gpDirectDraw->xFreeScreenForDirectAccess();
 		}
 		if (gAnimCursor)
-			gAnimCursor->endUpd();
+			gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 
 	} else {

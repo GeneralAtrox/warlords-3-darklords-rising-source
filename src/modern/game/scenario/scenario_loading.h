@@ -21,12 +21,12 @@ extern xBOOL initDisplay(void);
 extern void setCityProdForSide(xWORD p_nCity, xWORD p_nSide);
 extern void addCityProdForSide(xWORD p_nCity, xWORD p_nSide, char *p_szProdCode, xWORD p_nSpot=0);
 
-extern BOOL adjustMapData(void);
+extern BOOL rebuildScenarioMapOverlays(void);
 
 extern xBOOL loadTerrain(xBOOL fLoadPictures=TRUE);
 extern xBOOL loadMap(void);
 extern xBOOL  loadArmies(xBOOL p_fDataOnly=FALSE);
-extern xBOOL  adjustSides(void);
+extern xBOOL  initializeScenarioPlayerState(void);
 
 
 extern xBOOL loadTerrainGraphics(void);

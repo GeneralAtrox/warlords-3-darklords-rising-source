@@ -67,7 +67,7 @@ xWORD resolveStrategicMapAction(short p_x, short p_y, short p_butt, short *p_dat
 {
 	xWORD nX,nY,nExtraX,nExtraY/*, cit*/;
 
-	gStratDisplay.ConvertXY(p_x,p_y,&nX,&nY,&nExtraX,&nExtraY);	
+	gStratDisplay.OverviewScreenPixelsToMapCoordinates(p_x,p_y,&nX,&nY,&nExtraX,&nExtraY);	
 
 	if (p_butt == xk_LEFTMOUSE) {
 		p_data[0] = nX;
@@ -136,7 +136,7 @@ xWORD resolveTacticalMapAction(short p_x, short p_y, short p_butt, short *p_data
 		return ACT_DIPLOMACY;
 	}
 
-	gMapDisplay.ConvertXY(p_x,p_y,&mx,&my);	
+	gMapDisplay.ScreenPixelsToMapCell(p_x,p_y,&mx,&my);	
 	pmap = PMAPXY(mx,my);
 
 
@@ -230,7 +230,7 @@ xWORD resolveTacticalMapAction(short p_x, short p_y, short p_butt, short *p_data
 		if (a && own == nCurr && (!ca || (ca && dx==0 && dy==0) || p_flags & xk_CTRL_KEY) && !g.fEOG) {
 
 			if (p_data)
-				p_data[0] = findArmy(mx,my,&anum);
+				p_data[0] = findHighestDisplayPriorityArmyAt(mx,my,&anum);
 
 			if (!p_testOnly) {
 				tmr = gTimer.xGetTimer();
@@ -356,12 +356,12 @@ void  performAction(short p_act, short p_x, short p_y, short *p_data)
 
 		case ACT_CITYPROD:
 			invalidateUndo();
-			openProdcty(p_data[0],p_data[1]);
+			openCityProductionDialog(p_data[0],p_data[1]);
 			break;
 
 		case ACT_DESELECT:
 			invalidateUndo();
-			ccDeselect(nCurr);
+			ccDeselectCurrentGroup(nCurr);
 			break;
 
 		case ACT_DRAGMAP:
@@ -413,7 +413,7 @@ void  performAction(short p_act, short p_x, short p_y, short *p_data)
 
 		case ACT_GROUPALL:
 			invalidateUndo();
-			doGroup(TRUE);
+			mergeOrSplitCurrentStack(TRUE);
 			break;
 
 		case ACT_MOVE:
@@ -436,12 +436,12 @@ void  performAction(short p_act, short p_x, short p_y, short *p_data)
 			break;
 
 		case ACT_POPSTACK:
-			openPopstak(p_x,p_y);
+			openStackPopup(p_x,p_y);
 			break;
 
 		case ACT_POPNCSTACK:
 		case ACT_POPMAP:  
-			openPopnstk(p_x,p_y,p_data[0],p_data[1]);
+			openMapStackPopup(p_x,p_y,p_data[0],p_data[1]);
 			break;
 
 		case ACT_POPCITY:  
@@ -471,18 +471,18 @@ void  performAction(short p_act, short p_x, short p_y, short *p_data)
 		case ACT_DIPLOMACY:
 			invalidateUndo();
 			if (gTurn.GetLock() || !g.Player[g.nThisPlayer].fAlive)
-				openDiprpt();
+				openDiplomacyReport();
 			else
-				openDipact();
+				openDiplomacyActionDialog();
 			break;
 
 		case ACT_FRPT:
 			invalidateUndo();
-			openFrpt();
+			openFightReport();
 			break;
 
 		case ACT_STRATOPTIONS:
-			openOptstrt(p_x,p_y);
+			openStartOptions(p_x,p_y);
 			break;
 
 	}

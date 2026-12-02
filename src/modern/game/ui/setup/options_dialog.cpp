@@ -26,9 +26,9 @@
 
 // Static function declarations
 static xWORD optionsEvent(xcEvent *p_e);
-static void optionsLegal(void);
+static void updateOptionsControls(void);
 static void optionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void optionsPrePost(xWORD p_nFlag);
+static void handleOptionsLifecycle(xWORD p_nFlag);
 static void optionsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_options(BOOL p_fDrawAll);
 
@@ -45,10 +45,10 @@ void openOptions(void)
 	l_opt = g.Options;
 	l_opt.cOptionId = -1;
 
-    gDisplay.xOpenDialog(DLG_OPTIONS, optionsEvent, optionsLegal, optionsCursor, optionsPrePost, optionsDraw);
+    gDisplay.xOpenDialog(DLG_OPTIONS, optionsEvent, updateOptionsControls, optionsCursor, handleOptionsLifecycle, optionsDraw);
 
     draw_options(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -71,20 +71,20 @@ static xWORD optionsEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
 					ccSetupOptions(&l_opt);
-					cc101Additions(&l_101);
+					ccSendExtendedGameOptions(&l_101);
                     gDisplay.xCloseDialog();
                     break;
                 case BUTT_CANCEL:
                     gDisplay.xCloseDialog();
                     break;
 				case BUTT_CUSTCITY:
-					openCustcit(&l_opt);
+					openCustomCityDialog(&l_opt);
 					break;
 				case BUTT_CUSTARMY:
-					openCustarm(&l_opt);
+					openCustomArmyDialog(&l_opt);
 					break;
 				case BUTT_COMBOPT:
-					openCombopt();
+					openCombatOptionsDialog();
 					break;
 				case BUTT_PREFERENCES:
 					openPrefs();
@@ -102,102 +102,102 @@ static xWORD optionsEvent(xcEvent *p_e)
 							l_opt.fRandomCapitols[i] = FALSE;
 					}
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_NEUTACTIVE:
 					l_opt.fNeutralsActive = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_RANDOMTURNS:
 					l_opt.fRandomTurns = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_SEESTACK:
 					l_opt.fViewEnemyStack = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_SEECITY:
 					l_opt.fViewEnemyCities = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_HIDDENMAP:
 					l_opt.fHiddenMap = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_FOGOFWAR:
 					l_opt.fFogOfWar = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_CITYDAMAGE:
 					l_opt.fCombatDropsCityLevel = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_ADVISOR:
 					l_opt.fMilitaryAdvisor = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_QUESTS:
 					l_opt.fQuests = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_DIPLOMACY:
 					l_opt.fDiplomacy = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_MERCHANTS:
 					l_opt.fMerchants = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_MERCENARIES:
 					l_opt.fMercenaries = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_HIDDENRUINS:
 					l_opt.fHiddenRuins = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_DISCOVER:
 					l_opt.fDiscoverRuins = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_SEEMOVE:
 					l_opt.fViewEnemyMove = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_SPELLS:
 					l_opt.fSpells = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_TIMEVECTOR:
 					l_101.fVectoringDistance = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_NHV:
 					l_101.fNoHumanVectoring = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
  				case BUTT_CHOOSECAPS:
 					l_opt.fChooseCapitols = (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
             }
             break;
@@ -207,7 +207,7 @@ static xWORD optionsEvent(xcEvent *p_e)
                 case BUTT_NEUTSTR1:
 					l_opt.bNeutralStrength = p_e->xGetMessage()-BUTT_NEUTSTR0;
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
 
                 case BUTT_CITYSETUP0:
@@ -216,7 +216,7 @@ static xWORD optionsEvent(xcEvent *p_e)
                 case BUTT_CITYSETUP3:
 					l_opt.bCitySetup = p_e->xGetMessage()-BUTT_CITYSETUP0;
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
 
                 case BUTT_ARMYSETUP0:
@@ -225,7 +225,7 @@ static xWORD optionsEvent(xcEvent *p_e)
                 case BUTT_ARMYSETUP3:
 					l_opt.bArmySetup = p_e->xGetMessage()-BUTT_ARMYSETUP0;
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
 
                 case BUTT_RAZE0:
@@ -233,7 +233,7 @@ static xWORD optionsEvent(xcEvent *p_e)
                 case BUTT_RAZE2:
 					l_opt.bRazing = p_e->xGetMessage()-BUTT_RAZE0;
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
 
             }
@@ -265,24 +265,24 @@ static xWORD optionsEvent(xcEvent *p_e)
 					for (i=0;i<MAX_PLAYERS;i++)
 						l_opt.bCityNumber[i] = p_e->xGetData()+1;
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_ARMYPOINTS:
 					for (i=0;i<MAX_PLAYERS;i++) {
 						l_opt.nArmyPoints[i] = (xUWORD) 5*(p_e->xGetData()/5);
 					}
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_COMBATDICE:
 					l_opt.bCombatDice = 18 + (xBYTE) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
                 case SBAR_BOAT:
 					l_101.nBoatPenalty = (xWORD) p_e->xGetData();
 					draw_options(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
                     break;
             }
             break;
@@ -303,92 +303,92 @@ static xWORD optionsEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// optionsLegal()
+// updateOptionsControls()
 //
-static void optionsLegal(void)
+static void updateOptionsControls(void)
 {
 	// City Stuff
 	xSetRadioGroup(BUTT_CITYSETUP0+l_opt.bCitySetup);
-	xSetButton(BUTT_CITYSETUP0,xk_UP);
-	xSetButton(BUTT_CITYSETUP1,xk_UP);
-	xSetButton(BUTT_CITYSETUP2,xk_UP);
-	xSetButton(BUTT_CITYSETUP3,xk_UP);
+	xSetButtonState(BUTT_CITYSETUP0,xk_UP);
+	xSetButtonState(BUTT_CITYSETUP1,xk_UP);
+	xSetButtonState(BUTT_CITYSETUP2,xk_UP);
+	xSetButtonState(BUTT_CITYSETUP3,xk_UP);
 	if (l_opt.bCitySetup == CS_CUSTOM) {
-		xSetButton(BUTT_CUSTCITY,xk_UP);
+		xSetButtonState(BUTT_CUSTCITY,xk_UP);
 		xEnableScrollbar(SBAR_NUMCITIES);
-		xSetButton(BUTT_RANDOMCAPS,xk_UP);
+		xSetButtonState(BUTT_RANDOMCAPS,xk_UP);
 #ifdef WARLORDS_3_DELUXE
-		xSetButton(BUTT_CHOOSECAPS,xk_UP);
+		xSetButtonState(BUTT_CHOOSECAPS,xk_UP);
 #endif
 	} else {
-		xSetButton(BUTT_RANDOMCAPS,xk_NOTACTIVE);
-		xSetButton(BUTT_CUSTCITY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_RANDOMCAPS,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CUSTCITY,xk_NOTACTIVE);
 		xDisableScrollbar(SBAR_NUMCITIES);
 #ifdef WARLORDS_3_DELUXE
-		xSetButton(BUTT_CHOOSECAPS,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CHOOSECAPS,xk_NOTACTIVE);
 #endif
 	}
 
 	// Army Stuff
 	xSetRadioGroup(BUTT_ARMYSETUP0+l_opt.bArmySetup);
-	xSetButton(BUTT_ARMYSETUP0,xk_UP);
-	xSetButton(BUTT_ARMYSETUP1,xk_UP);
-	xSetButton(BUTT_ARMYSETUP2,xk_UP);
-	xSetButton(BUTT_ARMYSETUP3,xk_UP);
+	xSetButtonState(BUTT_ARMYSETUP0,xk_UP);
+	xSetButtonState(BUTT_ARMYSETUP1,xk_UP);
+	xSetButtonState(BUTT_ARMYSETUP2,xk_UP);
+	xSetButtonState(BUTT_ARMYSETUP3,xk_UP);
  	if (l_opt.bArmySetup == AS_CUSTOM) {
-		xSetButton(BUTT_CUSTARMY,xk_UP);
+		xSetButtonState(BUTT_CUSTARMY,xk_UP);
 		xEnableScrollbar(SBAR_ARMYPOINTS);
 	} else {
-		xSetButton(BUTT_CUSTARMY,xk_NOTACTIVE);
+		xSetButtonState(BUTT_CUSTARMY,xk_NOTACTIVE);
 		xDisableScrollbar(SBAR_ARMYPOINTS);
 	}
 
 	// Viewing stuff
-	xSetButton(BUTT_SEEMOVE,(xCommPlayerNumber()==1)?xk_UP:xk_NOTACTIVE);
-	xSetButton(BUTT_SEECITY,xk_UP);
-	xSetButton(BUTT_HIDDENMAP,xk_UP);
-	xSetButton(BUTT_FOGOFWAR,xk_UP);
-	xSetButton(BUTT_SEESTACK,xk_UP);
+	xSetButtonState(BUTT_SEEMOVE,(xCommPlayerCount()==1)?xk_UP:xk_NOTACTIVE);
+	xSetButtonState(BUTT_SEECITY,xk_UP);
+	xSetButtonState(BUTT_HIDDENMAP,xk_UP);
+	xSetButtonState(BUTT_FOGOFWAR,xk_UP);
+	xSetButtonState(BUTT_SEESTACK,xk_UP);
 	if (l_opt.fHiddenRuins)
-		xSetButton(BUTT_DISCOVER,xk_UP);
+		xSetButtonState(BUTT_DISCOVER,xk_UP);
 	else
-		xSetButton(BUTT_DISCOVER,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DISCOVER,xk_NOTACTIVE);
 
 	// Neutrals
 	xSetRadioGroup(BUTT_NEUTSTR0+l_opt.bNeutralStrength);
-	xSetButton(BUTT_NEUTSTR0,xk_UP);
-	xSetButton(BUTT_NEUTSTR1,xk_UP);
-	xSetButton(BUTT_NEUTACTIVE,xk_UP);
+	xSetButtonState(BUTT_NEUTSTR0,xk_UP);
+	xSetButtonState(BUTT_NEUTSTR1,xk_UP);
+	xSetButtonState(BUTT_NEUTACTIVE,xk_UP);
 
 	// Game stuff
-	xSetButton(BUTT_RANDOMTURNS,(xCommPlayerNumber()==1)?xk_UP:xk_NOTACTIVE);
-	xSetButton(BUTT_QUESTS,xk_UP);
-	xSetButton(BUTT_DIPLOMACY,xk_UP);
-	xSetButton(BUTT_MERCHANTS,xk_UP);
-	xSetButton(BUTT_HIDDENRUINS,xk_UP);
-	xSetButton(BUTT_MERCENARIES,xk_UP);
-	xSetButton(BUTT_SPELLS,xk_UP);
+	xSetButtonState(BUTT_RANDOMTURNS,(xCommPlayerCount()==1)?xk_UP:xk_NOTACTIVE);
+	xSetButtonState(BUTT_QUESTS,xk_UP);
+	xSetButtonState(BUTT_DIPLOMACY,xk_UP);
+	xSetButtonState(BUTT_MERCHANTS,xk_UP);
+	xSetButtonState(BUTT_HIDDENRUINS,xk_UP);
+	xSetButtonState(BUTT_MERCENARIES,xk_UP);
+	xSetButtonState(BUTT_SPELLS,xk_UP);
 
 	// Raze stuff
 	xSetRadioGroup(BUTT_RAZE0+l_opt.bRazing);
-	xSetButton(BUTT_RAZE0,xk_UP);
-	xSetButton(BUTT_RAZE1,xk_UP);
-	xSetButton(BUTT_RAZE2,xk_UP);
+	xSetButtonState(BUTT_RAZE0,xk_UP);
+	xSetButtonState(BUTT_RAZE1,xk_UP);
+	xSetButtonState(BUTT_RAZE2,xk_UP);
 
 	// Combat
-	xSetButton(BUTT_COMBOPT,xk_UP);
-	xSetButton(BUTT_ADVISOR,xk_UP);
-	xSetButton(BUTT_CITYDAMAGE,xk_UP);
+	xSetButtonState(BUTT_COMBOPT,xk_UP);
+	xSetButtonState(BUTT_ADVISOR,xk_UP);
+	xSetButtonState(BUTT_CITYDAMAGE,xk_UP);
 	xEnableScrollbar(SBAR_COMBATDICE);
 
 	xEnableScrollbar(SBAR_BOAT);
-	xSetButton(BUTT_TIMEVECTOR,xk_UP);
-	xSetButton(BUTT_NHV,xk_UP);
+	xSetButtonState(BUTT_TIMEVECTOR,xk_UP);
+	xSetButtonState(BUTT_NHV,xk_UP);
 
-    xSetButton(BUTT_PREFERENCES,xk_UP);
+    xSetButtonState(BUTT_PREFERENCES,xk_UP);
 
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -409,9 +409,9 @@ static void optionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// optionsPrePost()
+// handleOptionsLifecycle()
 //
-static void optionsPrePost(xWORD p_nFlag)
+static void handleOptionsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -433,7 +433,7 @@ static void optionsPrePost(xWORD p_nFlag)
         case xk_REACT:
             // This is called when the dialog/screen regains focus
 			draw_options(FALSE);
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -498,16 +498,16 @@ static void draw_options(BOOL p_fDrawAll)
 		if (nCities > 0) {
 			xSetScrollbar(SBAR_NUMCITIES,nCities-1);
 			if (nCities == 1)
-				xSetStrvf(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,0),nCities);
+				xSetFormattedLabelText(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,0),nCities);
 			else
-				xSetStrvf(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,1),nCities);
+				xSetFormattedLabelText(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,1),nCities);
 		} else {
 			xSetScrollbar(SBAR_NUMCITIES,0);
-			xSetStrv(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,2));
+			xSetLabelText(STRV_NUMCITIES,wtTextId(k_TXT_OPTIONS_CITIES,2));
 		}
 
 	} else {
-		xSetStrv(STRV_NUMCITIES,"");
+		xSetLabelText(STRV_NUMCITIES,"");
 		xSetScrollbar(SBAR_NUMCITIES,0);
 	}
 
@@ -526,16 +526,16 @@ static void draw_options(BOOL p_fDrawAll)
 			if (5*(xGetScrollbar(SBAR_ARMYPOINTS)/5) != nArmyPoints)
 				xSetScrollbar(SBAR_ARMYPOINTS,nArmyPoints);
 			if (nArmyPoints == 1)
-				xSetStrvf(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,0),nArmyPoints);
+				xSetFormattedLabelText(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,0),nArmyPoints);
 			else
-				xSetStrvf(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,1),nArmyPoints);
+				xSetFormattedLabelText(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,1),nArmyPoints);
 		} else {
 			xSetScrollbar(SBAR_ARMYPOINTS,0);
-			xSetStrv(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,2));
+			xSetLabelText(STRV_ARMYPOINTS,wtTextId(k_TXT_OPTIONS_ARMIES,2));
 		}
 
 	} else {
-		xSetStrv(STRV_ARMYPOINTS,"");
+		xSetLabelText(STRV_ARMYPOINTS,"");
 		xSetScrollbar(SBAR_ARMYPOINTS,0);
 	}
 
@@ -555,7 +555,7 @@ static void draw_options(BOOL p_fDrawAll)
 	xSetCheckbox(BUTT_CITYDAMAGE,l_opt.fCombatDropsCityLevel);
 	xSetCheckbox(BUTT_ADVISOR,l_opt.fMilitaryAdvisor);
 	xSetScrollbar(SBAR_COMBATDICE,l_opt.bCombatDice-18);
-	xSetStrvf(STRV_COMBATDICE,"%d",l_opt.bCombatDice);
+	xSetFormattedLabelText(STRV_COMBATDICE,"%d",l_opt.bCombatDice);
 
 	// Game Stuff
 	xSetCheckbox(BUTT_RANDOMTURNS,l_opt.fRandomTurns);
@@ -569,7 +569,7 @@ static void draw_options(BOOL p_fDrawAll)
 
 	// V 1.01 Additions
 	xSetScrollbar(SBAR_BOAT,l_101.nBoatPenalty);
-	xSetStrvf(STRV_BOAT,"%d",l_101.nBoatPenalty);
+	xSetFormattedLabelText(STRV_BOAT,"%d",l_101.nBoatPenalty);
 	xSetCheckbox(BUTT_TIMEVECTOR,l_101.fVectoringDistance);
 	xSetCheckbox(BUTT_NHV,l_101.fNoHumanVectoring);
 

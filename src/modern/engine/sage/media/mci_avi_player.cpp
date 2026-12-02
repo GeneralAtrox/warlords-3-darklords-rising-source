@@ -189,7 +189,7 @@ BOOL CAvi::Rewind (void)
 // This function will forward the video to the end and display the 
 // last frame.
 
-BOOL CAvi::Forward (void)
+BOOL CAvi::SeekToLastFrame (void)
 {
 	DWORD RetCode;
 

@@ -53,7 +53,7 @@ void openRptkill(void)
     gDisplay.xOpenDialog(DLG_RPTKILL, handleKillReportEvent, updateKillReportControls, updateKillReportCursor, handleKillReportLifecycle, drawKillReportElement,-1,-1,-1,TRUE);
 
     draw_rptkill(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -75,7 +75,7 @@ static xWORD handleKillReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                  case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -90,11 +90,11 @@ static xWORD handleKillReportEvent(xcEvent *p_e)
                 case BUTT_SHIELD7:
 					id = p_e->xGetMessage() - BUTT_SHIELD0;
 					if (l_nSide == id) break;
-					if (l_nSide >= 0) xMarkIcon(IM_SHIELD0+l_nSide);
+					if (l_nSide >= 0) xRequestIconRedraw(IM_SHIELD0+l_nSide);
 					l_nSide = id;
-					if (l_nSide >= 0) xMarkIcon(IM_SHIELD0+l_nSide);
+					if (l_nSide >= 0) xRequestIconRedraw(IM_SHIELD0+l_nSide);
 					draw_rptkill(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
             }
@@ -154,16 +154,16 @@ static void updateKillReportControls(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (l_nSide == i) {
-			xSetButton(BUTT_SHIELD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SHIELD0+i,xk_NOTACTIVE);
 		} else if (g.Player[i].fUsed) {
-			xSetButton(BUTT_SHIELD0+i,xk_UP);
+			xSetButtonState(BUTT_SHIELD0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_SHIELD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SHIELD0+i,xk_NOTACTIVE);
 		}
 	}
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -209,7 +209,7 @@ static void handleKillReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -265,34 +265,34 @@ static void draw_rptkill(BOOL p_fDrawAll)
 	if (l_nSide == me) {
 
 		// My grand total
-		xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_KILLS_SIDE,1),g.Player[l_nSide].szName);
+		xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_KILLS_SIDE,1),g.Player[l_nSide].szName);
 
 		// Army
 		if (g.Kills[me].nArmies[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,2),g.Kills[me].nArmies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,2),g.Kills[me].nArmies[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,3),g.Kills[me].nArmies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,3),g.Kills[me].nArmies[l_nSide]);
 		}
 
 		// Ally
 		if (g.Kills[me].nAllies[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,2),g.Kills[me].nAllies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,2),g.Kills[me].nAllies[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,3),g.Kills[me].nAllies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,3),g.Kills[me].nAllies[l_nSide]);
 		}
 
 		// Hero
 		if (g.Kills[me].nHeroes[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,2),g.Kills[me].nHeroes[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,2),g.Kills[me].nHeroes[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,3),g.Kills[me].nHeroes[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,3),g.Kills[me].nHeroes[l_nSide]);
 		}
 
 		// Ship
 		if (g.Kills[me].nShips[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,2),g.Kills[me].nShips[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,2),g.Kills[me].nShips[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,3),g.Kills[me].nShips[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,3),g.Kills[me].nShips[l_nSide]);
 		}
 
 		// Victory / Defeat
@@ -306,39 +306,39 @@ static void draw_rptkill(BOOL p_fDrawAll)
 		} else {
 			sprintf(str2,wtTextId(k_TXT_KILLS_DEFEAT,3),g.Kills[me].nDefeats[l_nSide]);
 		}
-		xSetStrvf(STRV_KILL4,"%s%s",str1,str2);
+		xSetFormattedLabelText(STRV_KILL4,"%s%s",str1,str2);
 
 	} else {
 
 		// My total against someone else
 
-		xSetStrvf(STRV_MESSAGE,wtTextId(k_TXT_KILLS_SIDE,0),g.Player[l_nSide].szName);
+		xSetFormattedLabelText(STRV_MESSAGE,wtTextId(k_TXT_KILLS_SIDE,0),g.Player[l_nSide].szName);
 		// Army
 		if (g.Kills[me].nArmies[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,0),g.Kills[me].nArmies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,0),g.Kills[me].nArmies[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,1),g.Kills[me].nArmies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL0,wtTextId(k_TXT_KILLS_ARMY,1),g.Kills[me].nArmies[l_nSide]);
 		}
 
 		// Ally
 		if (g.Kills[me].nAllies[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,0),g.Kills[me].nAllies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,0),g.Kills[me].nAllies[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,1),g.Kills[me].nAllies[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL1,wtTextId(k_TXT_KILLS_ALLY,1),g.Kills[me].nAllies[l_nSide]);
 		}
 
 		// Hero
 		if (g.Kills[me].nHeroes[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,0),g.Kills[me].nHeroes[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,0),g.Kills[me].nHeroes[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,1),g.Kills[me].nHeroes[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL2,wtTextId(k_TXT_KILLS_HERO,1),g.Kills[me].nHeroes[l_nSide]);
 		}
 
 		// Ship
 		if (g.Kills[me].nShips[l_nSide] == 1) {
-			xSetStrvf(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,0),g.Kills[me].nShips[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,0),g.Kills[me].nShips[l_nSide]);
 		} else {
-			xSetStrvf(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,1),g.Kills[me].nShips[l_nSide]);
+			xSetFormattedLabelText(STRV_KILL3,wtTextId(k_TXT_KILLS_SHIP,1),g.Kills[me].nShips[l_nSide]);
 		}
 
 		// Victory / Defeat
@@ -352,7 +352,7 @@ static void draw_rptkill(BOOL p_fDrawAll)
 		} else {
 			sprintf(str2,wtTextId(k_TXT_KILLS_DEFEAT,1),g.Kills[me].nDefeats[l_nSide]);
 		}
-		xSetStrvf(STRV_KILL4,"%s%s",str1,str2);
+		xSetFormattedLabelText(STRV_KILL4,"%s%s",str1,str2);
 
 	}
 

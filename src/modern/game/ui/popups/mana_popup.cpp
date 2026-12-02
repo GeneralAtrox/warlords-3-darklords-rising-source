@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD popmanaEvent(xcEvent *p_e);
-static void popmanaLegal(void);
+static void updateManaPopupControls(void);
 static void popmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popmanaPrePost(xWORD p_nFlag);
+static void handleManaPopupLifecycle(xWORD p_nFlag);
 static void popmanaDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popmana(BOOL p_fDrawAll);
 
@@ -50,10 +50,10 @@ void openPopmana(xWORD nX, xWORD nY)
 	if (nX >= 0 && nY >= 0)
 		xGetDialogCentreCoords(DLG_POPMANA,nX,nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_POPMANA, popmanaEvent, popmanaLegal, popmanaCursor, popmanaPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPMANA, popmanaEvent, updateManaPopupControls, popmanaCursor, handleManaPopupLifecycle, NULL, iX, iY);
 
     draw_popmana(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -128,9 +128,9 @@ static xWORD popmanaEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popmanaLegal()
+// updateManaPopupControls()
 //
-static void popmanaLegal(void)
+static void updateManaPopupControls(void)
 {
     xRefresh();
     return;
@@ -153,9 +153,9 @@ static void popmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popmanaPrePost()
+// handleManaPopupLifecycle()
 //
-static void popmanaPrePost(xWORD p_nFlag)
+static void handleManaPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -176,7 +176,7 @@ static void popmanaPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -197,14 +197,14 @@ static void draw_popmana(BOOL p_fDrawAll)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	recalcMana();
-	xSetStrv(STRV_TITLE,wtTextId(k_TXT_MANACOLOR,g.Player[nCurr].nManaType));
-	xSetStrvf(STRV_INCOME,wtText(k_TXT_MANAINCOME),gManaIncome[nCurr]);
-	xSetStrvf(STRV_UPKEEP,wtText(k_TXT_MANAUPKEEP),gManaUpkeep[nCurr]);
-	xSetStrvf(STRV_TOTAL,wtText(k_TXT_MANATOTAL), g.Player[nCurr].nMana,g.Player[nCurr].nManaLimit);
+	xSetLabelText(STRV_TITLE,wtTextId(k_TXT_MANACOLOR,g.Player[nCurr].nManaType));
+	xSetFormattedLabelText(STRV_INCOME,wtText(k_TXT_MANAINCOME),gManaIncome[nCurr]);
+	xSetFormattedLabelText(STRV_UPKEEP,wtText(k_TXT_MANAUPKEEP),gManaUpkeep[nCurr]);
+	xSetFormattedLabelText(STRV_TOTAL,wtText(k_TXT_MANATOTAL), g.Player[nCurr].nMana,g.Player[nCurr].nManaLimit);
 	if (g.Player[nCurr].nManaCrystals == 1)
-		xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_CRYSTALS,0), g.Player[nCurr].nManaCrystals);
+		xSetFormattedLabelText(STRV_CRYSTALS,wtTextId(k_TXT_CRYSTALS,0), g.Player[nCurr].nManaCrystals);
 	else if (g.Player[nCurr].nManaCrystals > 1)
-		xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_CRYSTALS,1), g.Player[nCurr].nManaCrystals);
+		xSetFormattedLabelText(STRV_CRYSTALS,wtTextId(k_TXT_CRYSTALS,1), g.Player[nCurr].nManaCrystals);
     return;
 }
 

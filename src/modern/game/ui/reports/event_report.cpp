@@ -39,7 +39,7 @@ static void updateEventReportControls(void);
 static void updateEventReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleEventReportLifecycle(xWORD p_nFlag);
 static void drawEventReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_rptevt(BOOL p_fDrawAll);
+static void drawEventReportContents(BOOL p_fDrawAll);
 
 static void drawEvents(xWORD p_nX,xWORD p_nY, char *pMem, xWORD p_nTurn);
 static void drawEventString(xWORD p_nX,xWORD p_nY, EVENT_RECORD *pEvtRec);
@@ -51,9 +51,9 @@ static xWORD  l_nCurrentTurn;
 
 /////////////////////////////////////////////////////////
 //
-// openRptevt()
+// openEventReport()
 //
-void openRptevt(void)
+void openEventReport(void)
 {
 	gfHistory = TRUE;
 	l_nCurrentTurn = gTurn.GetCurrentTurn();
@@ -75,8 +75,8 @@ void openRptevt(void)
 
 	gDisplay.xOpenDialog(DLG_RPTEVT, handleEventReportEvent, updateEventReportControls, updateEventReportCursor, handleEventReportLifecycle, drawEventReportElement, -1,-1,-1,TRUE);
 
-    draw_rptevt(TRUE);
-    xLegalButtons();
+    drawEventReportContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -96,7 +96,7 @@ static xWORD handleEventReportEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_REPORT:
-                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    openReportPopup(p_e->xGetX(),p_e->xGetY(),FALSE);
                     break;
                 case BUTT_DONE:
                     gDisplay.xCloseDialog();
@@ -121,10 +121,10 @@ static xWORD handleEventReportEvent(xcEvent *p_e)
 						l_nCurrentTurn = nValue+1;
 
 						gBigStratDisplay.SetMode(STRATMODE_EVENTS,l_nCurrentTurn);
-						xMarkIcon(IM_STRAT);
+						xRequestIconRedraw(IM_STRAT);
 
-						draw_rptevt(TRUE);
-						xLegalButtons();
+						drawEventReportContents(TRUE);
+						xUpdateActiveControlStates();
 						xRefresh();
 
 						xcIcon *picon=GETICON(IM_REPORT);
@@ -180,10 +180,10 @@ static xWORD handleEventReportEvent(xcEvent *p_e)
 //
 static void updateEventReportControls(void)
 {
-	xSetButton(PAD_REPORT,xk_UP);
+	xSetButtonState(PAD_REPORT,xk_UP);
 
-    xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_REPORT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -233,7 +233,7 @@ static void handleEventReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -268,11 +268,11 @@ static void drawEventReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_rptevt()
+// drawEventReportContents()
 //
-static void draw_rptevt(BOOL p_fDrawAll)
+static void drawEventReportContents(BOOL p_fDrawAll)
 {
-	xSetStrvf(STRV_MESSAGE,wtText(k_TXT_EVENTMESSAGE),l_nCurrentTurn);
+	xSetFormattedLabelText(STRV_MESSAGE,wtText(k_TXT_EVENTMESSAGE),l_nCurrentTurn);
     return;
 }
 
@@ -305,18 +305,18 @@ static void drawEvents(xWORD p_nX,xWORD p_nY, char *pMem, xWORD p_nTurn)
 	xLine(p_nX+265,p_nY+240, p_nX+265,p_nY+242, kWhite);
 
 	// Write the values
-	xStringC(p_nX+12,p_nY+240+4,"1");
-	sprintf(str,"%ld",lTurnBest+1L); xStringC(p_nX+260,p_nY+240+4,str);
+	xDrawTextCentered(p_nX+12,p_nY+240+4,"1");
+	sprintf(str,"%ld",lTurnBest+1L); xDrawTextCentered(p_nX+260,p_nY+240+4,str);
 
 	// Draw the cursor
 	lPix = (lMaxPix * p_nTurn)/lTurnBest;
 	x = p_nX + 12 + (xWORD)lPix - 12;
 	y = p_nY + 240 + 4;
-	xTransScr(BM_STDBUTT,128,96,24,16, x,y);
+	xBlitTransparentToScreen(BM_STDBUTT,128,96,24,16, x,y);
 
 	// Turn number on the cursor
 	xSetFont(FO_TINY,kBlack,kBlack,kBlack,0x00);
-	sprintf(str,"%d",p_nTurn+1); xStringC(x+12,y+5,str);
+	sprintf(str,"%d",p_nTurn+1); xDrawTextCentered(x+12,y+5,str);
 
 	// Point memory at the correct records
 	pHdr = (MEMORY_EVENT_RECORD *) pTempMem;
@@ -353,7 +353,7 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 	switch (pEvtRec->nType) {
 		case EVT_NONE:
 			sprintf(str,wtText(k_TXT_EVTNONE));
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_WONBATTLE:   // Data = Area / Name
@@ -363,7 +363,7 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 			} else {
 				sprintf(str,wtTextId(k_TXT_EVTWONBATTLE,0),area.szName);
 			}
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_WONCITY:     // Data = City / Name
@@ -372,17 +372,17 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 			} else {
 				sprintf(str,wtTextId(k_TXT_EVTWONCITY,0),g.City[pEvtRec->nData].szName);
 			}
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_GOTQUEST:  	 // Data = City / Name
 			sprintf(str,wtText(k_TXT_EVTGOTQUEST),pEvtRec->szString,g.City[pEvtRec->nData].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_DONEQUEST:   // Data =      / Name
 			sprintf(str,wtText(k_TXT_EVTDONEQUEST),pEvtRec->szString);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_FINDMANA:    // Data = Color / Name
@@ -390,17 +390,17 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 				sprintf(str,wtTextId(k_TXT_EVTFINDMANA,0),pEvtRec->szString,pEvtRec->nData);
 			else
 				sprintf(str,wtTextId(k_TXT_EVTFINDMANA,1),pEvtRec->szString,pEvtRec->nData);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_FINDGOLD:    // Data = Amount / Name
 			sprintf(str,wtText(k_TXT_EVTFINDGOLD),pEvtRec->szString,goldString(pEvtRec->nData));
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_FINDSAGE:    // Data =      / Name
 			sprintf(str,wtText(k_TXT_EVTFINDSAGE),pEvtRec->szString);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_FINDALLIES:  // Data = Number / Name
@@ -408,32 +408,32 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 				sprintf(str,wtTextId(k_TXT_EVTFINDALLIES,0),pEvtRec->szString,pEvtRec->nData);
 			else
 				sprintf(str,wtTextId(k_TXT_EVTFINDALLIES,1),pEvtRec->szString,pEvtRec->nData);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_FINDITEM:    // Data = Item / Name
 			sprintf(str,wtText(k_TXT_EVTFINDITEM),pEvtRec->szString,g.Item[pEvtRec->nData].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_HEROLEVEL:  // Data = Level / Name
 			sprintf(str,wtText(k_TXT_EVTHEROLEVEL),pEvtRec->szString,pEvtRec->nData+1);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_PEACE:      // Data = Side
 			sprintf(str,wtText(k_TXT_EVTPEACE),g.Player[pEvtRec->nData].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_WAR:        // Data = Side
 			sprintf(str,wtText(k_TXT_EVTWAR),g.Player[pEvtRec->nData].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_ALLY:	   // Data = Side
 			sprintf(str,wtText(k_TXT_EVTALLY),g.Player[pEvtRec->nData].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_NEWHERO:    // Data = UniqueId / Name
@@ -442,7 +442,7 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 				sprintf(str,wtTextId(k_TXT_EVTNEWHERO,1),pEvtRec->szString,g.City[nCity].szName);
 			else
 				sprintf(str,wtTextId(k_TXT_EVTNEWHERO,0),pEvtRec->szString);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_DEADHERO:   // Data = Sex / Name
@@ -450,22 +450,22 @@ static void drawEventString(xWORD p_nX, xWORD p_nY, EVENT_RECORD *pEvtRec)
 				sprintf(str,wtTextId(k_TXT_EVTDEADHERO,0),pEvtRec->szString);
 			else
 				sprintf(str,wtTextId(k_TXT_EVTDEADHERO,1),pEvtRec->szString);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_DISBANDHERO:   // Data = Name
 			sprintf(str,wtText(k_TXT_EVTDISBANDHERO),pEvtRec->szString);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_DEFEAT:     // Data = 
 			sprintf(str,wtText(k_TXT_EVTDEFEAT),g.Player[pEvtRec->nSide].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 		case EVT_VICTORY:    // Data = Total-Allied
 			sprintf(str,wtText(k_TXT_EVTVICTORY),pEvtRec->szString,g.Player[pEvtRec->nSide].szName);
-			xStringL(dx,dy,str);
+			xDrawTextLeftAligned(dx,dy,str);
 			break;
 
 	}

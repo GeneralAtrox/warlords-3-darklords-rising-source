@@ -3,7 +3,7 @@
 // Header for file SHLDDES.CPP (V_SHLDDES)
 //
 
-extern void openShlddes(short p);
+extern void openShieldDesignDialog(short p);
 
 #define MAX_SHIELDLIST 1024
 

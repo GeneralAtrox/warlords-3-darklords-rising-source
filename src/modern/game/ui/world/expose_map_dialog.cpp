@@ -32,20 +32,20 @@ static void updateExposeMapControls(void);
 static void updateExposeMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleExposeMapLifecycle(xWORD p_nFlag);
 static void drawExposeMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_expmap(BOOL p_fDrawAll);
+static void drawExposeMapDialogContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openExpmap()
+// openExposeMapDialog()
 //
-void openExpmap(void)
+void openExposeMapDialog(void)
 {
     gDisplay.xOpenDialog(DLG_EXPMAP, handleExposeMapEvent, updateExposeMapControls, updateExposeMapCursor, handleExposeMapLifecycle, drawExposeMapElement);
 
-    draw_expmap(TRUE);
-    xLegalButtons();
+    drawExposeMapDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -110,7 +110,7 @@ static xWORD handleExposeMapEvent(xcEvent *p_e)
 //
 static void updateExposeMapControls(void)
 {
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -154,7 +154,7 @@ static void handleExposeMapLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -180,9 +180,9 @@ static void drawExposeMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_expmap()
+// drawExposeMapDialogContents()
 //
-static void draw_expmap(BOOL p_fDrawAll)
+static void drawExposeMapDialogContents(BOOL p_fDrawAll)
 {
     return;
 }
@@ -271,7 +271,7 @@ void msgExposeMap(xWORD p_nSide, xWORD p_nX, xWORD p_nY,
 			gStratDisplay.ForceMode(STRATMODE_STRAT);
 			gMapDisplay.Redraw();
 			gStratDisplay.Redraw();
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
 		}
 	}

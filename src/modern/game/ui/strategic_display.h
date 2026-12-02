@@ -50,13 +50,13 @@ class cStratDisplay
 		virtual xWORD GetModeData(void);
 
 		// Turn a pixel point on the strat map into an xy coord	(scrn/dlog point)
-		virtual void ConvertXY(xWORD p_nX, xWORD p_nY, xWORD *p_pnNewX, xWORD *p_pnNewY,
+		virtual void OverviewScreenPixelsToMapCoordinates(xWORD p_nX, xWORD p_nY, xWORD *p_pnNewX, xWORD *p_pnNewY,
 							  xWORD *p_pnExtraX=NULL, xWORD *p_pnExtraY=NULL);
 		// Turn a pixel point on the strat map into an xy coord (local point)
-		virtual void ConvertLocalXY(xWORD p_nX, xWORD p_nY, xWORD *p_pnNewX, xWORD *p_pnNewY,
+		virtual void LocalOverviewPixelsToMapCoordinates(xWORD p_nX, xWORD p_nY, xWORD *p_pnNewX, xWORD *p_pnNewY,
 							  xWORD *p_pnExtraX=NULL, xWORD *p_pnExtraY=NULL);
 		// Turn a xy coord on the strat map into a pixel point
-	    virtual void StratXY(xWORD p_nSX, xWORD p_nSY, xWORD *p_pnDX, xWORD *p_pnDY);
+	    virtual void MapCellToOverviewPixels(xWORD p_nSX, xWORD p_nSY, xWORD *p_pnDX, xWORD *p_pnDY);
 
 
 		virtual void DrawSeenMask(xID p_idBmap=0);
@@ -107,7 +107,7 @@ class cStratDisplay
 		void drawChooseCaps(xID p_idBmap);
 		void drawCityOwnersTurn(xID p_idBmap);
 		void drawCityOwners(xID p_idBmap);
-		void drawStrat(xID p_idBmap);
+		void drawStrategicOverview(xID p_idBmap);
 		void drawCityBox(xID p_idBmap, xWORD p_nCity);
 		void drawArmyPos(xID p_idBmap);
 		void drawQuest(xID p_idBmap);
@@ -119,18 +119,18 @@ class cStratDisplay
 		void drawProduction(xID p_idBmap, xBOOL p_fVectoring, xWORD p_nCurr);
 		void drawLine(xID p_idBmap, xWORD dx, xWORD dy, xWORD sx, xWORD sy, xWORD nColor=kBlack);
 		void drawArmy(xID p_idBmap, xWORD p_nSide, xWORD p_nType, xBOOL p_fIncludeOwn=FALSE);
- 		void drawExpRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY);
+ 		void drawExplorationRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY);
  		void drawSpellIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_fHigh);
  		void drawManaIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nType, xWORD p_nMana);
 		void drawRuins(xID p_idBmap);
 		void drawSites(xID p_idBmap);
 		void drawArmies(xID p_idBmap);
 		void drawHeroes(xID p_idBmap);
-		void drawFrpt(xID p_idBmap);
+		void drawFightReportMap(xID p_idBmap);
  		void drawRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nType, xWORD p_nHigh);
  		void drawSiteIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nType, xWORD p_nHigh);
  		void drawArmyIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nSide);
- 		void drawFrptIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_nHigh);
+ 		void drawFightReportMapIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_nHigh);
 		void drawDeeds(xID p_idBmap);
 
 

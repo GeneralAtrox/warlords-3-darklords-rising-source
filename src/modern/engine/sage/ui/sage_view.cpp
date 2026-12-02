@@ -57,7 +57,7 @@ xWORD xcView::xOpen(xID    p_idView,
 
     // PRE_ON FUNCTION
 	//debugMsg((DL+0,"xcView::xOpen  doing pre-on\n"));
-	xPrePostFn(xk_PRE_ON);
+	xDispatchViewLifecycle(xk_PRE_ON);
 
 	// Set it up
 	xcFile *pf = rview.fileView;
@@ -254,12 +254,12 @@ xWORD xcView::xOpen(xID    p_idView,
 	// Open it
 	xDraw();
 	//debugMsg((DL+0,"xcView::xOpen  drawn it\n"));
-	xLegalFn();
+	xUpdateViewControlStates();
 	//debugMsg((DL+0,"xcView::xOpen  legal'd it\n"));
 
 		
 	// POST_ON FUNCTION
-	xPrePostFn(xk_POST_ON);
+	xDispatchViewLifecycle(xk_POST_ON);
 
 	// Ensure we don't make mod's twice
 	l_vmhdr.fUsed = FALSE;
@@ -271,7 +271,7 @@ xWORD xcView::xOpen(xID    p_idView,
 void xcView::xClose(void)
 {
 	// PRE_OFF FUNCTION
-	xPrePostFn(xk_PRE_OFF);
+	xDispatchViewLifecycle(xk_PRE_OFF);
 
 	// Free Objects
 	xcViewObj **ppvo;
@@ -283,16 +283,16 @@ void xcView::xClose(void)
 	xRemoveAll();
 
 	// Turn off all current buttons
-	gButtonSys.xClearEverything();
+	gButtonSys.xResetControlInteractionState();
 
 	// POST_OFF FUNCTION
-	xPrePostFn(xk_POST_OFF);
+	xDispatchViewLifecycle(xk_POST_OFF);
 
 }
 
 void xcView::xDraw(RECT *p_prect)
 {
-	gDisplay.xMark();
+	gDisplay.xRequestViewRedraw();
 	gDisplay.xRefresh();
 
 }
@@ -306,7 +306,7 @@ xWORD xcView::xEventFn(xcEvent *p_e)
 	return xk_NO_ERROR;
 }
 
-void  xcView::xLegalFn(void)
+void  xcView::xUpdateViewControlStates(void)
 {
 	if (m_pfnLegal)
 		m_pfnLegal();
@@ -320,7 +320,7 @@ void  xcView::xCursorFn(xINT x, xINT y, xWORD nFlags)
 	return;
 }
 
-void  xcView::xPrePostFn(xWORD p_nFlags)
+void  xcView::xDispatchViewLifecycle(xWORD p_nFlags)
 {
 	if (m_pfnPrePost)
 		m_pfnPrePost(p_nFlags);
@@ -451,7 +451,7 @@ static xVIEWMOD *findViewModifierByObjectId(xID id)
 	return pret;
 }
 
-void xSetViewModNull(void)
+void xDisableViewModifier(void)
 {
 	l_vmhdr.fUsed = FALSE;
 }
@@ -472,14 +472,14 @@ void xSetViewModList(xWORD nCount, xVIEWMOD *list)
 	l_vmhdr.vmList = list;
 }
 
-void xSetViewData(xID idBmap, xINT iWidth, xINT iHeight)
+void xSetViewBackdropAndDimensions(xID idBmap, xINT iWidth, xINT iHeight)
 {
 	l_vmhdr.idBackdrop = idBmap;
 	l_vmhdr.iViewWidth = iWidth;
 	l_vmhdr.iViewHeight = iHeight;
 }
 
-xBOOL xViewModXY(xID idObject, xINT *iX, xINT *iY)
+xBOOL xApplyViewOriginModifier(xID idObject, xINT *iX, xINT *iY)
 {
 	xVIEWMOD *pvm;
 
@@ -501,7 +501,7 @@ xBOOL xViewModXY(xID idObject, xINT *iX, xINT *iY)
 	return TRUE;
 }
 
-xBOOL xViewModX2Y2(xID idObject, xINT *iX2, xINT *iY2)
+xBOOL xApplyViewCornerModifier(xID idObject, xINT *iX2, xINT *iY2)
 {
 	xVIEWMOD *pvm;
 
@@ -523,7 +523,7 @@ xBOOL xViewModX2Y2(xID idObject, xINT *iX2, xINT *iY2)
 	return TRUE;
 }
 
-xBOOL xViewModWH(xID idObject, xINT *iW, xINT *iH)
+xBOOL xApplyViewSizeModifier(xID idObject, xINT *iW, xINT *iH)
 {
 	xVIEWMOD *pvm;
 
@@ -544,7 +544,7 @@ xBOOL xViewModWH(xID idObject, xINT *iW, xINT *iH)
 	return TRUE;
 }
 
-xBOOL xViewModDisplay(xDWORD *id, xDWORD *w, xDWORD *h)
+xBOOL xApplyViewBackdropAndDimensions(xDWORD *id, xDWORD *w, xDWORD *h)
 {
 	if (!l_vmhdr.fUsed) return TRUE;
 

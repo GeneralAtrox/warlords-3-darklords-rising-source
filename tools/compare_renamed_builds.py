@@ -18,6 +18,7 @@ from map_build_calls import digest, parse_map
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+MSVC_LAMBDA = re.compile(r"<lambda_[0-9a-f]{32}>")
 
 
 def rows(path):
@@ -27,17 +28,29 @@ def rows(path):
 
 def name_map(path):
     aliases = {}
+    c_symbols = {}
     for row in rows(path):
-        if row["decision"] == "rename" and row["state"] == "applied":
-            new = row["proposed_qualified_name"].split("::")[-1]
-            old = row["current_signature"].partition("(")[0].split()[-1].strip("*&").split("::")[-1]
-            if new in aliases and aliases[new] != old:
-                raise ValueError(f"Ambiguous source alias {new}")
-            aliases[new] = old
+        if "maintained" in row and "original" in row:
+            old, new = row["original"], row["maintained"]
+            module = row["module"]
+        else:
+            if row["decision"] != "rename" or row["state"] != "applied":
+                continue
+            new = row["proposed_qualified_name"]
+            old = row["current_signature"].partition("(")[0].split()[-1].strip("*&")
+            module = row["source_file"]
+        new, old = new.split("::")[-1], old.split("::")[-1]
+        if new in aliases and aliases[new] != old:
+            raise ValueError(f"Ambiguous source alias {new}")
+        aliases[new] = old
+        if module.endswith(".c"):
+            c_symbols["_" + new] = "_" + old
     if not aliases:
         raise ValueError(f"No applied aliases in {path}")
 
     def original_spelling(name):
+        if name in c_symbols:
+            return c_symbols[name]
         return IDENTIFIER.sub(lambda match: aliases.get(match[0], match[0]), name)
 
     return original_spelling
@@ -65,7 +78,7 @@ def project_objects(build):
     return result
 
 
-def coff_sections(path, spelling):
+def coff_sections(path, spelling, lambda_types=None):
     """Read executable and nondiscardable data sections from one ordinary x86 COFF object."""
     data = path.read_bytes()
     machine, nsections, _, symtab, nsyms, optional, _ = struct.unpack_from("<HHIIIHH", data)
@@ -98,6 +111,8 @@ def coff_sections(path, spelling):
     while i < nsyms:
         pos = symtab + i * 18
         name = symbol_name(data[pos:pos + 8])
+        if lambda_types is not None and "<lambda_" in name:
+            lambda_types.update(MSVC_LAMBDA.findall(name))
         offset, section, kind, storage, aux = struct.unpack_from("<IhHBB", data, pos + 8)
         symbols[i] = name, offset, section
         if section > 0 and name != headers[section][0]:
@@ -138,8 +153,17 @@ def compare_objects(before, after, spelling):
         raise ValueError(f"Source/object identities differ: {sorted(old.keys() ^ new.keys())[:5]}")
     counts = Counter()
     for key in sorted(old):
-        previous = coff_sections(old[key], str)
-        revised = coff_sections(new[key], spelling)
+        old_types, new_types = set(), set()
+        previous = coff_sections(old[key], str, old_types)
+        revised = coff_sections(new[key], spelling, new_types)
+        old_only, new_only = old_types - new_types, new_types - old_types
+        if previous != revised and len(old_only) == len(new_only) == 1:
+            # MSVC hashes the enclosing function name into a lambda's type name.
+            # Pair only a unique removed/added type in the same compilation unit.
+            # The entire section and relocation comparison below still has to pass.
+            original, renamed = old_only.pop(), new_only.pop()
+            revised = coff_sections(new[key], lambda name: spelling(name).replace(renamed, original))
+            counts["lambda_types"] += 1
         for category in previous:
             if previous[category] != revised[category]:
                 raise ValueError(f"{key[0]}: {category} section bytes, symbols or relocations differ")
@@ -218,7 +242,8 @@ def main():
     parser.add_argument("after_build", type=Path, help="matching post-rename build directory")
     parser.add_argument("before_graph", type=Path)
     parser.add_argument("after_graph", type=Path)
-    parser.add_argument("--symbols", type=Path, default=ROOT / "research/refactor-symbol-map.tsv")
+    parser.add_argument("--symbols", type=Path, default=ROOT / "research/refactor-symbol-map.tsv",
+                        help="rename evidence or reviewed-function map for this pair of revisions")
     args = parser.parse_args()
     try:
         spelling = name_map(args.symbols)
@@ -238,6 +263,8 @@ def main():
     moved = sum(old.addresses[key] != new.addresses[key] for key in old.addresses)
     folded = sum(len(key) > 1 for key in old.addresses)
     print(f"Matched {nobj:,} project objects, {counts['code']:,} code and {counts['data']:,} data sections.")
+    if counts["lambda_types"]:
+        print(f"Paired {counts['lambda_types']} compiler-generated lambda type name(s) by translation unit.")
     print(f"Matched {len(old.functions):,} linker function entries ({folded:,} folded groups), "
           f"{len(old.imports):,} import slots and {len(old.sites):,} transfer sites.")
     print(f"{moved:,} mapped function RVAs moved. Timestamp-normalized PE equality: {raw_equal}.")

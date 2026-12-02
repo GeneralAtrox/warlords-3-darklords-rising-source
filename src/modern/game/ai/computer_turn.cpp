@@ -78,12 +78,12 @@ void doComputerTurn(void)
 			debugMsg((DL+0,"doComputerTurn: *** TURN %d PLAYER %d ***\n",gTurn.GetCurrentTurn(),g.nThisPlayer));
 
 	// Testing purposes only
-	if (xCommMyNumber() == 0) {
+	if (xCommLocalPlayerSlot() == 0) {
 
 		
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			//debugMsg((DL+0,"doComputerTurn: AISync Loop 1 - About to enter\n"));
-			ccSyncAI();
+			ccSynchronizeBeforeComputerTurn();
 			while (l_waitForSyncAIFlag) {
 				gSage.xOneLoop(FALSE);
 			}
@@ -94,7 +94,7 @@ void doComputerTurn(void)
 
 		//debugMsg((DL+0,"doComputerTurn: About to do AI\n"));
 		//if (!g.fEOGMessage)
-			doAI(NULL);
+			runComputerPlayerTurnWithDiagnostics(NULL);
 		//debugMsg((DL+0,"doComputerTurn: Done AI\n"));
 		//gSage.xOneLoop(FALSE);
 		gTimer.xWait(1,TIMER_10THS,FALSE);
@@ -104,9 +104,9 @@ void doComputerTurn(void)
 		gTimer.xWait(1,TIMER_10THS,FALSE);
 			//debugMsg((DL+0,"doComputerTurn: Sent DoneAI message\n"));
 
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			//debugMsg((DL+0,"doComputerTurn: AISync Loop 2 - About to enter\n"));
-			ccSyncAI2();
+			ccSynchronizeAfterComputerTurn();
 			while (l_waitForSyncAI2Flag) {
 				gSage.xOneLoop(FALSE);
 			}
@@ -120,9 +120,9 @@ void doComputerTurn(void)
 
 		l_waitForAI = TRUE;
 		gAllowRemoteMessages = FALSE;
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			//debugMsg((DL+0,"doComputerTurn: AISync Loop 1 - About to enter\n"));
-			ccSyncAI();
+			ccSynchronizeBeforeComputerTurn();
 			while(l_waitForSyncAIFlag) {
 				gSage.xOneLoop(FALSE);
 			}
@@ -136,9 +136,9 @@ void doComputerTurn(void)
 		}
 			//debugMsg((DL+0,"doComputerTurn: AI - Leaving\n"));
 
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			//debugMsg((DL+0,"doComputerTurn: AISync Loop 2 - About to enter\n"));
-			ccSyncAI2();
+			ccSynchronizeAfterComputerTurn();
 			while(l_waitForSyncAI2Flag) {
 				gSage.xOneLoop(gAllowRemoteMessages);
 			}
@@ -169,13 +169,13 @@ void msgDoneAI(void)
 	//debugMsg((DL+1,"msgDoneAI: Got DoneAI message\n"));
 }
 
-void msgDoneAI2(void)
+void releaseSecondaryAITurnCompletionWait(void)
 {
 	l_waitForAI2 = FALSE;
 	//debugMsg((DL+1,"msgDoneAI2: Got DoneAI2 message\n"));
 }
 
-void msgSyncAI(xWORD p_nFrom)
+void acknowledgePreTurnAIPeerSync(xWORD p_nFrom)
 {
 	xWORD i;
 
@@ -185,12 +185,12 @@ void msgSyncAI(xWORD p_nFrom)
 		l_waitForSyncAI[p_nFrom] = TRUE;
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_waitForSyncAI[i]) return;
 	}
 
 	l_waitForSyncAIFlag = FALSE;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		l_waitForSyncAI[i] = FALSE;
 	}
 
@@ -198,7 +198,7 @@ void msgSyncAI(xWORD p_nFrom)
 	return;
 }
 
-void msgSyncAI2(xWORD p_nFrom)
+void acknowledgePostTurnAIPeerSync(xWORD p_nFrom)
 {
 	xWORD i;
 
@@ -207,12 +207,12 @@ void msgSyncAI2(xWORD p_nFrom)
 		l_waitForSyncAI2[p_nFrom] = TRUE;
 	}
 
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_waitForSyncAI2[i]) return;
 	}
 
 	l_waitForSyncAI2Flag = FALSE;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		l_waitForSyncAI2[i] = FALSE;
 	}
 
@@ -224,19 +224,19 @@ void msgSyncAIDropout(xWORD p_nFrom)
 {
 	xWORD i;
 
-	for (i=p_nFrom;i<xCommPlayerNumber();i++) {
+	for (i=p_nFrom;i<xCommPlayerCount();i++) {
 		l_waitForSyncAI[i] = l_waitForSyncAI[i+1];
 	}
-	msgSyncAI(-1);
+	acknowledgePreTurnAIPeerSync(-1);
 
 	if (p_nFrom == 0) {
 		msgDoneAI();
 	}
 
-	for (i=p_nFrom;i<xCommPlayerNumber();i++) {
+	for (i=p_nFrom;i<xCommPlayerCount();i++) {
 		l_waitForSyncAI2[i] = l_waitForSyncAI2[i+1];
 	}
-	msgSyncAI2(-1);
+	acknowledgePostTurnAIPeerSync(-1);
 
 	//if (p_nFrom == 0) {
 	//	msgDoneAI2();
@@ -245,7 +245,7 @@ void msgSyncAIDropout(xWORD p_nFrom)
 }
 
 
-void compModifyInitialHateIndex(void)
+void skipUnimplementedAIInitialHateAdjustment(void)
 {
 	// Allows the computer to modify the initial HATE INDEX
 	// when diplomacy is being used
@@ -260,7 +260,7 @@ void compDoNewHeroLevel(CHECKHEROLEVELS *p_chl)
 	compSpendAbilityPoints(p_chl->nArmy);
 }
 
-void compDoneSucessfulQuest(xWORD p_nSide)
+void grantCompletedAIQuestReward(xWORD p_nSide)
 {
 	QUEST q = g.Quest[p_nSide];
 	QUEST_REWARD qr;
@@ -439,9 +439,9 @@ xBOOL compCheckHeroCastSpell(xWORD p_nSide)
 	return fCast;
 }
 
-void msgSetPercent(xWORD p_nPercent, xWORD p_fAdd, xWORD p_nMaxPercent)
+void updateComputerTurnProgress(xWORD p_nPercent, xWORD p_fAdd, xWORD p_nMaxPercent)
 {
-	timeUpdateMainscr(FALSE);
+	updateMainScreenTurnTimer(FALSE);
 
 	if (p_nPercent <= 0) {
 		setTurnPercentage(TRUE);
@@ -506,7 +506,7 @@ xWORD getTurnPercentage(void)
 	l_nCounter++;
 
 	if (l_nCounter % 10 == 0)
-		timeUpdateMainscr(FALSE);
+		updateMainScreenTurnTimer(FALSE);
 
 	xWORD nPerc = (l_nCounter*100)/l_nThisCount;
 	FORCERANGE(nPerc,0,99);

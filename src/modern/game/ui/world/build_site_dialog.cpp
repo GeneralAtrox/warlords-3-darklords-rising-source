@@ -38,24 +38,24 @@ static void updateBuildSiteControls(void);
 static void updateBuildSiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleBuildSiteLifecycle(xWORD p_nFlag);
 static void drawBuildSiteElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_bldsite(BOOL p_fDrawAll);
+static void drawBuildSiteDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nSite;
 
 
 /////////////////////////////////////////////////////////
 //
-// openBldsite()
+// openBuildSiteDialog()
 //
-void openBldsite(xWORD p_nSite)
+void openBuildSiteDialog(xWORD p_nSite)
 {
 	l_nSite = p_nSite;
 	if (!g.Site[l_nSite].fRazed) return;
 
     gDisplay.xOpenDialog(DLG_BLDSITE, handleBuildSiteEvent, updateBuildSiteControls, updateBuildSiteCursor, handleBuildSiteLifecycle, drawBuildSiteElement);
 
-    draw_bldsite(TRUE);
-    xLegalButtons();
+    drawBuildSiteDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -135,10 +135,10 @@ static xWORD handleBuildSiteEvent(xcEvent *p_e)
 static void updateBuildSiteControls(void)
 {
 	if (buildingSiteCosts(l_nSite,g.nThisPlayer) <= g.Player[g.nThisPlayer].lGold)
-		xSetButton(BUTT_OKAY,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_UP);
 	else
-		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
-    xSetButton(BUTT_CANCEL,xk_UP);
+		xSetButtonState(BUTT_OKAY,xk_NOTACTIVE);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -183,7 +183,7 @@ static void handleBuildSiteLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -204,7 +204,7 @@ static void drawBuildSiteElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_SITE:
-			xTransScr(BM_SITES,BIT_WIDTH*g.Site[l_nSite].bType,BIT_HEIGHT*4,
+			xBlitTransparentToScreen(BM_SITES,BIT_WIDTH*g.Site[l_nSite].bType,BIT_HEIGHT*4,
 						BIT_WIDTH,BIT_HEIGHT,
 						p_iX,p_iY);
             break;
@@ -217,17 +217,17 @@ static void drawBuildSiteElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_bldsite()
+// drawBuildSiteDialogContents()
 //
-static void draw_bldsite(BOOL p_fDrawAll)
+static void drawBuildSiteDialogContents(BOOL p_fDrawAll)
 {
-	xSetStrvf(STRV_TEXT0,wtText(k_TXT_BUILD_SITE0),g.Site[l_nSite].szName);
-	xSetStrvf(STRV_TEXT1,wtText(k_TXT_BUILD_SITE1),goldString(buildingSiteCosts(l_nSite,g.nThisPlayer)));
-	xSetStrvf(STRV_TEXT2,wtText(k_TXT_BUILD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
+	xSetFormattedLabelText(STRV_TEXT0,wtText(k_TXT_BUILD_SITE0),g.Site[l_nSite].szName);
+	xSetFormattedLabelText(STRV_TEXT1,wtText(k_TXT_BUILD_SITE1),goldString(buildingSiteCosts(l_nSite,g.nThisPlayer)));
+	xSetFormattedLabelText(STRV_TEXT2,wtText(k_TXT_BUILD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
 
 	xWORD nEngy = getEngineeringSkill(g.nThisPlayer);
 	if (nEngy > 0) {
-		xSetStrvf(STRV_ENGINEER,wtText(k_TXT_ENGINEER),nEngy);
+		xSetFormattedLabelText(STRV_ENGINEER,wtText(k_TXT_ENGINEER),nEngy);
 	}
 
 	xRefresh();

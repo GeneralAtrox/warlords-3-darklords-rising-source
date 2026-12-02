@@ -50,9 +50,9 @@ static xBOOL l_fAllowedToChangeLevels = TRUE;
 
 // Static function declarations
 static xWORD setupEvent(xcEvent *p_e);
-static void setupLegal(void);
+static void updateSetupControls(void);
 static void setupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void setupPrePost(xWORD p_nFlag);
+static void handleSetupLifecycle(xWORD p_nFlag);
 static void setupDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_setup(BOOL p_fDrawAll);
 
@@ -143,17 +143,17 @@ void openSetup(void)
 
 	switch (gResolutionX) {
 	case 800:
-		xSetViewData(BM_SETUP_800, 800, 600);
+		xSetViewBackdropAndDimensions(BM_SETUP_800, 800, 600);
 		xSetViewModOffset(80, 60);
 		break;
 	case 1024:
-		xSetViewData(BM_SETUP_1024, 1024, 768);
+		xSetViewBackdropAndDimensions(BM_SETUP_1024, 1024, 768);
 		xSetViewModOffset(192, 144);
 		break;
 	default:
 		break;
 	}
-    gDisplay.xOpenScreen(SCR_SETUP, setupEvent, setupLegal, setupCursor, setupPrePost, setupDraw);
+    gDisplay.xOpenScreen(SCR_SETUP, setupEvent, updateSetupControls, setupCursor, handleSetupLifecycle, setupDraw);
 	
 	//debugMsg((DL+0, "openSetup: opened screen\n"));
 
@@ -161,11 +161,11 @@ void openSetup(void)
 
 	load_options();
     draw_setup(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 
-	ccInSetup(xCommMyNumber());
+	ccInSetup(xCommLocalPlayerSlot());
 
     return;
 }
@@ -205,10 +205,10 @@ static xWORD setupEvent(xcEvent *p_e)
 					ccSetupReturn();
 					break;
 				case BUTT_EDITOPTIONS:
-					if (xCommMyNumber() == 0 && !l_doneSetup)
+					if (xCommLocalPlayerSlot() == 0 && !l_doneSetup)
 						openOptions();
 					else
-						openViewopt();
+						openViewOptions();
 					break;
 				case BUTT_NAME0:
 				case BUTT_NAME1:
@@ -220,19 +220,19 @@ static xWORD setupEvent(xcEvent *p_e)
 				case BUTT_NAME7:
 					id = p_e->xGetMessage() - BUTT_NAME0;
 					if (gStandardSidesOnly) {
-						str = openString(wtTextId(k_TXT_SETUP_RENAME,0), 
+						str = openTextEntryDialog(wtTextId(k_TXT_SETUP_RENAME,0), 
 										 wtTextId(k_TXT_SETUP_RENAME,1), 
 										 wtTextId(k_TXT_SETUP_RENAME,2), 
 										 g.Player[id].szName, 15);
 						if (str) {
-							if (g.Player[id].bPCid != xCommMyNumber() &&
+							if (g.Player[id].bPCid != xCommLocalPlayerSlot() &&
 								g.Player[id].nLevel == HUMAN) {
 								break;
 							}
-							ccSetupName(id,str);
+							ccSetSideName(id,str);
 						}
 					} else {
-						openSidchos(id);
+						openChooseSideDialog(id);
 					}
 					break;
 				case BUTT_LEVEL0:
@@ -247,13 +247,13 @@ static xWORD setupEvent(xcEvent *p_e)
 					newlvl = g.Player[id].nLevel + 1;
 					if (newlvl > PLAYEROFF) {
 						for (i=0,nHumans=0; i<MAX_PLAYERS; i++)
-							if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber())
+							if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommLocalPlayerSlot())
 								nHumans++;
 						newlvl = HUMAN;
-						if (xCommPlayerNumber() > 1 && nHumans >= 1) 
+						if (xCommPlayerCount() > 1 && nHumans >= 1) 
 							newlvl = KNIGHT;
 					}
-					ccSetupLevel(id,newlvl);
+					ccSetSideControlLevel(id,newlvl);
 					break;
 				case BUTT_SHIELD0:
 				case BUTT_SHIELD1:
@@ -264,7 +264,7 @@ static xWORD setupEvent(xcEvent *p_e)
 				case BUTT_SHIELD6:
 				case BUTT_SHIELD7:
 					id = p_e->xGetMessage() - BUTT_SHIELD0;
-					openShlddes(id);
+					openShieldDesignDialog(id);
 					break;
 				case BUTT_VICTORY:
 #ifdef WARLORDS_3_DELUXE
@@ -323,7 +323,7 @@ static xWORD setupEvent(xcEvent *p_e)
 					// in a 1 PC game!!
 					g.Options.fEMail = (xBYTE) p_e->xGetData();
 					draw_setup(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					break;
 			}
             break;
@@ -344,10 +344,10 @@ static xWORD setupEvent(xcEvent *p_e)
                     doQuit();
                     break;
                 case xk_K_CTRL_K:
-                    if (xCommPlayerNumber() > 1 && xCommMyNumber() == 0) openKick();
+                    if (xCommPlayerCount() > 1 && xCommLocalPlayerSlot() == 0) openKick();
                     break;
                 case xk_K_CTRL_X:
-                    if (xCommPlayerNumber() == 1) gSage.xMinimize();
+                    if (xCommPlayerCount() == 1) gSage.xMinimize();
                     break;
                 case 127: // Ctrl-Backspace
                     openNetstat();
@@ -368,7 +368,7 @@ static xWORD setupEvent(xcEvent *p_e)
 				static xDWORD l_lCounter=0;
 				l_lCounter += 1;
 				if (l_lCounter%30 == 0 && !l_fAllInSetup && l_fWaiting) {
-					ccInSetup(xCommMyNumber());
+					ccInSetup(xCommLocalPlayerSlot());
 				}
 			}
             break;
@@ -399,14 +399,14 @@ static xWORD setupEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// setupLegal()
+// updateSetupControls()
 //
-static void setupLegal(void)
+static void updateSetupControls(void)
 {
 	xWORD i;
 	xBOOL gotone;
 	xBOOL onlyTheHost=FALSE;
-	xBOOL iAmTheHost=(xCommMyNumber()==0);
+	xBOOL iAmTheHost=(xCommLocalPlayerSlot()==0);
 
 	if (!l_fAllowedToChangeLevels) {
 		onlyTheHost = TRUE;
@@ -415,52 +415,52 @@ static void setupLegal(void)
 	for (i=0;i<MAX_PLAYERS;i++) {
 
 		if (l_doneSetup || !l_fAllInSetup) {
-			xSetButton(BUTT_NAME0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_LEVEL0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_ENHANCED0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_SHIELD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_NAME0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_LEVEL0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ENHANCED0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SHIELD0+i,xk_NOTACTIVE);
 		} else if (g.Player[i].fUsed) {
-			if ((g.Player[i].nLevel == HUMAN && g.Player[i].bPCid != xCommMyNumber()) ||
+			if ((g.Player[i].nLevel == HUMAN && g.Player[i].bPCid != xCommLocalPlayerSlot()) ||
 				(onlyTheHost && !iAmTheHost && g.Player[i].nLevel != HUMAN)) {
-				xSetButton(BUTT_NAME0+i,xk_NOTACTIVE);
-				xSetButton(BUTT_LEVEL0+i,xk_NOTACTIVE);
-				xSetButton(BUTT_ENHANCED0+i,xk_NOTACTIVE);
-				xSetButton(BUTT_SHIELD0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_NAME0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_LEVEL0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_ENHANCED0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_SHIELD0+i,xk_NOTACTIVE);
 			} else {
 
-				if (xCommPlayerNumber() > 1 && !iAmTheHost &&
-                    !(g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber())
+				if (xCommPlayerCount() > 1 && !iAmTheHost &&
+                    !(g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommLocalPlayerSlot())
 					) {
-				   xSetButton(BUTT_NAME0+i,xk_NOTACTIVE);
+				   xSetButtonState(BUTT_NAME0+i,xk_NOTACTIVE);
 				} else {
-				   xSetButton(BUTT_NAME0+i,xk_UP);
+				   xSetButtonState(BUTT_NAME0+i,xk_UP);
 				}
 				if (onlyTheHost && !iAmTheHost)
-					xSetButton(BUTT_LEVEL0+i,xk_NOTACTIVE);
+					xSetButtonState(BUTT_LEVEL0+i,xk_NOTACTIVE);
 				else
-					xSetButton(BUTT_LEVEL0+i,xk_UP);
+					xSetButtonState(BUTT_LEVEL0+i,xk_UP);
 				if (gNoEnhancements)
-					xSetButton(BUTT_ENHANCED0+i,xk_NOTACTIVE);
+					xSetButtonState(BUTT_ENHANCED0+i,xk_NOTACTIVE);
 				else
-					xSetButton(BUTT_ENHANCED0+i,xk_UP);
-				xSetButton(BUTT_SHIELD0+i,xk_UP);
+					xSetButtonState(BUTT_ENHANCED0+i,xk_UP);
+				xSetButtonState(BUTT_SHIELD0+i,xk_UP);
 			}
 		} else {
-			xSetButton(BUTT_NAME0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_LEVEL0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_ENHANCED0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_SHIELD0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_NAME0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_LEVEL0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ENHANCED0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SHIELD0+i,xk_NOTACTIVE);
 		}
 	}
 
 	if (l_doneSetup || !l_fAllInSetup) {
-		xSetButton(BUTT_BEGIN,xk_NOTACTIVE);
+		xSetButtonState(BUTT_BEGIN,xk_NOTACTIVE);
 	} else {
 		// Ensure I have a side (net only) & at least one side exists
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			gotone = FALSE;
 			for (i=0;i<MAX_PLAYERS;i++)
-				if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber()) {
+				if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 					gotone = TRUE;
 					break;
 				}
@@ -473,62 +473,62 @@ static void setupLegal(void)
 				}
 		}
 		if (gotone)
-			xSetButton(BUTT_BEGIN,xk_UP);
+			xSetButtonState(BUTT_BEGIN,xk_UP);
 		else
-			xSetButton(BUTT_BEGIN,xk_NOTACTIVE);
+			xSetButtonState(BUTT_BEGIN,xk_NOTACTIVE);
 		
 	}
 
-	if (xCommMyNumber() != 0 || l_doneSetup || !l_fAllInSetup)
-		xSetButton(BUTT_RETURN,xk_NOTACTIVE);
+	if (xCommLocalPlayerSlot() != 0 || l_doneSetup || !l_fAllInSetup)
+		xSetButtonState(BUTT_RETURN,xk_NOTACTIVE);
 	else
-		xSetButton(BUTT_RETURN,xk_UP);
+		xSetButtonState(BUTT_RETURN,xk_UP);
 
-	if (l_doneSetup || xCommMyNumber() != 0 || !l_fAllInSetup) {
-		xSetButton(BUTT_BEGINNER,xk_NOTACTIVE);
-		xSetButton(BUTT_INTERMEDIATE,xk_NOTACTIVE);
-		xSetButton(BUTT_ADVANCED,xk_NOTACTIVE);
-		xSetButton(BUTT_FOGOFWAR,xk_NOTACTIVE);
-		xSetButton(BUTT_PSYCHO,xk_NOTACTIVE);
-		xSetButton(BUTT_DURATION0,xk_NOTACTIVE);
-		xSetButton(BUTT_DURATION1,xk_NOTACTIVE);
-		xSetButton(BUTT_VICTORY,xk_NOTACTIVE);
+	if (l_doneSetup || xCommLocalPlayerSlot() != 0 || !l_fAllInSetup) {
+		xSetButtonState(BUTT_BEGINNER,xk_NOTACTIVE);
+		xSetButtonState(BUTT_INTERMEDIATE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_ADVANCED,xk_NOTACTIVE);
+		xSetButtonState(BUTT_FOGOFWAR,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PSYCHO,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DURATION0,xk_NOTACTIVE);
+		xSetButtonState(BUTT_DURATION1,xk_NOTACTIVE);
+		xSetButtonState(BUTT_VICTORY,xk_NOTACTIVE);
 		xDisableScrollbar(SBAR_TIMELIMIT);
 		xDisableScrollbar(SBAR_DURATION);
 	} else {
-		xSetButton(BUTT_BEGINNER,xk_UP);
-		xSetButton(BUTT_INTERMEDIATE,xk_UP);
-		xSetButton(BUTT_ADVANCED,xk_UP);
-		xSetButton(BUTT_FOGOFWAR,xk_UP);
-		xSetButton(BUTT_PSYCHO,xk_UP);
+		xSetButtonState(BUTT_BEGINNER,xk_UP);
+		xSetButtonState(BUTT_INTERMEDIATE,xk_UP);
+		xSetButtonState(BUTT_ADVANCED,xk_UP);
+		xSetButtonState(BUTT_FOGOFWAR,xk_UP);
+		xSetButtonState(BUTT_PSYCHO,xk_UP);
 		xEnableScrollbar(SBAR_TIMELIMIT);
 		xEnableScrollbar(SBAR_DURATION);
-		xSetButton(BUTT_DURATION0,xk_UP);
-		xSetButton(BUTT_DURATION1,xk_UP);
-		xSetButton(BUTT_VICTORY,xk_UP);
+		xSetButtonState(BUTT_DURATION0,xk_UP);
+		xSetButtonState(BUTT_DURATION1,xk_UP);
+		xSetButtonState(BUTT_VICTORY,xk_UP);
 	}
 
 	if (!l_fAllInSetup) {
-		xSetButton(BUTT_EDITOPTIONS,xk_NOTACTIVE);
+		xSetButtonState(BUTT_EDITOPTIONS,xk_NOTACTIVE);
 	} else if (l_doneSetup) {
-		xSetButton(BUTT_EDITOPTIONS,xk_UP);
+		xSetButtonState(BUTT_EDITOPTIONS,xk_UP);
 	} else {
-		xSetButton(BUTT_EDITOPTIONS,xk_UP);
+		xSetButtonState(BUTT_EDITOPTIONS,xk_UP);
 	}
 
 #ifdef WARLORDS3_DEMO
-	xSetButton(BUTT_EMAIL,xk_NOTACTIVE);
+	xSetButtonState(BUTT_EMAIL,xk_NOTACTIVE);
 #else
-	if (xCommPlayerNumber() > 1 || !l_fAllInSetup) {
-		xSetButton(BUTT_EMAIL,xk_NOTACTIVE);
+	if (xCommPlayerCount() > 1 || !l_fAllInSetup) {
+		xSetButtonState(BUTT_EMAIL,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_EMAIL,xk_UP);
+		xSetButtonState(BUTT_EMAIL,xk_UP);
 	}
 #endif
 
-	if (xCommPlayerNumber()>1) {
+	if (xCommPlayerCount()>1) {
 		if (l_fAllInSetup)
-			xSetButton(BUTT_CHAT,xk_UP);
+			xSetButtonState(BUTT_CHAT,xk_UP);
 	}
 
     xRefresh();
@@ -551,9 +551,9 @@ static void setupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// setupPrePost()
+// handleSetupLifecycle()
 //
-static void setupPrePost(xWORD p_nFlag)
+static void handleSetupLifecycle(xWORD p_nFlag)
 {
 	xWORD i;
 	char szFile[80];
@@ -600,13 +600,13 @@ static void setupPrePost(xWORD p_nFlag)
 			if (l_redraw) {		   	
 				xWORD i;
 				for (i=0;i<MAX_PLAYERS;i++)
-					xMarkIcon(IM_SHIELD0+i);
+					xRequestIconRedraw(IM_SHIELD0+i);
 				for (i=0;i<MAX_PLAYERS;i++)
-					xMarkIcon(IM_LEVEL0+i);
+					xRequestIconRedraw(IM_LEVEL0+i);
 				l_redraw = FALSE;
 				draw_setup(FALSE);
 			}
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -641,9 +641,9 @@ static void setupDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			sy = 0;
 			if (!g.Player[id].fAlive) {
 				sx = 3*40;
-			} else if (g.Player[id].nLevel == HUMAN && g.Player[id].bPCid == xCommMyNumber()) {
+			} else if (g.Player[id].nLevel == HUMAN && g.Player[id].bPCid == xCommLocalPlayerSlot()) {
 				sx = 6*40;
-			} else if (g.Player[id].nLevel == HUMAN && g.Player[id].bPCid != xCommMyNumber()) {
+			} else if (g.Player[id].nLevel == HUMAN && g.Player[id].bPCid != xCommLocalPlayerSlot()) {
 				sx = 7*40;
 			} else if (g.Player[id].nLevel == KNIGHT) {
 				sx = 0*40;
@@ -677,7 +677,7 @@ static void draw_setup(BOOL p_fDrawAll)
 	xWORD i;
 	char str[80];
 
-	if (p_fDrawAll && xCommMyNumber() != 0) {
+	if (p_fDrawAll && xCommLocalPlayerSlot() != 0) {
 		xcButtonGt *pbutt = GETBUTTGT(BUTT_EDITOPTIONS);
 		if (pbutt) {
 			pbutt->xSetText(wtText(k_TXT_SETUP_VIEWOPT));
@@ -700,14 +700,14 @@ static void draw_setup(BOOL p_fDrawAll)
 	if (g.fRandomMap || !str[0]) {
 		strcpy(str,wtText(k_TXT_SETUP_RMAP));
 	}
-	xSetStrv(STRV_SCENARIO,str);
+	xSetLabelText(STRV_SCENARIO,str);
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 
 		if (!g.Player[i].fUsed) {
-			xSetStrv(STRV_NAME0+i,wtText(k_TXT_SETUP_NOTUSED));
-			if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LVLNULL);
-			xSetImageData(IM_SHIELD0+i,IMD_NULL);
+			xSetLabelText(STRV_NAME0+i,wtText(k_TXT_SETUP_NOTUSED));
+			if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LVLNULL);
+			xSetIconImage(IM_SHIELD0+i,IMD_NULL);
 		} else {
 
 			char szName[80];
@@ -719,36 +719,36 @@ static void draw_setup(BOOL p_fDrawAll)
 				if (len > MAXNAMELEN)
 					szName[strlen(szName)-1] = 0;
 			} while(len > MAXNAMELEN);
-			xSetStrv(STRV_NAME0+i,szName);
+			xSetLabelText(STRV_NAME0+i,szName);
 
-			if (g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber()) {
-				if (l_allDoneSetup[g.Player[i].bPCid] && xCommPlayerNumber() > 1)
-					xSetStrv(STRV_LEVEL0+i,wtText(k_TXT_SETUP_READY));
+			if (g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommLocalPlayerSlot()) {
+				if (l_allDoneSetup[g.Player[i].bPCid] && xCommPlayerCount() > 1)
+					xSetLabelText(STRV_LEVEL0+i,wtText(k_TXT_SETUP_READY));
 				else
-					xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,0));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LVLHUMAN);
-			} else if (g.Player[i].nLevel == HUMAN && g.Player[i].bPCid != xCommMyNumber()) {
-				if (l_allDoneSetup[g.Player[i].bPCid] && xCommPlayerNumber() > 1)
-					xSetStrv(STRV_LEVEL0+i,wtText(k_TXT_SETUP_READY));
+					xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,0));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LVLHUMAN);
+			} else if (g.Player[i].nLevel == HUMAN && g.Player[i].bPCid != xCommLocalPlayerSlot()) {
+				if (l_allDoneSetup[g.Player[i].bPCid] && xCommPlayerCount() > 1)
+					xSetLabelText(STRV_LEVEL0+i,wtText(k_TXT_SETUP_READY));
 				else
-					xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,1));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LVLNET);
+					xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,1));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LVLNET);
 			} else if (g.Player[i].nLevel == KNIGHT) {
-				xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,2));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LEVEL0);
+				xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,2));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LEVEL0);
 			} else if (g.Player[i].nLevel == LORD) {
-				xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,3));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LEVEL1);
+				xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,3));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LEVEL1);
 			} else if (g.Player[i].nLevel == WARLORD) {
-				xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,4));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LEVEL2);
+				xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,4));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LEVEL2);
 			} else if (g.Player[i].nLevel == PLAYEROFF) {
-				xSetStrv(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,5));
-				if (p_fDrawAll) xSetImageData(IM_LEVEL0+i,IMD_LVLDEAD);
+				xSetLabelText(STRV_LEVEL0+i,wtTextId(k_TXT_SETUP_LEVEL,5));
+				if (p_fDrawAll) xSetIconImage(IM_LEVEL0+i,IMD_LVLDEAD);
 			}
 
 			xSetCheckbox(BUTT_ENHANCED0+i, g.Player[i].fEnhanced);
-			xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
+			xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
 		}
 		
 	}
@@ -778,25 +778,25 @@ static void draw_setup(BOOL p_fDrawAll)
 	// Victory
 	switch (g.nVictoryConditions) {
 		case VIC_LASTWARLORD:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,0));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,0));
 			break;
 		case VIC_MOSTCITIES:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,1));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,1));
 			break;
 		case VIC_MOSTVPS:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,2));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,2));
 			break;
 		case VIC_MOSTGOLD:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,3));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,3));
 			break;
 		case VIC_KINGOFTHEHILL:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,4));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,4));
 			break;
 		case VIC_CAPTURETHEFLAG:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,5));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,5));
 			break;
 		case VIC_FORTRESS:
-			xSetStrv(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,6));
+			xSetLabelText(STRV_VICTORY,wtTextId(k_TXT_SETUP_VICTORY,6));
 			break;
 	}
 
@@ -812,28 +812,28 @@ static void draw_setup(BOOL p_fDrawAll)
 	if (xGetScrollbar(SBAR_DURATION) != g.nDurationData)
 		xSetScrollbar(SBAR_DURATION,g.nDurationData);
 	if (g.nDurationData == 0)
-		xSetStrv(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,0));
+		xSetLabelText(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,0));
 	else if (g.nDurationType == DUR_TIME)
-		xSetStrvf(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,1),g.nDurationData*10);
+		xSetFormattedLabelText(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,1),g.nDurationData*10);
 	else if (g.nDurationData == 1)
-		xSetStrv(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,2));
+		xSetLabelText(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,2));
 	else 
-		xSetStrvf(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,3),g.nDurationData);
+		xSetFormattedLabelText(STRV_DURATION,wtTextId(k_TXT_SETUP_DURATION,3),g.nDurationData);
 
 	// Time Limit
 	xWORD nTimeLimit = g.Options.bTimeLimit;
 	if (xGetScrollbar(SBAR_TIMELIMIT) != nTimeLimit)
 		xSetScrollbar(SBAR_TIMELIMIT,nTimeLimit);
 	if (nTimeLimit == 0)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,0));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,0));
 	else if (nTimeLimit == 1)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,1));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,1));
 	else if (nTimeLimit == 2)
-		xSetStrv(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,2));
+		xSetLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,2));
 	else if (ODD(nTimeLimit))
-		xSetStrvf(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,3),nTimeLimit/2);
+		xSetFormattedLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,3),nTimeLimit/2);
 	else 
-		xSetStrvf(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,4),nTimeLimit/2);
+		xSetFormattedLabelText(STRV_TIMELIMIT,wtTextId(k_TXT_SETUP_TIMELIMIT,4),nTimeLimit/2);
 
 	xSetCheckbox(BUTT_EMAIL,g.Options.fEMail);
 
@@ -902,7 +902,7 @@ xBOOL load_sides(void)
 			//debugMsg((DL+1, "load_sides: building shield for %d\n",i));
 			buildShield(i);
 
-			if (xCommPlayerNumber() > 1) {
+			if (xCommPlayerCount() > 1) {
 				g.Player[i].nLevel = WARLORD;
 			}
 
@@ -945,9 +945,9 @@ void msgSetupPGS(xWORD p_side, PREGENERATED_SIDE *pgs)
 	strcpy(g.szPGSName[p_side],pgs->ArmySet.szName);
 
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
-		xMarkIcon(IM_LEVEL0+p_side);
+		xRequestIconRedraw(IM_LEVEL0+p_side);
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -959,7 +959,7 @@ void msgSetupName(xWORD p_side, char *p_name)
 	strcpy(g.Player[p_side].szName,p_name);
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -988,15 +988,15 @@ void msgSetupLevel(xWORD p_id, xWORD p_side, xWORD p_level)
 			nAnimation = SA_LW;
 		} else if (nOldLevel == WARLORD && nNewLevel == PLAYEROFF) {
 			nAnimation = SA_WO;
-		} else if (nOldLevel == PLAYEROFF && nNewLevel == HUMAN && p_id == xCommMyNumber()) {
+		} else if (nOldLevel == PLAYEROFF && nNewLevel == HUMAN && p_id == xCommLocalPlayerSlot()) {
 			nAnimation = SA_OH;
-		} else if (nOldLevel == PLAYEROFF && nNewLevel == HUMAN && p_id != xCommMyNumber()) {
+		} else if (nOldLevel == PLAYEROFF && nNewLevel == HUMAN && p_id != xCommLocalPlayerSlot()) {
 			nAnimation = SA_OR;
 		} else if (nOldLevel == PLAYEROFF && nNewLevel == KNIGHT) {
 			nAnimation = SA_OK;
-		} else if (nOldLevel == HUMAN && nNewLevel == KNIGHT && p_id == xCommMyNumber()) {
+		} else if (nOldLevel == HUMAN && nNewLevel == KNIGHT && p_id == xCommLocalPlayerSlot()) {
 			nAnimation = SA_HK;
-		} else if (nOldLevel == HUMAN && nNewLevel == KNIGHT && p_id != xCommMyNumber()) {
+		} else if (nOldLevel == HUMAN && nNewLevel == KNIGHT && p_id != xCommLocalPlayerSlot()) {
 			nAnimation = SA_RK;
 		} else if (nNewLevel == KNIGHT) {
 			nAnimation = SA_K;
@@ -1006,7 +1006,7 @@ void msgSetupLevel(xWORD p_id, xWORD p_side, xWORD p_level)
 			nAnimation = SA_W;
 		} else if (nNewLevel == PLAYEROFF) {
 			nAnimation = SA_O;
-		} else if (nNewLevel == HUMAN && p_id == xCommMyNumber()) {
+		} else if (nNewLevel == HUMAN && p_id == xCommLocalPlayerSlot()) {
 			nAnimation = SA_H;
 		} else if (nNewLevel == HUMAN) {
 			nAnimation = SA_R;
@@ -1014,7 +1014,7 @@ void msgSetupLevel(xWORD p_id, xWORD p_side, xWORD p_level)
 		runAnimation(p_side,nAnimation);
 
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1027,7 +1027,7 @@ void msgSetupEnhance(xWORD p_side, xWORD p_on)
 	g.Player[p_side].fEnhanced = (xBOOL) p_on;
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1043,9 +1043,9 @@ void msgSetupNewShield(short p_side, char *p_s0, char *p_s1, char *p_s2)
 	strcpy(g.Player[p_side].szShield[2], p_s2);
 	buildShield(p_side);
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
-		xMarkIcon(IM_SHIELD0+p_side);
+		xRequestIconRedraw(IM_SHIELD0+p_side);
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1060,7 +1060,7 @@ void msgSetupVictoryConditions(xWORD p_nVic)
 
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1074,7 +1074,7 @@ void msgSetupDuration(xWORD p_nType, xWORD p_nData)
 
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1089,11 +1089,11 @@ void msgSetupDropout(xWORD p_id)
 
 	xWORD i;
 
-	for (i=p_id;i<xCommPlayerNumber();i++) {
+	for (i=p_id;i<xCommPlayerCount();i++) {
 		l_allDoneSetup[i] = l_allDoneSetup[i+1];
 	}
 
-	msgSetupBegin(xCommPlayerNumber()+1);
+	msgSetupBegin(xCommPlayerCount()+1);
 }
 
 
@@ -1109,21 +1109,21 @@ void msgSetupBegin(xWORD p_id)
 
 	if (p_id >= 0)
 		l_allDoneSetup[p_id] = TRUE;
-	if (p_id == xCommMyNumber()) {
+	if (p_id == xCommLocalPlayerSlot()) {
 		l_doneSetup = TRUE;
-		if (xCommPlayerNumber() > 1) xSetStrv(STRV_WAITING,wtText(k_TXT_SETUP_WAITING));
+		if (xCommPlayerCount() > 1) xSetLabelText(STRV_WAITING,wtText(k_TXT_SETUP_WAITING));
 	}
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
 	}
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 
 
 	// Check if we're all done
 	xBOOL allDone = TRUE;
 	xWORD i;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_allDoneSetup[i]) {
 			allDone = FALSE;
 			break;
@@ -1155,7 +1155,7 @@ void msgSetupBegin(xWORD p_id)
 										   "Elves.PGS","Selentines.PGS",
 										   "Horse Lords.PGS","Lord Bane.PGS"};
 					strcpy(g.szPGSName[i], szCPGS[i]);
-					xMarkIcon(IM_LEVEL0+i);
+					xRequestIconRedraw(IM_LEVEL0+i);
 					xRefresh();
 					xcFile f;
 					PREGENERATED_SIDE pgs;
@@ -1170,8 +1170,8 @@ void msgSetupBegin(xWORD p_id)
 		}
 #endif
 
-		if (xCommPlayerNumber() > 1 && !l_fDoneNetsave) {
-			if (xCommMyNumber() == 0) 
+		if (xCommPlayerCount() > 1 && !l_fDoneNetsave) {
+			if (xCommLocalPlayerSlot() == 0) 
 				openNetsave();
 			l_fDoneNetsave = TRUE;
 #ifdef WARLORDS_3_DELUXE
@@ -1180,13 +1180,13 @@ void msgSetupBegin(xWORD p_id)
 				   g.Options.fChooseCapitols) {
 
 			l_fDoneChooseCapitols = TRUE;
-			openChscaps();
+			openChooseCapitalsDialog();
 
 #endif
 		} else if (!loadScenario()) {
 
 			l_doneSetup = FALSE;
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
 			openMessage("Could not load the scenario data.", "Check the installed map and army files.");
 		}
@@ -1205,14 +1205,14 @@ void msgSetupOptions(OPTIONS *p_pOpt)
 {
 	g.Options = *p_pOpt;
 
-	if (xCommPlayerNumber() > 1) g.Options.fRandomTurns = FALSE;
-	if (xCommPlayerNumber() > 1) g.Options.fViewEnemyMove = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fRandomTurns = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fViewEnemyMove = FALSE;
 
-	msgNotifyViewopt();
+	refreshViewOptionsDialog();
 
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1224,15 +1224,15 @@ void msgSetupOptionId(short p_nOptId)
 	set_options(p_nOptId);
 
 
-	if (xCommPlayerNumber() > 1) g.Options.fRandomTurns = FALSE;
-	if (xCommPlayerNumber() > 1) g.Options.fViewEnemyMove = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fRandomTurns = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fViewEnemyMove = FALSE;
 
-	msgNotifyViewopt();
+	refreshViewOptionsDialog();
 
 
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1245,7 +1245,7 @@ void msgSetupTimeLimit(short p_nTimeLimit)
 	g.Options.bTimeLimit = (xBYTE) p_nTimeLimit;
 	if (gDisplay.xGetCurrentView() == V_SETUP) {
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 	} else {
 		l_redraw = TRUE;
@@ -1254,11 +1254,11 @@ void msgSetupTimeLimit(short p_nTimeLimit)
 
 static void load_options(void)
 {
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		// Network Game - Default to advanced (2)
 		xcFile f;
 
-		if (xCommMyNumber() == 0) {
+		if (xCommLocalPlayerSlot() == 0) {
 
 			// Standard options
 			if (!f.xOpen(NETOPTIONSFILE,xk_MODE_READ)) {
@@ -1275,13 +1275,13 @@ static void load_options(void)
 
 			// V1.01 Options
 			if (!f.xOpen(NETOPTIONSFILE101,xk_MODE_READ)) {
-				cc101Additions(&gAdditions101);
+				ccSendExtendedGameOptions(&gAdditions101);
 			} else if (f.xRead(&gAdditions101,sizeof(gAdditions101)) < sizeof(gAdditions101)) {
 				f.xClose();
-				cc101Additions(&gAdditions101);
+				ccSendExtendedGameOptions(&gAdditions101);
 			} else {
 				f.xClose();
-				cc101Additions(&gAdditions101);
+				ccSendExtendedGameOptions(&gAdditions101);
 			}
 
 		}
@@ -1313,7 +1313,7 @@ static void load_options(void)
 
 	}
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		g.Options.fEMail = FALSE;
 	}
 }
@@ -1323,7 +1323,7 @@ static void save_options(void)
 	xcFile f;
 
 	// Standard options
-	if (xCommPlayerNumber() == 1) {
+	if (xCommPlayerCount() == 1) {
 		if (!f.xOpen(OPTIONSFILE,xk_MODE_WRITE)) {
 			return;
 		}
@@ -1336,7 +1336,7 @@ static void save_options(void)
 	f.xClose();
 
 	// Version 1.01
-	if (xCommPlayerNumber() == 1) {
+	if (xCommPlayerCount() == 1) {
 		if (!f.xOpen(OPTIONSFILE101,xk_MODE_WRITE)) {
 			return;
 		}
@@ -1519,8 +1519,8 @@ static void set_options(xWORD p_nOpt)
 		g.Options.nArmyPoints[i]		= (unsigned short) arr[36+i];
 	}
 	
-	if (xCommPlayerNumber() > 1) g.Options.fRandomTurns = FALSE;
-	if (xCommPlayerNumber() > 1) g.Options.fViewEnemyMove = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fRandomTurns = FALSE;
+	if (xCommPlayerCount() > 1) g.Options.fViewEnemyMove = FALSE;
 }
 
 static xWORD match_options(void)
@@ -1668,9 +1668,9 @@ void msgInSetup(xWORD id)
 	if (l_fAllInSetup && !l_fWaiting) {
 		xWORD i;
 		for (i=0;i<MAX_PLAYERS;i++)
-			xMarkIcon(IM_LEVEL0+i);
+			xRequestIconRedraw(IM_LEVEL0+i);
 		draw_setup(FALSE);
-		xLegalButtons();
+		xUpdateActiveControlStates();
 		xRefresh();
 		return;
 	}
@@ -1682,13 +1682,13 @@ void msgInSetup(xWORD id)
 	// Check for all
 	xWORD i;
 	xBOOL fOK=TRUE;
-	for (i=0;i<xCommPlayerNumber();i++) {
+	for (i=0;i<xCommPlayerCount();i++) {
 		if (!l_fInSetupArray[i]) {
 			fOK = FALSE;
 			break;
 		}
 	}
-	if (fOK && xCommMyNumber()==0) {
+	if (fOK && xCommLocalPlayerSlot()==0) {
 		ccAllInSetup();
 	}
 }
@@ -1699,7 +1699,7 @@ void msgAllInSetup(void)
 	l_fWaiting=FALSE;
 
 	// Scripted startup
-	if (xCommMyNumber() ==  0 && gWar3Script.fUsed) {
+	if (xCommLocalPlayerSlot() ==  0 && gWar3Script.fUsed) {
 
 		ccSetupVictoryConditions(gWar3Script.nVictoryConditions);
 		gTimer.xWait(1);
@@ -1732,16 +1732,16 @@ void msgAllInSetup(void)
 	}
 
 	if (gWar3Script.fUsed && gWar3Script.nSide >= 0) {
-		ccSetupLevel(gWar3Script.nSide,HUMAN);
+		ccSetSideControlLevel(gWar3Script.nSide,HUMAN);
 		gWar3Script.nSide = -1;
-		l_fAllowedToChangeLevels = (xCommMyNumber() == 0);
+		l_fAllowedToChangeLevels = (xCommLocalPlayerSlot() == 0);
 	}
 
 	xWORD i;
 	for (i=0;i<MAX_PLAYERS;i++)
-		xMarkIcon(IM_LEVEL0+i);
+		xRequestIconRedraw(IM_LEVEL0+i);
     draw_setup(FALSE);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 }
 

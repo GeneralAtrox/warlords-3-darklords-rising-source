@@ -55,8 +55,8 @@ class xcDigi : public xcMultimedia
 		void  xResume(void);
 
 		void  xPlay(xDWORD p_lVolume, xDWORD p_lPan);
-		void  xPlayIt(xDWORD p_lVolume, xDWORD p_lPan);
-		void  xHousekeep(void);
+		void  xStartPlaybackBuffer(xDWORD p_lVolume, xDWORD p_lPan);
+		void  xServiceSoundPlayback(void);
 		void  xSetVolume(xDWORD p_lVolume);
 
 	private:
@@ -87,7 +87,7 @@ class xcDigiSystem
 		xWORD xReInit(void);
 		xWORD xInit(void);
 
-		void xHousekeep(void);
+		void xServiceActiveSoundChannels(void);
 
 		xWORD xAddChannel(xcDigi *p_digi);
 		void  xDelChannel(xWORD p_chan);

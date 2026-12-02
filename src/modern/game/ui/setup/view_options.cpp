@@ -37,21 +37,21 @@ static xWORD handleViewOptionsEvent(xcEvent *p_e);
 static void updateViewOptionsControls(void);
 static void updateViewOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleViewOptionsLifecycle(xWORD p_nFlag);
-static void viewoptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_viewopt(BOOL p_fDrawAll);
+static void drawViewOptionsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawViewOptionsContents(BOOL p_fDrawAll);
 
 
 
 /////////////////////////////////////////////////////////
 //
-// openViewopt()
+// openViewOptions()
 //
-void openViewopt(void)
+void openViewOptions(void)
 {
-    gDisplay.xOpenDialog(DLG_VIEWOPT, handleViewOptionsEvent, updateViewOptionsControls, updateViewOptionsCursor, handleViewOptionsLifecycle, viewoptDraw);
+    gDisplay.xOpenDialog(DLG_VIEWOPT, handleViewOptionsEvent, updateViewOptionsControls, updateViewOptionsCursor, handleViewOptionsLifecycle, drawViewOptionsElement);
 
-    draw_viewopt(TRUE);
-    xLegalButtons();
+    drawViewOptionsContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -129,8 +129,8 @@ static xWORD handleViewOptionsEvent(xcEvent *p_e)
 //
 static void updateViewOptionsControls(void)
 {
-    xSetButton(BUTT_SETPREFS,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_SETPREFS,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -175,7 +175,7 @@ static void handleViewOptionsLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -190,9 +190,9 @@ static void handleViewOptionsLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// viewoptDraw()
+// drawViewOptionsElement()
 //
-static void viewoptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawViewOptionsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -206,9 +206,9 @@ static void viewoptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_viewopt()
+// drawViewOptionsContents()
 //
-static void draw_viewopt(BOOL p_fDrawAll)
+static void drawViewOptionsContents(BOOL p_fDrawAll)
 {
 	char str[80];
 
@@ -217,55 +217,55 @@ static void draw_viewopt(BOOL p_fDrawAll)
 	if (g.Options.fNeutralsActive)	strcpy(str,wtTextId(k_TXT_OPTIONS_NEUTSTR,0));
 	if (g.Options.bNeutralStrength)	strcat(str,wtTextId(k_TXT_OPTIONS_NEUTSTR,2));
 	else							strcat(str,wtTextId(k_TXT_OPTIONS_NEUTSTR,1));
-	xSetStrv(STRV_NEUTRALS,str);
+	xSetLabelText(STRV_NEUTRALS,str);
 
 	// Razing
 	switch (g.Options.bRazing) {
 	case RAZE_ANYTIME:
-		xSetStrv(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,2));
+		xSetLabelText(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,2));
 		break;
 	case RAZE_ONCAPTURE:
-		xSetStrv(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,1));
+		xSetLabelText(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,1));
 		break;
 	case RAZE_NEVER:
-		xSetStrv(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,0));
+		xSetLabelText(STRV_RAZE,wtTextId(k_TXT_OPTIONS_RAZE,0));
 		break;
 	}
 
 	// Combat Dice
-	xSetStrvf(STRV_COMBATDICE,"%d",g.Options.bCombatDice);
+	xSetFormattedLabelText(STRV_COMBATDICE,"%d",g.Options.bCombatDice);
 
 
 	// Others
-	xSetImageData(IM_WATCHENEMIES,		(g.Options.fViewEnemyMove) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_DISCOVERRUINS,		(g.Options.fDiscoverRuins) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_SEEENEMYSTACKS,	(g.Options.fViewEnemyStack) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_SEEENEMYCITIES,	(g.Options.fViewEnemyCities) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_HIDDENMAP,			(g.Options.fHiddenMap) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_FOGOFWAR,			(g.Options.fFogOfWar) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_CITYDAMAGE,		(g.Options.fCombatDropsCityLevel) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_WATCHENEMIES,		(g.Options.fViewEnemyMove) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_DISCOVERRUINS,		(g.Options.fDiscoverRuins) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_SEEENEMYSTACKS,	(g.Options.fViewEnemyStack) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_SEEENEMYCITIES,	(g.Options.fViewEnemyCities) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_HIDDENMAP,			(g.Options.fHiddenMap) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_FOGOFWAR,			(g.Options.fFogOfWar) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_CITYDAMAGE,		(g.Options.fCombatDropsCityLevel) ? IMD_TICK : IMD_CROSS);
 
-	xSetImageData(IM_DIPLOMACY,			(g.Options.fDiplomacy) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_HIDDENRUINS,		(g.Options.fHiddenRuins) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_QUESTS,			(g.Options.fQuests) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_SPELLS,			(g.Options.fSpells) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_MERCHANTS,			(g.Options.fMerchants) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_MERCENARIES,		(g.Options.fMercenaries) ? IMD_TICK : IMD_CROSS);
-	xSetImageData(IM_RANDOMTURNS,		(g.Options.fRandomTurns) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_DIPLOMACY,			(g.Options.fDiplomacy) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_HIDDENRUINS,		(g.Options.fHiddenRuins) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_QUESTS,			(g.Options.fQuests) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_SPELLS,			(g.Options.fSpells) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_MERCHANTS,			(g.Options.fMerchants) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_MERCENARIES,		(g.Options.fMercenaries) ? IMD_TICK : IMD_CROSS);
+	xSetIconImage(IM_RANDOMTURNS,		(g.Options.fRandomTurns) ? IMD_TICK : IMD_CROSS);
 
 
 
-	xSetStrvf(STRV_BOAT,"%d",gAdditions101.nBoatPenalty);
+	xSetFormattedLabelText(STRV_BOAT,"%d",gAdditions101.nBoatPenalty);
 
 
     return;
 }
 
-void msgNotifyViewopt(void)
+void refreshViewOptionsDialog(void)
 {
 	if (gDisplay.xGetCurrentView() == V_VIEWOPT) {
-		draw_viewopt(FALSE);
-		xLegalButtons();
+		drawViewOptionsContents(FALSE);
+		xUpdateActiveControlStates();
 		xRefresh();
 	}
 	return;

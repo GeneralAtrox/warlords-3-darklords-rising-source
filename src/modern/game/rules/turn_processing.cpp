@@ -108,11 +108,11 @@ xBOOL cTurn::Init(void)
 
 	g.nThisPlayer = -1;
 
-	Recalculate();
-	CopyNext();
-	Recalculate();
+	RebuildNextTurnOrder();
+	ApplyNextTurnOrder();
+	RebuildNextTurnOrder();
 
-	CalculateNext();
+	DetermineNextPlayer();
 
 	// Find the current viewing player
 	xWORD i;
@@ -216,15 +216,15 @@ xWORD cTurn::GetCurrentTurn(void)
 }
 
 
-void  cTurn::NetFix(xWORD p_nMe)
+void  cTurn::RestoreNetworkTurnOrder(xWORD p_nMe)
 {
 
 	if (p_nMe >= 0) {
 		m_nCurrentPlayer = p_nMe;
 	}
 
-	Recalculate();
-	CalculateNext();
+	RebuildNextTurnOrder();
+	DetermineNextPlayer();
 
 	calculateTurnType();
 
@@ -237,7 +237,7 @@ void  cTurn::NetFix(xWORD p_nMe)
 
 void cTurn::ReSortTurnOrder(xBOOL p_fComplete/*=FALSE*/)
 {
-	Recalculate();
+	RebuildNextTurnOrder();
 
 	if (p_fComplete) {
 		xWORD i;
@@ -250,13 +250,13 @@ void cTurn::ReSortTurnOrder(xBOOL p_fComplete/*=FALSE*/)
 				m_nNextIndex = i;
 			}
 		}
-		CalculateNext();
+		DetermineNextPlayer();
 
 	}
 }
 
 
-void cTurn::Recalculate(void)
+void cTurn::RebuildNextTurnOrder(void)
 {
 	// Set up the next list
 	xWORD i,n=0,rnd1,rnd2,temp,j,plyr1,plyr0;
@@ -272,7 +272,7 @@ void cTurn::Recalculate(void)
 	m_nNextNumber = n;
 
 	// Random turn determination
-	if (g.Options.fRandomTurns && xCommPlayerNumber()==1) {
+	if (g.Options.fRandomTurns && xCommPlayerCount()==1) {
 		// Mix em up
 		for (i=0;i<20;i++) {
 			rnd1 = xDice(1,m_nNextNumber,-1);
@@ -284,7 +284,7 @@ void cTurn::Recalculate(void)
 	}
 
 	// Sort out humans in net game
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		for (i=1;i<m_nNextNumber;i++) {
 			for (j=i;j>0;j--) {
 				plyr1 = m_nNextList[j];
@@ -305,7 +305,7 @@ void cTurn::Recalculate(void)
 	}
 }
 
-void cTurn::CopyNext(void)
+void cTurn::ApplyNextTurnOrder(void)
 {
 	// Copy the "next" list to the "curr" list
 	xWORD i;
@@ -316,7 +316,7 @@ void cTurn::CopyNext(void)
 	m_nNumber = m_nNextNumber;
 }
 
-void cTurn::CalculateNext(void)
+void cTurn::DetermineNextPlayer(void)
 {
 	xWORD i;
 	BOOL done=FALSE,gotit;
@@ -344,7 +344,7 @@ void cTurn::CalculateNext(void)
 	//		m_nNextPlayer,m_fNextTurn));
 
 	// Sort out human stuff in a net game
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 
 		m_fLock = FALSE;
 
@@ -376,7 +376,7 @@ void cTurn::CalculateNext(void)
 
 			//debugMsg((DL+1, "cTurn::CalculateNext() FIRST TURN\n"));
 			for (i=0,gotit=FALSE;i<m_nNumber;i++) {
-				if (g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommMyNumber()) {
+				if (g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommLocalPlayerSlot()) {
 					gotit = TRUE;
 					m_nNextPlayer = arr[i];
 					m_nNextIndex = i;
@@ -400,7 +400,7 @@ void cTurn::CalculateNext(void)
 				// May need to lap back around & get the next human
 				arr = m_nNextList;
 				for (i=0,gotit=FALSE;i<m_nNumber;i++) {
-					if (arr[i] >= 0 && g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommMyNumber()) {
+					if (arr[i] >= 0 && g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommLocalPlayerSlot()) {
 						gotit = TRUE;
 						m_nNextPlayer = arr[i];
 						m_nNextIndex = i;
@@ -431,7 +431,7 @@ void cTurn::CalculateNext(void)
 			// Get the next human on this machine
 			//debugMsg((DL+1, "cTurn::CalculateNext() np==human\n"));
 			for (i=0,gotit=FALSE;i<m_nNumber;i++) {
-				if (g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommMyNumber()) {
+				if (g.Player[arr[i]].nLevel == HUMAN && g.Player[arr[i]].bPCid == xCommLocalPlayerSlot()) {
 					gotit = TRUE;
 					m_nNextPlayer = arr[i];
 					m_nNextIndex = i;
@@ -512,14 +512,14 @@ void cTurn::DrawShields(xWORD p_nX, xWORD p_nY, xID p_idBmap/*=BM_NULL*/)
 
 			if (!p_idBmap) {
 
-				xTransScr(BM_SHIELDS,sx,sy,w,h,nX+1,nY+1);
+				xBlitTransparentToScreen(BM_SHIELDS,sx,sy,w,h,nX+1,nY+1);
 				if (fCurr) {
 					xDrawRect(nX,nY,w+2,h+2,kWhite);
 				}
 
 			} else {
 
-				xTrans(BM_SHIELDS,sx,sy,w,h, p_idBmap, nX+1,nY+1);
+				xBlitTransparent(BM_SHIELDS,sx,sy,w,h, p_idBmap, nX+1,nY+1);
 				if (fCurr) {
 					xDrawRectBM(p_idBmap,nX,nY,w+2,h+2,kWhite);
 				}
@@ -537,9 +537,9 @@ void cTurn::DrawShields(xWORD p_nX, xWORD p_nY, xID p_idBmap/*=BM_NULL*/)
 	sprintf(str,"%d",m_nTurnNumber);
 	xSetFont(FO_SMALL, kBlack,0,0, 0x00);
 	if (!p_idBmap) {
-		xStringR(p_nX+137,p_nY+1,str);
+		xDrawTextRightAligned(p_nX+137,p_nY+1,str);
 	} else {
-		xStringRBM(p_idBmap,p_nX+137,p_nY+1,str);
+		xDrawBitmapTextRightAligned(p_idBmap,p_nX+137,p_nY+1,str);
 	}
 
 	return;
@@ -560,8 +560,8 @@ void cTurn::NextTurn(void)
 
 	// Increment the player
 	if (m_fNextTurn) {
-		CopyNext();
-		Recalculate();
+		ApplyNextTurnOrder();
+		RebuildNextTurnOrder();
 		m_nTurnNumber += 1;
 		m_fNextTurn = FALSE;
 
@@ -573,7 +573,7 @@ void cTurn::NextTurn(void)
 #ifdef WARLORDS_3_DELUXE
 	darklords101::logTurn(m_nTurnNumber);
 #endif
-	CalculateNext();
+	DetermineNextPlayer();
 
 
 	//debugMsg((DL+0,"cTurn:NextTurn(): prv=%d curr=%d nxt=%d  curridx=%d  nxtidx=%d\n",
@@ -601,11 +601,11 @@ xBOOL cTurn::CheckWinners(void)
 
 	//debugMsg((DL+0, "CheckWinners: entry\n"));
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && !g.Player[i].fAlive &&
 				g.Player[i].nLevel == HUMAN &&
-				g.Player[i].bPCid == xCommMyNumber()) {
+				g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 					fDeadHumanOnNet = TRUE;
 			}
 		}
@@ -615,7 +615,7 @@ xBOOL cTurn::CheckWinners(void)
 
 	// Update the time
 	m_lCurrentTime = gTimer.xGetTimer();
-	if (GameElapsed()) {
+	if (GetGameOverReason()) {
 		g.fEOGMessage = TRUE;
 		return TRUE;
 	}
@@ -637,13 +637,13 @@ xBOOL cTurn::CheckWinners(void)
 		openMessage(wtText(k_TXT_EVERYBODYGONE));
 		g.fResign = TRUE;
 		g.fEOG = TRUE;
-		if (xCommMyNumber()==0)
+		if (xCommLocalPlayerSlot()==0)
 			ccNewGame();
 		return TRUE;
 	}
 
 	// No more humans in a net game
-	if (xCommPlayerNumber() > 1 && nh <= 0) {
+	if (xCommPlayerCount() > 1 && nh <= 0) {
 		if (gDisplay.xGetCurrentView() != V_EOG)
 			g.fEOGMessage = TRUE;
 		return FALSE;
@@ -695,7 +695,7 @@ xBOOL cTurn::CheckResign(void)
 	if (g.fEOGMessage) return FALSE;	 // No resign if game is over
 	if (g.fResignMessage) return FALSE;  // Already Resigned
 	if (g.fResign) return FALSE;		 // Already Resigned
-	if (xCommPlayerNumber() > 1) return FALSE; // Network game
+	if (xCommPlayerCount() > 1) return FALSE; // Network game
 
 	// Only resign if one human left
 	xWORD i,nh=0,humanSide;
@@ -778,11 +778,11 @@ xBOOL cTurn::CheckDeaths(void)
 	xBOOL fDeadHumanOnNet = FALSE;
 
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && !g.Player[i].fAlive &&
 				g.Player[i].nLevel == HUMAN &&
-				g.Player[i].bPCid == xCommMyNumber()) {
+				g.Player[i].bPCid == xCommLocalPlayerSlot()) {
 					fDeadHumanOnNet = TRUE;
 			}
 		}
@@ -946,7 +946,7 @@ xBOOL cTurn::CheckDeaths(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive) {
-			if (CheckDeath(i)) {
+			if (hasSideLostAllCities(i)) {
 				fDeaths = TRUE;
 				nDeaths++;
 				g.Player[i].fAlive = FALSE;
@@ -1012,7 +1012,7 @@ xBOOL cTurn::CheckDeaths(void)
 		//m_nNumber -= nDeaths;
 		//m_nNextNumber -= nDeaths;
 
-		CalculateNext();
+		DetermineNextPlayer();
 
 		//debugMsg((DL+0,"cTurn:CheckDeaths(): prv=%d curr=%d nxt=%d  curridx=%d  nxtidx=%d",
 		//	m_nPrevPlayer,m_nCurrentPlayer,m_nNextPlayer,m_nCurrentIndex,m_nNextIndex));	
@@ -1042,13 +1042,13 @@ void continuePlayerSetup(xWORD p_nPhase)
 	static xBOOL fNewHero=FALSE;
 	xBOOL fRemoteComputer = FALSE;
 	xBOOL fDeadNetHuman = FALSE;
-	xBOOL fNetworkGame = (xCommPlayerNumber() > 1);
+	xBOOL fNetworkGame = (xCommPlayerCount() > 1);
 	xBOOL fHuman = (g.Player[nCurr].nLevel == HUMAN);
 
-	if (g.Player[nCurr].nLevel != HUMAN && xCommMyNumber() != 0)
+	if (g.Player[nCurr].nLevel != HUMAN && xCommLocalPlayerSlot() != 0)
 		fRemoteComputer = TRUE;
 
-	if (nCurr == -1 && xCommPlayerNumber() > 1 && gTurn.GetLock())
+	if (nCurr == -1 && xCommPlayerCount() > 1 && gTurn.GetLock())
 		fDeadNetHuman = TRUE;
 
 	if (fDeadNetHuman) {
@@ -1057,8 +1057,8 @@ void continuePlayerSetup(xWORD p_nPhase)
 			if (g.Player[i].fUsed && 
 			   !g.Player[i].fAlive && 
 				g.Player[i].nLevel == HUMAN &&
-				g.Player[i].bPCid == xCommMyNumber() &&
-				xCommPlayerNumber() > 1) {
+				g.Player[i].bPCid == xCommLocalPlayerSlot() &&
+				xCommPlayerCount() > 1) {
 
 				// Dead Human
 				nCurr = i;
@@ -1068,8 +1068,8 @@ void continuePlayerSetup(xWORD p_nPhase)
 		}
 		g.nThisPlayer = nCurr;
 		g.nViewingPlayer = nCurr;
-		setRedoInitMovement();
-		doInitForce();
+		invalidateMovementGridCache();
+		resetTurnArmySelections();
 		gInfoDisplay.SetMode(ID_BLANK);
 		gInfoDisplay.Redraw();
 		doEndTurn();
@@ -1082,7 +1082,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 		// Tutorial Screen
 		if (g.fTutorial && !g.tutorialFlags.fTurn1 && g.Player[nCurr].nLevel == HUMAN) {
-			openTute(wtTextId(k_TXT_TUTE,14),"T_TURN1.TXT",kPathScenario);
+			openTutorialDialog(wtTextId(k_TXT_TUTE,14),"T_TURN1.TXT",kPathScenario);
 			g.tutorialFlags.fTurn1 = TRUE;
 		} 
 
@@ -1113,12 +1113,12 @@ void continuePlayerSetup(xWORD p_nPhase)
 		}
 		if (!fRemoteComputer)
 			doSideProduction(nCurr);
-		if (g.Player[nCurr].nLevel == HUMAN || xCommMyNumber() == 0)
+		if (g.Player[nCurr].nLevel == HUMAN || xCommLocalPlayerSlot() == 0)
 			ccTidyGroups(nCurr);
 
 		if (!fRemoteComputer) {
 			resetMovement(nCurr);
-			doInitForce();
+			resetTurnArmySelections();
 			checkQuests();
 			checkTurnsSinceQuest(nCurr);
 		}
@@ -1144,7 +1144,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 		recalcSpellFlags();
 		g.fManaDepletion = FALSE;
 		if (!fRemoteComputer && g.Player[nCurr].nMana + gManaIncome[nCurr] - gManaUpkeep[nCurr] < 0) {
-			ccAutoCloseSpells(nCurr,-(g.Player[nCurr].nMana + gManaIncome[nCurr] - gManaUpkeep[nCurr]));
+			ccDeactivateSpellsToManaLimit(nCurr,-(g.Player[nCurr].nMana + gManaIncome[nCurr] - gManaUpkeep[nCurr]));
 			g.fManaDepletion = TRUE;
 		}
 		if (!fRemoteComputer) 
@@ -1152,7 +1152,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 		//debugMsg((0, "##6\n"));
 		//setTerrain(nCurr, TRUE);   // Old move system stuff
-		setRedoInitMovement();
+		invalidateMovementGridCache();
 
 		initCheckHeroLevels(nCurr);
 
@@ -1167,7 +1167,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 		gInfoDisplay.SetMode(ID_BLANK);
 		gInfoDisplay.Redraw();
 
-		checkTalkingHead(nCurr);
+		tryPlayTurnStartAdvisorMessage(nCurr);
 
 #ifdef WARLORDS_3_DELUXE
 		// Quest penalties
@@ -1192,7 +1192,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 	if (p_nPhase < CPS_INTRO && !fRemoteComputer) {
 		// Winners
 		if (gTurn.GetCurrentTurn()==1 && 
-			g.Player[nCurr].nLevel == HUMAN && getIntroString()) {
+			g.Player[nCurr].nLevel == HUMAN && hasScenarioIntroTextFile()) {
 				doIntro(TRUE);
 				return;
 		}
@@ -1201,7 +1201,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 	if (p_nPhase < CPS_RESIGN && !fRemoteComputer) {
 		// Winners
 		if (g.fResignMessage && g.nResignSide == nCurr) {
-			openResoffr();
+			openResignationOfferDialog();
 			g.fResignMessage = FALSE;
 			g.fResign = TRUE;
 			return;
@@ -1218,7 +1218,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 	if (p_nPhase < CPS_HERO && !fRemoteComputer) {
 		NEWHERO nh;
-		if (checkHero(&nh)) {
+		if (prepareNewHeroOffer(&nh)) {
 			openNewhero(&nh);
 			if (g.Player[nCurr].nLevel == HUMAN) {
 				playMusic(MUSIC_HERO,MUSIC_RANDOM,TRUE);
@@ -1239,7 +1239,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 	if (p_nPhase < CPS_MERC && !fRemoteComputer) {
 		NEWMERC newmerc;
-		if (checkNewMerc(&newmerc)) {
+		if (prepareMercenaryOffer(&newmerc)) {
 			openNewmerc(&newmerc);
 			if (g.Player[nCurr].nLevel == HUMAN) return;
 		}
@@ -1255,7 +1255,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 				playMusic(MUSIC_COMPUTER,MUSIC_RANDOM,FALSE);
 			}
 
-			openNewlvl();
+			openNewLevelDialog();
 
 			if (g.Player[nCurr].nLevel == HUMAN) {
 				return;
@@ -1273,8 +1273,8 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 	if (p_nPhase < CPS_MERCHANT && !fRemoteComputer) {  
 		MERCHANT merchant;
-		if (checkMerchant(&merchant)) {
-			openMerchnt(&merchant);
+		if (prepareMerchantOffer(&merchant)) {
+			openMerchantDialog(&merchant);
 			if (g.Player[nCurr].nLevel == HUMAN) return;
 		}
 	}
@@ -1283,7 +1283,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 		if (checkToExposeMap(nCurr)) {
 			exposeMap(nCurr);
 			if (g.Player[nCurr].nLevel == HUMAN) {
-				openExpmap();
+				openExposeMapDialog();
 				return;
 			}
 		}
@@ -1292,24 +1292,24 @@ void continuePlayerSetup(xWORD p_nPhase)
 	if (p_nPhase <= CPS_BRIBE && !fRemoteComputer) { // Can enter here multiple times!
 		if (checkBribes(nCurr)) {
 			if (g.Player[nCurr].nLevel == HUMAN) {
-				openBribrpt();
+				openBribeReport();
 				return;
 			}
 		}
 	}
 
 	if (p_nPhase < CPS_BANKRUPT && !fRemoteComputer) {
-		if (checkBankruptcy(nCurr)) {
-			doBankruptcy(nCurr);
+		if (consumeBankruptcyNotification(nCurr)) {
+			applyBankruptcyDesertions(nCurr);
 			if (g.Player[nCurr].nLevel == HUMAN) {
-				openBankrpt();
+				openBankruptcyReport();
 				return;
 			}
 		}
 	}
 
 	if (p_nPhase < CPS_CHANGETIME && !fRemoteComputer) {
-		if (checkChangeTime()) {
+		if (maybeOpenTurnTimeLimitDialog()) {
 			return;
 		}
 	}
@@ -1317,7 +1317,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 	if (p_nPhase < CPS_PRODUCTION && !fRemoteComputer) {
 		if (g.Player[nCurr].nLevel == HUMAN && gTurn.GetCurrentTurn() == 1) {
-			openProdcty(g.City[g.Player[nCurr].nHomeCity].nX,
+			openCityProductionDialog(g.City[g.Player[nCurr].nHomeCity].nX,
 						g.City[g.Player[nCurr].nHomeCity].nY,
 						TRUE);
 			return;
@@ -1328,7 +1328,7 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 	// Okay! We're done
 	if (g.Player[nCurr].nLevel == HUMAN) {
-		if (xCommPlayerNumber() > 1) {
+		if (xCommPlayerCount() > 1) {
 			// Sync machines
 			openSync();
 
@@ -1340,24 +1340,24 @@ void continuePlayerSetup(xWORD p_nPhase)
 			}
 			gMapDisplay.Redraw();
 			gStratDisplay.Redraw();
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
 		}
 	}
 
 	if (g.fTutorial && !g.tutorialFlags.fSelection && g.Player[nCurr].nLevel == HUMAN) {
-		openTute(wtTextId(k_TXT_TUTE,13),"T_SELECT.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,13),"T_SELECT.TXT",kPathScenario);
 		g.tutorialFlags.fSelection = TRUE;
 	} 
 	if (g.fTutorial && !g.tutorialFlags.fTurn2 && g.Player[nCurr].nLevel == HUMAN && gTurn.GetCurrentTurn() > 1) {
-		openTute(wtTextId(k_TXT_TUTE,15),"T_TURN2.TXT",kPathScenario);
+		openTutorialDialog(wtTextId(k_TXT_TUTE,15),"T_TURN2.TXT",kPathScenario);
 		g.tutorialFlags.fTurn2 = TRUE;
 	}
 
 	return;
 }
 
-xWORD cTurn::GameElapsed(void)
+xWORD cTurn::GetGameOverReason(void)
 {
 	xWORD i;
 	xBOOL hasLivingHuman = FALSE;
@@ -1384,7 +1384,7 @@ xWORD cTurn::GameElapsed(void)
 		if (!hasLivingHuman) {
 			g.fEOG = TRUE;
 			msgDeselect(g.nThisPlayer);
-			if (xCommMyNumber()==0)
+			if (xCommLocalPlayerSlot()==0)
 				ccNewGame();
 		}
 
@@ -1580,7 +1580,7 @@ void calculateTurnType(void)
 
 	if (g.Player[nCurr].nLevel == HUMAN) fHuman = TRUE;
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		// NETWORK
 		g.nGameType = GV_SINGLE;
 		if (fHuman) {

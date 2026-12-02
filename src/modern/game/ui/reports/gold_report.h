@@ -5,7 +5,7 @@
 
 extern void openRptgold(void);
 
-extern void drawReport(xWORD p_nX, xWORD p_nY, xDWORD p_nArray[MAX_PLAYERS]);
+extern void drawSideComparisonBars(xWORD p_nX, xWORD p_nY, xDWORD p_nArray[MAX_PLAYERS]);
 extern xDWORD drawHistory(xWORD p_nX, xWORD p_nY, xDWORD *p_lArray, xBOOL p_fUpdate, xWORD p_nCurrentTurn);
 
 

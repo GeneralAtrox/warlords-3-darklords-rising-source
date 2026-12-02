@@ -3,6 +3,6 @@
 // Header for file SCNITEM.CPP (V_SCNITEM)
 //
 
-extern void openScnitem(void);
+extern void openScenarioItemDialog(void);
 
 // End of SCNITEM.H

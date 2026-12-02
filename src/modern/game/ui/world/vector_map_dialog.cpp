@@ -35,16 +35,16 @@ static void updateVectorMapControls(void);
 static void updateVectorMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleVectorMapLifecycle(xWORD p_nFlag);
 static void drawVectorMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_vectmap(BOOL p_fDrawAll);
+static void drawVectorMapDialogContents(BOOL p_fDrawAll);
 
 static xWORD l_nCity;
 
 
 /////////////////////////////////////////////////////////
 //
-// openVectmap()
+// openVectorMapDialog()
 //
-void openVectmap(xWORD x, xWORD y)
+void openVectorMapDialog(xWORD x, xWORD y)
 {
 	xWORD a = gCurrent[g.nThisPlayer].nArmy;
 	if (!a) return;
@@ -66,8 +66,8 @@ void openVectmap(xWORD x, xWORD y)
 
     gDisplay.xOpenDialog(DLG_VECTMAP, handleVectorMapEvent, updateVectorMapControls, updateVectorMapCursor, handleVectorMapLifecycle, drawVectorMapElement, iX, iY);
 
-    draw_vectmap(TRUE);
-    xLegalButtons();
+    drawVectorMapDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -102,7 +102,7 @@ static xWORD handleVectorMapEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
                     gDisplay.xCloseDialog();
 					if (c == l_nCity) {
@@ -162,8 +162,8 @@ static xWORD handleVectorMapEvent(xcEvent *p_e)
 //
 static void updateVectorMapControls(void)
 {
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -192,7 +192,7 @@ static void updateVectorMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 				xWORD lx,ly,x,y;
 				lx = p_iX - ppad->xLeft();
 				ly = p_iY - ppad->xTop();
-				gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+				gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 				xWORD c = getNearestCityAt(x,y,g.nThisPlayer,TRUE);
 				xWORD nRealTime,nTime = getVectoringDistance(l_nCity,c);
 				if (c == l_nCity) nTime = CANNOT_VECTOR;
@@ -223,23 +223,23 @@ static void updateVectorMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 					break;
 				}
 				if (nRealTime == 0) {
-					xSetStrvf(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,2),g.City[c].szName);
+					xSetFormattedLabelText(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,2),g.City[c].szName);
 				} else if (nRealTime == 1) {
-					xSetStrvf(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,0),g.City[c].szName,nRealTime);
+					xSetFormattedLabelText(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,0),g.City[c].szName,nRealTime);
 				} else {
-					xSetStrvf(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,1),g.City[c].szName,nRealTime);
+					xSetFormattedLabelText(STRV_DEST,wtTextId(k_TXT_VECTOR_DEST,1),g.City[c].szName,nRealTime);
 				}
 				xRefresh();
 
 			} else {
-				xSetStrv(STRV_DEST,"");
+				xSetLabelText(STRV_DEST,"");
 				//xSetStrvf(STRV_DEST,"idButt (%d,%d) Pad(%d,%d)",p_iX,p_iY,ppad->xLeft(),ppad->xTop());
 				xRefresh();
 				SETCURS(IDC_POINTER)
 			}
 		}
     } else {
-		xSetStrv(STRV_DEST,"");
+		xSetLabelText(STRV_DEST,"");
 		//xSetStrvf(STRV_DEST,"noButt (%d,%d) Pad(%d,%d)",p_iX,p_iY,ppad->xLeft(),ppad->xTop());
 		xRefresh();
 		ARROWCURS
@@ -273,7 +273,7 @@ static void handleVectorMapLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -305,9 +305,9 @@ static void drawVectorMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_vectmap()
+// drawVectorMapDialogContents()
 //
-static void draw_vectmap(BOOL p_fDrawAll)
+static void drawVectorMapDialogContents(BOOL p_fDrawAll)
 {
     return;
 }

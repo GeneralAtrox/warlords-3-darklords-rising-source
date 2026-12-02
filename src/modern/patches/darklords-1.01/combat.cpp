@@ -27,7 +27,7 @@ void raiseUndead(const FIGHTDATA& fight)
             msgProdArmyXY(fight.bAttSide, fight.nX, fight.nY, FIRST_SUMMON_TYPE+i, counts[i], TRUE, TRUE);
 }
 
-void fighterPowers(int armyId, FIGHTSTATS& unit)
+void setFighterWardingAndSlayerTypes(int armyId, FIGHTSTATS& unit)
 {
     const ARMY& army = g.Army[armyId];
     unit.bWarding = unit.bSlayerTypes = 0;
@@ -60,7 +60,7 @@ void fighterPowers(int armyId, FIGHTSTATS& unit)
     }
 }
 
-void stackPowers(const xWORD* armies, int count, StackPowers& powers)
+void collectStackCombatPowers(const xWORD* armies, int count, StackPowers& powers)
 {
     int intrinsic[POWER_ENEMYHITS+1] = {}, item[POWER_ENEMYHITS+1] = {}, spell[POWER_ENEMYHITS+1] = {};
     for (int i = 0; i < count; ++i) {

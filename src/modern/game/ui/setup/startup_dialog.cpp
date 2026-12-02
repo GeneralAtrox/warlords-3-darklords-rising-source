@@ -37,9 +37,9 @@
 
 // Static function declarations
 static xWORD startupEvent(xcEvent *p_e);
-static void startupLegal(void);
+static void updateStartupControls(void);
 static void startupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void startupPrePost(xWORD p_nFlag);
+static void handleStartupLifecycle(xWORD p_nFlag);
 static void startupDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_startup(BOOL p_fDrawAll, xINT p_iX=0, xINT p_iY=0);
 
@@ -61,7 +61,7 @@ void openStartup(void)
 #ifdef RJK_ANIMATION_ON // xrjk
 	// Credits - Intro
 	static xBOOL fFirst=TRUE;
-	if (fFirst && xCommPlayerNumber() <= 1 && !xFileExists("INTRO.INI")) {
+	if (fFirst && xCommPlayerCount() <= 1 && !xFileExists("INTRO.INI")) {
 		fFirst = FALSE;
 		playVideo("INTRO.SMK",kPathVideo,
 			PV_ESCAPE|PV_MOUSE|PV_BLACKSCREEN|
@@ -81,42 +81,42 @@ void openStartup(void)
 	initSyschat();
 
 	// Init the scenario verifier now to stop sync problems
-	initVerscen(); 
+	resetScenarioVerificationReplies(); 
 
 	switch (gResolutionX) {
 	case 800:
-		xSetViewData(BM_STARTUP_800, 800, 600);
+		xSetViewBackdropAndDimensions(BM_STARTUP_800, 800, 600);
 		xSetViewModOffset(80, 60);
 		break;
 	case 1024:
-		xSetViewData(BM_STARTUP_1024, 1024, 768);
+		xSetViewBackdropAndDimensions(BM_STARTUP_1024, 1024, 768);
 		xSetViewModOffset(192, 144);
 		break;
 	default:
 		break;
 	}
-    gDisplay.xOpenScreen(SCR_STARTUP, startupEvent, startupLegal, startupCursor, startupPrePost, NULL);
+    gDisplay.xOpenScreen(SCR_STARTUP, startupEvent, updateStartupControls, startupCursor, handleStartupLifecycle, NULL);
 
     draw_startup(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 
 #ifdef WARLORDS3_DEMO
 	gStandardSidesOnly = TRUE;
 	xSetCheckbox(BUTT_STDSIDES,gStandardSidesOnly);
-	xSetStrv(STRV_TITLE,"Warlords | - Demo");
+	xSetLabelText(STRV_TITLE,"Warlords | - Demo");
 	xSetCheckbox(BUTT_INTRO,FALSE);
 #else
 	xSetCheckbox(BUTT_STDSIDES,gStandardSidesOnly);
-	xSetStrv(STRV_TITLE,wtText(k_TXT_WARLORDS3));
+	xSetLabelText(STRV_TITLE,wtText(k_TXT_WARLORDS3));
 	if (xFileExists("INTRO.INI"))
 		xSetCheckbox(BUTT_INTRO,FALSE);
 	else
 		xSetCheckbox(BUTT_INTRO,TRUE);
 #endif
 	xSetCheckbox(BUTT_NOENHANCE,gNoEnhancements);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
 
 	// VERIFICATION OF GAME VERSION
@@ -125,9 +125,9 @@ void openStartup(void)
 		fVerified = TRUE;
 		startupScript();
 	} else if (!fVerified) {
-		if (xCommPlayerNumber() > 1)
+		if (xCommPlayerCount() > 1)
 			openMessage(wtText(k_TXT_STARTUP_SYNC),wtText(k_TXT_PLEASEWAIT),gTimeout*10,TRUE);
-		openVerify();
+		openGameVersionVerificationDialog();
 		fVerified = TRUE;
 		//if (xCommPlayerNumber() == 1)
 			startupScript();
@@ -182,7 +182,7 @@ static xWORD startupEvent(xcEvent *p_e)
 						}
 					}
 					draw_startup(FALSE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -196,7 +196,7 @@ static xWORD startupEvent(xcEvent *p_e)
 #ifdef WARLORDS3_DEMO
 					openMessage("Not available in the demo!");
 #else
-					if (xCommPlayerNumber() > 1) {
+					if (xCommPlayerCount() > 1) {
 						openMessage(wtTextId(k_TXT_STARTUP_NC,0),wtTextId(k_TXT_STARTUP_NC,1));
 					} else {
 						openNewcamp();
@@ -204,7 +204,7 @@ static xWORD startupEvent(xcEvent *p_e)
 #endif
 					break;
 				case BUTT_NEWGAME:
-					if (xCommMyNumber() > 0) {
+					if (xCommLocalPlayerSlot() > 0) {
 						openMessage(wtTextId(k_TXT_STARTUP_P1,0),wtTextId(k_TXT_STARTUP_P1,1));
 					} else {
 						openNewscen();
@@ -214,7 +214,7 @@ static xWORD startupEvent(xcEvent *p_e)
 #ifdef WARLORDS3_DEMO
 					openMessage("Not available in the demo!");
 #else
-					if (xCommMyNumber() > 0) {
+					if (xCommLocalPlayerSlot() > 0) {
 						openMessage(wtTextId(k_TXT_STARTUP_RM,0),wtTextId(k_TXT_STARTUP_RM,1));
 					} else {
 						ccRandomOpen();
@@ -222,14 +222,14 @@ static xWORD startupEvent(xcEvent *p_e)
 #endif
 					break;
 				case BUTT_LOADGAME:
-					if (xCommMyNumber() > 0) {
+					if (xCommLocalPlayerSlot() > 0) {
 						openMessage(wtTextId(k_TXT_STARTUP_P1,0),wtTextId(k_TXT_STARTUP_P1,1));
 					} else {
-						openLoadgm();
+						openLoadGameDialog();
 					}
 					break;
 				case BUTT_TUTORIAL:					
-					if (xCommPlayerNumber() > 1) {
+					if (xCommPlayerCount() > 1) {
 						openMessage(wtTextId(k_TXT_STARTUP_NT,0),wtTextId(k_TXT_STARTUP_NT,1));
 					} else {
 						doTutorial();
@@ -239,27 +239,27 @@ static xWORD startupEvent(xcEvent *p_e)
 //#ifdef WARLORDS3_DEMO
 					//openMessage("Not available in the demo!");
 //#else
-					if (xCommMyNumber() > 0) {
+					if (xCommLocalPlayerSlot() > 0) {
 						openMessage(wtTextId(k_TXT_STARTUP_NI,0),wtTextId(k_TXT_STARTUP_NI,1));
 					} else {
-						xSetButton(BUTT_STDSIDES,xk_NOTACTIVE);
-						xSetButton(BUTT_INTRO,xk_NOTACTIVE);
-						xSetButton(BUTT_NOENHANCE,xk_NOTACTIVE);
+						xSetButtonState(BUTT_STDSIDES,xk_NOTACTIVE);
+						xSetButtonState(BUTT_INTRO,xk_NOTACTIVE);
+						xSetButtonState(BUTT_NOENHANCE,xk_NOTACTIVE);
 
-						xSetButton(BUTT_NEWCAMP,xk_NOTACTIVE);
-						xSetButton(BUTT_NEWGAME,xk_NOTACTIVE);
-						xSetButton(BUTT_RANDOM,xk_NOTACTIVE);
-						xSetButton(BUTT_LOADGAME,xk_NOTACTIVE);
-						xSetButton(BUTT_TUTORIAL,xk_NOTACTIVE);
-						xSetButton(BUTT_CREDITS,xk_NOTACTIVE);
-						xSetButton(BUTT_QUIT,xk_NOTACTIVE);
+						xSetButtonState(BUTT_NEWCAMP,xk_NOTACTIVE);
+						xSetButtonState(BUTT_NEWGAME,xk_NOTACTIVE);
+						xSetButtonState(BUTT_RANDOM,xk_NOTACTIVE);
+						xSetButtonState(BUTT_LOADGAME,xk_NOTACTIVE);
+						xSetButtonState(BUTT_TUTORIAL,xk_NOTACTIVE);
+						xSetButtonState(BUTT_CREDITS,xk_NOTACTIVE);
+						xSetButtonState(BUTT_QUIT,xk_NOTACTIVE);
 
-						if (xCommPlayerNumber()>1)
-							xSetButton(BUTT_CHAT,xk_NOTACTIVE);
+						if (xCommPlayerCount()>1)
+							xSetButtonState(BUTT_CHAT,xk_NOTACTIVE);
 
 						xRefresh();
 						runCredits();
-						xLegalButtons();
+						xUpdateActiveControlStates();
 						xRefresh();
 					}
 //#endif
@@ -290,10 +290,10 @@ static xWORD startupEvent(xcEvent *p_e)
                     ccQuit();
                     break;
                 case xk_K_CTRL_K:
-                    if (xCommPlayerNumber() > 1 && xCommMyNumber() == 0) openKick();
+                    if (xCommPlayerCount() > 1 && xCommLocalPlayerSlot() == 0) openKick();
                     break;
                 case xk_K_CTRL_X:
-                    if (xCommPlayerNumber() == 1) gSage.xMinimize();
+                    if (xCommPlayerCount() == 1) gSage.xMinimize();
                     break;
                 case 127: // Ctrl-Backspace
                     openNetstat();
@@ -311,37 +311,37 @@ static xWORD startupEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// startupLegal()
+// updateStartupControls()
 //
-static void startupLegal(void)
+static void updateStartupControls(void)
 {
 #ifdef WARLORDS3_DEMO
-	xSetButton(BUTT_STDSIDES,xk_NOTACTIVE);
-	xSetButton(BUTT_INTRO,xk_NOTACTIVE);
+	xSetButtonState(BUTT_STDSIDES,xk_NOTACTIVE);
+	xSetButtonState(BUTT_INTRO,xk_NOTACTIVE);
 #else
-	if (xCommMyNumber() == 0)
-		xSetButton(BUTT_STDSIDES,xk_UP);
+	if (xCommLocalPlayerSlot() == 0)
+		xSetButtonState(BUTT_STDSIDES,xk_UP);
 	else
-		xSetButton(BUTT_STDSIDES,xk_NOTACTIVE);
-	xSetButton(BUTT_INTRO,xk_UP);
+		xSetButtonState(BUTT_STDSIDES,xk_NOTACTIVE);
+	xSetButtonState(BUTT_INTRO,xk_UP);
 #endif
 
 
-	if (xCommMyNumber() == 0)
-		xSetButton(BUTT_NOENHANCE,xk_UP);
+	if (xCommLocalPlayerSlot() == 0)
+		xSetButtonState(BUTT_NOENHANCE,xk_UP);
 	else
-		xSetButton(BUTT_NOENHANCE,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NOENHANCE,xk_NOTACTIVE);
 
-	xSetButton(BUTT_NEWCAMP,xk_UP);
-	xSetButton(BUTT_NEWGAME,xk_UP);
-	xSetButton(BUTT_RANDOM,xk_UP);
-	xSetButton(BUTT_LOADGAME,xk_UP);
-	xSetButton(BUTT_TUTORIAL,xk_UP);
-	xSetButton(BUTT_CREDITS,xk_UP);
-	xSetButton(BUTT_QUIT,xk_UP);
+	xSetButtonState(BUTT_NEWCAMP,xk_UP);
+	xSetButtonState(BUTT_NEWGAME,xk_UP);
+	xSetButtonState(BUTT_RANDOM,xk_UP);
+	xSetButtonState(BUTT_LOADGAME,xk_UP);
+	xSetButtonState(BUTT_TUTORIAL,xk_UP);
+	xSetButtonState(BUTT_CREDITS,xk_UP);
+	xSetButtonState(BUTT_QUIT,xk_UP);
 
-	if (xCommPlayerNumber()>1)
-		xSetButton(BUTT_CHAT,xk_UP);
+	if (xCommPlayerCount()>1)
+		xSetButtonState(BUTT_CHAT,xk_UP);
 
     xRefresh();
     return;
@@ -365,9 +365,9 @@ static void startupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// startupPrePost()
+// handleStartupLifecycle()
 //
-static void startupPrePost(xWORD p_nFlag)
+static void handleStartupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -395,7 +395,7 @@ static void startupPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-			xLegalButtons();
+			xUpdateActiveControlStates();
 			xRefresh();
             break;
         default:
@@ -418,58 +418,58 @@ static void startupPrePost(xWORD p_nFlag)
 static void draw_startup(BOOL p_fDrawAll, xINT p_iX, xINT p_iY)
 {
 	if (p_fDrawAll) {
-		xSetStrv(STRV_TEXT0,wtTextId(k_TXT_STARTUP,0));
-		xSetStrv(STRV_TEXT1,wtTextId(k_TXT_STARTUP,1));
-		xSetStrv(STRV_TEXT2,wtTextId(k_TXT_STARTUP,2));
-		xSetStrv(STRV_TEXT3,wtTextId(k_TXT_STARTUP,3));
-		xSetStrv(STRV_TEXT4,wtTextId(k_TXT_STARTUP,4));
-		xSetStrv(STRV_TEXT5,wtTextId(k_TXT_STARTUP,5));
-		xSetStrv(STRV_TEXT6,wtTextId(k_TXT_STARTUP,6));
+		xSetLabelText(STRV_TEXT0,wtTextId(k_TXT_STARTUP,0));
+		xSetLabelText(STRV_TEXT1,wtTextId(k_TXT_STARTUP,1));
+		xSetLabelText(STRV_TEXT2,wtTextId(k_TXT_STARTUP,2));
+		xSetLabelText(STRV_TEXT3,wtTextId(k_TXT_STARTUP,3));
+		xSetLabelText(STRV_TEXT4,wtTextId(k_TXT_STARTUP,4));
+		xSetLabelText(STRV_TEXT5,wtTextId(k_TXT_STARTUP,5));
+		xSetLabelText(STRV_TEXT6,wtTextId(k_TXT_STARTUP,6));
 
 	}
 
-	if (xCommPlayerNumber() > 1)
-		xSetStrvf(STRV_PLAYER,wtText(k_TXT_PLAYERID),
-					xCommMyNumber()+1,xCommPlayerNumber());
+	if (xCommPlayerCount() > 1)
+		xSetFormattedLabelText(STRV_PLAYER,wtText(k_TXT_PLAYERID),
+					xCommLocalPlayerSlot()+1,xCommPlayerCount());
 	else
-		xSetStrvf(STRV_PLAYER,"");
+		xSetFormattedLabelText(STRV_PLAYER,"");
 
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
 
 	if (idButt == BUTT_NEWCAMP)
-		xSetStrvColor(STRV_TEXT0,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT0,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT0,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT0,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_NEWGAME)
-		xSetStrvColor(STRV_TEXT1,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT1,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT1,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT1,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_RANDOM)
-		xSetStrvColor(STRV_TEXT2,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT2,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT2,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT2,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_LOADGAME)
-		xSetStrvColor(STRV_TEXT3,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT3,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT3,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT3,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_TUTORIAL)
-		xSetStrvColor(STRV_TEXT4,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT4,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT4,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT4,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_CREDITS)
-		xSetStrvColor(STRV_TEXT5,HIGH_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT5,HIGH_COLOR,DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT5,NORM_COLOR,DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT5,NORM_COLOR,DS_COLOR,0);
 
 	if (idButt == BUTT_QUIT)
-		xSetStrvColor(STRV_TEXT6,Q_HIGH_COLOR,Q_DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT6,Q_HIGH_COLOR,Q_DS_COLOR,0);
 	else
-		xSetStrvColor(STRV_TEXT6,Q_NORM_COLOR,Q_DS_COLOR,0);
+		xSetLabelTextColors(STRV_TEXT6,Q_NORM_COLOR,Q_DS_COLOR,0);
 
 	xRefresh();
 
@@ -478,7 +478,7 @@ static void draw_startup(BOOL p_fDrawAll, xINT p_iX, xINT p_iY)
 
 void msgQuitGame(xWORD p_nFrom)
 {
-	if (p_nFrom == xCommMyNumber()) {
+	if (p_nFrom == xCommLocalPlayerSlot()) {
 
 		// Close down DirectPlay
 		gComm.xClose();
@@ -500,7 +500,7 @@ static void doTutorial(void)
 	strcpy(gScenario,"TUTORIAL");
 
 
-	openTute(wtTextId(k_TXT_TUTE,6),"TUTORIAL.TXT",kPathNull);
+	openTutorialDialog(wtTextId(k_TXT_TUTE,6),"TUTORIAL.TXT",kPathNull);
 
 	xcFile f;
 	if (f.xOpen("OPT.DAT",xk_MODE_READ,kPathScenario)) {
@@ -536,7 +536,7 @@ void msgStandardSidesOnly(xWORD on)
 {
 	gStandardSidesOnly = (xBOOL) on;
 	xSetCheckbox(BUTT_STDSIDES,on);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 }
 
@@ -544,13 +544,13 @@ void msgNoEnhancements(xWORD on)
 {
 	gNoEnhancements = (xBOOL) on;
 	xSetCheckbox(BUTT_NOENHANCE,on);
-	xLegalButtons();
+	xUpdateActiveControlStates();
 	xRefresh();
 }
 
 void startupScript(void)
 {
-	if (xCommMyNumber() != 0) return;
+	if (xCommLocalPlayerSlot() != 0) return;
 
 
 	// Auto advance stuff
@@ -565,7 +565,7 @@ void startupScript(void)
 			ccRandomOpen();
 			gTimer.xWait(1);
 		} else if (gWar3Script.fScenario) {
-			ccDoneStartup(gWar3Script.szScenario,FALSE);
+			ccConfirmScenarioSelection(gWar3Script.szScenario,FALSE);
 			gTimer.xWait(1);
 		}
 	}

@@ -40,10 +40,10 @@ static void updateViewSpellControls(void);
 static void updateViewSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleViewSpellLifecycle(xWORD p_nFlag);
 static void drawViewSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_viewspl(BOOL p_fDrawAll);
+static void drawViewSpellDialogContents(BOOL p_fDrawAll);
 
-static void initViewspl(void);
-static void getViewsplString(xWORD id, char *str);
+static void prepareActiveSpellList(void);
+static void formatActiveSpellPowerDescription(xWORD id, char *str);
 
 VIEWSPELLDATA gViewSpellData;
 
@@ -56,9 +56,9 @@ static xWORD l_nOffset;
 
 /////////////////////////////////////////////////////////
 //
-// openViewspl()
+// openViewSpellDialog()
 //
-void openViewspl(void)
+void openViewSpellDialog(void)
 {
 	xWORD i;
 
@@ -66,7 +66,7 @@ void openViewspl(void)
 	for (i=0;i<MAX_SPELLON;i++)
 		l_fSpellOn[i] = TRUE;
 
-	initViewspl();
+	prepareActiveSpellList();
 
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS);
@@ -78,8 +78,8 @@ void openViewspl(void)
 		xSetScrollbarRange(SBAR_LIST,0,gViewSpellData.nCount-MAXSCREEN);
 	}
 
-    draw_viewspl(TRUE);
-    xLegalButtons();
+    drawViewSpellDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -113,12 +113,12 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 					id = p_e->xGetMessage() - BUTT_ARMY0 + l_nOffset;
 					if (gViewSpellData.nCurrent == id) break;
 					if (gViewSpellData.nCurrent >= 0)
-						xMarkIcon(IM_ARMY0+gViewSpellData.nCurrent);
+						xRequestIconRedraw(IM_ARMY0+gViewSpellData.nCurrent);
 					gViewSpellData.nCurrent = id;
-					xMarkIcon(IM_ARMY0+id-l_nOffset);
+					xRequestIconRedraw(IM_ARMY0+id-l_nOffset);
 					gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS,id);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
                 case BUTT_CANCEL0:
@@ -130,8 +130,8 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 					//ccCloseSpell(gViewSpellData.ViewSpell[id].nSpell);
 					//initViewspl();
 					l_fSpellOn[id] = !l_fSpellOn[id];
-					draw_viewspl(TRUE);
-					xLegalButtons();
+					drawViewSpellDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_DONE:
@@ -141,7 +141,7 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 						}
 					}
 					for (i=0;i<cnt;i++) {
-						ccCloseSpell(arr[i]);
+						ccDeactivateActiveSpell(arr[i]);
 					}
                     gDisplay.xCloseDialog();
                     break;
@@ -159,7 +159,7 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					// Find nearest
 					bestd = 10000;
 					id = -1;
@@ -172,7 +172,7 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 					}
 					if (gViewSpellData.nCurrent == id || id < 0) break;
 					if (gViewSpellData.nCurrent >= 0)
-						xMarkIcon(IM_ARMY0+gViewSpellData.nCurrent);
+						xRequestIconRedraw(IM_ARMY0+gViewSpellData.nCurrent);
 					gViewSpellData.nCurrent = id;
 
 					if (gViewSpellData.nCurrent >= 0) {
@@ -183,10 +183,10 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 						}
 					}
 
-					draw_viewspl(TRUE);
+					drawViewSpellDialogContents(TRUE);
 					gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS,id);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -198,7 +198,7 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
                 case PAD_STRAT:
 					lx = (xWORD) p_e->xGetLocalX();
 					ly = (xWORD) p_e->xGetLocalY();
-					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+					gBigStratDisplay.LocalOverviewPixelsToMapCoordinates(lx, ly, &x, &y);
 					// Find nearest
 					bestd = 10000;
 					id = -1;
@@ -211,7 +211,7 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 					}
 					if (gViewSpellData.nCurrent == id || id < 0) break;
 					if (gViewSpellData.nCurrent >= 0)
-						xMarkIcon(IM_ARMY0+gViewSpellData.nCurrent);
+						xRequestIconRedraw(IM_ARMY0+gViewSpellData.nCurrent);
 					gViewSpellData.nCurrent = id;
 
 					if (gViewSpellData.nCurrent >= 0) {
@@ -222,10 +222,10 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 						}
 					}
 
-					draw_viewspl(TRUE);
+					drawViewSpellDialogContents(TRUE);
 					gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS,id);
-					xMarkIcon(IM_STRAT);
-					xLegalButtons();
+					xRequestIconRedraw(IM_STRAT);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
 			}
@@ -252,8 +252,8 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
             switch (p_e->xGetMessage()) {
                 case SBAR_LIST:
                     l_nOffset = (xWORD) p_e->xGetData();
-					draw_viewspl(TRUE);
-					xLegalButtons();
+					drawViewSpellDialogContents(TRUE);
+					xUpdateActiveControlStates();
 					xRefresh();
 					break;
             }
@@ -270,8 +270,8 @@ static xWORD handleViewSpellEvent(xcEvent *p_e)
 				id = pbutt->xGetID() - BUTT_SPELL0 + l_nOffset;
 				if (id < gViewSpellData.nCount) {
 					char str[256];
-					getViewsplString(id,str);
-					openTextinf(gViewSpellData.ViewSpell[id].szSpellName,str,p_e->xGetX(),p_e->xGetY());
+					formatActiveSpellPowerDescription(id,str);
+					openTextInformationDialog(gViewSpellData.ViewSpell[id].szSpellName,str,p_e->xGetX(),p_e->xGetY());
 				}
 				break;
 			}
@@ -297,13 +297,13 @@ static void updateViewSpellControls(void)
 
 	for (i=0;i<MAXSCREEN;i++) {
 		if (i+l_nOffset<gViewSpellData.nCount) {
-			xSetButton(BUTT_CANCEL0+i,xk_UP);
-			xSetButton(BUTT_ARMY0+i,xk_UP);
-			xSetButton(BUTT_SPELL0+i,xk_UP);
+			xSetButtonState(BUTT_CANCEL0+i,xk_UP);
+			xSetButtonState(BUTT_ARMY0+i,xk_UP);
+			xSetButtonState(BUTT_SPELL0+i,xk_UP);
 		} else {
-			xSetButton(BUTT_CANCEL0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_ARMY0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_SPELL0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_CANCEL0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_ARMY0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SPELL0+i,xk_NOTACTIVE);
 		}
 	}
 
@@ -313,9 +313,9 @@ static void updateViewSpellControls(void)
 		xDisableScrollbar(SBAR_LIST);
 
     //xSetButton(BUTT_REPORT,xk_UP);
-    xSetButton(PAD_STRAT,xk_UP);
-    xSetButton(BUTT_DONE,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(PAD_STRAT,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -361,7 +361,7 @@ static void handleViewSpellLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -435,9 +435,9 @@ static void drawViewSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_viewspl()
+// drawViewSpellDialogContents()
 //
-static void draw_viewspl(BOOL p_fDrawAll)
+static void drawViewSpellDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
@@ -447,34 +447,34 @@ static void draw_viewspl(BOOL p_fDrawAll)
 		if (xGetScrollbar(SBAR_LIST) != l_nOffset)
 			xSetScrollbar(SBAR_LIST,l_nOffset);
 
-		xMarkIcon(IM_MANA);
-		xMarkIcon(IM_MANAINCOME);
-		xMarkIcon(IM_MANAUPKEEP);
-		xMarkIcon(IM_STRAT);
+		xRequestIconRedraw(IM_MANA);
+		xRequestIconRedraw(IM_MANAINCOME);
+		xRequestIconRedraw(IM_MANAUPKEEP);
+		xRequestIconRedraw(IM_STRAT);
 		if (gViewSpellData.nCount==1)
-			xSetStrvf(STRV_SPELLS,wtTextId(k_TXT_SPELLSINPLAY,0),gViewSpellData.nCount);
+			xSetFormattedLabelText(STRV_SPELLS,wtTextId(k_TXT_SPELLSINPLAY,0),gViewSpellData.nCount);
 		else
-			xSetStrvf(STRV_SPELLS,wtTextId(k_TXT_SPELLSINPLAY,1),gViewSpellData.nCount);
+			xSetFormattedLabelText(STRV_SPELLS,wtTextId(k_TXT_SPELLSINPLAY,1),gViewSpellData.nCount);
 
 		xWORD theCount = min(MAXSCREEN,gViewSpellData.nCount);
 		for (i=0;i<theCount;i++) {
 			if (l_fSpellOn[i+l_nOffset]) {
-				xSetStrvColor(STRV_NAME0+i,kTextColor,kBlack,kBlack);
-				xSetStrvColor(STRV_SPELL0+i,kTextColor,kBlack,kBlack);
+				xSetLabelTextColors(STRV_NAME0+i,kTextColor,kBlack,kBlack);
+				xSetLabelTextColors(STRV_SPELL0+i,kTextColor,kBlack,kBlack);
 			} else {
-				xSetStrvColor(STRV_NAME0+i,kRed,kBlack,kBlack);
-				xSetStrvColor(STRV_SPELL0+i,kRed,kBlack,kBlack);
+				xSetLabelTextColors(STRV_NAME0+i,kRed,kBlack,kBlack);
+				xSetLabelTextColors(STRV_SPELL0+i,kRed,kBlack,kBlack);
 			}
-			xSetStrv(STRV_NAME0+i,gViewSpellData.ViewSpell[i+l_nOffset].szName);
-			xSetStrv(STRV_SPELL0+i,gViewSpellData.ViewSpell[i+l_nOffset].szSpellName);
-			xMarkIcon(IM_ARMY0+i);
-			xMarkIcon(IM_COST0+i);
+			xSetLabelText(STRV_NAME0+i,gViewSpellData.ViewSpell[i+l_nOffset].szName);
+			xSetLabelText(STRV_SPELL0+i,gViewSpellData.ViewSpell[i+l_nOffset].szSpellName);
+			xRequestIconRedraw(IM_ARMY0+i);
+			xRequestIconRedraw(IM_COST0+i);
 		}
 		for (i=theCount;i<MAXSCREEN;i++) {
-			xSetStrv(STRV_NAME0+i,"");
-			xSetStrv(STRV_SPELL0+i,"");
-			xMarkIcon(IM_ARMY0+i);
-			xMarkIcon(IM_COST0+i);
+			xSetLabelText(STRV_NAME0+i,"");
+			xSetLabelText(STRV_SPELL0+i,"");
+			xRequestIconRedraw(IM_ARMY0+i);
+			xRequestIconRedraw(IM_COST0+i);
 		}
 
 		gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS,-1);
@@ -485,7 +485,7 @@ static void draw_viewspl(BOOL p_fDrawAll)
     return;
 }
 
-static void initViewspl(void)
+static void prepareActiveSpellList(void)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 	xWORD i,id,j;
@@ -517,7 +517,7 @@ static void initViewspl(void)
 	}
 }
 
-static void getViewsplString(xWORD id, char *str)
+static void formatActiveSpellPowerDescription(xWORD id, char *str)
 {
 	xWORD i,cnt=0;
 	char pwrstr[80];

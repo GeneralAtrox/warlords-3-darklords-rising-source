@@ -7,7 +7,7 @@ extern void doAGradePhase			(short p_id, short p_testing);
 #else
 
 extern void doAGradePhase			(void);
-extern void doTaskForAGradeStack	(void);
+extern void skipUnimplementedAGradeTaskHook	(void);
 
 #endif
 

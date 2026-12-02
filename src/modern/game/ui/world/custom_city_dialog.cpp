@@ -24,15 +24,15 @@ static void updateCustomCityControls(void);
 static void updateCustomCityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleCustomCityLifecycle(xWORD p_nFlag);
 static void custcitDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_custcit(BOOL p_fDrawAll);
+static void drawCustomCityDialogContents(BOOL p_fDrawAll);
 
 static OPTIONS *l_pOptions,*l_pSaveOptions;
 
 /////////////////////////////////////////////////////////
 //
-// openCustcit()
+// openCustomCityDialog()
 //
-void openCustcit(OPTIONS *p_pOpt)
+void openCustomCityDialog(OPTIONS *p_pOpt)
 {
 	l_pOptions = p_pOpt;
 	l_pSaveOptions = (OPTIONS *) xAllocMem(sizeof(OPTIONS));
@@ -41,8 +41,8 @@ void openCustcit(OPTIONS *p_pOpt)
 
     gDisplay.xOpenDialog(DLG_CUSTCIT, handleCustomCityEvent, updateCustomCityControls, updateCustomCityCursor, handleCustomCityLifecycle, NULL);
 
-    draw_custcit(TRUE);
-    xLegalButtons();
+    drawCustomCityDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -81,8 +81,8 @@ static xWORD handleCustomCityEvent(xcEvent *p_e)
                 case BUTT_RC6:
                 case BUTT_RC7:
 					l_pOptions->fRandomCapitols[p_e->xGetMessage()-BUTT_RC0] = (xBYTE) p_e->xGetData();
-					draw_custcit(FALSE);
-					xLegalButtons();
+					drawCustomCityDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					break;
 			}
             break;
@@ -118,8 +118,8 @@ static xWORD handleCustomCityEvent(xcEvent *p_e)
                 case SBAR_CITY6:
                 case SBAR_CITY7:
 					l_pOptions->bCityNumber[p_e->xGetMessage()-SBAR_CITY0] = p_e->xGetData()+1;
-					draw_custcit(FALSE);
-					xLegalButtons();
+					drawCustomCityDialogContents(FALSE);
+					xUpdateActiveControlStates();
 					break;
 			}
             break;
@@ -148,16 +148,16 @@ static void updateCustomCityControls(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].nLevel != PLAYEROFF) {
-			xSetButton(BUTT_RC0+i,xk_UP);
+			xSetButtonState(BUTT_RC0+i,xk_UP);
 			xEnableScrollbar(SBAR_CITY0+i);
 		} else {
-			xSetButton(BUTT_RC0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_RC0+i,xk_NOTACTIVE);
 			xDisableScrollbar(SBAR_CITY0+i);
 		}
 	}
 
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -202,7 +202,7 @@ static void handleCustomCityLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -217,9 +217,9 @@ static void handleCustomCityLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// draw_custcit()
+// drawCustomCityDialogContents()
 //
-static void draw_custcit(BOOL p_fDrawAll)
+static void drawCustomCityDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i;
 
@@ -227,10 +227,10 @@ static void draw_custcit(BOOL p_fDrawAll)
 		// Draw the side
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].nLevel != PLAYEROFF) {
-				xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+				xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
 			} else {
-				xSetStrvColor(STRV_SIDE0+i,kGray,kBlack,kBlack);
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
+				xSetLabelTextColors(STRV_SIDE0+i,kGray,kBlack,kBlack);
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
 			}
 		}
 	}
@@ -238,14 +238,14 @@ static void draw_custcit(BOOL p_fDrawAll)
 	for (i=0;i<MAX_PLAYERS;i++)	{
 		if (g.Player[i].fUsed && g.Player[i].nLevel != PLAYEROFF) {
 			if (l_pOptions->bCityNumber[i] == 1)
-				xSetStrvf(STRV_CITY0+i,wtTextId(k_TXT_CUSTCIT_NUMBER,0),l_pOptions->bCityNumber[i]);
+				xSetFormattedLabelText(STRV_CITY0+i,wtTextId(k_TXT_CUSTCIT_NUMBER,0),l_pOptions->bCityNumber[i]);
 			else
-				xSetStrvf(STRV_CITY0+i,wtTextId(k_TXT_CUSTCIT_NUMBER,1),l_pOptions->bCityNumber[i]);
+				xSetFormattedLabelText(STRV_CITY0+i,wtTextId(k_TXT_CUSTCIT_NUMBER,1),l_pOptions->bCityNumber[i]);
 
 			xSetScrollbar(SBAR_CITY0+i,l_pOptions->bCityNumber[i]-1);
 			xSetCheckbox(BUTT_RC0+i,l_pOptions->fRandomCapitols[i]);
 		} else {
-			xSetStrv(STRV_CITY0+i,"");
+			xSetLabelText(STRV_CITY0+i,"");
 		}
 	}
     return;

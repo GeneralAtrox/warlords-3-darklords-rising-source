@@ -26,13 +26,13 @@ public:
     ~CDirDraw();
     bool Ready() const;
     void Present(bool force = false);
-    void Changed() { InterlockedExchange(&dirty, 1); }
+    void MarkFrameDirty() { InterlockedExchange(&dirty, 1); }
     void SetColors(int start, int count, const PALETTEENTRY* entries);
     void GetColors(int start, int count, PALETTEENTRY* entries) const;
     const RGBQUAD* Colors() const { return palette; }
     IndexedSurface* Screen() const { return screen; }
     BYTE* xLockScreenForDirectAccess(long* pitch, BOOL* offset, RECT* area);
-    void xFreeScreenForDirectAccess() { Changed(); }
+    void xFreeScreenForDirectAccess() { MarkFrameDirty(); }
     bool CursorPosition(POINT* point) const;
 private:
     HWND window;

@@ -36,8 +36,8 @@ static xWORD handleSelectionListEvent(xcEvent *p_e);
 static void updateSelectionListControls(void);
 static void updateSelectionListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleSelectionListLifecycle(xWORD p_nFlag);
-static void selistDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_selist(BOOL p_fDrawAll);
+static void drawSelectionListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void drawSelectionListDialogContents(BOOL p_fDrawAll);
 
 static SE_ARMYINFO *l_ai;
 static xWORD l_nNumber;
@@ -57,9 +57,9 @@ static char  *l_pszCode;
 
 /////////////////////////////////////////////////////////
 //
-// openSelist()
+// openSelectionListDialog()
 //
-void openSelist(SE_ARMYINFO *p_ai, xWORD p_num, xBOOL p_allowBlank, xWORD p_mult, xWORD p_div,
+void openSelectionListDialog(SE_ARMYINFO *p_ai, xWORD p_num, xBOOL p_allowBlank, xWORD p_mult, xWORD p_div,
 				xWORD p_threshold, xWORD p_threshmult,
 				xWORD *p_idx, char *p_code,
 				xWORD p_nType, xWORD p_nPos)
@@ -79,10 +79,10 @@ void openSelist(SE_ARMYINFO *p_ai, xWORD p_num, xBOOL p_allowBlank, xWORD p_mult
 	l_nType = p_nType;
 	l_nPos = p_nPos;
 
-    gDisplay.xOpenDialog(DLG_SELIST, handleSelectionListEvent, updateSelectionListControls, updateSelectionListCursor, handleSelectionListLifecycle, selistDraw);
+    gDisplay.xOpenDialog(DLG_SELIST, handleSelectionListEvent, updateSelectionListControls, updateSelectionListCursor, handleSelectionListLifecycle, drawSelectionListElement);
 
-    draw_selist(TRUE);
-    xLegalButtons();
+    drawSelectionListDialogContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -182,7 +182,7 @@ static xWORD handleSelectionListEvent(xcEvent *p_e)
 //
 static void updateSelectionListControls(void)
 {
-    xSetButton(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
     xRefresh();
     return;
 }
@@ -226,7 +226,7 @@ static void handleSelectionListLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -241,9 +241,9 @@ static void handleSelectionListLifecycle(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// selistDraw()
+// drawSelectionListElement()
 //
-static void selistDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawSelectionListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case 0:
@@ -257,9 +257,9 @@ static void selistDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 
 /////////////////////////////////////////////////////////
 //
-// draw_selist()
+// drawSelectionListDialogContents()
 //
-static void draw_selist(BOOL p_fDrawAll)
+static void drawSelectionListDialogContents(BOOL p_fDrawAll)
 {
 	xWORD i,nSel,nCost,nTotal;
 	char str[80];
@@ -275,7 +275,7 @@ static void draw_selist(BOOL p_fDrawAll)
 				nCost *= l_nThresholdMult;
 
 			nCost = armySlotCost(l_ai[i],l_nType,l_nPos,nCost);
-			nTotal = haveIGotOne(l_ai[i].szCode,l_nType,l_nPos);
+			nTotal = countMatchingSideRosterSlots(l_ai[i].szCode,l_nType,l_nPos);
 			nCost += nTotal*MULTIPLE_PENALTY;
 
 			sprintf(str,"%s (%d)",l_ai[i].szName,nCost);

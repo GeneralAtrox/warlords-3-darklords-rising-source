@@ -31,9 +31,9 @@
 
 // Static function declarations
 static xWORD breakEvent(xcEvent *p_e);
-static void breakLegal(void);
+static void updateBreakControls(void);
 static void breakCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void breakPrePost(xWORD p_nFlag);
+static void handleBreakLifecycle(xWORD p_nFlag);
 static void breakDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_break(BOOL p_fDrawAll);
 
@@ -45,10 +45,10 @@ static void draw_break(BOOL p_fDrawAll);
 //
 void openBreak(void)
 {
-    gDisplay.xOpenDialog(DLG_BREAK, breakEvent, breakLegal, breakCursor, breakPrePost, breakDraw);
+    gDisplay.xOpenDialog(DLG_BREAK, breakEvent, updateBreakControls, breakCursor, handleBreakLifecycle, breakDraw);
 
     draw_break(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -143,27 +143,27 @@ static xWORD breakEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// breakLegal()
+// updateBreakControls()
 //
-static void breakLegal(void)
+static void updateBreakControls(void)
 {
 	xWORD i;
 
-	if (xCommPlayerNumber() > 1) {
+	if (xCommPlayerCount() > 1) {
 		for (i=0;i<MAX_PLAYERS;i++) {
-			xSetButton(BUTT_HUMAN0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_HUMAN0+i,xk_NOTACTIVE);
 		}
 	} else {
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fUsed && g.Player[i].fAlive)
-				xSetButton(BUTT_HUMAN0+i,xk_UP);
+				xSetButtonState(BUTT_HUMAN0+i,xk_UP);
 			else
-				xSetButton(BUTT_HUMAN0+i,xk_NOTACTIVE);
+				xSetButtonState(BUTT_HUMAN0+i,xk_NOTACTIVE);
 		}
 	}
-    xSetButton(BUTT_CONTINUE,xk_UP);
-    xSetButton(BUTT_QUIT,xk_UP);
-    xSetButton(BUTT_NEWGAME,xk_UP);
+    xSetButtonState(BUTT_CONTINUE,xk_UP);
+    xSetButtonState(BUTT_QUIT,xk_UP);
+    xSetButtonState(BUTT_NEWGAME,xk_UP);
     xRefresh();
     return;
 }
@@ -184,9 +184,9 @@ static void breakCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// breakPrePost()
+// handleBreakLifecycle()
 //
-static void breakPrePost(xWORD p_nFlag)
+static void handleBreakLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -207,7 +207,7 @@ static void breakPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -246,15 +246,15 @@ static void draw_break(BOOL p_fDrawAll)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed) {
-			xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
+			xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
 			if (!g.Player[i].fAlive) {
-				xSetStrv(STRV_SIDE0+i,wtText(k_TXT_DEAD));
+				xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_DEAD));
 			} else {
-				xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+				xSetLabelText(STRV_SIDE0+i,g.Player[i].szName);
 			}
 		} else {
-			xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
-			xSetStrv(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
+			xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+			xSetLabelText(STRV_SIDE0+i,wtText(k_TXT_NOTUSED));
 		}
 	}
 

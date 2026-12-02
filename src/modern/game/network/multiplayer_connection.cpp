@@ -171,8 +171,8 @@ static char *loadConnectionResourceString(UINT id);
 static void drawConnectionTextWithShadow(HDC hdc, int x, int y, char *str, char *font=DEFAULTFONT, int size=24, int centre=TRUE, COLORREF col=RGB(255,255,255));
 static void readResolution(void);
 static void writeResolution(void);
-static void readVideo(void);
-static void writeVideo(void);
+static void readMovieQualitySetting(void);
+static void writeMovieQualitySetting(void);
 static void loadNetworkGameAndPlayerNames(void);
 static void saveNetworkGameAndPlayerNames(void);
 static void WaitCursor(void);
@@ -183,10 +183,10 @@ static BOOL CreateOrConnect(int id);
 static BOOL JoinGame(int id);
 static BOOL LeaveGame(void);
 static BOOL StartGame(void);
-static HRESULT MyDirectPlayCreate(LPGUID lpGuid);
+static HRESULT CreateDirectPlay2Interface(LPGUID lpGuid);
 static HRESULT MyDirectPlayDestroy(void);
 
-static void myPlayerMsg(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID=-1);
+static void handleLobbyPlayerNotification(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID=-1);
 
 
 
@@ -237,7 +237,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 
 	strcpy(gNetName,FullName);
 	strcpy(gNickName,NickName);
-	gComm.xSetCommNotify(myPlayerMsg);
+	gComm.xSetCommNotify(handleLobbyPlayerNotification);
 	gComm.xSetGUID((GUID *) &MY_GUID);
 	*gpGUID = MY_GUID;
 
@@ -290,7 +290,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 
 	// Find the resolution
 	readResolution();
-	readVideo();
+	readMovieQualitySetting();
 	loadNetworkGameAndPlayerNames();
 
 	// If I am a lobby application
@@ -307,7 +307,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 		ChangeMode(MODE_WAITING);
 
 		if (l_fCreated) {
-			myPlayerMsg(xk_CN_ADDPLAYER,TRUE,gNickName,dcoID);
+			handleLobbyPlayerNotification(xk_CN_ADDPLAYER,TRUE,gNickName,dcoID);
 		} else {
 			NEWPLAYERDATA npd;
 			npd.dcoID = dcoID;
@@ -445,7 +445,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		if (HIWORD(wParam) == BN_CLICKED) {
 			switch (LOWORD(wParam)) {
 			case BUTTON_SINGLEPLAYER:
-				gComm.xSetPlayerNumber(1);
+				gComm.xSetPlayerCount(1);
 				CanIStartNow = TRUE;
 				//PostQuitMessage(0);
 				break;
@@ -493,15 +493,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				break;
 			case BUTTON_VIDEO0:
 				l_nVideo = 0;
-				writeVideo();
+				writeMovieQualitySetting();
 				break;
 			case BUTTON_VIDEO1:
 				l_nVideo = 1;
-				writeVideo();
+				writeMovieQualitySetting();
 				break;
 			case BUTTON_VIDEO2:
 				l_nVideo = 2;
-				writeVideo();
+				writeMovieQualitySetting();
 				break;
 			case BUTTON_CREATE:
 				SendMessage(l_hButtonEditName,WM_GETTEXT,79,(LPARAM)str);
@@ -1173,7 +1173,7 @@ static xBOOL BNetStartDPGame(LPDIRECTPLAY2A pDP, LPDPNAME pPlayerName)
 		// Send myself a message
 		//debugMsg((DL+0,"BNetStartDPGame: send msg to me <%s>\n",dpName.lpszShortNameA));
 		//debugMsg((DL+0,"BNetStartDPGame: send msg to me <%s>\n",szName));
-		myPlayerMsg(xk_CN_ADDPLAYER,TRUE,szName,dcoID);
+		handleLobbyPlayerNotification(xk_CN_ADDPLAYER,TRUE,szName,dcoID);
 
 	}
 
@@ -1279,7 +1279,7 @@ static BOOL CreateOrConnect(int id)
 		IsHost = TRUE;
 		LPGUID  lpGuid;
 		lpGuid = (LPGUID) SendMessage(l_hListboxSP,LB_GETITEMDATA, id, 0);
-		hr = MyDirectPlayCreate(lpGuid);
+		hr = CreateDirectPlay2Interface(lpGuid);
 		if (hr != DP_OK) {
 			MessageBox(l_hWnd,"Error initializing DirectPlay","Error",MB_OK);
 			return FALSE;
@@ -1327,7 +1327,7 @@ static BOOL CreateOrConnect(int id)
 		ChangeMode(MODE_WAITING);
 
 		// Send myself a message
-		myPlayerMsg(xk_CN_ADDPLAYER,TRUE,gNickName,dcoID);
+		handleLobbyPlayerNotification(xk_CN_ADDPLAYER,TRUE,gNickName,dcoID);
 
 	} else {
 
@@ -1335,7 +1335,7 @@ static BOOL CreateOrConnect(int id)
 		IsHost = FALSE;
 		LPGUID  lpGuid;
 		lpGuid = (LPGUID) SendMessage(l_hListboxSP,LB_GETITEMDATA, id, 0);
-		hr = MyDirectPlayCreate(lpGuid);
+		hr = CreateDirectPlay2Interface(lpGuid);
 		if (hr != DP_OK) {
 			MessageBox(l_hWnd,"Error initializing DirectPlay","Error",MB_OK);
 			return FALSE;
@@ -1381,12 +1381,12 @@ static BOOL CreateOrConnect(int id)
 
 //////////////////////////////////////////////////////////////
 //
-//	HRESULT MyDirectPlayCreate(LPGUID lpGuid)
+//	HRESULT CreateDirectPlay2Interface(LPGUID lpGuid)
 //
 //		Create a DPlay object...
 //		Then query it for a DPlay2 object...
 //
-static HRESULT MyDirectPlayCreate(LPGUID lpGuid)
+static HRESULT CreateDirectPlay2Interface(LPGUID lpGuid)
 {
     HRESULT hr=E_FAIL;
     LPDIRECTPLAY lpDP=NULL;
@@ -1682,12 +1682,12 @@ static void writeResolution(void)
 
 //////////////////////////////////////////////////////////////
 //
-//	void readVideo(void)
+//	void readMovieQualitySetting(void)
 //
 //		Read the Video.ini file to find the resolution
 //		0=None, 1=LoQuality, 2=HiQuality
 //
-static void readVideo(void)
+static void readMovieQualitySetting(void)
 {
 	CStdioFile f;
 	char str[80];
@@ -1710,12 +1710,12 @@ static void readVideo(void)
 
 //////////////////////////////////////////////////////////////
 //
-//	void writeVideo(void)
+//	void writeMovieQualitySetting(void)
 //
 //		Write the Video.ini file to save the resolution
 //		0=None, 1=LoQuality, 2=HiQuality
 //
-static void writeVideo(void)
+static void writeMovieQualitySetting(void)
 {
 	CStdioFile f;
 	char str[80];
@@ -1809,7 +1809,7 @@ static void ArrowCursor(void)
 
 //////////////////////////////////////////////////////////////
 //
-//	void myPlayerMsg(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID)
+//	void handleLobbyPlayerNotification(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID)
 //
 //		This callback routine informs me that I have a new
 //		player on the system.
@@ -1818,7 +1818,7 @@ static void ArrowCursor(void)
 //		It is passed to SAGE with gComm.xSetCommNotify(lpfn)
 //		when the Connection window is opened
 //
-static void myPlayerMsg(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID)
+static void handleLobbyPlayerNotification(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_dcoID)
 {
 	RECT rectName;
 	int i,id;

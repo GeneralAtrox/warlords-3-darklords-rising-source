@@ -192,7 +192,7 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 	xBOOL fLock = gTurn.GetLock();
 	xBOOL fOverride = TRUE;
 
-	if (xCommPlayerNumber() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN)
+	if (xCommPlayerCount() > 1 && g.Player[g.nThisPlayer].nLevel != HUMAN)
 		return TRUE;
 
 	getPossibleArmyCommands(&ac);
@@ -226,10 +226,10 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (ac.fMoveAll) doMoveAll();
 		break;
 	case S_DESELECT:
-		if (ac.fDeselect) ccDeselect(nCurr);
+		if (ac.fDeselect) ccDeselectCurrentGroup(nCurr);
 		break;
 	case S_GROUP:
-		if (ac.fGroupAll) doGroup(TRUE);
+		if (ac.fGroupAll) mergeOrSplitCurrentStack(TRUE);
 		break;
 	case S_ENDTURN:
 		if (!fLock) doEndTurn();
@@ -280,7 +280,7 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		gStratDisplay.Redraw();
 		break;
 	case S_FIGHTORDER:
-		openFtorder();
+		openFightOrderDialog();
 		break;
 	case S_DISBAND:
 		if (ac.fDisband) doDisband();
@@ -295,40 +295,40 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (!ac.fRaze) break;
 		nData = getCityAt(g.Army[gCurrent[nCurr].nArmy].nX,g.Army[gCurrent[nCurr].nArmy].nY);
 		if (nData >= 0) {
-			openChkraze(RAZE_CITY,nData);
+			openRazeConfirmation(RAZE_CITY,nData);
 		} else {
 			nData = getSiteAt(g.Army[gCurrent[nCurr].nArmy].nX,g.Army[gCurrent[nCurr].nArmy].nY);
 			if (nData >= 0) {
-				openChkraze(RAZE_SITE,nData);
+				openRazeConfirmation(RAZE_SITE,nData);
 			}
 		}
 		break;
 	case S_VECTORGROUP:
-		if (ac.fVector) openVectmap();
+		if (ac.fVector) openVectorMapDialog();
 		break;
 	case S_SEARCH:
 		if (hc.fSearch) openSearch();
 		break;
 	case S_GETQUEST:
-		if (hc.fGetQuest) openGetqst(gCurrent[nCurr].nHero);
+		if (hc.fGetQuest) openGetQuestDialog(gCurrent[nCurr].nHero);
 		break;
 	case S_HEROREPORT:
-		if (hc.fHeroReport) openHerolst();
+		if (hc.fHeroReport) openHeroListDialog();
 		break;
 	case S_HERODEEDS:
 		if (hc.fDeeds) openRptdeed();
 		break;
 	case S_HEROLEVELS:
-		if (hc.fLevels) openHerornk();
+		if (hc.fLevels) openHeroRankDialog();
 		break;
 	case S_VIEWSPELLS:
-		if (hc.fViewSpells) openViewspl();
+		if (hc.fViewSpells) openViewSpellDialog();
 		break;
 	case S_SELLITEMS:
-		if (hc.fSellItems) openSellitm();
+		if (hc.fSellItems) openSellItemDialog();
 		break;
 	case S_SHOWQUEST:
-		if (hc.fShowQuest) openShowqst();
+		if (hc.fShowQuest) openShowQuestDialog();
 		break;
 	case S_RPTARMY:
 		if (rc.fArmy) openRptarmy();
@@ -337,10 +337,10 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (rc.fCity) openRptcity();
 		break;
 	case S_RPTDIPLOMACY:
-		if (rc.fDiplomacy) openDiprpt();
+		if (rc.fDiplomacy) openDiplomacyReport();
 		break;
 	case S_RPTEVENTS:
-		if (rc.fEvents) openRptevt();
+		if (rc.fEvents) openEventReport();
 		break;
 	case S_RPTGOLD:
 		if (rc.fGold) openRptgold();
@@ -352,7 +352,7 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (rc.fMana) openRptmana();
 		break;
 	case S_RPTPRODUCTION:
-		if (rc.fProduction) openRptprod();
+		if (rc.fProduction) openProductionReport();
 		break;
 	case S_RPTRUINS:
 		if (rc.fRuins) openRptruin();
@@ -361,22 +361,22 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (rc.fSites) openRptsite();
 		break;
 	case S_RPTSPELLS:
-		if (rc.fSpells) openViewspl();
+		if (rc.fSpells) openViewSpellDialog();
 		break;
 	case S_RPTWINNERS:
 		if (rc.fWinners) openRptwin();
 		break;
 	case S_ABOUTSCENARIO:
-		if (!fLock || fOverride) openSceninf();
+		if (!fLock || fOverride) openScenarioInformationDialog();
 		break;
 	case S_ARMYLIST:
-		if (!fLock || fOverride) openScnarmy();
+		if (!fLock || fOverride) openScenarioArmyDialog();
 		break;
 	case S_HEROLIST:
-		if (!fLock || fOverride) openScnhero();
+		if (!fLock || fOverride) openScenarioHeroDialog();
 		break;
 	case S_ITEMLIST:
-		if (!fLock || fOverride) openScnitem();
+		if (!fLock || fOverride) openScenarioItemDialog();
 		break;
 	case S_CAMPAIGNBRIEFING:
 		if ((!fLock || fOverride) && g.fCampaign) {
@@ -386,7 +386,7 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 					char szFilename[80],szText[80];
 					sprintf(szFilename,"%s.txt",cmp.szTextStart[g.nCampaignEpisode]);
 					sprintf(szText,wtText(k_TXT_CAMPN_CHAPTER),g.nCampaignEpisode+1);
-					openCamptxt(szText,szFilename,kPathCampaign,NULL);
+					openCampaignTextDialog(szText,szFilename,kPathCampaign,NULL);
 				}
 			}
 		}
@@ -395,12 +395,12 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if ((!fLock || fOverride) && g.fCampaign) {
 			CAMPAIGN cmp;
 			if (readCampaignData(&cmp)) {
-				openCamptxt(cmp.szName,"CAMPN.TXT",kPathCampaign,NULL);
+				openCampaignTextDialog(cmp.szName,"CAMPN.TXT",kPathCampaign,NULL);
 			}
 		}
 		break;
 	case S_SCENARIOINTRO:
-		if ((!fLock || fOverride) && getIntroString()) doIntro();
+		if ((!fLock || fOverride) && hasScenarioIntroTextFile()) doIntro();
 		break;
 	case S_SIDES:
 		if (!fLock || fOverride) openSides();
@@ -409,10 +409,10 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		openText(wtText(k_TXT_HELP),"HELP.TXT");
 		break;
 	case S_CHAT:
-		if (g.Player[g.nThisPlayer].nLevel == HUMAN && xCommPlayerNumber() > 1) openChat();
+		if (g.Player[g.nThisPlayer].nLevel == HUMAN && xCommPlayerCount() > 1) openChat();
 		break;
 	case S_VIEWOPTIONS:
-		if (!fLock || fOverride) openViewopt();
+		if (!fLock || fOverride) openViewOptions();
 		break;
 	case S_SETOPTIONS:
 		if (!fLock) openPrefs();
@@ -424,25 +424,25 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (!fLock || fOverride) openAbout();
 		break;
 	case S_SAVE:
-		if (!fLock && xCommPlayerNumber() == 1 && !g.Options.fEMail) doSaveAs();
+		if (!fLock && xCommPlayerCount() == 1 && !g.Options.fEMail) doSaveAs();
 		break;
 	case S_FASTSAVE:
-		if (!fLock && xCommPlayerNumber() == 1 && !g.Options.fEMail) doSave();
+		if (!fLock && xCommPlayerCount() == 1 && !g.Options.fEMail) doSave();
 		break;
 	case S_LOAD:
-		if ((!fLock || !gIsNetworkGame) && xCommPlayerNumber() == 1) doLoad();
+		if ((!fLock || !gIsNetworkGame) && xCommPlayerCount() == 1) doLoad();
 		break;
 	case S_NEW:
-		if (!gIsNetworkGame||(xCommMyNumber()==0 && !fLock)) doNewGame();
+		if (!gIsNetworkGame||(xCommLocalPlayerSlot()==0 && !fLock)) doNewGame();
 		break;
 	case S_QUIT:
 		doQuit();
 		break;
 	case S_EMAILSTATS:
-		if (!fLock && xCommMyNumber() ==0 && g.Options.fEMail) openEmlstat();
+		if (!fLock && xCommLocalPlayerSlot() ==0 && g.Options.fEMail) openEmailStatusDialog();
 		break;
 	case S_PRODUCTION:
-		if (!fLock && gNumCities[nCurr] >= 1) openProdcty();
+		if (!fLock && gNumCities[nCurr] >= 1) openCityProductionDialog();
 		break;
 	case S_VECTORING:
 		if (!fLock && gNumCities[nCurr] >= 1) openVector();
@@ -451,16 +451,16 @@ xBOOL doShortcut(xWORD p_nKeyCode)
 		if (!fLock && gNumCities[nCurr] >= 1) openBuild();
 		break;
 	case S_ABILITYPOINTS:
-		if (hc.fAbilityPoints) openAbilpts(gCurrent[nCurr].nHero,FALSE);
+		if (hc.fAbilityPoints) openAbilityPointsDialog(gCurrent[nCurr].nHero,FALSE);
 		break;
 	case S_CHATBAR:
-		if (g.Player[g.nThisPlayer].nLevel == HUMAN && xCommPlayerNumber() > 1) openChatbar();
+		if (g.Player[g.nThisPlayer].nLevel == HUMAN && xCommPlayerCount() > 1) openChatbar();
 		break;
 	case S_EASYVECTOR:
 		if (ac.fVector) doVectorGroup();
 		break;
 	case S_MINIMIZE:
-		if (!fLock && xCommPlayerNumber() == 1) gSage.xMinimize();
+		if (!fLock && xCommPlayerCount() == 1) gSage.xMinimize();
 		break;
 	case S_UNDO:
 		if (ac.fUndoMove) doUndo();

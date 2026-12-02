@@ -38,7 +38,7 @@ static void updateRazeConfirmationControls(void);
 static void updateRazeConfirmationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
 static void handleRazeConfirmationLifecycle(xWORD p_nFlag);
 static void drawRazeConfirmationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
-static void draw_chkraze(BOOL p_fDrawAll);
+static void drawRazeConfirmationContents(BOOL p_fDrawAll);
 
 
 static xWORD l_nType,l_nData;
@@ -46,17 +46,17 @@ static xWORD l_nType,l_nData;
 
 /////////////////////////////////////////////////////////
 //
-// openChkraze()
+// openRazeConfirmation()
 //
-void openChkraze(xWORD p_nType, xWORD p_nData)
+void openRazeConfirmation(xWORD p_nType, xWORD p_nData)
 {
 	l_nType = p_nType;
 	l_nData = p_nData;
 
     gDisplay.xOpenDialog(DLG_CHKRAZE, handleRazeConfirmationEvent, updateRazeConfirmationControls, updateRazeConfirmationCursor, handleRazeConfirmationLifecycle, drawRazeConfirmationElement);
 
-    draw_chkraze(TRUE);
-    xLegalButtons();
+    drawRazeConfirmationContents(TRUE);
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -138,8 +138,8 @@ static xWORD handleRazeConfirmationEvent(xcEvent *p_e)
 //
 static void updateRazeConfirmationControls(void)
 {
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -184,7 +184,7 @@ static void handleRazeConfirmationLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -216,16 +216,16 @@ static void drawRazeConfirmationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_i
 
 /////////////////////////////////////////////////////////
 //
-// draw_chkraze()
+// drawRazeConfirmationContents()
 //
-static void draw_chkraze(BOOL p_fDrawAll)
+static void drawRazeConfirmationContents(BOOL p_fDrawAll)
 {
-	xSetStrv(STRV_TEXT0,wtText(k_TXT_RAZE0));
+	xSetLabelText(STRV_TEXT0,wtText(k_TXT_RAZE0));
 	if (l_nType == RAZE_CITY)
-		xSetStrvf(STRV_TEXT1,wtText(k_TXT_RAZE1),g.City[l_nData].szName);
+		xSetFormattedLabelText(STRV_TEXT1,wtText(k_TXT_RAZE1),g.City[l_nData].szName);
 	else
-		xSetStrvf(STRV_TEXT1,wtText(k_TXT_RAZE1),g.Site[l_nData].szName);
-	xSetStrv(STRV_TEXT2,wtText(k_TXT_RAZE2));
+		xSetFormattedLabelText(STRV_TEXT1,wtText(k_TXT_RAZE1),g.Site[l_nData].szName);
+	xSetLabelText(STRV_TEXT2,wtText(k_TXT_RAZE2));
 
 	xRefresh();
 

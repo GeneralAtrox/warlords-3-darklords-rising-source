@@ -156,7 +156,7 @@ void  xcAnimation::xResume(void)
 }
 
 
-void xcAnimation::xHousekeep(void)
+void xcAnimation::xServiceAnimationPlayback(void)
 {
 	if (gfTurnSoundOff) return;
 	if (!xIsPlaying()) return;
@@ -165,7 +165,7 @@ void xcAnimation::xHousekeep(void)
 	if (lTime < m_lLastFrame + m_lSpeed) return;
 	m_lLastFrame = lTime;
 
-	if (!m_flic.Service(gSage.xGetHMainDC())) {
+	if (!m_flic.AdvancePlaybackFrame(gSage.xGetHMainDC())) {
 
 		xStop();
 
@@ -220,14 +220,14 @@ BOOL xcFlic::Open (HDC hDC, char *Filename, xID idPath, int x, int y)
 
 
   // Open the file and read the flic header.
-  if (!OpenAndRead (Filename,idPath))
+  if (!OpenFileAndReadHeader (Filename,idPath))
     return FALSE;
 
 
   // Check if position for frame 2 is empty.
   // If so fill it in.
   if (mHeader.OFrame2 == 0){
-    if (!FillFrame2 ())
+    if (!LocateSecondFrame ())
       return FALSE;
     }
 
@@ -279,7 +279,7 @@ void xcFlic::Close (void)
 // the OnTimer () function, or some other incremental function in charge of 
 // playing the flic.
 
-BOOL xcFlic::Service (HDC hDC)
+BOOL xcFlic::AdvancePlaybackFrame (HDC hDC)
 {
   // If the flic is playing advance to and show the next frame.
   	if (mPlaying){
@@ -366,7 +366,7 @@ BOOL xcFlic::FrameBack (HDC hDC)
 // This function fast forwards to the end of the flic. It may take some time
 // since it must play all of the remaining frames internally.
 
-BOOL xcFlic::Forward (HDC hDC)
+BOOL xcFlic::SeekToLastFrame (HDC hDC)
 {
   BOOL RetCode = TRUE;
 
@@ -508,7 +508,7 @@ const char *xcFlic::GetErrorString (void)
 // Private function to open the flic file and read the header information.
 // Also allocates memory for the drawing buffer.
 
-BOOL xcFlic::OpenAndRead (char *Filename, xID idPath)
+BOOL xcFlic::OpenFileAndReadHeader (char *Filename, xID idPath)
 {
   mFirst = TRUE;
 
@@ -549,7 +549,7 @@ BOOL xcFlic::OpenAndRead (char *Filename, xID idPath)
 
 ////////////////////////////////////////////////////////////////////////////
 // Private function to fill in the OFrame2 variable if it is empty.
-BOOL xcFlic::FillFrame2 (void)
+BOOL xcFlic::LocateSecondFrame (void)
 {
   FRAMEHEAD FrameHead;
 
@@ -715,7 +715,7 @@ void xcFlic::DecodeByteRun (unsigned char *pData)
       Size = *pChar++;
       if (Size >= 0){
         // Display one pixel for a number of iterations.
-        RepeatOne (x, y, *pChar++, Size);
+        FillSinglePixelRun (x, y, *pChar++, Size);
         }
       else{
         Size = -Size;
@@ -793,7 +793,7 @@ PPACK:
   else{
     Size = -Size;
     // Display two pixels for a number of iterations.
-    RepeatTwo (x, y, *Union.pPixels2++, Size >> 1);
+    FillPixelPairRun (x, y, *Union.pPixels2++, Size >> 1);
     x += Size;
     if (--OpCount != 0)
       goto PPACK;
@@ -824,7 +824,7 @@ void xcFlic::DecodeBlack (unsigned char *pData)
   Black.Pixels[0] = Black.Pixels[1] = 0;
   for (i = 0; i < Height; ++i){
     // Display two pixels for a number of iterations.
-    RepeatTwo (x, y + i, Black, Width / 2);
+    FillPixelPairRun (x, y + i, Black, Width / 2);
     // If odd width set the last pixel.
     if (Width & 1)
       // Display a single pixel.
@@ -925,7 +925,7 @@ void xcFlic::CopySeg (int x, int y, PIXEL *pData, int Count)
 ////////////////////////////////////////////////////////////////////////////
 // Private function to repeat a pixel in the drawing buffer.
 
-void xcFlic::RepeatOne (int x, int y, PIXEL Color, int Count)
+void xcFlic::FillSinglePixelRun (int x, int y, PIXEL Color, int Count)
 {
   PIXEL *pPixel;
 
@@ -944,7 +944,7 @@ void xcFlic::RepeatOne (int x, int y, PIXEL Color, int Count)
 ////////////////////////////////////////////////////////////////////////////
 // Private function to repeat two pixels in the drawing buffer.
 
-void xcFlic::RepeatTwo (int x, int y, PIXELS2 Pixels2, int Count)
+void xcFlic::FillPixelPairRun (int x, int y, PIXELS2 Pixels2, int Count)
 {
   PIXELS2 *pPixels2;
   int Odd;
@@ -1029,10 +1029,10 @@ void xcFlic::DisplayFrame (HDC hDC)
 	BOOL fNeedOffset;
 
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor) gAnimCursor->startUpd(mX,mY,w,h);
+	if (gAnimCursor) gAnimCursor->BeginSurfaceUpdate(mX,mY,w,h);
 	pdestbuff = gpDirectDraw->xLockScreenForDirectAccess(&lPitch,&fNeedOffset,&rect);
 	if (!pdestbuff) {
-		if (gAnimCursor) gAnimCursor->endUpd();
+		if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 		ReleaseMutex(ghScreenMutex);
 		return;
 	}
@@ -1049,7 +1049,7 @@ void xcFlic::DisplayFrame (HDC hDC)
 	}
 
 	gpDirectDraw->xFreeScreenForDirectAccess();
-	if (gAnimCursor) gAnimCursor->endUpd();
+	if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 	ReleaseMutex(ghScreenMutex);
 
 }

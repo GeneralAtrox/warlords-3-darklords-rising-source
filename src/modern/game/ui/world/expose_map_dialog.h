@@ -3,7 +3,7 @@
 // Header for file EXPMAP.CPP (V_EXPMAP)
 //
 
-extern void openExpmap(void);
+extern void openExposeMapDialog(void);
 
 extern xBOOL checkToExposeMap(xWORD p_nSide);
 extern void exposeMap(xWORD p_nSide);

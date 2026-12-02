@@ -80,7 +80,7 @@ void initTalkingHead(void)
 }
 
 
-xBOOL checkTalkingHead(xWORD p_nSide)
+xBOOL tryPlayTurnStartAdvisorMessage(xWORD p_nSide)
 {
 	xBOOL fTalked = FALSE;
 	xWORD nTurn = gTurn.GetCurrentTurn();
@@ -202,7 +202,7 @@ void openTalkingHead(xWORD p_nType)
 	if (gfTurnSoundOff) return;
 	if (getVideoSetting() == VIDEO_NONE) return;
 
-	if (xCommPlayerNumber() > 1 || gWasNetworkGame) {
+	if (xCommPlayerCount() > 1 || gWasNetworkGame) {
 		//debugMsg((DL+1, "openTalkingHead() error: players\n"));
 		return;
 	}

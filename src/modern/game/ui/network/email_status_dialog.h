@@ -3,6 +3,6 @@
 // Header for file EMLSTAT.CPP (V_EMLSTAT)
 //
 
-extern void openEmlstat(void);
+extern void openEmailStatusDialog(void);
 
 // End of EMLSTAT.H

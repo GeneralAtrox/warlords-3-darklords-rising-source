@@ -141,7 +141,7 @@ void CDirDraw::SetColors(int start, int count, const PALETTEENTRY* entries)
     if (start < 0 || count < 0 || count > 256 - start) return;
     for (int i = 0; i < count; ++i)
         palette[start+i] = {entries[i].peBlue, entries[i].peGreen, entries[i].peRed, 0xff};
-    Changed();
+    MarkFrameDirty();
 }
 
 void CDirDraw::GetColors(int start, int count, PALETTEENTRY* entries) const
@@ -167,7 +167,7 @@ void CDirDraw::Present(bool force)
     gpu->context->UpdateSubresource(gpu->buffer.Get(), 0, nullptr, gpu->frame.data(), gResolutionX*4, 0);
     HRESULT hr = gpu->chain->Present(1, 0);
     if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) {
-        if (gpu->Open(window)) Changed();
+        if (gpu->Open(window)) MarkFrameDirty();
         else { MessageBoxA(window, "Could not restore the Direct3D 11 display.", "Warlords III", MB_OK); PostQuitMessage(1); }
     }
 }

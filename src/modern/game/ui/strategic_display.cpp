@@ -167,7 +167,7 @@ void  cStratDisplay::Load(xcFile *f)
 
 		xWORD l,t,w,h,x,y;
 		if (pmd) {
-			pmd->WhereIsMap(&l,&t,&w,&h);
+			pmd->GetMapViewportBounds(&l,&t,&w,&h);
 
 			x = (l*STRATWIDTH)/gMapHdr.nWidth;
 			y = (t*STRATHEIGHT)/gMapHdr.nHeight;
@@ -205,7 +205,7 @@ void cStratDisplay::Redraw(xBOOL p_fDrawSquare/*=TRUE*/, xWORD p_nX/*=-1*/, xWOR
 		return;
 	}
 
-	pmd->WhereIsMap(&l,&t,&w,&h);
+	pmd->GetMapViewportBounds(&l,&t,&w,&h);
 
 	x = (l*STRATWIDTH)/gMapHdr.nWidth;
 	y = (t*STRATHEIGHT)/gMapHdr.nHeight;
@@ -227,14 +227,14 @@ void cStratDisplay::Redraw(xBOOL p_fDrawSquare/*=TRUE*/, xWORD p_nX/*=-1*/, xWOR
 	fDirty = FALSE;
 }
 
-void cStratDisplay::ConvertLocalXY(xWORD p_nX, xWORD p_nY, 
+void cStratDisplay::LocalOverviewPixelsToMapCoordinates(xWORD p_nX, xWORD p_nY, 
 							  xWORD *p_pnNewX, xWORD *p_pnNewY,
 							  xWORD *p_pnExtraX, xWORD *p_pnExtraY)
 {
-	ConvertXY(nDisplayX+p_nX,nDisplayY+p_nY,p_pnNewX,p_pnNewY,p_pnExtraX,p_pnExtraY);
+	OverviewScreenPixelsToMapCoordinates(nDisplayX+p_nX,nDisplayY+p_nY,p_pnNewX,p_pnNewY,p_pnExtraX,p_pnExtraY);
 }
 
-void cStratDisplay::ConvertXY(xWORD p_nX, xWORD p_nY, 
+void cStratDisplay::OverviewScreenPixelsToMapCoordinates(xWORD p_nX, xWORD p_nY, 
 							  xWORD *p_pnNewX, xWORD *p_pnNewY,
 							  xWORD *p_pnExtraX, xWORD *p_pnExtraY)
 {
@@ -265,7 +265,7 @@ void cStratDisplay::ConvertXY(xWORD p_nX, xWORD p_nY,
 
 }
 
-void cStratDisplay::StratXY(xWORD p_nSX, xWORD p_nSY, xWORD *p_pnDX, xWORD *p_pnDY)
+void cStratDisplay::MapCellToOverviewPixels(xWORD p_nSX, xWORD p_nSY, xWORD *p_pnDX, xWORD *p_pnDY)
 {
 	*p_pnDX = (p_nSX*STRATWIDTH)/gMapHdr.nWidth;
 	*p_pnDY = (p_nSY*STRATHEIGHT)/gMapHdr.nHeight;
@@ -320,7 +320,7 @@ void cStratDisplay::DrawMode(xID p_idBmap)
 			break;
 
 		case STRATMODE_STRAT:
-			drawStrat(p_idBmap);
+			drawStrategicOverview(p_idBmap);
 			break;
 
 		case STRATMODE_VECTORTO:
@@ -376,7 +376,7 @@ void cStratDisplay::DrawMode(xID p_idBmap)
 
 		case STRATMODE_FRPT:
 			drawCityOwners(p_idBmap);
-			drawFrpt(p_idBmap);
+			drawFightReportMap(p_idBmap);
 			break;
 
 		case STRATMODE_RUINS:
@@ -401,7 +401,7 @@ void cStratDisplay::DrawMode(xID p_idBmap)
 
 		case STRATMODE_EXPRUIN:
 			if (nModeData >= 0) {
-				drawExpRuinIcon(p_idBmap,g.Ruin[nModeData].nX,g.Ruin[nModeData].nY);
+				drawExplorationRuinIcon(p_idBmap,g.Ruin[nModeData].nX,g.Ruin[nModeData].nY);
 			}
 			break;
 
@@ -769,7 +769,7 @@ void cStratDisplay::drawChooseCaps(xID p_idBmap)
 				if (y < 0) y = 0;
 				if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 				if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-				xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+				xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 			}
 		}
 
@@ -778,7 +778,7 @@ void cStratDisplay::drawChooseCaps(xID p_idBmap)
 		// We can see everything
 
 		for (i=0;i<g.nMaxCities;i++) {
-			StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+			MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 			x += nAdd8X;
 			y += nAdd8Y;
 			if (g.City[i].bLevel == 0) {
@@ -807,7 +807,7 @@ void cStratDisplay::drawChooseCaps(xID p_idBmap)
 			if (y < 0) y = 0;
 			if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 			if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-			xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+			xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 		}
 	}
 }
@@ -821,7 +821,7 @@ void cStratDisplay::drawCityOwners(xID p_idBmap)
 	w = 8;
 	h = 8;
 	for (i=0;i<g.nMaxCities;i++) {
-		StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+		MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 		x += nAdd8X;
 		y += nAdd8Y;
 
@@ -841,7 +841,7 @@ void cStratDisplay::drawCityOwners(xID p_idBmap)
 				if (y1 < 0) y1 = 0;
 				if (x1 > STRATWIDTH - w) x1 = STRATWIDTH - w1;
 				if (y1 > STRATHEIGHT - h) y1 = STRATHEIGHT - h1;
-				xTrans(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
+				xBlitTransparent(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
 			}
 		} else if (g.nVictoryConditions == VIC_FORTRESS) {
 			xBOOL fCapitol=FALSE;
@@ -863,7 +863,7 @@ void cStratDisplay::drawCityOwners(xID p_idBmap)
 				if (y1 < 0) y1 = 0;
 				if (x1 > STRATWIDTH - w) x1 = STRATWIDTH - w1;
 				if (y1 > STRATHEIGHT - h) y1 = STRATHEIGHT - h1;
-				xTrans(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
+				xBlitTransparent(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
 			}
 
 		}
@@ -882,11 +882,11 @@ void cStratDisplay::drawCityOwners(xID p_idBmap)
 			sy = 27 + (g.City[i].bOwner / 3) * 37;
 			bmid = BM_SHIELDS;
 		}
-		xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+		xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 	}
 }
 
-void cStratDisplay::drawStrat(xID p_idBmap)
+void cStratDisplay::drawStrategicOverview(xID p_idBmap)
 {
 	xWORD w,h,i,x,y,sx,sy;
 	xID bmid;
@@ -903,7 +903,7 @@ void cStratDisplay::drawStrat(xID p_idBmap)
 			if (!gPreferences.fStratEnemyCities) continue;
 		}
 
-		StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+		MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 		x += nAdd8X;
 		y += nAdd8Y;
 
@@ -923,7 +923,7 @@ void cStratDisplay::drawStrat(xID p_idBmap)
 				if (y1 < 0) y1 = 0;
 				if (x1 > STRATWIDTH - w) x1 = STRATWIDTH - w1;
 				if (y1 > STRATHEIGHT - h) y1 = STRATHEIGHT - h1;
-				xTrans(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
+				xBlitTransparent(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
 			}
 		} else if (g.nVictoryConditions == VIC_FORTRESS) {
 			xBOOL fCapitol=FALSE;
@@ -945,7 +945,7 @@ void cStratDisplay::drawStrat(xID p_idBmap)
 				if (y1 < 0) y1 = 0;
 				if (x1 > STRATWIDTH - w) x1 = STRATWIDTH - w1;
 				if (y1 > STRATHEIGHT - h) y1 = STRATHEIGHT - h1;
-				xTrans(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
+				xBlitTransparent(BM_PICTS,  sx1,sy1,w1,h1, p_idBmap, x1,y1);
 			}
 
 		}
@@ -964,7 +964,7 @@ void cStratDisplay::drawStrat(xID p_idBmap)
 			sy = 27 + (g.City[i].bOwner / 3) * 37;
 			bmid = BM_SHIELDS;
 		}
-		xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+		xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 	}
 
 	// Ruins
@@ -978,7 +978,7 @@ void cStratDisplay::drawStrat(xID p_idBmap)
 				continue;
 			}
 
-			StratXY(g.Ruin[i].nX,g.Ruin[i].nY,&x,&y);
+			MapCellToOverviewPixels(g.Ruin[i].nX,g.Ruin[i].nY,&x,&y);
 			x -= 1;
 			y -= 1;
 			if (x < 0) x = 0;
@@ -1013,7 +1013,7 @@ void cStratDisplay::drawVectorTo(xID p_idBmap, xWORD p_nCity)
 
 			w = 8;
 			h = 8;
-			StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+			MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 			x += nAdd8X;
 			y += nAdd8Y;
 			if (x < 0) x = 0;
@@ -1034,7 +1034,7 @@ void cStratDisplay::drawVectorTo(xID p_idBmap, xWORD p_nCity)
 
 			w = 11;
 			h = 14;
-			StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+			MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 			x += nAdd8X-2;
 			y += nAdd8Y-3;
 			if (x < 0) x = 0;
@@ -1069,7 +1069,7 @@ void cStratDisplay::drawVectorTo(xID p_idBmap, xWORD p_nCity)
 			}
 
 		}
-		xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+		xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 	}
 
 }
@@ -1085,7 +1085,7 @@ void cStratDisplay::drawCityBox(xID p_idBmap, xWORD p_nCity)
 	i = p_nCity;
 	if (i < 0 || i >=g.nMaxCities) return;
 
-	StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+	MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 	x += nAdd8X-1;
 	y += nAdd8Y-1;
 	if (x < 0) {
@@ -1119,7 +1119,7 @@ void cStratDisplay::drawCityOwnersTurn(xID p_idBmap)
 	w = 8;
 	h = 8;
 	for (i=0;i<g.nMaxCities;i++) {
-		StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+		MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 		x += nAdd8X;
 		y += nAdd8Y;
 		if (x < 0) x = 0;
@@ -1135,7 +1135,7 @@ void cStratDisplay::drawCityOwnersTurn(xID p_idBmap)
 			sy = 27 + (cArray[i] / 3) * 37;
 			bmid = BM_SHIELDS;
 		}
-		xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+		xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 	}
 }
 
@@ -1173,14 +1173,14 @@ void cStratDisplay::drawHeroIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_h
 	sx = (p_high) ? 0 : 13;
 	sy = 32;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-w/2+4;
 	y += nAdd8Y-h/2+5;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 	if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-	xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+	xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 
 	if (p_flash) {
 		w = 11;
@@ -1193,11 +1193,11 @@ void cStratDisplay::drawHeroIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_h
 		if (y < 0) y = 0;
 		if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 		if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-		xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+		xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 	}
 }
 
-void cStratDisplay::drawExpRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY)
+void cStratDisplay::drawExplorationRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 {
 	xWORD w,h,x,y,sx,sy;
 
@@ -1206,14 +1206,14 @@ void cStratDisplay::drawExpRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 	sx = 26;
 	sy = 32;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-w/2;
 	y += nAdd8Y-h/2;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 	if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-	xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+	xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 }
 
 void cStratDisplay::drawArmyPos(xID p_idBmap)
@@ -1224,7 +1224,7 @@ void cStratDisplay::drawArmyPos(xID p_idBmap)
 	for (y=0;y<nDisplayHeight;y++) {
 		for (x=0;x<nDisplayWidth;x++) {
 			if ((ODD(y) && EVEN(x))	|| (ODD(x) && EVEN(y))) continue;
-			ConvertLocalXY(x,y,&sx,&sy);
+			LocalOverviewPixelsToMapCoordinates(x,y,&sx,&sy);
 			pmap = PMAPXY(sx,sy);
 			if (!gAreaArmyPos[pmap->bArea]) {
 				xSetPixelBM(p_idBmap,x,y,kBlack);
@@ -1245,7 +1245,7 @@ void cStratDisplay::drawProduction(xID p_idBmap, xBOOL p_fVectoring, xWORD p_nCu
 	h = 10;
 	for (i=0;i<g.nMaxCities;i++) {
 		if (g.City[i].bOwner != nCurr) continue;
-		StratXY(g.City[i].nX,g.City[i].nY,&x,&y);
+		MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&x,&y);
 		x += nAdd8X-1;	// -1 'Cos width is 10
 		y += nAdd8Y-1;	// -1 'Cos height is 10
 		if (x < 0) x = 0;
@@ -1319,7 +1319,7 @@ void cStratDisplay::drawProduction(xID p_idBmap, xBOOL p_fVectoring, xWORD p_nCu
 			}
 		}
 
-		xTrans(BM_PICTS,  sx,sy,w,h, p_idBmap, x,y);
+		xBlitTransparent(BM_PICTS,  sx,sy,w,h, p_idBmap, x,y);
 
 	}
 	if (p_fVectoring) {
@@ -1358,12 +1358,12 @@ void cStratDisplay::drawProduction(xID p_idBmap, xBOOL p_fVectoring, xWORD p_nCu
 			if (tstr[0]) {
 				xWORD dx2,dy2,sx2,sy2,cx,cy;
 
-				StratXY(g.City[i].nX,g.City[i].nY,&sx2,&sy2);
+				MapCellToOverviewPixels(g.City[i].nX,g.City[i].nY,&sx2,&sy2);
  				if (sx2 < 0) sx2 = 0;
 				if (sy2 < 0) sy2 = 0;
 				if (sx2 >= STRATWIDTH) sx2 = STRATWIDTH - 1;
 				if (sy2 >= STRATHEIGHT) sy2 = STRATHEIGHT - 1;
-				StratXY(g.City[g.City[i].bOrderTo].nX,g.City[g.City[i].bOrderTo].nY,&dx2,&dy2);
+				MapCellToOverviewPixels(g.City[g.City[i].bOrderTo].nX,g.City[g.City[i].bOrderTo].nY,&dx2,&dy2);
 				if (dx2 < 0) dx2 = 0;
 				if (dy2 < 0) dy2 = 0;
 				if (dx2 >= STRATWIDTH) dx2 = STRATWIDTH - 1;
@@ -1377,7 +1377,7 @@ void cStratDisplay::drawProduction(xID p_idBmap, xBOOL p_fVectoring, xWORD p_nCu
 						 0,
 						 xk_FONTSHADOW);
 
-				xStringCBM(p_idBmap,cx,cy,tstr);
+				xDrawBitmapTextCentered(p_idBmap,cx,cy,tstr);
 			}
 
 		}
@@ -1395,26 +1395,26 @@ void cStratDisplay::drawPointIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY)
 	sx = 26;
 	sy = 32;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-w/2;
 	y += nAdd8Y-h/2;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 	if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-	xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+	xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 }
 
 void cStratDisplay::drawLine(xID p_idBmap, xWORD dx, xWORD dy, xWORD sx, xWORD sy, xWORD nColor/*=kBlack*/)
 {
 	xWORD dx2,dy2,sx2,sy2;
 
-	StratXY(sx,sy,&sx2,&sy2);
+	MapCellToOverviewPixels(sx,sy,&sx2,&sy2);
  	if (sx2 < 0) sx2 = 0;
 	if (sy2 < 0) sy2 = 0;
 	if (sx2 >= STRATWIDTH) sx2 = STRATWIDTH - 1;
 	if (sy2 >= STRATHEIGHT) sy2 = STRATHEIGHT - 1;
-	StratXY(dx,dy,&dx2,&dy2);
+	MapCellToOverviewPixels(dx,dy,&dx2,&dy2);
 	if (dx2 < 0) dx2 = 0;
 	if (dy2 < 0) dy2 = 0;
 	if (dx2 >= STRATWIDTH) dx2 = STRATWIDTH - 1;
@@ -1443,14 +1443,14 @@ void cStratDisplay::drawArmy(xID p_idBmap, xWORD p_nSide, xWORD p_nType, xBOOL p
 
 			w = 9;
 			h = 10;
- 			StratXY(g.Army[i].nX,g.Army[i].nY,&x,&y);
+ 			MapCellToOverviewPixels(g.Army[i].nX,g.Army[i].nY,&x,&y);
 			if (x < 0) x = 0;
 			if (y < 0) y = 0;
 			if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 			if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
 			sx = 33 + (g.Army[i].bOwner % 3) * 53;
 			sy = 16 + (g.Army[i].bOwner / 3) * 37;
-			xTrans(BM_SHIELDS,  sx,sy,w,h, p_idBmap, x,y);
+			xBlitTransparent(BM_SHIELDS,  sx,sy,w,h, p_idBmap, x,y);
 
 		}
 	}
@@ -1516,7 +1516,7 @@ void cStratDisplay::drawHeroes(xID p_idBmap)
 	}
 }
 
-void cStratDisplay::drawFrpt(xID p_idBmap)
+void cStratDisplay::drawFightReportMap(xID p_idBmap)
 {
 	xWORD i,cnt=0;
 	xWORD nCurr = g.nThisPlayer;
@@ -1525,7 +1525,7 @@ void cStratDisplay::drawFrpt(xID p_idBmap)
 		if (g.fr[i].fUsed && 
 			g.fr[i].bDefender == nCurr) {
 
-			drawFrptIcon(p_idBmap,g.fr[i].nX,g.fr[i].nY,(cnt==nModeData));
+			drawFightReportMapIcon(p_idBmap,g.fr[i].nX,g.fr[i].nY,(cnt==nModeData));
 			
 			cnt++;
 
@@ -1661,17 +1661,17 @@ void cStratDisplay::drawSpellIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_
 		sy = 32;
 	}
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-w/2;
 	y += nAdd8Y-h/2;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 	if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-	xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+	xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 }
 
-void cStratDisplay::drawFrptIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_fHigh)
+void cStratDisplay::drawFightReportMapIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_fHigh)
 {
 	xWORD w,h,x,y,sx,sy;
 
@@ -1687,14 +1687,14 @@ void cStratDisplay::drawFrptIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xBOOL p_f
 		sy = 12;
 	}
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-w/2;
 	y += nAdd8Y-h/2;
 	if (x < 0) x = 0;
 	if (y < 0) y = 0;
 	if (x > STRATWIDTH - w) x = STRATWIDTH - w;
 	if (y > STRATHEIGHT - h) y = STRATHEIGHT - h;
-	xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+	xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 }
 
 
@@ -1733,7 +1733,7 @@ void cStratDisplay::drawManaIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 		break;
 	}
 
-	StratXY(p_nX,p_nY,&cx,&cy);
+	MapCellToOverviewPixels(p_nX,p_nY,&cx,&cy);
 	cx += nAdd8X;
 	cy += nAdd8Y;
 	offset = 4;
@@ -1766,7 +1766,7 @@ void cStratDisplay::drawManaIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	}
 	if (x >= 0 && y >= 0) {
 		xLineBM(p_idBmap,x+w/2,y+h/2,cx+4,cy+4,nColor);
-		xTrans(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
+		xBlitTransparent(BM_PICTS,sx,sy,w,h, p_idBmap,x,y);
 	}
 
 }
@@ -1799,7 +1799,7 @@ void cStratDisplay::drawRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	w = 10;
 	h = 10;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-1;
 	y += nAdd8Y-1;
 	if (x < 0) x = 0;
@@ -1811,7 +1811,7 @@ void cStratDisplay::drawRuinIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	sx = 40 + p_nHigh*10;
 	sy = 22 + p_nType*10;
 
-	xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+	xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 }
 
 
@@ -1829,7 +1829,7 @@ void cStratDisplay::drawSites(xID p_idBmap)
 		}
 
 		if (nType != 0) { // Different lines on ports
-			c = getSiteCity(i);	
+			c = findNearestCityForSite(i);	
 		} else {
 			c = getNearestCityAt(g.Site[i].nX,g.Site[i].nY,ANY_OWNER,FALSE);	
 		}
@@ -1851,7 +1851,7 @@ void cStratDisplay::drawSiteIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	w = 10;
 	h = 10;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-1;
 	y += nAdd8Y-1;
 	if (x < 0) x = 0;
@@ -1863,7 +1863,7 @@ void cStratDisplay::drawSiteIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	sx = 144 + p_nHigh*10;
 	sy = 0 + p_nType*10;
 
-	xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+	xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 }
 
 void cStratDisplay::drawArmies(xID p_idBmap)
@@ -1898,7 +1898,7 @@ void cStratDisplay::drawArmyIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	w = 9;
 	h = 10;
 
-	StratXY(p_nX,p_nY,&x,&y);
+	MapCellToOverviewPixels(p_nX,p_nY,&x,&y);
 	x += nAdd8X-1;
 	y += nAdd8Y-1;
 	if (x < 0) x = 0;
@@ -1910,7 +1910,7 @@ void cStratDisplay::drawArmyIcon(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_n
 	sx = 33 + (p_nSide%3)*53;
 	sy = 16 + (p_nSide/3)*37;
 
-	xTrans(bmid,  sx,sy,w,h, p_idBmap, x,y);
+	xBlitTransparent(bmid,  sx,sy,w,h, p_idBmap, x,y);
 }
 
 

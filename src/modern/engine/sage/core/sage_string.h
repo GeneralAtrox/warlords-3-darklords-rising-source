@@ -73,15 +73,15 @@ protected:
   virtual void AddStr(const char c);
   virtual void AddStr(const char* p);
   virtual void AddStr(const xcString& s);
-  virtual xUWORD GetSize(xUWORD n);
-  void ltos(const long n);
-  void dtos(const double n, const char* format);
+  virtual xUWORD CalculateBufferCapacity(xUWORD n);
+  void SetFromLong(const long n);
+  void SetFromDouble(const double n, const char* format);
 
 public:
   void SetMinLength(xUWORD len = 16) const { strMinLength = len; }
   void SetIncLength(xUWORD len = 8)  const { strIncLength = len; }
-  xUWORD SetSize(xUWORD len);
-  void Minimize(void);				// minimize bufferLen
+  xUWORD ResizeBuffer(xUWORD len);
+  void ShrinkBufferToFit(void);				// minimize bufferLen
   void SetFloatFormat(const char*) const; 	// floating point format
 
   virtual operator const char() const        { return strPtr[0]; }
@@ -99,10 +99,10 @@ public:
   virtual xWORD Len(void)    const { return strLen; }
   xcString& toUpper(void);			// convert to uppercase
   xcString& toLower(void);			// convert to lowercase
-  xWORD&    Value(xWORD& n) const;			// xWORD value of str
-  long&   Value(long& n) const;			// long xWORD value of str
-  float&  Value(float& n) const;		// float value of str
-  double& Value(double& n) const;		// double value of str
+  xWORD&    ParseNumber(xWORD& n) const;			// xWORD value of str
+  long&   ParseNumber(long& n) const;			// long xWORD value of str
+  float&  ParseNumber(float& n) const;		// float value of str
+  double& ParseNumber(double& n) const;		// double value of str
 
   xcString& Left(xUWORD len);			// left   len chars
   xcString& Right(xUWORD len);			// right  len chars

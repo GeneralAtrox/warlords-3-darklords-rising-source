@@ -66,7 +66,7 @@ void openRptdeed(void)
     gDisplay.xOpenDialog(DLG_RPTDEED, handleDeedReportEvent, updateDeedReportControls, updateDeedReportCursor, handleDeedReportLifecycle, drawDeedReportElement,-1,-1,-1,TRUE);
 
     draw_rptdeed(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -88,18 +88,18 @@ static xWORD handleDeedReportEvent(xcEvent *p_e)
                 case BUTT_NEXT:
 					l_nIndex = (l_nIndex+1)%l_nTotal;
 					gBigStratDisplay.SetMode(STRATMODE_DEEDS,l_nIndex);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptdeed(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
  					xRefresh();
                     break;
                 case BUTT_PREV:
  					l_nIndex -= 1;
 					if (l_nIndex < 0) l_nIndex = l_nTotal-1;
 					gBigStratDisplay.SetMode(STRATMODE_DEEDS,l_nIndex);
-					xMarkIcon(IM_STRAT);
+					xRequestIconRedraw(IM_STRAT);
 					draw_rptdeed(TRUE);
-					xLegalButtons();
+					xUpdateActiveControlStates();
 					xRefresh();
                     break;
                 case BUTT_DONE:
@@ -159,14 +159,14 @@ static xWORD handleDeedReportEvent(xcEvent *p_e)
 static void updateDeedReportControls(void)
 {
 	if (l_nTotal <= 1) {
-		xSetButton(BUTT_PREV,xk_NOTACTIVE);
-		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+		xSetButtonState(BUTT_PREV,xk_NOTACTIVE);
+		xSetButtonState(BUTT_NEXT,xk_NOTACTIVE);
 	} else {
-		xSetButton(BUTT_PREV,xk_UP);
-		xSetButton(BUTT_NEXT,xk_UP);
+		xSetButtonState(BUTT_PREV,xk_UP);
+		xSetButtonState(BUTT_NEXT,xk_UP);
 	}
 
-    xSetButton(BUTT_DONE,xk_UP);
+    xSetButtonState(BUTT_DONE,xk_UP);
     xRefresh();
     return;
 }
@@ -214,7 +214,7 @@ static void handleDeedReportLifecycle(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -287,7 +287,7 @@ static void draw_rptdeed(BOOL p_fDrawAll)
 
 	// Index stuff
 	if (l_nTotal == 0) return;
-	xSetStrvf(STRV_TEXT,wtText(k_TXT_HEROID),l_nIndex+1,l_nTotal);
+	xSetFormattedLabelText(STRV_TEXT,wtText(k_TXT_HEROID),l_nIndex+1,l_nTotal);
 
 	// Find the hero name & id
 	nUniqueId = NOT_FOUND_ID;
@@ -327,7 +327,7 @@ static void draw_rptdeed(BOOL p_fDrawAll)
 
 
 	// Set up the name
-	xSetStrv(STRV_NAME,szName);
+	xSetLabelText(STRV_NAME,szName);
 
 
 	// Go through and add all the events

@@ -127,7 +127,7 @@ class cMapDisplay
 		BOOL OnScreen(xWORD p_nX, xWORD p_nY, xBOOL p_fFully=FALSE);
 		BOOL NearScreen(xWORD p_nX, xWORD p_nY);
 
-		void WhereIsMap(xWORD *p_pnLeft, xWORD *p_pnTop,
+		void GetMapViewportBounds(xWORD *p_pnLeft, xWORD *p_pnTop,
 		 		   		xWORD *p_pnWidth, xWORD *p_pnHeight,
 		 		   		xWORD *p_pnExtraX=NULL, xWORD *p_pnExtraY=NULL);
 		void Size(xWORD *p_pnWidth, xWORD *p_pnHeight);
@@ -139,13 +139,13 @@ class cMapDisplay
 		void Redraw(void); 
 		void Slide(xWORD p_nX, xWORD p_nY, xWORD p_nExtraX=0, xWORD p_nExtraY=0);
 		void MoveSlide(xWORD p_nX, xWORD p_nY, xWORD p_nExtraX=0, xWORD p_nExtraY=0);
-		void SetIgnore(xWORD l, xWORD t, xWORD r, xWORD b);
+		void SetViewportScrollMargins(xWORD l, xWORD t, xWORD r, xWORD b);
 
 		// Convert screen coords to a map location
-		void ConvertXY(xWORD p_nX, xWORD p_nY, xWORD *p_pnX, xWORD *p_pnY);
+		void ScreenPixelsToMapCell(xWORD p_nX, xWORD p_nY, xWORD *p_pnX, xWORD *p_pnY);
 
-		xWORD GetFoggy(xWORD p_nX, xWORD p_nY);
-		xWORD GetUnseen(xWORD p_nX, xWORD p_nY, xBOOL p_fView=TRUE);
+		xWORD GetFoggedNeighborMask(xWORD p_nX, xWORD p_nY);
+		xWORD GetUnseenNeighborMask(xWORD p_nX, xWORD p_nY, xBOOL p_fView=TRUE);
 
 		xBOOL HaveSeen(xWORD p_nX, xWORD p_nY);
 
@@ -226,9 +226,9 @@ class cMapDisplay
 		void ConstructItemData(void);
 		void ConstructCityData(void);
 		void ConstructRuinData(void);
-		void DrawData(void);
+		void DrawMapTilesToBuffer(void);
 		void CheckForDirt(void);
-		void DisplayData(void);
+		void PresentBufferedMapTiles(void);
 
 		void DrawCitySquare(xID p_idBmap, xWORD p_nX, xWORD p_nY,
 			xWORD p_nLayer,

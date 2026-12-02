@@ -30,7 +30,7 @@ class xcReliableCommunications
 		~xcReliableCommunications(void);
 
 		void  xSend(xMESSAGE *p_msg, xWORD nSize, xBOOL fBypass=FALSE);
-		void  xHousekeep(void);
+		void  xServiceReliablePackets(void);
 		xBOOL xReceive(xMESSAGE *p_msg, xWORD *nSize, xBOOL *fSystemMessage);
 		void  xDropout(xWORD p_id);
 		void  xHandleSystemMessage(xBYTE *buffer);

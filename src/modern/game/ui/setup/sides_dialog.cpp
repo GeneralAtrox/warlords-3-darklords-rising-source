@@ -33,9 +33,9 @@
 
 // Static function declarations
 static xWORD sidesEvent(xcEvent *p_e);
-static void sidesLegal(void);
+static void updateSidesControls(void);
 static void sidesCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sidesPrePost(xWORD p_nFlag);
+static void handleSidesLifecycle(xWORD p_nFlag);
 static void sidesDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sides(BOOL p_fDrawAll);
 
@@ -55,10 +55,10 @@ void openSides(void)
 		l_fObserve[i] = (g.Player[i].fAlive && g.Player[i].fUsed && g.Player[i].fObserve);
 	}
 
-    gDisplay.xOpenDialog(DLG_SIDES, sidesEvent, sidesLegal, sidesCursor, sidesPrePost, sidesDraw);
+    gDisplay.xOpenDialog(DLG_SIDES, sidesEvent, updateSidesControls, sidesCursor, handleSidesLifecycle, sidesDraw);
 
     draw_sides(TRUE);
-    xLegalButtons();
+    xUpdateActiveControlStates();
     xRefresh();
     return;
 }
@@ -84,7 +84,7 @@ static xWORD sidesEvent(xcEvent *p_e)
 					fEndTurn = FALSE;
 					for (i=0;i<MAX_PLAYERS;i++) {
 						if (g.Player[i].fObserve != l_fObserve[i])
-							ccObserve(i,l_fObserve[i]);
+							ccSetSideObserverMode(i,l_fObserve[i]);
 						//g.Player[i].fObserve = l_fObserve[i];
 						if (l_fHuman[i]) {
 							if (g.Player[i].nLevel != HUMAN) {
@@ -129,7 +129,7 @@ static xWORD sidesEvent(xcEvent *p_e)
                 case BUTT_SIDE7:
 					i = p_e->xGetMessage() - BUTT_SIDE0;
 					if (g.Player[i].fUsed && g.Player[i].fAlive)
-						openTextinf(g.Player[i].szName,g.Player[i].szDescription,
+						openTextInformationDialog(g.Player[i].szName,g.Player[i].szDescription,
 								p_e->xGetX(),p_e->xGetY());
                     break;
             }
@@ -193,7 +193,7 @@ static xWORD sidesEvent(xcEvent *p_e)
 			if (INRANGE(pbutt->xGetID(),BUTT_SIDE0,BUTT_SIDE7)) {
 				i = pbutt->xGetID() - BUTT_SIDE0;
 				if (g.Player[i].fUsed && g.Player[i].fAlive)
-					openTextinf(g.Player[i].szName,g.Player[i].szDescription,
+					openTextInformationDialog(g.Player[i].szName,g.Player[i].szDescription,
 							p_e->xGetX(),p_e->xGetY());
 			} else {
 				char shorthelp[32],longhelp[64];
@@ -211,34 +211,34 @@ static xWORD sidesEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sidesLegal()
+// updateSidesControls()
 //
-static void sidesLegal(void)
+static void updateSidesControls(void)
 {
 	xWORD i;
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive) {
-			xSetButton(BUTT_SIDE0+i,xk_UP);
-			if (g.fCampaign || xCommPlayerNumber() > 1) {
-				xSetButton(BUTT_HUMAN0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_UP);
+			if (g.fCampaign || xCommPlayerCount() > 1) {
+				xSetButtonState(BUTT_HUMAN0+i,xk_NOTACTIVE);
 			} else {
-				xSetButton(BUTT_HUMAN0+i,xk_UP);
+				xSetButtonState(BUTT_HUMAN0+i,xk_UP);
 			}
-			if (xCommMyNumber() >= 1 || 
-				(xCommMyNumber()==0 && xCommPlayerNumber() > 1 && g.Player[i].nLevel == HUMAN)) {
-				xSetButton(BUTT_OBSERVE0+i,xk_NOTACTIVE);
+			if (xCommLocalPlayerSlot() >= 1 || 
+				(xCommLocalPlayerSlot()==0 && xCommPlayerCount() > 1 && g.Player[i].nLevel == HUMAN)) {
+				xSetButtonState(BUTT_OBSERVE0+i,xk_NOTACTIVE);
 			} else {
-				xSetButton(BUTT_OBSERVE0+i,xk_UP);
+				xSetButtonState(BUTT_OBSERVE0+i,xk_UP);
 			}
 		} else {
-			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_OBSERVE0+i,xk_NOTACTIVE);
-			xSetButton(BUTT_HUMAN0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_SIDE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_OBSERVE0+i,xk_NOTACTIVE);
+			xSetButtonState(BUTT_HUMAN0+i,xk_NOTACTIVE);
 		}
 	}
-    xSetButton(BUTT_OKAY,xk_UP);
-    xSetButton(BUTT_CANCEL,xk_UP);
+    xSetButtonState(BUTT_OKAY,xk_UP);
+    xSetButtonState(BUTT_CANCEL,xk_UP);
     xRefresh();
     return;
 }
@@ -259,9 +259,9 @@ static void sidesCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sidesPrePost()
+// handleSidesLifecycle()
 //
-static void sidesPrePost(xWORD p_nFlag)
+static void handleSidesLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -282,7 +282,7 @@ static void sidesPrePost(xWORD p_nFlag)
             break;
         case xk_REACT:
             // This is called when the dialog/screen regains focus
-            xLegalButtons();
+            xUpdateActiveControlStates();
             xRefresh();
             break;
         case xk_REDRAW:
@@ -323,11 +323,11 @@ static void draw_sides(BOOL p_fDrawAll)
 		// Draw the shields & names
 		for (i=0;i<MAX_PLAYERS;i++) {
 			if (g.Player[i].fAlive && g.Player[i].fUsed) {
-				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
-				xSetStrv(STRV_NAME0+i,g.Player[i].szName);
+				xSetIconImage(IM_SHIELD0+i,IMD_BSHIELD0+i);
+				xSetLabelText(STRV_NAME0+i,g.Player[i].szName);
 			} else {
-				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
-				xSetStrv(STRV_NAME0+i,"");
+				xSetIconImage(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetLabelText(STRV_NAME0+i,"");
 			}
 
 			xSetCheckbox(BUTT_HUMAN0+i,l_fHuman[i]);

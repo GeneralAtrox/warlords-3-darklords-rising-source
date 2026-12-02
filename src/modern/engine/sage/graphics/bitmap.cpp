@@ -63,7 +63,7 @@ xWORD xcBmap::xLoad(xWORD p_nFlags)
 	// Check Mutex
 	if (m_lMutex) {
 		xcBmap *pmutex;
-		pmutex = gBmapList.xGetLoadedMutex(m_lMutex);
+		pmutex = gBmapList.xFindLoadedBitmapInGroup(m_lMutex);
 		if (pmutex) {
 			pmutex->xUnload();	
 		}
@@ -101,7 +101,7 @@ xWORD xcBmap::xLoad(xWORD p_nFlags)
 	// Load the file
 	switch (nType) {
 		case xk_BM_OSBM:
-			nRet = xCreateDD(p_nFlags);
+			nRet = xCreateIndexedSurface(p_nFlags);
 			break;
 		case xk_BM_BMP:
 			nRet = xLoadBMP(pfile,p_nFlags);
@@ -176,34 +176,34 @@ void xcBmap::xBlitScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iD
 	if (p_iH < 0) p_iH = m_iHeight;
 	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor) gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
+	if (gAnimCursor) gAnimCursor->BeginSurfaceUpdate(p_iDX, p_iDY, p_iW, p_iH);
 	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
 	gpDirectDraw->Screen()->Blit(p_iDX, p_iDY, m_surface, area, false);
-	gpDirectDraw->Changed();
-	if (gAnimCursor) gAnimCursor->endUpd();
+	gpDirectDraw->MarkFrameDirty();
+	if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 	ReleaseMutex(ghScreenMutex);
 }
 
 
-void xcBmap::xTransScr(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
+void xcBmap::xBlitTransparentToScreen(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
 {
 	debugMsg((DL+0, "xTransScr: (%d,%d,%d,%d)=>(%d,%d)\n", p_iSX,p_iSY,p_iW,p_iH,p_iDX,p_iDY));
 	gDisplay.xModifyForOffset(&p_iDX, &p_iDY);
-	xTransScrAbs(p_iSX, p_iSY, p_iW, p_iH, p_iDX, p_iDY);
+	xBlitTransparentToAbsoluteScreen(p_iSX, p_iSY, p_iW, p_iH, p_iDX, p_iDY);
 }
 
-void xcBmap::xTransScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
+void xcBmap::xBlitTransparentToAbsoluteScreen(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT p_iDX, xINT p_iDY)
 {
 	if (!m_fLoaded && xLoad()) return;
 	if (p_iW < 0) p_iW = m_iWidth;
 	if (p_iH < 0) p_iH = m_iHeight;
 	gSage.xModifyForBaseOffset(&p_iDX, &p_iDY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor) gAnimCursor->startUpd(p_iDX, p_iDY, p_iW, p_iH);
+	if (gAnimCursor) gAnimCursor->BeginSurfaceUpdate(p_iDX, p_iDY, p_iW, p_iH);
 	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
 	gpDirectDraw->Screen()->Blit(p_iDX, p_iDY, m_surface, area, true);
-	gpDirectDraw->Changed();
-	if (gAnimCursor) gAnimCursor->endUpd();
+	gpDirectDraw->MarkFrameDirty();
+	if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 	ReleaseMutex(ghScreenMutex);
 }
 
@@ -218,7 +218,7 @@ void xcBmap::xBlit(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, 
 }
 
 
-void xcBmap::xTrans(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY)
+void xcBmap::xBlitTransparent(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xcBmap *p_pbm, xINT p_iDX, xINT p_iDY)
 {
 	if (!m_fLoaded && xLoad()) return;
 	if (!p_pbm || (!p_pbm->m_fLoaded && p_pbm->xLoad())) return;
@@ -241,15 +241,15 @@ void xcBmap::xBlitFromScrAbs(xINT p_iSX, xINT p_iSY, xINT p_iW, xINT p_iH, xINT 
 	if (p_iH < 0) p_iH = m_iHeight;
 	gSage.xModifyForBaseOffset(&p_iSX, &p_iSY);
 	WaitForSingleObject(ghScreenMutex, INFINITE);
-	if (gAnimCursor) gAnimCursor->startUpd(p_iSX, p_iSY, p_iW, p_iH);
+	if (gAnimCursor) gAnimCursor->BeginSurfaceUpdate(p_iSX, p_iSY, p_iW, p_iH);
 	RECT area = {p_iSX, p_iSY, p_iSX + p_iW, p_iSY + p_iH};
 	m_surface->Blit(p_iDX, p_iDY, gpDirectDraw->Screen(), area, false);
-	if (gAnimCursor) gAnimCursor->endUpd();
+	if (gAnimCursor) gAnimCursor->EndSurfaceUpdate();
 	ReleaseMutex(ghScreenMutex);
 }
 
 
-xWORD xcBmap::xCreateDD(xWORD p_nFlags)
+xWORD xcBmap::xCreateIndexedSurface(xWORD p_nFlags)
 {
 	m_surface = IndexedSurface::Create(m_iWidth, m_iHeight);
 	return m_surface ? xk_NO_ERROR : xk_ERROR_CREATESURFACE;
@@ -303,7 +303,7 @@ xWORD xcBmap::xLoadPCX(xcFile *p_pFile, xWORD p_nFlags)
 	//
 	// 6. Create a direct draw surface
 	//
-	nRet = xCreateDD(p_nFlags);
+	nRet = xCreateIndexedSurface(p_nFlags);
 	if (nRet) {
 		return nRet;
 	}
@@ -476,7 +476,7 @@ xWORD xcBmap::xLoadBMP(xcFile *p_pFile, xWORD p_nFlags)
 	//
 	// 6. Create a direct draw surface
 	//
-	nRet = xCreateDD(p_nFlags);
+	nRet = xCreateIndexedSurface(p_nFlags);
 	if (nRet) {
 		xFreeMem(pdata);
 		return nRet;
@@ -851,12 +851,12 @@ xcBmap *xcBmapList::xGetBmap(xID p_id)
 	return NULL;
 }
 
-xcBmap *xcBmapList::xGetLoadedMutex(xDWORD p_lMutex)
+xcBmap *xcBmapList::xFindLoadedBitmapInGroup(xDWORD p_lMutex)
 {
 	xcBmap *pBmp;
 
 	for (pBmp = (xcBmap *) xGetFirst(); pBmp; pBmp = (xcBmap *) xGetNext()) {
-		if (pBmp->xGetMutex() == p_lMutex && pBmp->xIsLoaded()) {
+		if (pBmp->xGetExclusionGroupId() == p_lMutex && pBmp->xIsLoaded()) {
 			return pBmp;
 		}
 	}
@@ -864,7 +864,7 @@ xcBmap *xcBmapList::xGetLoadedMutex(xDWORD p_lMutex)
 	return NULL;
 }
 
-void  xcBmapList::xNotifyOfDirectDraw(CDirDraw *p_pDirDraw)
+void  xcBmapList::xSetDisplayRenderer(CDirDraw *p_pDirDraw)
 {
 	m_pDirDraw = p_pDirDraw;
 }

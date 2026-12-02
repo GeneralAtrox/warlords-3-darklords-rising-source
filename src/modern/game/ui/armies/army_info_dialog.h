@@ -30,6 +30,6 @@ extern void popupArmy(xWORD p_nX, xWORD p_nY, char *p_szCode);
 
 extern void popupHero(xWORD p_nX, xWORD p_nY, xWORD p_nSide, xWORD p_nType, xWORD p_nSex);
 
-extern void openArmyinf(xWORD p_nX, xWORD p_nY);
+extern void openArmyInformationDialog(xWORD p_nX, xWORD p_nY);
 
 // End of ARMYINF.H

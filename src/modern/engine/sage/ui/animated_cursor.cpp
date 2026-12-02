@@ -285,7 +285,7 @@ void xcAnimCursor::setLocation(int p_x, int p_y)
 
 /* xService: update the cursor graphics
  */
-void xcAnimCursor::xService(void)
+void xcAnimCursor::xUpdateCursorFrame(void)
 {
 	//debugMsg((DL+2, "xcAnimCursor::xService: (curCursor=%p curFrame=%d #f=%d)\n",
 	//	curCursor, curFrameNum, curCursor->numFrames));
@@ -332,7 +332,7 @@ void xcAnimCursor::draw()
 	 */
 	getFrameDims(&sx, &sy, &sw, &sh);
 	tmpBm.xBlitFromScrAbs(x, y, sw, sh, 0, 0);
-	curCursor->bm->xTrans(sx, sy, sw, sh, &tmpBm, 0, 0);
+	curCursor->bm->xBlitTransparent(sx, sy, sw, sh, &tmpBm, 0, 0);
 	tmpBm.xBlitScrAbs(0, 0, sw, sh, x, y);
 	doingInternalUpd = FALSE;
 //	ReleaseMutex(ghScreenMutex);
@@ -372,7 +372,7 @@ void xcAnimCursor::redraw()
 	doingInternalUpd = TRUE;
 	getFrameDims(&sx, &sy, &sw, &sh);
 	saveBm.xBlit(0, 0, curCursor->frameWidth, curCursor->frameHeight, &tmpBm, 0, 0);
-	curCursor->bm->xTrans(sx, sy, sw, sh, &tmpBm, 0, 0);
+	curCursor->bm->xBlitTransparent(sx, sy, sw, sh, &tmpBm, 0, 0);
 	tmpBm.xBlitScrAbs(0, 0, sw, sh, x, y);
 	doingInternalUpd = FALSE;
 //	ReleaseMutex(ghScreenMutex);
@@ -382,7 +382,7 @@ void xcAnimCursor::redraw()
 /* startUpd: call before drawing anything to screen,
  * passing the rectangle that is going to change
  */
-void xcAnimCursor::startUpd(int p_x, int p_y, int p_w, int p_h)
+void xcAnimCursor::BeginSurfaceUpdate(int p_x, int p_y, int p_w, int p_h)
 {
 	//debugMsg((DL+3, "xcAnimCursor::startUpd\n"));
 	if (!curCursor || doingInternalUpd || isHidden || isInUpd)
@@ -404,7 +404,7 @@ void xcAnimCursor::startUpd(int p_x, int p_y, int p_w, int p_h)
 
 /* endUpd: call after update finished (after drawing to screen)
  */
-void xcAnimCursor::endUpd()
+void xcAnimCursor::EndSurfaceUpdate()
 {
 	//debugMsg((DL+3, "xcAnimCursor::endUpd\n"));
 	if (!curCursor || doingInternalUpd)
@@ -453,7 +453,7 @@ static DWORD threadUpdate(LPDWORD lpdwParam)
 			Sleep(1);
 
 		WaitForSingleObject(ghScreenMutex, INFINITE);
-		globalCursor->xService();
+		globalCursor->xUpdateCursorFrame();
 		ReleaseMutex(ghScreenMutex);
 	}
 	return 0;

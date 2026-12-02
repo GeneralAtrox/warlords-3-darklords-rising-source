@@ -584,7 +584,7 @@ char *strnchr(const char *s, int c, size_t max)
  *     0..9[0..9]...	; literal
  *     $				; last
  */
-Bool cvRange2Array(char *in, char *out, size_t max)
+Bool parseRangeMembershipFlags(char *in, char *out, size_t max)
 {
 	size_t i, start, end, lastnum=1, lastgap=0;
 	char *p, *tok;

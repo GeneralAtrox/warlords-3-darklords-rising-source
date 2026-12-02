@@ -8,6 +8,6 @@ extern void openPrefs(void);
 extern void setPreferences(PREFERENCES *pref);
 
 extern void msgSetNetPrefs(NETPREFS *pnp);
-extern void doSetNetPrefs(void);
+extern void broadcastHostGamePreferences(void);
 
 // End of PREFS.H

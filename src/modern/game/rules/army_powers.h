@@ -10,7 +10,7 @@ extern xBOOL isLegalHeroAbility(xWORD p_army, POWER *p_pow, xWORD p_cost);
 extern void  addHeroPower(xWORD p_army, POWER *p_pow);
 extern void  performSpellPower(xWORD p_army, SPELLDATA *p_sd);
 
-extern short findHeroFly(xWORD p_army);
+extern short getHeroFlightCapability(xWORD p_army);
 
 extern xWORD getItemValue(xWORD p_nItem);
 
