@@ -1524,8 +1524,8 @@ void msgNetsaveSettings(char *param_1,undefined2 param_2)
   return;
 }
 
-/* 004c2050 | FUN_004c2050 | decompiled */
-bool FUN_004c2050(short *param_1)
+/* 004c2050 | singleHumanPlayerGame | decompiled */
+bool singleHumanPlayerGame(short *param_1)
 
 {
   int iVar1;
@@ -1566,7 +1566,7 @@ bool closeToHumanPlayer(short param_1)
   short local_2;
   
   sVar7 = 0;
-  sVar2 = FUN_004c2050(&local_4);
+  sVar2 = singleHumanPlayerGame(&local_4);
   if (sVar2 == 0) {
     return false;
   }
@@ -1608,7 +1608,7 @@ undefined4 closeHumanPoints(undefined4 param_1,undefined2 param_2)
   undefined4 uVar3;
   short local_2;
   
-  sVar1 = FUN_004c2050(&local_2);
+  sVar1 = singleHumanPlayerGame(&local_2);
   if (sVar1 == 0) {
     return 0;
   }
@@ -2265,15 +2265,15 @@ LAB_004c2f31:
     local_14 = local_14 + 1;
     if (1 < local_14) {
       local_8 = 0xffffffff;
-      FUN_004c2f71();
+      compiler_unwind_w3AddEMailRegistry_xcFile_dtor_state0();
       *unaff_FS_OFFSET = local_10;
       return;
     }
   } while( true );
 }
 
-/* 004c2f71 | FUN_004c2f71 | decompiled */
-void FUN_004c2f71(void)
+/* 004c2f71 | compiler_unwind_w3AddEMailRegistry_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_w3AddEMailRegistry_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -2438,7 +2438,7 @@ LAB_004c30ea:
     local_18[3] = local_18[3] + 1;
     if (1 < local_18[3]) {
       local_8 = 0xffffffff;
-      FUN_004c3142();
+      compiler_unwind_w3GetEMailRegistry_xcFile_dtor_state0();
       if (local_18[1] <= local_18[0]) {
         local_18[1] = local_18[0];
       }
@@ -2448,8 +2448,8 @@ LAB_004c30ea:
   } while( true );
 }
 
-/* 004c3142 | FUN_004c3142 | decompiled */
-void FUN_004c3142(void)
+/* 004c3142 | compiler_unwind_w3GetEMailRegistry_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_w3GetEMailRegistry_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -2639,7 +2639,7 @@ void chsqstDraw(int param_1,undefined4 param_2,undefined4 param_3)
 
 {
   if (param_1 == 2) {
-    FUN_004b5ed0(DAT_0057f890 + 0x72,param_2,param_3);
+    drawFrame128_ImageId(DAT_0057f890 + 0x72,param_2,param_3);
   }
   return;
 }
@@ -3413,14 +3413,14 @@ undefined4 GenerateRandomMap(char *param_1,short param_2,undefined4 param_3)
   DAT_00550cea = 0;
   DAT_005302a2 = 0;
   if (param_2 == 0) {
-    cVar1 = FUN_00478f20(param_1,local_130,local_680);
+    cVar1 = generateOutdoorTerrain(param_1,local_130,local_680);
   }
   else {
     cVar1 = local_12._1_1_;
   }
   if (cVar1 == '\0') {
     local_8 = 0xffffffff;
-    FUN_004c4850();
+    compiler_unwind_GenerateRandomMap_xcFile_dtor_state0();
     uVar4 = 0;
   }
   else {
@@ -3442,7 +3442,7 @@ undefined4 GenerateRandomMap(char *param_1,short param_2,undefined4 param_3)
     ccRandomProgress(0x50);
     createRoads(local_130);
     ccRandomProgress(0x55);
-    FUN_004a20d0(0,0,(int)DAT_004fc278,(int)DAT_004fc27a);
+    doSmooth(0,0,(int)DAT_004fc278,(int)DAT_004fc27a);
     FUN_004a2ac0();
     ccRandomProgress(0x5a);
     generateMapFile(local_104);
@@ -3453,15 +3453,15 @@ undefined4 GenerateRandomMap(char *param_1,short param_2,undefined4 param_3)
     doRemap(param_1,1);
     ccRandomProgress(100);
     local_8 = 0xffffffff;
-    FUN_004c4850();
+    compiler_unwind_GenerateRandomMap_xcFile_dtor_state0();
     uVar4 = 1;
   }
   *unaff_FS_OFFSET = local_10;
   return uVar4;
 }
 
-/* 004c4850 | FUN_004c4850 | decompiled */
-void FUN_004c4850(void)
+/* 004c4850 | compiler_unwind_GenerateRandomMap_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_GenerateRandomMap_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -3803,7 +3803,7 @@ void doKOTH(undefined4 param_1)
           }
         }
         local_8 = 0xffffffff;
-        FUN_004c5001();
+        compiler_unwind_doKOTH_xcFile_dtor_state0();
       }
       sVar9 = local_18._2_2_ + 1;
       local_18 = CONCAT22(sVar9,(undefined2)local_18);
@@ -4015,22 +4015,22 @@ void doKOTH(undefined4 param_1)
       xcFile_xClose();
     }
     local_8 = 0xffffffff;
-    FUN_004c520c();
+    compiler_unwind_doKOTH_xcFile_dtor_state1();
   }
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c5001 | FUN_004c5001 | decompiled */
-void FUN_004c5001(void)
+/* 004c5001 | compiler_unwind_doKOTH_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_doKOTH_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c520c | FUN_004c520c | decompiled */
-void FUN_004c520c(void)
+/* 004c520c | compiler_unwind_doKOTH_xcFile_dtor_state1 | decompiled */
+void compiler_unwind_doKOTH_xcFile_dtor_state1(void)
 
 {
   xcFile_dtor();
@@ -4376,7 +4376,7 @@ LAB_004c5401:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004c5c1f();
+      compiler_unwind_doATH_xcFile_dtor_state0();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 8);
@@ -4496,7 +4496,7 @@ LAB_004c5401:
         }
       }
       local_8 = 0xffffffff;
-      FUN_004c5c2a();
+      compiler_unwind_doATH_xcFile_dtor_state1();
     }
     local_12 = local_12 + 1;
   } while (local_12 < 0x12);
@@ -4759,29 +4759,29 @@ LAB_004c5401:
     xcFile_xClose();
   }
   local_8 = 0xffffffff;
-  FUN_004c5f2e();
+  compiler_unwind_doATH_xcFile_dtor_state2();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c5c1f | FUN_004c5c1f | decompiled */
-void FUN_004c5c1f(void)
+/* 004c5c1f | compiler_unwind_doATH_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_doATH_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c5c2a | FUN_004c5c2a | decompiled */
-void FUN_004c5c2a(void)
+/* 004c5c2a | compiler_unwind_doATH_xcFile_dtor_state1 | decompiled */
+void compiler_unwind_doATH_xcFile_dtor_state1(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c5f2e | FUN_004c5f2e | decompiled */
-void FUN_004c5f2e(void)
+/* 004c5f2e | compiler_unwind_doATH_xcFile_dtor_state2 | decompiled */
+void compiler_unwind_doATH_xcFile_dtor_state2(void)
 
 {
   xcFile_dtor();
@@ -4824,7 +4824,7 @@ void doBOTT(void)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004c63de;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   xcFile_ctor_void();
   local_8 = 0;
   uStackY_2c = 0x4c5f8a;
@@ -4991,13 +4991,13 @@ LAB_004c6307:
     }
   }
   local_8 = 0xffffffff;
-  FUN_004c63e8();
+  compiler_unwind_doBOTT_xcFile_dtor_state0();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c63e8 | FUN_004c63e8 | decompiled */
-void FUN_004c63e8(void)
+/* 004c63e8 | compiler_unwind_doBOTT_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_doBOTT_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -5045,7 +5045,7 @@ void doHTAAP(void)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004c69b2;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   xcFile_ctor_void();
   local_8 = 0;
   uStackY_2c = 0x4c646a;
@@ -5267,13 +5267,13 @@ void doHTAAP(void)
     }
   }
   local_8 = 0xffffffff;
-  FUN_004c69bc();
+  compiler_unwind_doHTAAP_xcFile_dtor_state0();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c69bc | FUN_004c69bc | decompiled */
-void FUN_004c69bc(void)
+/* 004c69bc | compiler_unwind_doHTAAP_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_doHTAAP_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -5336,7 +5336,7 @@ void FUN_004c69d0(void)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004c77f9;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   sVar12 = 0;
   local_2f8[0] = DAT_0057f8d0;
   local_2f8[2] = DAT_0057f8d2;
@@ -6871,7 +6871,7 @@ void doIC(void)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004c9417;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   sVar8 = 0;
   do {
     iVar11 = (int)sVar8;
@@ -7087,7 +7087,7 @@ LAB_004c89bf:
           }
         }
         local_8 = 0xffffffff;
-        FUN_004c8e12();
+        compiler_unwind_doIC_xcFile_dtor_state0();
       }
       sVar8 = sVar8 + 1;
     } while (sVar8 < 8);
@@ -7417,23 +7417,23 @@ LAB_004c89bf:
       }
     }
     local_8 = 0xffffffff;
-    FUN_004c9421();
+    compiler_unwind_doIC_xcFile_dtor_state1();
   }
 LAB_004c8f1d:
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004c8e12 | FUN_004c8e12 | decompiled */
-void FUN_004c8e12(void)
+/* 004c8e12 | compiler_unwind_doIC_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_doIC_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
   return;
 }
 
-/* 004c9421 | FUN_004c9421 | decompiled */
-void FUN_004c9421(void)
+/* 004c9421 | compiler_unwind_doIC_xcFile_dtor_state1 | decompiled */
+void compiler_unwind_doIC_xcFile_dtor_state1(void)
 
 {
   xcFile_dtor();
@@ -7507,7 +7507,7 @@ void FUN_004c9430(void)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004ca954;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   local_a62 = 0xffff;
   local_2f8[3] = 0xffff;
   local_4b8 = (short *)CONCAT22(0xffff,(undefined2)local_4b8);
@@ -8609,7 +8609,7 @@ void FUN_004ca970(undefined4 param_1)
   local_8 = 0xffffffff;
   puStack_c = &LAB_004cbbc7;
   *unaff_FS_OFFSET = &local_10;
-  FUN_004ed6e0();
+  compiler_probe_and_allocate_stack_pages();
   sVar3 = 0;
   do {
     iVar7 = (int)sVar3;
@@ -10131,15 +10131,15 @@ LAB_004cc1e0:
     pcVar6 = (char *)xFileFindNext();
   }
   local_8 = 0xffffffff;
-  FUN_004cc352();
+  compiler_unwind_draw_saveas_xcFile_dtor_state0();
 LAB_004cc329:
   xSetStre(5,&DAT_0057f8e0);
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 004cc352 | FUN_004cc352 | decompiled */
-void FUN_004cc352(void)
+/* 004cc352 | compiler_unwind_draw_saveas_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_draw_saveas_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -10338,8 +10338,8 @@ void msgBribe(short param_1,short param_2,short param_3)
   return;
 }
 
-/* 004cc830 | FUN_004cc830 | decompiled */
-void FUN_004cc830(short param_1)
+/* 004cc830 | doCurrentAIEvaluation | decompiled */
+void doCurrentAIEvaluation(short param_1)
 
 {
   ushort uVar1;
@@ -10348,7 +10348,7 @@ void FUN_004cc830(short param_1)
   short sVar4;
   
   sVar4 = 0;
-  FUN_004cc990();
+  doClearCurrentData();
   sVar3 = DAT_005482c8;
   if (0 < DAT_005302a2) {
     do {
@@ -10393,15 +10393,15 @@ void FUN_004cc830(short param_1)
     }
   }
   if (param_1 != 0) {
-    FUN_004cc9c0();
+    printOutCurrentData();
   }
   return;
 }
 
-/* 004cc990 | FUN_004cc990 | decompiled */
+/* 004cc990 | doClearCurrentData | decompiled */
 /* WARNING: Type propagation algorithm not settling */
 
-void FUN_004cc990(void)
+void doClearCurrentData(void)
 
 {
   int iVar1;
@@ -10426,26 +10426,26 @@ void FUN_004cc990(void)
   return;
 }
 
-/* 004cc9c0 | FUN_004cc9c0 | decompiled */
-void FUN_004cc9c0(void)
+/* 004cc9c0 | printOutCurrentData | decompiled */
+void printOutCurrentData(void)
 
 {
   sprintf(&DAT_0055d1d8,s_In_AI_Evaluation_Routines_for_Si_004f8d94,(int)DAT_004f3e74);
-  FUN_00426ea0(0,&DAT_0055d1d8);
+  setupPrintMatrix(0,&DAT_0055d1d8);
   sprintf(&DAT_0055d1d8,s_Cities_mine__2d_enemy__2d_neutra_004f8d64,(uint)DAT_0055d228,
           (uint)DAT_0055d229,(uint)DAT_0055d22a,(uint)DAT_0055d22b);
-  FUN_00426ea0(1,&DAT_0055d1d8);
+  setupPrintMatrix(1,&DAT_0055d1d8);
   sprintf(&DAT_0055d1d8,s_Enemy_peaceCities____alliedCitie_004f8d30,(uint)DAT_0055d22c,
           (uint)DAT_0055d22d,(uint)DAT_0055d22e);
-  FUN_00426ea0(2,&DAT_0055d1d8);
+  setupPrintMatrix(2,&DAT_0055d1d8);
   sprintf(&DAT_0055d1d8,s_Heros_current__d_on_map__d_allow_004f8d08,(uint)DAT_0055d230,
           (uint)DAT_0055d231,(uint)DAT_0055d22f);
-  FUN_00426ea0(3,&DAT_0055d1d8);
+  setupPrintMatrix(3,&DAT_0055d1d8);
   sprintf(&DAT_0055d1d8,s_Armies_flyingt__2d_fast__2d_good_004f8ce0,(uint)DAT_0055d232,
           (uint)DAT_0055d233,(uint)DAT_0055d234);
-  FUN_00426ea0(4,&DAT_0055d1d8);
+  setupPrintMatrix(4,&DAT_0055d1d8);
   sprintf(&DAT_0055d1d8,s_End_of_evaluation_004f8ccc);
-  FUN_00426ea0(5,&DAT_0055d1d8);
+  setupPrintMatrix(5,&DAT_0055d1d8);
   return;
 }
 
@@ -10985,7 +10985,7 @@ void doInitialRescue(void)
   sVar11 = DAT_0057f930;
   DAT_0057f930 = DAT_0057f930 + 1;
   sVar10 = 1;
-  FUN_00426ea0(sVar11,&DAT_0055d1d8);
+  setupPrintMatrix(sVar11,&DAT_0055d1d8);
   DAT_0057f930 = DAT_0057f930 + 1;
   if (1 < DAT_005482c8) {
     uVar6 = (uint)DAT_004f3e74;
@@ -11030,7 +11030,7 @@ void doInitialRescue(void)
                   (int)sVar2,(int)*(short *)(&DAT_005658da + iVar9),pcVar3);
           uVar4 = CONCAT22(extraout_var,DAT_0057f930);
           DAT_0057f930 = DAT_0057f930 + 1;
-          FUN_00426ea0(uVar4,&DAT_0055d1d8);
+          setupPrintMatrix(uVar4,&DAT_0055d1d8);
           uVar6 = CONCAT22(sVar2 >> 0xf,
                            (&DAT_005482da)[(short)(&DAT_005658c0)[DAT_004f3e74 * 0x278] * 0xe]) &
                   0xffff007f;
@@ -11054,7 +11054,7 @@ void doInitialRescue(void)
                   (int)(short)uVar6,(int)(short)local_22);
           uVar4 = CONCAT22(extraout_var_00,DAT_0057f930);
           DAT_0057f930 = DAT_0057f930 + 1;
-          FUN_00426ea0(uVar4,&DAT_0055d1d8);
+          setupPrintMatrix(uVar4,&DAT_0055d1d8);
           if (local_12 != -1) {
             puVar12 = (undefined4 *)(&DAT_005302a8 + local_12 * 0xde);
           }
@@ -11071,7 +11071,7 @@ void doInitialRescue(void)
                   puVar12,(int)local_e,(int)local_10,(int)local_8,(int)local_6);
           sVar10 = DAT_0057f930;
           DAT_0057f930 = DAT_0057f930 + 1;
-          FUN_00426ea0(sVar10,&DAT_0055d1d8);
+          setupPrintMatrix(sVar10,&DAT_0055d1d8);
           chooseAndActOnRescue(&local_20);
           deselectGroup();
         }
@@ -11141,13 +11141,13 @@ void chooseAndActOnRescue(short *param_1)
   sprintf(&DAT_0055d1d8,s_Check__d__s_004f8f28,iVar5,puVar2);
   sVar1 = DAT_0057f930;
   DAT_0057f930 = DAT_0057f930 + 1;
-  FUN_00426ea0(sVar1,&DAT_0055d1d8);
+  setupPrintMatrix(sVar1,&DAT_0055d1d8);
   if (sVar3 != -1) {
     sprintf(&DAT_0055d1d8,s_Move_rescue_to__d___s___>__d___d_004f8f04,iVar5,
             &DAT_005302a8 + iVar5 * 0xde,(int)sVar7,(int)sVar4);
     uVar8 = CONCAT22(extraout_var,DAT_0057f930);
     DAT_0057f930 = DAT_0057f930 + 1;
-    FUN_00426ea0(uVar8,&DAT_0055d1d8);
+    setupPrintMatrix(uVar8,&DAT_0055d1d8);
     printWaitOrEvent(2000);
     if (local_6 == 0) {
       uVar8 = 3;
@@ -11167,7 +11167,7 @@ void chooseAndActOnRescue(short *param_1)
     sprintf(&DAT_0055d1d8,s_Move_rescue_to_point___d___d__004f8ee4,(int)sVar7,(int)sVar4);
     uVar6 = CONCAT22(extraout_var_00,DAT_0057f930);
     DAT_0057f930 = DAT_0057f930 + 1;
-    FUN_00426ea0(uVar6,&DAT_0055d1d8);
+    setupPrintMatrix(uVar6,&DAT_0055d1d8);
     printWaitOrEvent(2000);
     setGroupTask(6,0,sVar7,sVar4);
     moveArmy(sVar7,sVar4,0);
@@ -11267,7 +11267,7 @@ int testEnvironment(short param_1,short param_2,short *param_3,short param_4)
                               (int)(short)local_24,(int)sVar3,local_c,local_10,(int)sVar2);
                       sVar2 = DAT_0057f930;
                       DAT_0057f930 = DAT_0057f930 + 1;
-                      FUN_00426ea0(sVar2,&DAT_0055d1d8);
+                      setupPrintMatrix(sVar2,&DAT_0055d1d8);
                       if (sVar3 < param_3[1]) {
                         param_3[1] = sVar3;
                         *param_3 = sVar6;
@@ -12210,13 +12210,13 @@ undefined2 findNewCost(undefined4 param_1)
     local_12 = local_18e;
   }
   local_8 = 0xffffffff;
-  FUN_004cf5c4();
+  compiler_unwind_findNewCost_xcFile_dtor_state0();
   *unaff_FS_OFFSET = local_10;
   return local_12;
 }
 
-/* 004cf5c4 | FUN_004cf5c4 | decompiled */
-void FUN_004cf5c4(void)
+/* 004cf5c4 | compiler_unwind_findNewCost_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_findNewCost_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -12371,7 +12371,7 @@ BNetBIC_StartUp(LPSTARTUPINFOA param_1,uint param_2,uint param_3,char *param_4,c
                          (LPPROCESS_INFORMATION)(param_1 + 1));
   param_1[0xb].dwYCountChars = DVar2;
   if (DVar2 == 0) {
-    pBVar5 = (LPBYTE)FUN_004d01c5();
+    pBVar5 = (LPBYTE)desc_BNetBIC_get_last_error();
     param_1[0xd].lpReserved2 = pBVar5;
   }
   else if ((DVar2 == 1) && (DVar2 = WaitForInputIdle((HANDLE)param_1[1].cb,30000), DVar2 == 0)) {
@@ -12611,11 +12611,11 @@ LAB_004cfd23:
         if ((iVar3 == 0) && (local_14 != 0)) {
           BVar4 = DeleteFileA(local_12c);
           if (BVar4 == 0) {
-            FUN_004d01c5();
+            desc_BNetBIC_get_last_error();
           }
           BVar4 = MoveFileA(local_230,local_12c);
           if (BVar4 == 0) {
-            FUN_004d01c5();
+            desc_BNetBIC_get_last_error();
           }
         }
         if (*(HANDLE *)(param_1 + 0x30c) != (HANDLE)0x0) {

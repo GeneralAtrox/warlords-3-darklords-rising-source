@@ -1615,7 +1615,7 @@ LAB_00402d00:
       xcFile_xClose();
     }
     local_8 = 0xffffffff;
-    FUN_0040303d();
+    compiler_unwind_draw_selist_xcFile_dtor_state0();
   }
   else {
     xSetStrv(6,&DAT_004f20bc);
@@ -1627,8 +1627,8 @@ LAB_00402d00:
   return;
 }
 
-/* 0040303d | FUN_0040303d | decompiled */
-void FUN_0040303d(void)
+/* 0040303d | compiler_unwind_draw_selist_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_draw_selist_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -3080,8 +3080,8 @@ undefined4 getEngineeringSkill(short param_1)
         if (cVar5 != '\0') {
           sVar9 = local_e;
         }
-        sVar6 = FUN_00409d10(sVar8,uVar2,uVar3,0xc);
-        sVar7 = FUN_00409e80(sVar8,uVar2,uVar3,0xc);
+        sVar6 = getBestSpellPower(sVar8,uVar2,uVar3,0xc);
+        sVar7 = getBestItemPower(sVar8,uVar2,uVar3,0xc);
         sVar7 = sVar9 + sVar6 + sVar7;
         if (local_12 < sVar7) {
           local_12 = sVar7;
@@ -4001,19 +4001,19 @@ void do_command(ushort param_1)
         if (0 < DAT_004f9cb0) {
           playFX(0x19,0xffffffff);
         }
-        FUN_00407d40(9,CONCAT22(uStack_2,sVar9),sVar13);
+        Combat_drawAnimation(9,CONCAT22(uStack_2,sVar9),sVar13);
         return;
       }
       if (0 < DAT_004f9cb0) {
         playFX(1,0xffffffff);
       }
-      FUN_00407d40(0,CONCAT22(uStack_2,sVar9),sVar13);
+      Combat_drawAnimation(0,CONCAT22(uStack_2,sVar9),sVar13);
       return;
     }
     if (0 < DAT_004f9cb0) {
       playFX(0x17,0xffffffff);
     }
-    FUN_00407d40(10,CONCAT22(uStack_2,sVar9),sVar13);
+    Combat_drawAnimation(10,CONCAT22(uStack_2,sVar9),sVar13);
     return;
   case 1:
   case 0x12:
@@ -4048,19 +4048,19 @@ void do_command(ushort param_1)
         if (0 < DAT_004f9cb0) {
           playFX(0x1e,0xffffffff);
         }
-        FUN_00407d40(9,sVar13,sVar14);
+        Combat_drawAnimation(9,sVar13,sVar14);
         return;
       }
       if (0 < DAT_004f9cb0) {
         playFX(2,0xffffffff);
       }
-      FUN_00407d40(0,sVar13,sVar14);
+      Combat_drawAnimation(0,sVar13,sVar14);
       return;
     }
     if (0 < DAT_004f9cb0) {
       playFX(0x1c,0xffffffff);
     }
-    FUN_00407d40(10,sVar13,sVar14);
+    Combat_drawAnimation(10,sVar13,sVar14);
     return;
   case 2:
     pcVar12 = DAT_004f9c88 + (short)DAT_004f9ca0 * 0x20;
@@ -4181,9 +4181,10 @@ void do_command(ushort param_1)
       }
       uVar17 = 5;
     }
-    FUN_00407d40(uVar17,iVar3,
-                 CONCAT22((short)((uint)iVar16 >> 0x10),
-                          sVar13 + ((uVar1 - uVar2 & 3 ^ uVar2) - uVar2) * 0x36));
+    Combat_drawAnimation
+              (uVar17,iVar3,
+               CONCAT22((short)((uint)iVar16 >> 0x10),
+                        sVar13 + ((uVar1 - uVar2 & 3 ^ uVar2) - uVar2) * 0x36));
 LAB_00407399:
     DAT_004f9ca0 = DAT_004f9ca0 + 1;
     DAT_004f9c7c = (short)DAT_004f9c88[(short)DAT_004f9ca0 * 0x20 + 0x17];
@@ -4196,13 +4197,13 @@ LAB_00407399:
         do {
           xcDisplay_xRedrawBackdrop_int_int_int_int((int)(short)iVar4,(int)sVar13,0x30,0xd9);
           iVar4 = CONCAT22((short)((uint)iVar4 >> 0x10),(short)iVar4 + sVar9);
-          FUN_00407bc0(1,iVar4,CONCAT22(sVar9,sVar13),CONCAT22(extraout_var,DAT_004f9ca0));
+          draw_from(1,iVar4,CONCAT22(sVar9,sVar13),CONCAT22(extraout_var,DAT_004f9ca0));
           sVar14 = sVar14 + -1;
         } while (sVar14 != 0);
       }
       xcDisplay_xRedrawBackdrop_int_int_int_int((int)(short)iVar4,(int)sVar13,0x30,0xd9);
-      FUN_00407bc0(1,iVar3,CONCAT22(sVar9,sVar13),CONCAT22(extraout_var_01,DAT_004f9ca0));
-      FUN_00407bc0(1,CONCAT22(sVar13,uVar8),CONCAT22(sVar9,sVar13),DAT_004f9ca0 + 4);
+      draw_from(1,iVar3,CONCAT22(sVar9,sVar13),CONCAT22(extraout_var_01,DAT_004f9ca0));
+      draw_from(1,CONCAT22(sVar13,uVar8),CONCAT22(sVar9,sVar13),DAT_004f9ca0 + 4);
       return;
     }
     return;
@@ -4269,9 +4270,10 @@ LAB_00407399:
       }
       uVar17 = 5;
     }
-    FUN_00407d40(uVar17,iVar3,
-                 CONCAT22((short)((uint)iVar16 >> 0x10),
-                          sVar13 + ((uVar2 - uVar1 & 3 ^ uVar1) - uVar1) * 0x36));
+    Combat_drawAnimation
+              (uVar17,iVar3,
+               CONCAT22((short)((uint)iVar16 >> 0x10),
+                        sVar13 + ((uVar2 - uVar1 & 3 ^ uVar1) - uVar1) * 0x36));
 LAB_00407642:
     DAT_004f9c9c = DAT_004f9c9c + 1;
     DAT_004f9c98 = (short)DAT_004f9c88[(short)DAT_004f9c9c * 0x20 + 0x117];
@@ -4288,14 +4290,13 @@ LAB_00407642:
           iVar4 = CONCAT22((short)((uint)iVar4 >> 0x10),
                            sVar15 - (short)(0x31 / (longlong)(iVar3 + 1)));
           xcDisplay_xRedrawBackdrop_int_int_int_int((int)sVar15,(int)sVar13,0x30,0xd9);
-          FUN_00407bc0(0,iVar4,CONCAT22(uStack_4,sVar13),CONCAT22(extraout_var_00,DAT_004f9c9c));
+          draw_from(0,iVar4,CONCAT22(uStack_4,sVar13),CONCAT22(extraout_var_00,DAT_004f9c9c));
           sVar14 = sVar14 + -1;
         } while (sVar14 != 0);
       }
       xcDisplay_xRedrawBackdrop_int_int_int_int((int)(short)iVar4,(int)sVar13,0x30,0xd9);
-      FUN_00407bc0(0,sVar9 + -0x31,CONCAT22(uStack_4,sVar13),CONCAT22(extraout_var_02,DAT_004f9c9c))
-      ;
-      FUN_00407bc0(0,CONCAT22(sVar13,sVar9),CONCAT22(uStack_4,sVar13),DAT_004f9c9c + 4);
+      draw_from(0,sVar9 + -0x31,CONCAT22(uStack_4,sVar13),CONCAT22(extraout_var_02,DAT_004f9c9c));
+      draw_from(0,CONCAT22(sVar13,sVar9),CONCAT22(uStack_4,sVar13),DAT_004f9c9c + 4);
       return;
     }
     return;
@@ -4335,7 +4336,7 @@ LAB_00407642:
     if (0 < DAT_004f9cb0) {
       playFX(0x15,0xffffffff);
     }
-    FUN_00407d40(8,iVar3,CONCAT22((short)((uint)iVar16 >> 0x10),sVar13));
+    Combat_drawAnimation(8,iVar3,CONCAT22((short)((uint)iVar16 >> 0x10),sVar13));
     sVar9 = DAT_004f20fc / 10;
     iVar16 = (int)(short)(sVar13 + 0x31);
     sVar13 = DAT_004f20fc % 10;
@@ -4363,8 +4364,9 @@ LAB_00407642:
     if (0 < DAT_004f9cb0) {
       playFX(0x1a,0xffffffff);
     }
-    FUN_00407d40(8,CONCAT22((short)((uint)iVar4 >> 0x10),sVar13 + 0x31),
-                 CONCAT22((short)((uint)iVar16 >> 0x10),sVar9));
+    Combat_drawAnimation
+              (8,CONCAT22((short)((uint)iVar4 >> 0x10),sVar13 + 0x31),
+               CONCAT22((short)((uint)iVar16 >> 0x10),sVar9));
     sVar14 = DAT_004f20f8 / 10;
     iVar3 = (int)(short)(sVar9 + 0x31);
     sVar9 = DAT_004f20f8 % 10;
@@ -4432,8 +4434,8 @@ LAB_004078a3:
   return;
 }
 
-/* 00407bc0 | FUN_00407bc0 | decompiled */
-void FUN_00407bc0(char param_1,uint param_2,short param_3,short param_4)
+/* 00407bc0 | draw_from | decompiled */
+void draw_from(char param_1,uint param_2,short param_3,short param_4)
 
 {
   char cVar1;
@@ -4490,8 +4492,8 @@ void FUN_00407bc0(char param_1,uint param_2,short param_3,short param_4)
   return;
 }
 
-/* 00407d40 | FUN_00407d40 | decompiled */
-void FUN_00407d40(short param_1,short param_2,short param_3)
+/* 00407d40 | Combat_drawAnimation | decompiled */
+void Combat_drawAnimation(short param_1,short param_2,short param_3)
 
 {
   ushort uVar1;
@@ -4701,23 +4703,23 @@ void FUN_00407d40(short param_1,short param_2,short param_3)
     }
   }
   local_8 = local_8 & 0xffffff00;
-  FUN_00408169();
+  compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state1();
   local_8 = 0xffffffff;
-  FUN_0040817e();
+  compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state0();
   *unaff_FS_OFFSET = local_10;
   return;
 }
 
-/* 00408169 | FUN_00408169 | decompiled */
-void FUN_00408169(void)
+/* 00408169 | compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state1 | decompiled */
+void compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state1(void)
 
 {
   xcBmap_dtor();
   return;
 }
 
-/* 0040817e | FUN_0040817e | decompiled */
-void FUN_0040817e(void)
+/* 0040817e | compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state0 | decompiled */
+void compiler_unwind_Combat_drawAnimation_xcBmap_dtor_state0(void)
 
 {
   xcBmap_dtor();
@@ -4844,7 +4846,7 @@ joined_r0x004083f9:
             &DAT_005302a8 + iVar3 * 0xde,(int)sStack_52);
     uVar5 = CONCAT22(extraout_var,DAT_004f9cb8);
     DAT_004f9cb8 = DAT_004f9cb8 + 1;
-    FUN_00426ea0(uVar5,&DAT_0055d1d8);
+    setupPrintMatrix(uVar5,&DAT_0055d1d8);
     selectVectorArmies(CONCAT22(auStack_50[0],sStack_52),CONCAT22(sStack_52,local_54),param_1);
     printWaitOrEvent(2000);
   } while( true );
@@ -4920,7 +4922,7 @@ void selectVectorArmies(short param_1,undefined4 param_2,short param_3)
             &DAT_005302a8 + (short)param_2 * 0xde);
     uVar6 = CONCAT22(extraout_var,DAT_004f9cb8);
     DAT_004f9cb8 = DAT_004f9cb8 + 1;
-    FUN_00426ea0(uVar6,&DAT_0055d1d8);
+    setupPrintMatrix(uVar6,&DAT_0055d1d8);
     doVectorThisArmy(_local_2,param_2);
     param_1 = param_1 + -1;
     if (param_1 < 1) {
@@ -5426,8 +5428,8 @@ void msgChat(byte param_1,int param_2,char *param_3)
   return;
 }
 
-/* 004090a0 | FUN_004090a0 | decompiled */
-void FUN_004090a0(char *param_1)
+/* 004090a0 | sendChatMessage | decompiled */
+void sendChatMessage(char *param_1)
 
 {
   char cVar1;
@@ -5973,8 +5975,8 @@ uint isSpellActive(short param_1,short param_2)
   return uVar3 & 0xffffff00;
 }
 
-/* 00409d10 | FUN_00409d10 | decompiled */
-void FUN_00409d10(short param_1,short param_2,short param_3,short param_4)
+/* 00409d10 | getBestSpellPower | decompiled */
+void getBestSpellPower(short param_1,short param_2,short param_3,short param_4)
 
 {
   int iVar1;
@@ -6042,8 +6044,8 @@ void FUN_00409d10(short param_1,short param_2,short param_3,short param_4)
   return;
 }
 
-/* 00409e80 | FUN_00409e80 | decompiled */
-void FUN_00409e80(short param_1,short param_2,short param_3,short param_4)
+/* 00409e80 | getBestItemPower | decompiled */
+void getBestItemPower(short param_1,short param_2,short param_3,short param_4)
 
 {
   bool bVar1;
@@ -6141,8 +6143,8 @@ void FUN_00409e80(short param_1,short param_2,short param_3,short param_4)
   return;
 }
 
-/* 0040a0d0 | FUN_0040a0d0 | decompiled */
-short FUN_0040a0d0(short param_1,short param_2)
+/* 0040a0d0 | getTotalItemPower | decompiled */
+short getTotalItemPower(short param_1,short param_2)
 
 {
   short sVar1;
@@ -7710,7 +7712,7 @@ void doAGradePhase(short param_1,undefined2 param_2)
   sprintf(&DAT_0055d1d8,s_A_Grade_stack__d_leader__d___con_004f21e4,(int)param_1,(int)sVar2);
   uVar3 = CONCAT22(extraout_var,DAT_0055d290);
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(uVar3,&DAT_0055d1d8);
+  setupPrintMatrix(uVar3,&DAT_0055d1d8);
   doContinuedAGradeSweep(param_1,CONCAT22(extraout_var_00,param_2));
   iVar1 = DAT_004f3e74 * 0x49a + iVar4;
   if (((&DAT_0055a378)[iVar1] & 4) != 0) {
@@ -7787,7 +7789,7 @@ void doContinuedAGradeSweep(short param_1,short param_2)
       ;
       sVar2 = DAT_0055d290;
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(sVar2,&DAT_0055d1d8);
+      setupPrintMatrix(sVar2,&DAT_0055d1d8);
       iVar7 = sVar9 * 0x1c;
       sVar2 = checkFormCondition(CONCAT22((short)((uint)iVar7 >> 0x10),
                                           *(undefined2 *)(&DAT_005482ca + iVar7)),
@@ -7798,7 +7800,7 @@ void doContinuedAGradeSweep(short param_1,short param_2)
                 CONCAT22(sStack_2,sStack_4));
         sVar9 = DAT_0055d290;
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(sVar9,&DAT_0055d1d8);
+        setupPrintMatrix(sVar9,&DAT_0055d1d8);
         FUN_0040fca0(param_1);
         performLegalCheckOnStacks();
         return;
@@ -7836,7 +7838,7 @@ void doContinuedAGradeSweep(short param_1,short param_2)
       sprintf(&DAT_0055d1d8,s________New_Quest_Stuff___d_______004f226c,(int)local_6);
       sVar2 = DAT_0055d290;
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(sVar2,&DAT_0055d1d8);
+      setupPrintMatrix(sVar2,&DAT_0055d1d8);
       printWaitOrEvent(2000);
       goto switchD_0040ca55_default;
     case 6:
@@ -7861,7 +7863,7 @@ void doContinuedAGradeSweep(short param_1,short param_2)
     sVar2 = DAT_0055d290;
 LAB_0040cc5d:
     DAT_0055d290 = sVar2 + 1;
-    FUN_00426ea0(sVar2,&DAT_0055d1d8);
+    setupPrintMatrix(sVar2,&DAT_0055d1d8);
 switchD_0040ca55_default:
     sVar2 = performLegalCheckOnThisStack(DAT_004fa620);
     if (sVar2 == 0) {
@@ -7899,7 +7901,7 @@ LAB_0040cd7d:
             (int)local_12,(int)sVar2);
     uVar4 = CONCAT22(extraout_var,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar4,&DAT_0055d1d8);
+    setupPrintMatrix(uVar4,&DAT_0055d1d8);
     if ((sVar2 < 8) || (bVar10 = local_e < 0, local_e = local_e + -1, bVar10)) goto LAB_0040cd7d;
   } while( true );
 }
@@ -7949,7 +7951,7 @@ undefined4 aGotoRuin(undefined4 param_1)
     sprintf(&DAT_0055d1d8,s_Hero_at_ruin__s___now_explore_004f232c,&DAT_00550cf0 + iVar6 * 0xb8);
     sVar2 = DAT_0055d290;
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(sVar2,&DAT_0055d1d8);
+    setupPrintMatrix(sVar2,&DAT_0055d1d8);
     printWaitOrEvent(2000);
     aiSearch(param_1);
     deselectGroup();
@@ -8006,7 +8008,7 @@ uint moveAStack(undefined2 param_1,undefined4 param_2)
     sprintf(&DAT_0055d1d8,s_Leader_KIAd_Now__d_004f234c,(int)sVar3);
     uVar2 = CONCAT22(extraout_var_00,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar2,&DAT_0055d1d8);
+    setupPrintMatrix(uVar2,&DAT_0055d1d8);
     printWaitOrEvent(2000);
   }
   if ((*(byte *)((int)&DAT_005482da + sVar3 * 0x1c + 1) & 0x40) == 0) {
@@ -8042,7 +8044,7 @@ undefined4 anotherAGrade(undefined2 param_1,undefined2 param_2)
           (int)local_2);
   uVar2 = CONCAT22(extraout_var_01,DAT_0055d290);
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(uVar2,&DAT_0055d1d8);
+  setupPrintMatrix(uVar2,&DAT_0055d1d8);
   printWaitOrEvent(2000);
   if (1 < sVar1) {
     createAGradeStack(local_10,&local_10);
@@ -8177,15 +8179,15 @@ undefined4 aGotoQuest(void)
       sprintf(&DAT_0055d1d8,s________New_Quest_Stuff___d___d____004f2464,(int)sVar4,(int)sVar2);
       sVar4 = DAT_0055d290;
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(sVar4,&DAT_0055d1d8);
+      setupPrintMatrix(sVar4,&DAT_0055d1d8);
       sprintf(&DAT_0055d1d8,s________Goto___d___d__________004f2444,(int)sStack_4,(int)local_6);
       uVar5 = CONCAT22(extraout_var,DAT_0055d290);
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(uVar5,&DAT_0055d1d8);
+      setupPrintMatrix(uVar5,&DAT_0055d1d8);
       sprintf(&DAT_0055d1d8,s_Check_Army_69__d_004f2430,(uint)((DAT_00548a70 & 0x3c00) >> 10));
       uVar5 = CONCAT22(extraout_var_00,DAT_0055d290);
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(uVar5,&DAT_0055d1d8);
+      setupPrintMatrix(uVar5,&DAT_0055d1d8);
       switch(sVar3) {
       case 1:
       case 2:
@@ -8199,7 +8201,7 @@ undefined4 aGotoQuest(void)
                );
         uVar5 = CONCAT22(extraout_var_03,DAT_0055d290);
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(uVar5,&DAT_0055d1d8);
+        setupPrintMatrix(uVar5,&DAT_0055d1d8);
         uVar5 = aGotoRuin(CONCAT22(unaff_retaddr,sStack_2));
         return uVar5;
       case 6:
@@ -8208,7 +8210,7 @@ undefined4 aGotoQuest(void)
                );
         uVar5 = CONCAT22(extraout_var_04,DAT_0055d290);
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(uVar5,&DAT_0055d1d8);
+        setupPrintMatrix(uVar5,&DAT_0055d1d8);
         uVar5 = aGotoSite(CONCAT22(unaff_retaddr,sStack_2),sVar3);
         return uVar5;
       }
@@ -8220,20 +8222,20 @@ switchD_0040d617_caseD_1:
   sprintf(&DAT_0055d1d8,s________Goto_City__s_________004f2414,&DAT_005302a8 + sStack_2 * 0xde);
   uVar5 = CONCAT22(extraout_var_01,DAT_0055d290);
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(uVar5,&DAT_0055d1d8);
+  setupPrintMatrix(uVar5,&DAT_0055d1d8);
   sVar4 = aGotoEnemyCity(CONCAT22(unaff_retaddr,sStack_2),6);
   if (sVar4 != 0) {
     sprintf(&DAT_0055d1d8,s_Check_A_Grade_Stack_004f2400);
     uVar5 = CONCAT22(extraout_var_02,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar5,&DAT_0055d1d8);
+    setupPrintMatrix(uVar5,&DAT_0055d1d8);
     anotherAGrade(CONCAT22(sStack_2,sStack_4),CONCAT22(sStack_4,local_6));
     return 1;
   }
   sprintf(&DAT_0055d1d8,s_Don_t_check_A_Grade_Stack_004f23e4);
   sVar4 = DAT_0055d290;
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(sVar4,&DAT_0055d1d8);
+  setupPrintMatrix(sVar4,&DAT_0055d1d8);
   return 0;
 }
 
@@ -8532,7 +8534,7 @@ void checkNewAGradeArmies(undefined4 param_1,undefined4 param_2,int param_3)
                     ((ushort)(&DAT_005482d6)[iVar10 * 0xe] & 0x1f)) * 0xfc);
             uVar7 = CONCAT22(extraout_var,DAT_0055d290);
             DAT_0055d290 = DAT_0055d290 + 1;
-            FUN_00426ea0(uVar7,&DAT_0055d1d8);
+            setupPrintMatrix(uVar7,&DAT_0055d1d8);
             uVar6 = CONCAT22(extraout_var_01,(&DAT_005482d6)[iVar10 * 0xe]) & 0xffff001f;
             uVar9 = (ushort)uVar6;
             if ((uVar9 < 0xc) || (sVar12 + 0xc <= (int)(short)uVar9)) {
@@ -8589,7 +8591,7 @@ void checkNewAGradeArmies(undefined4 param_1,undefined4 param_2,int param_3)
                     (int)(char)(&DAT_005482df)[iVar5]);
             uVar7 = CONCAT22(extraout_var_00,DAT_0055d290);
             DAT_0055d290 = DAT_0055d290 + 1;
-            FUN_00426ea0(uVar7,&DAT_0055d1d8);
+            setupPrintMatrix(uVar7,&DAT_0055d1d8);
           }
         }
       }
@@ -8660,7 +8662,7 @@ undefined4 killHumanOnSquare(undefined4 param_1,undefined4 param_2,short param_3
             (int)param_3,(int)param_4);
     uVar2 = CONCAT22(extraout_var,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar2,&DAT_0055d1d8);
+    setupPrintMatrix(uVar2,&DAT_0055d1d8);
     ccTreachery(CONCAT22(extraout_var_00,DAT_004f3e74),uVar5);
     ccDiplomacyStanding(CONCAT22(extraout_var_01,DAT_004f3e74),uVar5,2,1);
     ccDiplomacyStanding(uVar5,CONCAT22(extraout_var_02,DAT_004f3e74),2,0);
@@ -8883,12 +8885,12 @@ void doStacks(void)
     sprintf(&DAT_0055d1d8,s_Do_New_Stack_Procedures_004f2594);
     uVar1 = CONCAT22(extraout_var,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar1,&DAT_0055d1d8);
+    setupPrintMatrix(uVar1,&DAT_0055d1d8);
     formFreeHeroStacks();
     sprintf(&DAT_0055d1d8,s_Continue_New_Stack_Procedures_004f2574);
     uVar1 = CONCAT22(extraout_var_00,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar1,&DAT_0055d1d8);
+    setupPrintMatrix(uVar1,&DAT_0055d1d8);
     continueStacks();
   }
   return;
@@ -8938,7 +8940,7 @@ void continueStacks(void)
               (int)*(short *)(iVar2 + 0x55a390),(int)*(short *)(iVar2 + 0x55a392));
       uVar4 = CONCAT22(extraout_var,DAT_0055d290);
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(uVar4,&DAT_0055d1d8);
+      setupPrintMatrix(uVar4,&DAT_0055d1d8);
       iVar2 = iVar5 + DAT_004f3e74 * 0x49a;
       if (((*(ushort *)(&DAT_0055a378 + iVar2) & 1) != 0) &&
          ((*(ushort *)(&DAT_0055a378 + iVar2) & 0x10) == 0)) {
@@ -8946,7 +8948,7 @@ void continueStacks(void)
                 (int)*(short *)(&DAT_0055a37c + iVar2));
         uVar4 = CONCAT22(extraout_var_00,DAT_0055d290);
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(uVar4,&DAT_0055d1d8);
+        setupPrintMatrix(uVar4,&DAT_0055d1d8);
         iVar5 = iVar5 + DAT_004f3e74 * 0x49a;
         sVar3 = *(short *)(&DAT_0055a37c + iVar5);
         if (((&DAT_0055a378)[iVar5] & 4) != 0) {
@@ -8973,14 +8975,14 @@ void continueStacks(void)
             (int)*(short *)(iVar5 + 0x55a392 + DAT_004f3e74 * 0x49a));
     uVar4 = CONCAT22(extraout_var_01,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar4,&DAT_0055d1d8);
+    setupPrintMatrix(uVar4,&DAT_0055d1d8);
     (&DAT_0055a378)[DAT_004f3e74 * 0x49a + iVar5] =
          (&DAT_0055a378)[DAT_004f3e74 * 0x49a + iVar5] | 0x10;
     sprintf(&DAT_0055d1d8,s_Stack__d_is_Active_check___d___d_004f25f4,iVar7,(int)DAT_00548ac6,
             (int)DAT_00548ac8);
     uVar4 = CONCAT22(extraout_var_02,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar4,&DAT_0055d1d8);
+    setupPrintMatrix(uVar4,&DAT_0055d1d8);
     iVar5 = iVar5 + DAT_004f3e74 * 0x49a;
     if (((&DAT_0055a378)[iVar5] & 4) != 0) {
       sprintf(&DAT_0055d1d8,s_Questing___d___d__hero__d_004f25d8,
@@ -8988,7 +8990,7 @@ void continueStacks(void)
               (int)*(short *)(&DAT_0055a3a4 + iVar5));
       uVar4 = CONCAT22(extraout_var_03,DAT_0055d290);
       DAT_0055d290 = DAT_0055d290 + 1;
-      FUN_00426ea0(uVar4,&DAT_0055d1d8);
+      setupPrintMatrix(uVar4,&DAT_0055d1d8);
     }
     printWaitOrEvent(2000);
     sVar6 = notAtSameLocation(sVar8);
@@ -9013,14 +9015,14 @@ void continueStacks(void)
                 &DAT_005302a8 + *(short *)(&DAT_00557242 + iVar2 * 0x10) * 0xde);
         uVar4 = CONCAT22(extraout_var_04,DAT_0055d290);
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(uVar4,&DAT_0055d1d8);
+        setupPrintMatrix(uVar4,&DAT_0055d1d8);
         (&DAT_0055a376)[DAT_004f3e74 * 0x49a] = (&DAT_00557242)[DAT_004f3e74 * 0x10];
       }
       else {
         sprintf(&DAT_0055d1d8,s_No_Quest_City_Set_004f25ac);
         sVar8 = DAT_0055d290;
         DAT_0055d290 = DAT_0055d290 + 1;
-        FUN_00426ea0(sVar8,&DAT_0055d1d8);
+        setupPrintMatrix(sVar8,&DAT_0055d1d8);
         (&DAT_0055a376)[DAT_004f3e74 * 0x49a] = (&DAT_00557242)[DAT_004f3e74 * 0x10];
       }
     }
@@ -9069,7 +9071,7 @@ void formFreeHeroStacks(void)
   sprintf(&DAT_0055d1d8,s_Starting_new_stack_procedures_004f26cc);
   sVar5 = DAT_0055d290;
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(sVar5,&DAT_0055d1d8);
+  setupPrintMatrix(sVar5,&DAT_0055d1d8);
   sStack_6 = 1;
   if (1 < DAT_005482c8) {
     do {
@@ -9088,7 +9090,7 @@ void formFreeHeroStacks(void)
                     (int)sVar4);
             uVar7 = CONCAT22(extraout_var,DAT_0055d290);
             DAT_0055d290 = DAT_0055d290 + 1;
-            FUN_00426ea0(uVar7,&DAT_0055d1d8);
+            setupPrintMatrix(uVar7,&DAT_0055d1d8);
             sVar5 = checkFormCondition(sVar5,sVar2,1);
             if (sVar5 != 0) {
               sVar5 = createAGradeStack(CONCAT22(sStack_6,sStack_6),0);
@@ -9418,7 +9420,7 @@ uint performLegalCheckOnThisStack(undefined4 param_1)
     sprintf(&DAT_0055d1d8,s_Leader__d_of_Stack__d_KIA_d_so_d_004f272c,iVar16,iVar7);
     uVar11 = CONCAT22(extraout_var,DAT_0055d290);
     DAT_0055d290 = DAT_0055d290 + 1;
-    FUN_00426ea0(uVar11,&DAT_0055d1d8);
+    setupPrintMatrix(uVar11,&DAT_0055d1d8);
   }
   else if (!bVar21) {
     sVar19 = isArmyFlying(CONCAT22(uStack_24,local_26),
@@ -9453,7 +9455,7 @@ uint performLegalCheckOnThisStack(undefined4 param_1)
           sprintf(&DAT_0055d1d8,s__d_Army__d_has_been_KIA_d_004f2710,iVar7,iVar18);
           sVar19 = DAT_0055d290;
           DAT_0055d290 = DAT_0055d290 + 1;
-          FUN_00426ea0(sVar19,&DAT_0055d1d8);
+          setupPrintMatrix(sVar19,&DAT_0055d1d8);
         }
         else if (((short)local_30 == -1) ||
                 ((int)*(short *)(&DAT_0055a3a8 + uVar15 * 0x49a + iVar8) <=
@@ -9481,7 +9483,7 @@ uint performLegalCheckOnThisStack(undefined4 param_1)
           sprintf(&DAT_0055d1d8,s__d_Army__d_has_been_removed_as_S_004f26ec,iVar7,iVar18);
           sVar19 = DAT_0055d290;
           DAT_0055d290 = DAT_0055d290 + 1;
-          FUN_00426ea0(sVar19,&DAT_0055d1d8);
+          setupPrintMatrix(sVar19,&DAT_0055d1d8);
           bVar3 = true;
         }
       }
@@ -9660,7 +9662,7 @@ void showStackDetails(void)
   }
   uVar4 = CONCAT22(uVar5,DAT_0055d290);
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(uVar4,&DAT_0055d1d8);
+  setupPrintMatrix(uVar4,&DAT_0055d1d8);
   if (bVar1) {
     performLegalCheckOnStacks();
     printStackLeader(CONCAT22(extraout_var_00,DAT_004fa628));
@@ -9685,7 +9687,7 @@ void showStackEvents(void)
   sprintf(&DAT_0055d1d8,s_Current_Stack__d_Events_004f2784,(int)DAT_004fa628);
   uVar1 = CONCAT22(extraout_var,DAT_0055d290);
   DAT_0055d290 = DAT_0055d290 + 1;
-  FUN_00426ea0(uVar1,&DAT_0055d1d8);
+  setupPrintMatrix(uVar1,&DAT_0055d1d8);
   printStackLeader(CONCAT22(extraout_var_00,DAT_004fa628));
   printStackArmies(CONCAT22(extraout_var_01,DAT_004fa628));
   printWaitOrEvent(2000);

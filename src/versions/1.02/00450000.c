@@ -30,7 +30,7 @@ void newheroDraw(undefined4 param_1,undefined4 param_2,undefined4 param_3)
     cBigStratDisplay_Redraw(0,param_2,param_3);
     return;
   case 3:
-    FUN_004bbf20(0x3f,param_2,param_3);
+    drawFrame128_ImageId(0x3f,param_2,param_3);
     return;
   case 4:
     xDrawImageData(*DAT_00568434 + 0x22,param_2,param_3);
@@ -496,13 +496,13 @@ void findHeroIdentity(short *param_1)
     }
   }
   local_8 = 0xffffffff;
-  FUN_00450d42();
+  compiler_unwind_findHeroIdentity_xcFile_dtor_state0();
   *unaff_FS_OFFSET = CONCAT22(uStack_e,local_10);
   return;
 }
 
-/* 00450d42 | FUN_00450d42 | decompiled */
-void FUN_00450d42(void)
+/* 00450d42 | compiler_unwind_findHeroIdentity_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_findHeroIdentity_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -661,9 +661,9 @@ uint herolstEvent(short *param_1)
       sVar1 = (short)iVar3 + -0x1a;
       psVar2 = DAT_00568438;
       if (sVar1 < DAT_00568438[0x14]) {
-        uVar4 = FUN_0048a3a0(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
-                             CONCAT22((short)((uint)DAT_00568438 >> 0x10),DAT_00568438[sVar1 + 0x15]
-                                     ));
+        uVar4 = popupArmy_Index(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
+                                CONCAT22((short)((uint)DAT_00568438 >> 0x10),
+                                         DAT_00568438[sVar1 + 0x15]));
         return uVar4 & 0xffff0000;
       }
       break;
@@ -767,8 +767,8 @@ uint herolstEvent(short *param_1)
     sVar1 = (short)*(undefined4 *)(param_1 + 2) + -0x1a;
     psVar2 = (short *)CONCAT22((short)((uint)*(undefined4 *)(param_1 + 2) >> 0x10),sVar1);
     if (sVar1 < DAT_00568438[0x14]) {
-      uVar4 = FUN_0048a3a0(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
-                           DAT_00568438[sVar1 + 0x15]);
+      uVar4 = popupArmy_Index(*(undefined4 *)(param_1 + 6),*(undefined4 *)(param_1 + 8),
+                              DAT_00568438[sVar1 + 0x15]);
       return uVar4 & 0xffff0000;
     }
     break;
@@ -1693,8 +1693,8 @@ undefined4 SageEnd(void)
   return 1;
 }
 
-/* 00453409 | FUN_00453409 | decompiled */
-void FUN_00453409(void)
+/* 00453409 | compiler_unwind_SageEnd_xcFile_dtor_state0 | decompiled */
+void compiler_unwind_SageEnd_xcFile_dtor_state0(void)
 
 {
   xcFile_dtor();
@@ -1888,7 +1888,7 @@ void doSwitch(int param_1,ushort *param_2)
     iVar3 = (int)(short)uVar7;
     iVar4 = _strnicmp((char *)(iVar3 + param_1),&DAT_004fb89c,2);
     if (iVar4 == 0) {
-      FUN_0041bed0();
+      War3Log_Enable();
     }
     else {
       uVar7 = uVar2 + 3;
@@ -3776,7 +3776,7 @@ void compiler_startup_gMapDisplay(void)
 void compiler_initialize_gMapDisplay(void)
 
 {
-  FUN_004564a0();
+  cMapDisplay_ctor();
   return;
 }
 
@@ -3796,8 +3796,8 @@ void compiler_cleanup_gMapDisplay(void)
   return;
 }
 
-/* 004564a0 | FUN_004564a0 | decompiled */
-undefined4 * __fastcall FUN_004564a0(undefined4 *param_1)
+/* 004564a0 | cMapDisplay_ctor | decompiled */
+undefined4 * __fastcall cMapDisplay_ctor(undefined4 *param_1)
 
 {
   *(undefined2 *)(param_1 + 0xe) = 0;
@@ -3924,8 +3924,8 @@ void __fastcall FUN_004566f0(int param_1)
   return;
 }
 
-/* 00456820 | FUN_00456820 | decompiled */
-void __fastcall FUN_00456820(int param_1)
+/* 00456820 | cMapDisplay_Load | decompiled */
+void __fastcall cMapDisplay_Load(int param_1)
 
 {
   short *psVar1;
@@ -3990,10 +3990,10 @@ LAB_004569c7:
   return;
 }
 
-/* 00456a10 | FUN_00456a10 | decompiled */
+/* 00456a10 | cMapDisplay_SetIgnore | decompiled */
 void __thiscall
-FUN_00456a10(int param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,undefined2 param_5
-            )
+cMapDisplay_SetIgnore
+          (int param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4,undefined2 param_5)
 
 {
   *(undefined2 *)(param_1 + 0x38) = param_3;
@@ -8086,7 +8086,7 @@ uint stakinfEvent(short *param_1)
     uVar1 = checkCountdown();
     return uVar1 & 0xffff0000;
   case 0xc:
-    uVar1 = FUN_0045ea40(*(undefined4 *)(param_1 + 2));
+    uVar1 = Stakinf_doAction(*(undefined4 *)(param_1 + 2));
     return uVar1 & 0xffff0000;
   case 0x13:
   case 0x14:
@@ -8106,7 +8106,7 @@ uint stakinfEvent(short *param_1)
         uVar1 = xcDisplay_xCloseDialog();
         return uVar1 & 0xffff0000;
       }
-      uVar1 = FUN_0045ea40(uVar1);
+      uVar1 = Stakinf_doAction(uVar1);
       return uVar1 & 0xffff0000;
     }
     DAT_005698f8 = '\x01';
@@ -8252,7 +8252,7 @@ void stakinfDraw(int param_1,undefined4 param_2,undefined4 param_3)
   findArmyStats(sVar1,0,local_c);
   switch(param_1) {
   case 1:
-    FUN_004bbf20(0x3f,param_2,param_3);
+    drawFrame128_ImageId(0x3f,param_2,param_3);
     return;
   case 9:
     drawIconicButton(0,param_2,param_3,DAT_005698fc == param_1,param_1);
@@ -8395,8 +8395,8 @@ LAB_0045ea19:
   return;
 }
 
-/* 0045ea40 | FUN_0045ea40 | decompiled */
-void FUN_0045ea40(undefined4 param_1)
+/* 0045ea40 | Stakinf_doAction | decompiled */
+void Stakinf_doAction(undefined4 param_1)
 
 {
   undefined2 extraout_var;
