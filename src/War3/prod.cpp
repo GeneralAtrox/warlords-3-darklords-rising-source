@@ -260,7 +260,12 @@ void msgProdArmy(xWORD p_city, xWORD p_type, xWORD p_num/*=1*/, xBOOL p_fPay/*=T
 		arm->bUpkeep = (p_fPay) ? ps.bUpkeep : 0;
 		arm->bViewRange = ps.bViewRange;
 		arm->bOrigin = (xBYTE) p_city;
+#ifdef WARLORDS_3_PATCH_102
+		// The shrine's strength point is already included in production stats.
+		arm->fBless = ps.fBless;
+#else
 		arm->fBless = (p_type < MAX_AS_REGULAR && ps.fBless) ? TRUE : FALSE;
+#endif
 
 
 	}
@@ -718,6 +723,16 @@ static void sinkNonBoats(xWORD p_side)
 	}
 }
 
+static int flightTypeOverWater(const ARMY& army)
+{
+#if defined(WARLORDS_3_DELUXE) && !defined(WARLORDS_3_PATCH_102)
+	// 1.01 looked up the saved slot in the side's roster even for summoned graphics.
+	return army.storedType;
+#else
+	return army.bType;
+#endif
+}
+
 xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 {
 	xWORD nData;
@@ -760,7 +775,7 @@ xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 						break;
 					}
 				} else {
-					if (g.ArmyData.Army[p_side][g.Army[arr[j]].bType].bMoveBonus == MB_FLIER) {
+					if (g.ArmyData.Army[p_side][flightTypeOverWater(g.Army[arr[j]])].bMoveBonus == MB_FLIER) {
 						fFly = TRUE;
 						break;
 					}
@@ -769,7 +784,7 @@ xBOOL isNonBoatOverWater(xWORD p_side, xWORD i)
 			if (fFly) return FALSE;
 		} else {
 			// Intrinsic to my type...
-			if (g.ArmyData.Army[p_side][g.Army[i].bType].bMoveBonus == MB_FLIER) {
+			if (g.ArmyData.Army[p_side][flightTypeOverWater(g.Army[i])].bMoveBonus == MB_FLIER) {
 				return FALSE;
 			}
 		}

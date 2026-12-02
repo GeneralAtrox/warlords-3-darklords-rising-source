@@ -1,6 +1,6 @@
 # Building Warlords III
 
-The archive contains the game, SAGE engine and two editor projects. The original game configuration identifies itself as Reign of Heroes 1.02. Enabling its Deluxe code changes the in-game version to 0.10b. Both configurations inherit the original Reign of Heroes Windows version resource.
+The archive contains the game, SAGE engine and two editor projects. The donated source appears to be an early Darklords Rising development snapshot on the Reign of Heroes 1.02 code line. Its Deluxe configuration identifies itself as 0.10b. Its data layouts differ from the sampled Darklords Rising 1.00 retail CD. The [source lineage](research/source-lineage.md) places the original import against each known release and gives the evidence for that conclusion.
 
 ## Build the game
 
@@ -24,6 +24,7 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 | --- | --- |
 | `src/War3` | Game code and resources |
 | [src/patches/darklords-1.01](src/patches/darklords-1.01/) | Reconstructed Darklords Rising 1.01 rules used by the Deluxe build |
+| [src/patches/darklords-1.02](src/patches/darklords-1.02/) | US 1.02 changes, build instructions, release notes and retail comparisons. Enable `WARLORDS_3_PATCH_102` in a separate Deluxe build directory. |
 | `src/Sage4.1` | SAGE engine, examples and original project |
 | `src/War3_Editor` and `src/Sage4Ed` | Original editor projects, outside the game build |
 | `src/smacksdk` | Supplied Smacker SDK |

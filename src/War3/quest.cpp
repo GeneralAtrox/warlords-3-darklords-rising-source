@@ -999,7 +999,11 @@ void getQuestLongName(QUEST *pq, char *str)
 				g.Hero[g.Army[pq->nHero].bHeroId].szName,
 				pq->nAmount,
 				g.Player[pq->nSide].szName);
+#ifdef WARLORDS_3_PATCH_102
+		sprintf(extra,wtText(k_TXT_QUEST_TALLYNUM),pq->nCount / 2);
+#else
 		sprintf(extra,wtText(k_TXT_QUEST_TALLYNUM),pq->nCount);
+#endif
 		strcat(str,extra);
 		break;
 	case QUEST_TRAVELSITE:
@@ -1141,6 +1145,9 @@ xBOOL checkQuests(xWORD p_nType, xWORD p_nHero, xWORD p_nX, xWORD p_nY,
 		}
 		break;
 	case CQ_KILLARMY:
+#ifdef WARLORDS_3_PATCH_102
+	case CQ_DEFENSIVE_KILL:
+#endif
 		if (q->nType == QUEST_KILLSPECIFICUNIT && 
 			g.Army[p_nData].bType == q->nData && 
 			g.Army[p_nData].bOwner == q->nSide) {
@@ -1150,8 +1157,14 @@ xBOOL checkQuests(xWORD p_nType, xWORD p_nHero, xWORD p_nX, xWORD p_nY,
 			}
 		} else if (q->nType == QUEST_SLAYUNITS && 
 					g.Army[p_nData].bOwner == q->nSide) {
-					q->nCount += 1;
+#ifdef WARLORDS_3_PATCH_102
+			// This release stores Slay Units progress in half-kills.
+			q->nCount += p_nType == CQ_DEFENSIVE_KILL ? 1 : 2;
+			if (q->nCount >= 2 * q->nAmount) {
+#else
+			q->nCount += 1;
 			if (q->nCount >= q->nAmount) {
+#endif
 				if (fSetMessage) fSet=TRUE, g.QuestMessage[nCurr] = QM_COMPLETE;
 			}
 		} else if (q->nType == QUEST_KILLHERO &&

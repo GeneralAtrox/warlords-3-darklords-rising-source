@@ -1,6 +1,5 @@
 """Compare turn-start movement in the two Win32 executables. Requires pefile and unicorn."""
 import argparse
-from hashlib import sha256
 from itertools import product
 from pathlib import Path
 import re
@@ -11,7 +10,8 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_32
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
 
 
-RETAIL_HASH = "5b22563b90fdaf539f8889e4b7a02dd1c221ae746e7addba7780baedd3446824"
+from retail_versions import identify
+
 SPEED = 15
 HERO = 16
 
@@ -53,9 +53,9 @@ class MovementTest:
         image = binary.read_bytes()
         pe = pefile.PE(data=image, fast_load=True)
         if symbol_map is None:
-            if sha256(image).hexdigest() != RETAIL_HASH:
-                raise ValueError("Expected the verified US Darklords Rising 1.02 executable")
-            self.entry, self.army_count = 0x00422AC0, 0x0054FE50
+            self.retail = identify(image)
+            self.entry = self.retail.movement.entry
+            self.army_count = self.retail.movement.army_count
         else:
             self.entry, self.army_count = rebuilt_symbols(symbol_map, pe)
 
@@ -121,13 +121,13 @@ def main():
     rebuilt = MovementTest(args.rebuilt, args.linker_map)
     cases = list(product((False, True), repeat=4))
     for powers in cases:
-        expected = expected_moves(sum(powers), 2)
+        expected = expected_moves(sum(powers), retail.retail.movement.divisor)
         reference, port = retail.run(*powers), rebuilt.run(*powers)
         if reference != expected or port != reference:
             raise AssertionError(f"item slots, spell, ability {powers}: expected {expected}, "
                                  f"retail {reference}, rebuilt {port}")
     print(f"PASS: {len(cases)} Speed combinations, {len(cases) * len(UNITS)} unit results "
-          "matched the retail executable and the 1.01 rule.")
+          f"matched retail {retail.retail.version}.")
 
 
 if __name__ == "__main__":

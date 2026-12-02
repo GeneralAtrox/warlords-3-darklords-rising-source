@@ -24,6 +24,9 @@
 // End of user include file
 #include "randmap.h"
 #include "GenerateRandomMap.h"
+#ifdef WARLORDS_3_PATCH_102
+#include "../patches/darklords-1.02/random_map.h"
+#endif
 #include "rm_grass.h"
 #include "rm_struc.h"
 
@@ -67,11 +70,18 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 
 	// Validate the selected templates before replacing files in an existing map.
 	const char *sideFile = l_szSideFiles[xDice(1,l_nSideFiles,-1)];
+	const char *miscFile = "MISC.DAT";
+#ifdef WARLORDS_3_PATCH_102
+	char alternateNames[MAX_SITETYPES][MAX_SHORTNAME];
+	bool alternateSites = darklords102::useAlternateSites(xDice(1,100,0)) &&
+		darklords102::readAlternateSites(p_szDataSet, alternateNames);
+	if (alternateSites) miscFile = "MISC2.DAT";
+#endif
 	struct TemplateFile { const char *source, *dest; unsigned size; };
 	const TemplateFile required[] = {
 		{sideFile, "SIDES.DAT", (MAX_PLAYERS+1)*sizeof(SCENARIO_SIDE)},
 		{"ITEM.DAT", "ITEM.DAT", sizeof(SCENARIO_ITEMS)},
-		{"MISC.DAT", "MISC.DAT", sizeof(SCENARIO_MISC)},
+		{miscFile, "MISC.DAT", sizeof(SCENARIO_MISC)},
 		{"TERRAIN.DAT", "TERRAIN.DAT", sizeof(SCENARIO_TERRAIN)},
 		{"TERRCOL.DAT", "TERRCOL.DAT", sizeof(TERRAIN_COLOR)},
 		{"STRAT_L.BMP", "STRAT_L.BMP", 0}, {"STRAT_S.BMP", "STRAT_S.BMP", 0}
@@ -273,6 +283,9 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 		break;
 	}
 	if (!fOK) return FALSE;
+#ifdef WARLORDS_3_PATCH_102
+	if (alternateSites) memcpy(siteStrings, alternateNames, sizeof(siteStrings));
+#endif
 
 	// Sides
 	setupRandomSides();

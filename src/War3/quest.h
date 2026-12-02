@@ -23,6 +23,9 @@ extern void getQuestLongName(QUEST *pq, char *str);
 #define CQ_RAZESITE   6
 #define CQ_SEARCHRUIN 7
 #define CQ_PILLAGE    8
+#ifdef WARLORDS_3_PATCH_102
+#define CQ_DEFENSIVE_KILL 9
+#endif
 
 extern xBOOL checkQuests(xWORD p_nType=CQ_NULL, xWORD p_nHero=0, xWORD p_nX=0, xWORD p_nY=0, xWORD p_nData=0, xBOOL p_fCanCheckMsgs=TRUE);
 

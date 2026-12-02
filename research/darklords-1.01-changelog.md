@@ -2,18 +2,18 @@
 
 The comparison starts at playable commit `f8ffacb`. Its executable comes from the donated C++ source. Its installed gameplay records come from Steam and were converted to fit that source. A balance change can therefore be present in a local data file even when the engine cannot apply its associated power.
 
-The original updater supplies `Darklords101.rtf`, and the US 1.02 notes date the follow-up changes separately. The [research sources](darklords-1.01-sources.md) identify both releases, the donor header and the recovered English 1.01 executable. The gameplay comparisons below originally used US **1.02**. Exact behavioral parity with **1.01** remains unverified. The [patch comparison](patch-comparison.md) describes the data layouts and test setup.
+The original updater supplies `Darklords101.rtf`, and the US 1.02 notes date the follow-up changes separately. The [research sources](darklords-1.01-sources.md) identify both releases, the donor header and the recovered English 1.01 executable. The recovered 1.01 executable and the US 1.02 executable now provide independent references. The tests below compare each rebuilt edition against its corresponding retail executable. The [patch comparison](patch-comparison.md) describes the data layouts and test setup.
 
 ## Engine and interface
 
 | Feature | Working baseline | 1.01 change and recovery status |
 | --- | --- | --- |
-| Speed | Each Speed source adds the unit's full base movement. | **Ported.** Adds half the base movement, rounded down, in both item slots, spells and learned abilities. The rebuilt turn routine matched US 1.02 across 144 results. |
-| Archery against fliers | A 4-hit target is immune even while flying. Archery uses the normal attack roll. | **Ported.** Fliers qualify at 4 hits. The missile roll gets +3 strength against a flier and the target still gets its defense roll. Both sides matched the US 1.02 combat routine in 64 controlled duels. |
-| Curse | Applied after poison, disease and paralysis. | Applies before Poison, Disease and Paralysis on both sides. Losing a blessing exposes the unit to the later effects in the same combat. The 1.02 notes mention a further Curse correction without specifying the case. |
+| Speed | Each Speed source adds the unit's full base movement. | **Ported.** Adds half the base movement, rounded down, in both item slots, spells and learned abilities. The rebuilt turn routine matched each retail version across 144 results. |
+| Archery against fliers | A 4-hit target is immune even while flying. Archery uses the normal attack roll. | **Ported.** Fliers qualify at 4 hits. The missile roll gets +3 strength against a flier and the target still gets its defense roll. Both sides matched the 1.01 and US 1.02 combat routines in 64 controlled duels per release. |
+| Curse | Applied after poison, disease and paralysis. | The effect routine processes Curse first, so losing a blessing exposes the unit to later effects. In the normal combat setup 1.01 leaves the Curse-immunity flag set. The 1.02 executable clears it. [Retail combat setup comparison](../src/patches/darklords-1.02/README.md) |
 | Poison and Banding | Poison deducts one strength. The saved army has no named field for the deduction. | Poison removes up to two strength and records the deduction for Bless. The baseline strength and hit-point immunity checks precede Banding. A base-strength-one army remains immune to Poison. |
-| Warding | The engine's power definitions end at 40. | Individual and group Warding reduce Assassin, Acid and Lightning success by ten percentage points per point of protection. Group Warding caps at +3. Both firing directions follow the 1.01 notes. The later executable has an asymmetry for attacking Lightning. |
-| Acid and Lightning | After a failed assassination or missile attack, the combat loop can roll Acid or Lightning again against the same opponent. | **Ported.** The continuing duel grants no extra attempt. All eight combinations of effect, special attack and firing side matched US 1.02. |
+| Warding | The engine's power definitions end at 40. | Individual and group Warding reduce Assassin, Acid and Lightning success by ten percentage points per point of protection. Group Warding caps at +3. Both retail releases apply Warding in five of the six combinations of firing side and power. Attacking Lightning ignores the defender’s Warding. The port reproduces that exception. |
+| Acid and Lightning | After a failed assassination or missile attack, the combat loop can roll Acid or Lightning again against the same opponent. | **Ported.** The continuing duel grants no extra attempt. All eight combinations of effect, special attack and firing side matched both retail versions. |
 | Trample and invisibility | Post-combat code clears invisibility on armies from both sides. | Combat animation shows the number of hits actually lost. Surviving invisible armies keep their status after combat. |
 | Bless and paralysis | Paralysis removes three movement points and Bless gives back three. | New paralysis removes five movement points and Bless restores five, subject to movement limits. A paralysis carried over from a baseline save uses its earlier three-point recovery. |
 | Custom army sets | Slot pricing is implemented in `Sidedit.cpp`. | Both the editor and the selection screen apply the recovered slot prices. Regular dragons cost 150%. The four ally-slot dragon surcharges are 1,000, 1,000, 350 and zero. |
@@ -39,8 +39,8 @@ The [donor header](extern-patch.h) supplies the original identifiers and numbers
 | 54 | `POWER_ENEMYHITS` | The player sees **Life Drain**. Reduce enemy hit points. The spell deducts one at caster levels 1–8 and two at 9–10. |
 | 55 | `POWER_RENOWN` | A hero starting a turn in a city can attract better, cheaper mercenaries more often when the mercenary option is enabled. |
 | 56 | `POWER_MANADRAIN` | Transfer one point of mana income from each other side. The US 1.02 spell record `mndrain.SPL` contains power 56 with argument 1. |
-| 57 | `POWER_QUESTXP` | The player sees **Questing**. Double quest XP. |
-| 58 | `POWER_BANISH` | Remove summoned armies on any side within eight squares if their production time is at most half the caster's level. |
+| 57 | `POWER_QUESTXP` | The player sees **Questing**. A learned ability doubles quest XP in 1.01. The carried-item effect was added by 1.02. Granting both sources still doubles XP once. |
+| 58 | `POWER_BANISH` | Remove summoned armies on any side within eight squares. Both retail releases use the roster lookup and production-time threshold described under Verification. |
 | 59 | `POWER_SHATTER` | Break eligible items within eight squares, including friendly items. Exempt the caster's items. The caster's level limits eligible item strength. |
 | 60 | `POWER_DISPEL` | End spells belonging to lower-level heroes within eight squares, including friendly heroes. Exempt the caster's own spells. |
 
@@ -101,31 +101,40 @@ Six item records now retain powers lost in the baseline conversion. Their file s
 
 ## Changes dated to 1.02
 
-The next release separately lists summoned armies surviving over water, a follow-up Curse fix, unusually powerful mercenaries near shrines, half quest credit for defensive kills on Slay Units quests, and a 50% chance of the additional barracks, ranger towers and castle choices on random maps. These belong in a 1.02 comparison.
+The next release separately lists summoned armies surviving over water, a follow-up Curse fix, unusually powerful mercenaries near shrines, half quest credit for defensive kills on Slay Units quests, and a 50% chance of the additional barracks, ranger towers and castle choices on random maps. The [1.02 comparison](../src/patches/darklords-1.02/README.md) records how these behave in each executable, including the exact random-map threshold.
 
 ## Verification
 
-The three comparisons execute the x86 game routines with a linker map matching the rebuilt executable. The reference executable is the US Darklords Rising 1.02 binary identified in the patch comparison. Fixed inputs and dice make outcomes repeatable. The tests intercept map production and spell-expiry requests to inspect the requested effects.
+The three comparisons execute the x86 game routines with a linker map matching the rebuilt executable. The 1.01 and 1.02 executables are identified by SHA-256 before selecting the version’s routine addresses. Each rebuilt edition matched its own retail reference in 689 outcomes. Fixed inputs and dice make outcomes repeatable. The tests intercept map production and spell-expiry requests to inspect the requested effects.
 
-| Compared against US 1.02 | Cases |
+| Direct retail comparison | Cases per release |
 | --- | ---: |
 | Speed, including stacked sources and movement carryover | 144 |
 | Archery and Acid/Lightning retries | 72 |
 | Quest production rewards and Mana Drain income | 33 |
+| Item awards and Questing XP across difficulty, ability and carried item | 16 |
 | Shatter and Dispel Magic targeting across ten caster levels | 20 |
 | Necromancy troop types, counts and production order | 80 |
 | Normal and summoned unit production, including saved type, stats and upkeep | 18 |
 | Curse followed by Poison, Disease and Paralysis | 6 |
 | Slayer target types, firing side and probability thresholds | 256 |
+| Warding for both sides and all three powers | 24 |
+| Banishment with production time selected from the roster | 20 |
 
-The rebuilt game also has ten Banishment checks and twelve Warding checks against the 1.01 notes. Banishment tests include friendly, hostile, out-of-set and out-of-range units, and use half the displayed level for production eligibility. The later Banishment routine indexes production time by the army instance and uses a different threshold. Its behavior cannot establish what the 1.01 build did.
+Both retail releases select Banishment production time using the army instance index within the flattened roster. They allow a production time of 1 + floor(stored zero-based caster level / 2). Outside that roster the rebuilt editions use the actual unit type to keep the lookup bounded. Ten additional tests cover that fallback in the rebuilt games only.
 
 With Python packages `pefile` and `unicorn` installed, the comparisons can be repeated from the repository root.
 
 ```powershell
-python tests/compare_speed.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
-python tests/compare_archery.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
-python tests/compare_patch101.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
+$retail = "ResearchFiles/darklords-1.01/Darklord.exe"
+python tests/compare_speed.py $retail build/deluxe/war3.exe build/deluxe/war3.map
+python tests/compare_archery.py $retail build/deluxe/war3.exe build/deluxe/war3.map
+python tests/compare_patch101.py $retail build/deluxe/war3.exe build/deluxe/war3.map
+
+$retail = "ResearchFiles/w3d102us/Darklord.exe"
+python tests/compare_speed.py $retail build/deluxe-102/war3.exe build/deluxe-102/war3.map
+python tests/compare_archery.py $retail build/deluxe-102/war3.exe build/deluxe-102/war3.map
+python tests/compare_patch101.py $retail build/deluxe-102/war3.exe build/deluxe-102/war3.map --rebuilt-version 1.02
 ```
 
 A native play check reached turn one in The Borderlands on its 100 by 125 map and verified the optional turn log. In a separate test copy, adding a Griffon summoning spell to a hero definition made the running game discover the Griffon and its three-turn production time. The local runtime audit checks 517 gameplay files, 1,058 media files and 1,521 scenario, campaign and world files. It compares the global text with the archived source. The [asset inventory](runtime-assets.txt) records origins and hashes. The historical quest-theft case remains unconfirmed. A complete campaign playthrough, multiplayer interoperability and retail save compatibility have not been verified.

@@ -84,10 +84,15 @@ void castAreaPower(xWORD casterId, const POWER& power)
         action = "Summoned armies banished";
         for (int i = 1; i < g.nMaxArmies && count <= level; ++i) {
             const ARMY& army = g.Army[i];
-            if (army.fUsed && army.bOwner < MAX_PLAYERS && (army.bFlags & AF_SUMMONED) &&
-                army.bType != AT_HERO &&
-                g.ArmyData.Army[army.bOwner][army.bType].bTime <= (level + 1) / 2 &&
-                inRange(caster, army.nX, army.nY, radius)) {
+            if (!army.fUsed || army.bOwner >= MAX_PLAYERS || !(army.bFlags & AF_SUMMONED) ||
+                army.bType == AT_HERO || !inRange(caster, army.nX, army.nY, radius)) continue;
+            // Retail selects by army instance within the flattened roster. Beyond
+            // its last record, use the unit's own production time.
+            const int index = army.bOwner * MAX_AS_TOTAL + i;
+            const int time = index < (MAX_PLAYERS + 1) * MAX_AS_TOTAL
+                ? g.ArmyData.Army[index / MAX_AS_TOTAL][index % MAX_AS_TOTAL].bTime
+                : g.ArmyData.Army[army.bOwner][army.bType].bTime;
+            if (time <= 1 + level / 2) {
                 msgDelArmy(i);
                 ++count;
             }
@@ -184,10 +189,12 @@ xWORD rewardArmies(xWORD side, xWORD type, xWORD turns)
 
 xWORD questExperience(xWORD hero, xWORD base)
 {
+    if (getHeroPower(hero, POWER_QUESTXP, NULL)) return 2 * base;
+#ifdef WARLORDS_3_PATCH_102
     const ARMY& army = g.Army[hero];
-    bool doubled = getHeroPower(hero, POWER_QUESTXP, NULL) ||
-                   getBestItemPower(hero, army.nX, army.nY, POWER_QUESTXP) > 0;
-    return doubled ? 2 * base : base;
+    if (getBestItemPower(hero, army.nX, army.nY, POWER_QUESTXP) > 0) return 2 * base;
+#endif
+    return base;
 }
 
 bool describePower(const POWER& power, char* name, char* description)

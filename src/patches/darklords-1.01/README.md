@@ -10,4 +10,4 @@ The Deluxe game calls these recovered rules from its existing combat, quest, tur
 | [world.cpp](world.cpp) | Banishment, Shatter, Dispel Magic, Mana Drain, quest rewards and XP, turn logging and power descriptions |
 | [power_ids.h](power_ids.h) | Power numbers and target subtypes identified in the [donor header](../../../research/extern-patch.h) |
 
-Army production, the save representation, the game dialogs and the data import remain in their existing source locations. The binary comparisons exercise the rebuilt Deluxe executable and the US 1.02 game. The 1.01 release notes establish which changes belong to the earlier patch.
+Army production, the save representation, the game dialogs and the data import remain in their existing source locations. The comparisons exercise the rebuilt 1.01 rules directly against the recovered English 1.01 executable. The same tests exercise the 1.02 build against US 1.02, with separate expectations for differences such as Questing items.

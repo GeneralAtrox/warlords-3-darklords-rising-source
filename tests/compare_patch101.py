@@ -1,4 +1,4 @@
-"""Exercise recovered game rules inside the actual rebuilt and US 1.02 executables."""
+"""Exercise recovered game rules inside the rebuilt and retail 1.01/1.02 executables."""
 import argparse
 from itertools import product
 from pathlib import Path
@@ -14,13 +14,12 @@ from compare_speed import CURRENT_SPELL, FIRST_ITEM, HERO_POWERS, ITEM_COUNT
 class Game(Duel):
     def __init__(self, path, symbols=None):
         super().__init__(path, symbols)
-        self.retail = symbols is None
         self.symbols = "" if self.retail else symbols.read_text()
-        self.state = 0x54fe50 if self.retail else self.address("g@@") + 102652
-        self.players = 0x536b30 if self.retail else self.address("g@@")
+        self.state = self.retail.movement.army_count if self.retail else self.address("g@@") + 102652
+        self.players = self.retail.address("players") if self.retail else self.address("g@@")
         self.player_size = 504 if self.retail else 500
-        self.viewer = 0x560b20 if self.retail else self.players + 171468
-        self.production = 0x53c4ad if self.retail else self.players + 22468 + 88 + 156
+        self.viewer = self.retail.address("viewer") if self.retail else self.players + 171468
+        self.production = self.retail.address("production_time") if self.retail else self.players + 22468 + 88 + 156
         self.percent = 1
 
     def address(self, name):
@@ -56,8 +55,36 @@ class Game(Duel):
 
     def reward(self, turns, time):
         self.write(self.production, "B", time)
-        entry = 0x464180 if self.retail else self.address("rewardArmies@")
+        entry = self.retail.address("reward_armies") if self.retail else self.address("rewardArmies@")
         return self.call(entry, 0, 0, turns)
+
+    def quest_item(self, difficulty, ability, carried_item):
+        # Give an unclaimed item to a hero. Record the XP passed to the normal
+        # leveling routine without launching the ability dialog.
+        self.cpu.mem_write(self.state, bytes(CURRENT_SPELL + 40*86))
+        self.write(self.state, "h", 2)
+        self.write(self.state + 30 + 12, "3H", 16, 0, 0x4000)
+        self.write(self.state + HERO_POWERS, "h", 57 if ability else 0)
+        self.write(self.state + ITEM_COUNT, "h", 2)
+        self.write(self.state + FIRST_ITEM + 176, "B", 1)
+        self.write(self.state + FIRST_ITEM + 184, "2h", 57 if carried_item else 0, 1)
+        self.write(self.state + FIRST_ITEM + 216 + 174, "h", -1)
+        if self.retail:
+            self.write(self.retail.address("quest_xp_values"), "3h", 2,7,14)
+            xp, event, reward = [self.retail.address(name) for name in
+                                 ("add_hero_xp", "add_event", "quest_reward")]
+        else:
+            xp, event, reward = [self.address(name) for name in
+                                 ("msgAddHeroXP@@", "addEventRecord@@", "msgQuestReward@@")]
+        calls, grant = self.capture_calls(xp, 2)
+        _, log = self.capture_calls(event, 7)
+        try:
+            self.call(reward, 1, 6 | 1<<16, difficulty<<16)
+        finally:
+            self.cpu.hook_del(grant)
+            self.cpu.hook_del(log)
+        holder, location = struct.unpack("<hB", self.cpu.mem_read(self.state+FIRST_ITEM+216+174,3))
+        return calls, holder, location & 3
 
     def mana(self, drain, income):
         self.cpu.mem_write(self.state, bytes(CURRENT_SPELL + 40 * 86))
@@ -71,8 +98,8 @@ class Game(Duel):
         spell = self.state + CURRENT_SPELL
         self.write(spell, "BxH", 1, 1)
         self.write(spell + 22, "hh", 56, drain)
-        self.call(0x4403f0 if self.retail else self.address("recalcMana@@"))
-        out = 0x564d18 if self.retail else self.address("gManaIncome@@")
+        self.call(self.retail.address("recalc_mana") if self.retail else self.address("recalcMana@@"))
+        out = self.retail.address("mana_income") if self.retail else self.address("gManaIncome@@")
         return struct.unpack("<4h", self.cpu.mem_read(out, 8))
 
     def shatter(self, level):
@@ -92,7 +119,7 @@ class Game(Duel):
             item = self.state + FIRST_ITEM + 216 * i
             self.write(item + 170, "3h3B", x, y, holder, where, 0, strength)
         if self.retail:
-            self.call(0x48fc70, 1, 8)
+            self.call(self.retail.address("shatter"), 1, 8)
         else:
             self.write(self.area + 120, "2h", 59, 8)
             self.call(self.address("castAreaPower@"), 1, self.area + 120)
@@ -114,8 +141,8 @@ class Game(Duel):
 
     def undead(self, rank, defeated):
         # Observe the units sent to production, independent of available map squares.
-        entry = 0x493070 if self.retail else self.address("raiseUndead@")
-        production = 0x43a960 if self.retail else self.address("msgProdArmyXY@@")
+        entry = self.retail.address("raise_undead") if self.retail else self.address("raiseUndead@")
+        production = self.retail.address("produce") if self.retail else self.address("msgProdArmyXY@@")
         calls, hook = self.capture_calls(production, 7)
         try:
             if self.retail:
@@ -148,11 +175,11 @@ class Game(Duel):
         for slot,caster in enumerate(casters):
             self.write(self.state+CURRENT_SPELL+slot*86,"Bxh",1,caster)
         # Inspect the actual expiry requests without starting the renderer.
-        close = 0x409c80 if self.retail else self.address("msgCloseSpell@@")
+        close = self.retail.address("close_spell") if self.retail else self.address("msgCloseSpell@@")
         calls, hook = self.capture_calls(close, 1)
         try:
             if self.retail:
-                self.call(0x4902f0,1,8)
+                self.call(self.retail.address("dispel"),1,8)
             else:
                 self.write(self.area+120,"2h",60,8)
                 self.call(self.address("castAreaPower@"),1,self.area+120)
@@ -172,14 +199,14 @@ class Game(Duel):
         for effect in (0,2,4,6):
             fd[flags+defending+effect] = 5
         if self.retail:
-            self.write(0x56952a,"4h",4,4,4,4)
+            self.write(self.retail.address("condition_chances"),"4h",4,4,4,4)
             # These three retail flags include blessing, alongside separate intrinsic immunity.
             fd[unit+11:unit+14] = bytes((1,1,1))
         self.write(self.state + 2 + 28 + 12, "H",strength<<9)
         self.percent = 1
         ptr, counters = self.area+0x1000, self.area+0x3000
         self.cpu.mem_write(ptr, bytes(fd))
-        entry = 0x46a960 if self.retail else self.address("applyConditions@")
+        entry = self.retail.address("conditions") if self.retail else self.address("applyConditions@")
         self.call(entry,ptr,1,counters,counters+2,counters+4)
         data = self.cpu.mem_read(ptr+unit,self.stride)
         offset = 30 if self.retail else 26
@@ -190,12 +217,12 @@ class Game(Duel):
         # saved 28-byte army record. Only screen drawing is skipped.
         self.cpu.mem_write(self.state, bytes(2+28*3))
         self.write(self.state, "h", 1)
-        tile = 0x503e58 if self.retail else self.address("gMap@@")
+        tile = self.retail.address("map_tiles") if self.retail else self.address("gMap@@")
         self.cpu.mem_write(tile, bytes(1000))
-        header = 0x503e06 if self.retail else self.address("gMapHdr@@")+6
+        header = self.retail.address("map_size") if self.retail else self.address("gMapHdr@@")+6
         self.write(header, "h", 3)
         if outside:
-            stats = 0x568448+slot*252+154 if self.retail else self.address("summonedTypes@@")+slot*250+153
+            stats = self.retail.address("summoned_types")+slot*252+154 if self.retail else self.address("summonedTypes@@")+slot*250+153
         else:
             stats = self.production-3+slot*(252 if self.retail else 250)
         self.write(stats, "6B", 6, 22, 3, 2, 4, 2)
@@ -204,7 +231,7 @@ class Game(Duel):
         if not self.retail:
             _, hook = self.capture_calls(self.address("loadSummonedPicture@@"), 2)
         try:
-            entry = 0x43a960 if self.retail else self.address("msgProdArmyXY@@")
+            entry = self.retail.address("produce") if self.retail else self.address("msgProdArmyXY@@")
             self.call(entry, 0, 2, 3, kind, 1, pay, summoned)
         finally:
             if hook is not None:
@@ -216,28 +243,46 @@ class Game(Duel):
         return (x,y,army[11],identity&31,(identity>>9)&15,identity>>13,
                 (movement>>4)&15,(movement>>8)&127,status&127)
 
-    def banish(self, level):
+    def banish(self, level, instance_times, late_ids=False):
+        if self.retail and late_ids:
+            raise ValueError("Only the rebuilt game defines Banishment beyond the roster")
         self.cpu.mem_write(self.state, bytes(CURRENT_SPELL + 40 * 86))
         self.write(self.viewer, "h", -1)
         # Include a friendly summon, a hostile one at the boundary, an ordinary
         # unit, a distant summon, and a summoned creature outside the army set.
         armies = [(16,0,0,10,10), (0,0,1,10,10), (1,1,1,14,14),
                   (0,0,0,10,10), (0,0,1,14,15), (2,1,3,10,10)]
-        self.write(self.state, "h", len(armies)+1)
-        for i,(slot,owner,flags,x,y) in enumerate(armies,1):
+        ids = (1,144,145,146,147,148) if late_ids else range(1, 7)
+        self.write(self.state, "h", max(ids)+1)
+        for i,(slot,owner,flags,x,y) in zip(ids, armies):
             army = self.state + 2 + 28*i
             self.write(army, "2h", x, y)
             self.write(army+11, "B3H", flags, slot | owner<<5, 0, 0x4000)
         self.write(self.state+HERO_POWERS-20, "B", 0x10 | level)
+        stride = 252 if self.retail else 250
         self.write(self.production, "B", 1)
-        self.write(self.production + (16+1)*250, "B", 2)
-        self.write(self.address("summonedTypes@@")+2*250+156, "B", 3)
+        self.write(self.production + (16+1)*stride, "B", 2)
+        summoned = self.retail.address("summoned_types") if self.retail else self.address("summonedTypes@@")
+        self.write(summoned + 2*stride + (157 if self.retail else 156), "B", 3)
+        for (owner, army_id), time in zip(((0,2), (1,3), (1,6)), instance_times):
+            self.write(self.production + (16*owner+army_id)*stride, "B", time)
         self.write(self.area+120, "2h", 58, 8)
-        calls, hook = self.capture_calls(self.address("msgDelArmy@@"), 1)
+        delete = self.retail.address("delete_army") if self.retail else self.address("msgDelArmy@@")
+        calls, hook = self.capture_calls(delete, 1)
+        refresh = []
         try:
-            self.call(self.address("castAreaPower@"), 1, self.area+120)
+            if self.retail:
+                # These notifications run after the spell has selected its victims.
+                for name in ("refresh_caster", "refresh_current", "refresh_side", "refresh_map"):
+                    _, refresh_hook = self.capture_calls(self.retail.address(name), 0)
+                    refresh.append(refresh_hook)
+                self.call(self.retail.address("banish"), 1, 8)
+            else:
+                self.call(self.address("castAreaPower@"), 1, self.area+120)
         finally:
             self.cpu.hook_del(hook)
+            for refresh_hook in refresh:
+                self.cpu.hook_del(refresh_hook)
         return [c[0] for c in calls]
 
     def warding(self, defending, effect, roll):
@@ -252,6 +297,9 @@ class Game(Duel):
                          "lightning":(3,(12,15))}[effect]
         fd[source+self.missiles+offset] = 2
         fd[target+(29 if self.retail else 30)] = 1
+        if self.retail:
+            # Retail combat setup writes both a Warding-present flag and its rating.
+            fd[target+18] = 1
         self.percent, self.melee, self.die_index = roll, (19,1), 0
         ptr, out = self.area+0x1000, self.area+0x3000
         self.cpu.mem_write(ptr, bytes(fd))
@@ -285,12 +333,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("retail", "rebuilt", "linker_map"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--rebuilt-version", choices=("1.01","1.02"), default="1.01",
+                        help="Deluxe rules selected when building the supplied executable")
     args = parser.parse_args()
     games = (Game(args.retail), Game(args.rebuilt, args.linker_map))
     for turns, time in product((5,12,16), range(8)):
         expected = max(1, turns // time) if time else 1
         assert [g.reward(turns,time) for g in games] == [expected] * 2, (turns,time)
     print("PASS  24 quest production rewards in both executables")
+    retail_version = games[0].retail.version
+    for difficulty, ability, item in product(range(4), (False,True), (False,True)):
+        base = (2,7,14,2)[difficulty]
+        for game, version in zip(games, (retail_version, args.rebuilt_version)):
+            doubled = ability or (version == "1.02" and item)
+            expected = ([[1, base * (2 if doubled else 1)]], 0, 1)
+            observed = game.quest_item(difficulty,ability,item)
+            assert observed == expected, (version,difficulty,ability,item,observed,expected)
+    print(f"PASS  16 item rewards and Questing XP outcomes for retail {retail_version} "
+          f"and rebuilt {args.rebuilt_version}")
     for amount, income in product((0,1,2), ((0,0,0,0),(1,0,2,4),(5,1,1,1))):
         taken = [min(amount,n) for n in income[1:]]
         expected = (income[0] + sum(taken), *(n-t for n,t in zip(income[1:],taken)))
@@ -328,14 +388,22 @@ def main():
         observed = [g.produce(slot,outside,summoned,pay) for g in games]
         assert observed == [expected]*2, (slot,outside,summoned,pay,observed)
     print("PASS  18 productions comparing saved identity, stats and upkeep in both executables")
+    for level, times in product(range(10), ((1,2,3),(4,1,2))):
+        eligible = [i for i,time in zip((2,3,6), times) if time <= 1 + level//2]
+        expected = eligible[:level + 1]
+        observed = [g.banish(level,times) for g in games]
+        assert observed == [expected]*2, (level,times,expected,observed)
+    print("PASS  20 retail and rebuilt Banishment casts varying level and roster entry")
     for level in range(10):
-        expected = [i for i,time in ((2,1),(3,2),(6,3)) if time <= (level+1)//2]
-        assert games[1].banish(level) == expected, (level,expected)
-    print("PASS  10 rebuilt Banishment casts against the documented production limit")
-    for defending,effect,roll in product((False,True),("assassin","acid","lightning"),(10,11)):
-        expected = roll == 10
-        assert games[1].warding(defending,effect,roll) == expected, (defending,effect,roll)
-    print("PASS  12 rebuilt Warding thresholds for attacks from either side")
+        eligible = [i for i,time in ((144,1),(145,2),(148,3)) if time <= 1 + level//2]
+        expected = eligible[:level + 1]
+        assert games[1].banish(level,(),late_ids=True) == expected, (level,expected)
+    print("PASS  10 rebuilt Banishment casts using unit type beyond the roster")
+    for defending,effect,roll in product((False,True),("assassin","acid","lightning"),(10,11,20,21)):
+        threshold = 20 if effect == "lightning" and not defending else 10
+        observed = [g.warding(defending,effect,roll) for g in games]
+        assert observed == [roll <= threshold]*2, (defending,effect,roll,observed)
+    print("PASS  24 retail and rebuilt Warding thresholds, including attacking Lightning")
 
 
 if __name__ == "__main__":

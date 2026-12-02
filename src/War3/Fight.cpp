@@ -423,9 +423,6 @@ xBOOL runFight(FIGHTDATA *p_fd, FIGHTRESULT *p_fr, xBOOL p_testOnly)
 			}
 		}
 		if (nAttLightning) {
-#ifdef WARLORDS_3_DELUXE
-			nAttLightning -= p_fd->Def[def].bWarding * 10;
-#endif
 			if (xDice(1,100,0) <= nAttLightning) {
 				p_fd->Def[def].bHits /= 2;
 				defhits /= 2;
@@ -763,7 +760,11 @@ void  applyFightResults(FIGHTDATA *p_fd, FIGHTRESULT *p_fr)
 			}
 
 			for (j=0;j<nNumDefHero;j++) {
+#ifdef WARLORDS_3_PATCH_102
+				fTemp = checkQuests(CQ_DEFENSIVE_KILL,nDefHero[j],0,0,p_fd->Att[i].nArmy, FALSE);
+#else
 				fTemp = checkQuests(CQ_KILLARMY,nDefHero[j],0,0,p_fd->Att[i].nArmy, FALSE);
+#endif
 				if (fTemp) fSetQuestMessage=TRUE;
 			}
 
@@ -1322,9 +1323,12 @@ void findFightStats(xWORD p_army, xWORD p_x, xWORD p_y, FIGHTSTATS *p_fs, xBOOL 
 		g.Army[p_army].fParalyzed || g.Army[p_army].fBless)   
 			p_fs->fImmuneParalysis = TRUE;
 #endif
-	if (g.Army[p_army].bMedals || 
-		g.Army[p_army].fBless)   
-			p_fs->fImmuneCurse = FALSE;
+#ifdef WARLORDS_3_PATCH_102
+	p_fs->fImmuneCurse = FALSE;
+#elif !defined(WARLORDS_3_DELUXE)
+	if (g.Army[p_army].bMedals || g.Army[p_army].fBless)
+		p_fs->fImmuneCurse = FALSE;
+#endif
 
 	 
 	//debugMsg((DL+0,"findFightStats() looking for terrain bonuses\n"));

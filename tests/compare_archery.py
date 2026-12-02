@@ -1,6 +1,5 @@
 """Run the same scripted missile duels in retail and rebuilt Win32 Deluxe."""
 import argparse
-from hashlib import sha256
 from itertools import product
 from pathlib import Path
 import re
@@ -10,7 +9,7 @@ import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
 
-from compare_speed import RETAIL_HASH
+from retail_versions import identify
 
 
 class Duel:
@@ -18,11 +17,13 @@ class Duel:
         data = path.read_bytes()
         pe = pefile.PE(data=data, fast_load=True)
         if map_path is None:
-            if sha256(data).hexdigest() != RETAIL_HASH:
-                raise ValueError("Expected the US Darklords Rising 1.02 executable")
-            self.fight, dice = 0x00464EA0, 0x004DEB20
+            self.retail = identify(data)
+            if self.retail.version == "1.00":
+                raise ValueError("The patch combat cases require retail 1.01 or 1.02")
+            self.fight, dice = self.retail.address("fight"), self.retail.address("dice")
             self.stride, self.missiles = 36, 22
         else:
+            self.retail = None
             symbols = map_path.read_text()
             stamp = re.search(r"Timestamp is ([\da-fA-F]+)", symbols)
             if not stamp or int(stamp[1], 16) != pe.FILE_HEADER.TimeDateStamp:
@@ -37,7 +38,7 @@ class Duel:
         if map_path is None:
             # A retail game initializes these percentages in its combat settings.
             # This harness enters runFight directly, bypassing game startup.
-            self.cpu.mem_write(0x00569532, struct.pack("<3h", 10, 10, 10))
+            self.cpu.mem_write(self.retail.address("attack_chances"), struct.pack("<3h", 10, 10, 10))
         self.area = 0x10000000
         self.cpu.mem_map(self.area, 0x20000)
         self.cpu.hook_add(UC_HOOK_CODE, self.roll_die, begin=dice, end=dice)

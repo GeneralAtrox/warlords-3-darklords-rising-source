@@ -42,7 +42,10 @@ void fighterPowers(int armyId, FIGHTSTATS& unit)
         if (type.Power.nType == POWER_WARDING) unit.bWarding = type.Power.nData[0];
         static const struct { const char* name; int flag; } types[] = {
             {"dragon",SF_DRAGON}, {"demon",SF_DEMON}, {"element",SF_DEMON},
-            {"undead",SF_UNDEAD}, {"human",SF_HUMAN}, {"elf",SF_ELF}, {"darkelf",SF_ELF},
+            {"undead",SF_UNDEAD}, {"human",SF_HUMAN}, {"elf",SF_ELF},
+#ifdef WARLORDS_3_PATCH_102
+            {"darkelf",SF_ELF},
+#endif
             {"dwarf",SF_DWARF}, {"orc",SF_ORC}, {"gnoll",SF_GNOLL}
         };
         for (const auto& subtype : type.szSubType)
