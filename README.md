@@ -2,6 +2,8 @@
 
 Windows source and patch history through Darklords Rising 1.02.
 
+Does not come with any assets, you will need the [Steam version](https://store.steampowered.com/app/2916220/Warlords_III_Darklords_Rising/)
+
 <a id="build-the-game"></a>
 
 - [Build the game and set up its assets](BUILD.md)
