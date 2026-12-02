@@ -1,5 +1,6 @@
 """Read-only audit of the donated source, release inventory, and local Deluxe runtime."""
 import argparse
+import csv
 from filecmp import cmp
 import json
 from pathlib import Path
@@ -51,8 +52,14 @@ def check_source(src, audit):
         text = (folder / makefile).read_text(encoding="cp1252")
         inputs.extend(folder / n for n in re.findall(r"^SOURCE=\.\\(.+\.(?:c|cpp|rc))$",
                                                      text, re.I | re.M))
-    audit.section("Game build and staging inputs", len(inputs),
+    audit.section("Historical project and shared staging inputs", len(inputs),
                   [str(p.relative_to(src)) for p in inputs if not p.is_file()])
+    with (ROOT / "research/refactor-file-map.tsv").open(encoding="utf-8", newline="") as stream:
+        maintained = [Path(r["proposed_path"]).relative_to("src")
+                      for r in csv.DictReader(stream, delimiter="\t") if r["state"] == "applied"]
+    maintained.append(Path("modern/sources.cmake"))
+    audit.section("Maintained source and CMake manifest", len(maintained),
+                  [str(p) for p in maintained if not (src / p).is_file()])
     packed = pack_resources(game)
     print(f"PASS  Source resource tables and compiled views ({len(packed):,} bytes linked in memory)")
 

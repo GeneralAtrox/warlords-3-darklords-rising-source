@@ -20,14 +20,15 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 
 ## Project layout
 
-The [version folders](src/versions/) contain the untouched donated Deluxe 0.10b source and the recovered English 1.00 and US 1.02 retail code. The latest playable target is the [Darklords Rising US 1.02 reconstruction](src/patches/darklords-1.02/).
+Builds now compile the [maintained source](src/modern/). Start there to work on the game. The [version folders](src/versions/) contain the donated Deluxe 0.10b source and the recovered English 1.00 and US 1.02 retail code. The latest playable target is the [Darklords Rising US 1.02 reconstruction](src/modern/patches/darklords-1.02/).
 
 | Location | Contents |
 | --- | --- |
-| `src/War3` | Game code and resources |
-| [src/patches/darklords-1.01](src/patches/darklords-1.01/) | Reconstructed Darklords Rising 1.01 rules used by the Deluxe build |
-| [src/patches/darklords-1.02](src/patches/darklords-1.02/) | US 1.02 changes, build instructions, release notes and retail comparisons. Enable `WARLORDS_3_PATCH_102` in a separate Deluxe build directory. |
-| `src/Sage4.1` | SAGE engine, examples and original project |
+| [src/modern/game](src/modern/game/) | Maintained game code grouped by UI, rules, AI, world, network and other systems |
+| [src/modern/engine/sage](src/modern/engine/sage/) | Maintained SAGE engine |
+| [src/modern/patches](src/modern/patches/) | Maintained 1.01 rules and US 1.02 additions. Enable `WARLORDS_3_PATCH_102` in a separate Deluxe build directory. |
+| `src/War3` and `src/Sage4.1` | Pre-reorganization sources and original projects, including the shared resource inputs used by the build |
+| [src/patches](src/patches/) | Pre-reorganization patch sources, release notes and retail comparisons |
 | `src/War3_Editor` and `src/Sage4Ed` | Original editor projects, outside the game build |
 | `src/smacksdk` | Supplied Smacker SDK |
 | `research/extern-patch.h` | Later header preserved verbatim |
