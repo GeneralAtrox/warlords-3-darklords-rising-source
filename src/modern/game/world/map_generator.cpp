@@ -1839,7 +1839,10 @@ static void doTATW(char *p_szPath)
 		best = -1;
 		for (j=0;j<g.nMaxCities;j++) {
 			for (fOK=TRUE,k=0;k<i;k++) {
-				if (caps[k] == j) fOK = FALSE;
+				if (caps[k] == j) {
+					fOK = FALSE;
+					break;
+				}
 			}
 			if (!fOK) continue;
 			if (caps[l_nSides[0]] == j) continue;
@@ -2177,7 +2180,10 @@ static void doHAA(char *p_szPath)
 		best = -1;
 		for (j=0;j<g.nMaxCities;j++) {
 			for (fOK=TRUE,k=0;k<i;k++) {
-				if (caps[k] == j) fOK = FALSE;
+				if (caps[k] == j) {
+					fOK = FALSE;
+					break;
+				}
 			}
 			if (!fOK) continue;
 			if (caps[HAMMERSIDE] == j) continue;

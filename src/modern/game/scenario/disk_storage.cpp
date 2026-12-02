@@ -64,7 +64,7 @@ xBOOL doSave(xBOOL p_fBetweenCampaign/*=FALSE*/)
 	xWORD i;
 	xBOOL fLegal=FALSE;
 	// Check for all spaces
-	for (i=0;i<(xWORD)strlen(gSaveGame.szName);i++) {
+	for (i=0;gSaveGame.szName[i] != '\0';i++) {
 		if (gSaveGame.szName[i] != ' ') {
 			fLegal = TRUE;
 			break;

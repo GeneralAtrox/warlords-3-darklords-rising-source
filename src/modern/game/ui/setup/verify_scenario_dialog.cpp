@@ -315,7 +315,7 @@ void msgVerscenDropout(xWORD p_nData)
 void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
 {
 	xWORD i;
-	xBOOL fGotAll = TRUE, fGotCRC = TRUE, fGotIt = TRUE;
+	xBOOL fGotAll = TRUE;
 
 	l_fGotReply[id] = TRUE;
 	l_fGotIt[id] = (xBOOL) gotit;
@@ -329,15 +329,14 @@ void msgVerscenCRC(xWORD id, xWORD gotit, xDWORD crc)
 	}
 
 	if (fGotAll) {
-		// Modify Status
+		xBOOL fCompatible = TRUE;
 		for (i=0;i<xCommPlayerNumber();i++) {
-			if (!l_fGotIt[i]) fGotIt = FALSE;
-			if (l_lCRC[i] != l_lCRC[0]) fGotCRC = FALSE;
+			if (!l_fGotIt[i] || l_lCRC[i] != l_lCRC[0]) {
+				fCompatible = FALSE;
+				break;
+			}
 		}
-		if (!fGotIt || !fGotCRC)
-			l_nStatus = k_INCOMPATIBLE;
-		else
-			l_nStatus = k_VERIFIED;
+		l_nStatus = fCompatible ? k_VERIFIED : k_INCOMPATIBLE;
 	}
 
 	if (gDisplay.xGetCurrentView() == V_VERSCEN) {

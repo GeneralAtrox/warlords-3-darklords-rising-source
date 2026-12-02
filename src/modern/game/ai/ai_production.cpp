@@ -437,7 +437,10 @@ static short goGetAnArmyToProd(short p_cy, short *p_prodNum)
 		short tryBuild = TRUE;
 		// lets see if we can build this else rebuild the city
 		for (k=g.City[p_cy].bNumProd; k--;) {
-			if (g.City[p_cy].bProd[k] == doArmy)tryBuild = FALSE;
+			if (g.City[p_cy].bProd[k] == doArmy) {
+				tryBuild = FALSE;
+				break;
+			}
 		}
 
 		if (tryBuild) {

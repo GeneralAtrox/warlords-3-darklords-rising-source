@@ -48,9 +48,15 @@ void fighterPowers(int armyId, FIGHTSTATS& unit)
 #endif
             {"dwarf",SF_DWARF}, {"orc",SF_ORC}, {"gnoll",SF_GNOLL}
         };
-        for (const auto& subtype : type.szSubType)
-            for (const auto& target : types)
-                if (!stricmp(subtype, target.name)) unit.bSlayerTypes |= target.flag;
+        for (const auto& subtype : type.szSubType) {
+            if (!subtype[0]) continue;
+            for (const auto& target : types) {
+                if (!stricmp(subtype, target.name)) {
+                    unit.bSlayerTypes |= target.flag;
+                    break;
+                }
+            }
+        }
     }
 }
 

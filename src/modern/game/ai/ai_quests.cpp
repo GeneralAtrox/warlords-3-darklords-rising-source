@@ -672,7 +672,10 @@ void carryOutHardQuest(void)
 		short k, heroOk = FALSE;
 
 		for (k=0; k<MAXGROUP; k++) {
-			if (hero == armies[k]) heroOk = TRUE;
+			if (hero == armies[k]) {
+				heroOk = TRUE;
+				break;
+			}
 		}
 		// something has gone seriously wrong - let's not work it out
 		if (! heroOk) return;

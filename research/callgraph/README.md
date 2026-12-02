@@ -11,7 +11,7 @@ python tools/query_callgraph.py retail-1.01 callees msgResetMovement
 python tools/query_callgraph.py retail-1.02 callers isSideMoving
 ```
 
-The source places the random-map decision at `src/modern/game/world/map_generator.cpp:76`. In the maintained 1.02 executable the corresponding instruction is at RVA `000693e4`. US retail 1.02 Banishment checks whether a side is moving at VA `00490177`. The map display calls the same function at `00459e6f` and `0045a4d2`.
+The source places the random-map decision at `src/modern/game/world/map_generator.cpp:76`. In the maintained 1.02 executable the corresponding instruction is at RVA `00069374`. US retail 1.02 Banishment checks whether a side is moving at VA `00490177`. The map display calls the same function at `00459e6f` and `0045a4d2`.
 
 | Graph IDs | Coverage | Location in results |
 | --- | --- | --- |
@@ -51,7 +51,9 @@ A missing path means the selected static edges do not connect the two entries. T
 
 ## Observed movement calls
 
-The controlled movement run on the maintained Deluxe 1.02 executable observed 400 calls across 12 instruction sites in 16 movement cases. The observations record which calls executed in those cases and how often. The run did not collect timing data. [Observed movement calls](movement-observed.tsv)
+At revision [73f129b](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/tree/73f129b), the controlled movement run on the maintained Deluxe 1.02 executable observed 400 calls across 12 instruction sites in 16 movement cases. The observations record which calls executed in those cases and how often. The run did not collect timing data. [Observed movement calls](movement-observed.tsv)
+
+The recorded addresses belong to that revision. Use its script, binary and linker map to reproduce the published observation. The current graph uses the executable and matching linker map under `build/loop-exits/msvc-14.44/deluxe-102`.
 
 ```powershell
 python tools/trace_movement_calls.py build/refactor-planning/modern/msvc-14.44/deluxe-102/war3.exe build/refactor-planning/modern/msvc-14.44/deluxe-102/war3.map

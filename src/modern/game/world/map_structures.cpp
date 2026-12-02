@@ -363,6 +363,7 @@ static void setupCity(xWORD p_tl[MAX_TERRAIN],char *p_szPath, char *p_szNamePath
 			if (p_tl[pmap->bTerr] == TL_WATER ||
 				p_tl[pmap->bTerr] == TL_ILLEGAL) {
 				gotone = FALSE;
+				break;
 			}
 
 			tooClose = FALSE;
@@ -372,11 +373,10 @@ static void setupCity(xWORD p_tl[MAX_TERRAIN],char *p_szPath, char *p_szNamePath
 					break;
 				}
 			}
-			if (tooClose)
+			if (tooClose || (pmap->fForest && xDice(1,4,0)<=1)) {
 				gotone = FALSE;
-
-			if (gotone && pmap->fForest && xDice(1,4,0)<=1)
-				gotone = FALSE;
+				break;
+			}
 		}
 		if (!gotone) continue;
 		done = TRUE;
@@ -501,7 +501,10 @@ static void setupCapitols(xWORD p_caps[MAX_PLAYERS],char *p_szPath)
 				// Get distance to closest capitol
 				for (k=0,closest=1000;k<i;k++) {
 					d = APPROX_DIST(g.City[j].nX,g.City[j].nY,g.City[p_caps[k]].nX,g.City[p_caps[k]].nY);
-					if (d < closest) closest = d;
+					if (d < closest) {
+						closest = d;
+						if (closest <= bestd) break;
+					}
 				}
 
 				// Check if this is further away than the last
@@ -568,6 +571,7 @@ static void setupRuin(xWORD p_tl[MAX_TERRAIN],char *p_szNamePath)
 		if (p_tl[pmap->bTerr] == TL_WATER ||
 			p_tl[pmap->bTerr] == TL_ILLEGAL) {
 			gotone = FALSE;
+			continue;
 		}
 
 		tooClose = FALSE;
@@ -693,6 +697,7 @@ static void setupSite(xWORD p_tl[MAX_TERRAIN],char siteStrings[MAX_SITETYPES][MA
 		if (p_tl[pmap->bTerr] == TL_WATER ||
 			p_tl[pmap->bTerr] == TL_ILLEGAL) {
 			gotone = FALSE;
+			continue;
 		}
 
 		tooClose = FALSE;
@@ -786,6 +791,7 @@ static void createPorts(xWORD nPorts, xWORD p_tl[MAX_TERRAIN],char siteStrings[M
 					pmap = PMAPXY(x+aroundx[i],y+aroundy[i]);
 					if (p_tl[pmap->bTerr] == TL_WATER) nWater++;
 					if (p_tl[pmap->bTerr] == TL_LEGAL) nLegal++;
+					if (nLegal >= 2 && nWater >= 3) break;
 				}
 				if (nLegal < 2 || nWater < 3) continue;
 
@@ -951,6 +957,7 @@ static void createBridges(xWORD nBridges, xWORD p_tl[MAX_TERRAIN])
 				for (i=0;i<b;i++) {
 					if (APPROX_DIST(x,y,ptBridge[i].x,ptBridge[i].y) <= 5) {
 						tooClose = TRUE;
+						break;
 					}
 				}
 				if (tooClose) continue;

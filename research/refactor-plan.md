@@ -40,17 +40,19 @@ Keep clear existing names such as `cMessageArea::Contains`. Explicitly name the 
 
 After validating this pilot in the maintained build, work through one connected set of functions at a time. Start with callers of the changed module, then continue into game rules and world state, patch-specific behavior and shared SAGE services as their callers require. Use the same map for retained names and aliases. This lets someone reviewing a later change follow it from the maintained source to the earlier implementation.
 
+The [early-exit change map](loop-exits.md) records the first behavior-preserving loop changes in the maintained source.
+
 ## Evaluating performance later
 
 The measured Release builds already use `/O2 /Ob2 /DNDEBUG` for C and C++. The source and executable views answer different questions. Inlining can remove a machine-level call altogether, and class dispatch can leave its target dependent on the object used at runtime. A static edge count measures how many places can call a routine. To establish time spent, run the same saved turn, map generation or other repeatable workload under a sampling profiler against the baseline. Record the build, input, scenario settings, inclusive and self time, and the observed stack beside the mapped functions. A seeded or recorded input is needed when randomness changes the workload.
 
 For any later compiler or code experiment, change one setting or implementation at a time. Compare repeated timings on the same input and check game outcomes, saved records or rendered results affected by that function. Performance measurements were outside this layout change.
 
-One workload already has measured *call counts*. In the existing 16 turn-start Speed cases, the maintained 1.02 binary executed 400 calls at 12 instruction sites. `msgResetMovement` called `applyGroupSpeed` 32 times across four sites. In turn, `applyGroupSpeed` called `darklords101::speedBonus` 224 times from one site. Capstone decoded the executed instructions and Unicorn supplied each actual destination. Every observed call agreed with the maintained 1.02 executable graph (`build-102`) and all 144 unit movement outcomes matched their expected values. This count describes that fixture's workload. It does not measure how much time either function consumes. [Observed sites and counts](callgraph/movement-observed.tsv) Â· [Repeat the trace](../tools/trace_movement_calls.py)
+One workload already has measured *call counts*. In the existing 16 turn-start Speed cases at revision `73f129b`, the maintained 1.02 binary executed 400 calls at 12 instruction sites. `msgResetMovement` called `applyGroupSpeed` 32 times across four sites. In turn, `applyGroupSpeed` called `darklords101::speedBonus` 224 times from one site. Capstone decoded the executed instructions and Unicorn supplied each actual destination. Every observed call agreed with the `build-102` executable graph at that revision and all 144 unit movement outcomes matched their expected values. This count describes that fixture's workload. It does not measure how much time either function consumes. [Observed sites and counts](callgraph/movement-observed.tsv) Â· [Repeat the trace](../tools/trace_movement_calls.py)
 
 ## Reproduce the layout checks
 
-From the repository root, use the build instructions in the [project README](../README.md). For the historical side use a separate checkout of the baseline commit. Supply the matching pair of executable paths for each configuration to the last command. The executable comparison uses Python's `pefile` package.
+From the repository root, use the build instructions in the [project README](../README.md). For this historical layout comparison, use the baseline commit for the original side and `b641636` for the reorganized side. Later loop changes intentionally produce different executable bytes. Supply the matching pair of executable paths for each configuration to the last command. The executable comparison uses Python's `pefile` package.
 
 ```powershell
 python tools/verify_refactor_map.py --layout-only

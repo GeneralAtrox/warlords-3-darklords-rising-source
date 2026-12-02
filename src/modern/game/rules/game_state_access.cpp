@@ -887,15 +887,16 @@ void clearSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide)
 
 void initSeenTurn(xWORD p_nSide, xBOOL p_fArmyPos/*=FALSE*/)
 {
-	xWORD i,nhumans=0,thishuman;
+	xWORD i,thishuman;
+	xBOOL hasLivingHuman = FALSE;
 	xWORD x,y;
 	MAP *pmap;
 	xBOOL sn;
 
-	// Count the human players
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive && g.Player[i].nLevel == HUMAN) {
-			nhumans++;
+			hasLivingHuman = TRUE;
+			break;
 		}
 	}
 	thishuman = (g.Player[p_nSide].nLevel == HUMAN);
@@ -914,7 +915,7 @@ void initSeenTurn(xWORD p_nSide, xBOOL p_fArmyPos/*=FALSE*/)
 			} else {
 
 				sn = (pmap->bSideSeen & (0x01 << p_nSide)) ? TRUE : FALSE;
-				if (nhumans == 0) {
+				if (!hasLivingHuman) {
 					pmap->fSeen = sn;
 					pmap->fViewSeen = sn;		
 				} else if (thishuman) {
@@ -949,7 +950,8 @@ void endSeenTurn(xWORD p_nSide)
 
 void updateSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide, xBOOL p_fUpdateStrat/*=TRUE*/)
 {
-	xWORD i,nhumans=0,thishuman;
+	xWORD i,thishuman;
+	xBOOL hasLivingHuman = FALSE;
 	xBOOL mySide=FALSE;
 
 	// Update the seen-flags as an army moves on this machine...
@@ -961,7 +963,8 @@ void updateSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide, xBOOL p_f
 	// Update the tac-map data
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive && g.Player[i].nLevel == HUMAN) {
-			nhumans++;
+			hasLivingHuman = TRUE;
+			break;
 		}
 	}																				
 	thishuman = (g.Player[p_nSide].nLevel == HUMAN);
@@ -970,7 +973,7 @@ void updateSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide, xBOOL p_f
 		//if (xCommMyNumber() == 0) {
 			clearSeen(p_nX,p_nY,p_nRange,p_nSide);
 		//}
-	} else if (nhumans==0 || thishuman || g.Options.fViewEnemyMove) {
+	} else if (!hasLivingHuman || thishuman || g.Options.fViewEnemyMove) {
 		clearSeen(p_nX,p_nY,p_nRange,CS_ALL);
 		clearSeen(p_nX,p_nY,p_nRange,p_nSide);
 	} else {
@@ -979,7 +982,7 @@ void updateSeen(xWORD p_nX, xWORD p_nY, xWORD p_nRange, xWORD p_nSide, xBOOL p_f
 	}
 
 	// Update the strat map data
-	if (p_fUpdateStrat && mySide && (nhumans==0 || thishuman || g.Options.fViewEnemyMove)) {
+	if (p_fUpdateStrat && mySide && (!hasLivingHuman || thishuman || g.Options.fViewEnemyMove)) {
 		gStratDisplay.AddSeenSquare(p_nX,p_nY,p_nRange);
 	}
 }

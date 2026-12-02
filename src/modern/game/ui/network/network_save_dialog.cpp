@@ -149,7 +149,7 @@ static void netsaveLegal(void)
 	xEnableScrollbar(SBAR_HORIZ);
 	xSetButton(EDIT_NAME,xk_UP);
 
-	for (i=0;i<(xWORD)strlen(l_szName);i++) {
+	for (i=0;l_szName[i] != '\0';i++) {
 		if (l_szName[i] != ' ') {
 			fAllSpaces = FALSE;
 			break;

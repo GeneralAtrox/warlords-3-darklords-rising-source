@@ -453,16 +453,13 @@ static void allocateInitialClaimCities(void)
 		for (k=MAX_PLAYERS; k--;)
 			usedPlayer[k] = usedActivePlayer[k];
 
-		// check number of unclaimed neutral cities
-		num = 0;
+		// Stop when there are no unclaimed neutral cities.
 		for (cy=0;cy<g.nMaxCities;cy++) {
 			if (g.City[cy].bLevel == 0) continue;
 			if (g.City[cy].bOwner != NO_OWNER) continue;
-			if (g_AIMatrix.claimNeutral[cy] != NO_OWNER) continue;
-
-			num++;
+			if (g_AIMatrix.claimNeutral[cy] == NO_OWNER) break;
 		}
-		if (! num) return;
+		if (cy >= g.nMaxCities) return;
 
 		// now go through 1 choice 'phase'
 		for (;;) {

@@ -74,10 +74,12 @@ void openEOG(void)
 		xWORD amIAlive=FALSE, isAnotherHumanAlive=FALSE;
 
 		for (i=0;i<MAX_PLAYERS;i++) {
-			if (g.Player[i].fAlive && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber()) 
+			if (!g.Player[i].fAlive || g.Player[i].nLevel != HUMAN) continue;
+			if (g.Player[i].bPCid == xCommMyNumber()) {
 				amIAlive = TRUE;
-			if (g.Player[i].fAlive && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid != xCommMyNumber()) 
-				isAnotherHumanAlive = TRUE;
+				break;
+			}
+			isAnotherHumanAlive = TRUE;
 		}
 
 		if (!amIAlive && isAnotherHumanAlive) return;
@@ -211,16 +213,19 @@ static xWORD eogEvent(xcEvent *p_e)
 //
 static void eogLegal(void)
 {
-	xWORD i,isPlayer0Alive=FALSE, amIAlive=FALSE;
-
-	for (i=0;i<MAX_PLAYERS;i++) {
-		if (g.Player[i].fAlive && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == 0) 
-			isPlayer0Alive = TRUE;
-		if (g.Player[i].fAlive && g.Player[i].nLevel == HUMAN && g.Player[i].bPCid == xCommMyNumber()) 
-			amIAlive = TRUE;
+	xBOOL fCanFinish = (xCommMyNumber() == 0);
+	if (!fCanFinish) {
+		for (xWORD i=0;i<MAX_PLAYERS;i++) {
+			if (!g.Player[i].fAlive || g.Player[i].nLevel != HUMAN) continue;
+			if (g.Player[i].bPCid == 0) {
+				fCanFinish = FALSE;
+				break;
+			}
+			if (g.Player[i].bPCid == xCommMyNumber()) fCanFinish = TRUE;
+		}
 	}
 
-	if (xCommMyNumber() == 0 || (!isPlayer0Alive && amIAlive))
+	if (fCanFinish)
 		xSetButton(BUTT_DONE,xk_UP);
 	else
 		xSetButton(BUTT_DONE,xk_NOTACTIVE);

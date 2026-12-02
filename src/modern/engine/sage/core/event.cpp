@@ -75,11 +75,14 @@ void xcEvent::xAdd(void)
   	// Ignore superfluous button-availables
   	if (m_nType == xk_ET_BUTTAVAIL) {
         lbae = -1;
-    	for (i=l_eventListPtr; i!=l_eventListFree; i=(i+1)%xkl_MAX_EVENTS ) {
-      		if (l_eventList[i].xGetType() == xk_ET_BUTTAVAIL) {
-        		lbae = l_eventList[i].xGetMessage();
-      		}
-    	}
+        i = l_eventListFree;
+        while (i != l_eventListPtr) {
+            i = i == 0 ? xkl_MAX_EVENTS - 1 : i - 1;
+            if (l_eventList[i].xGetType() == xk_ET_BUTTAVAIL) {
+                lbae = l_eventList[i].xGetMessage();
+                break;
+            }
+        }
     	if (lbae == m_lMessage)
       		return;
   	}

@@ -1359,12 +1359,13 @@ void continuePlayerSetup(xWORD p_nPhase)
 
 xWORD cTurn::GameElapsed(void)
 {
-	xWORD i,nh=0;;
-	
-	// Count humans
+	xWORD i;
+	xBOOL hasLivingHuman = FALSE;
+
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fAlive && g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
-			nh++;
+			hasLivingHuman = TRUE;
+			break;
 		}
 	}
 	
@@ -1380,7 +1381,7 @@ xWORD cTurn::GameElapsed(void)
 		fEndDemo = TRUE;
 
 		// If it's an all computer game, set flags
-		if (nh <= 0) {
+		if (!hasLivingHuman) {
 			g.fEOG = TRUE;
 			msgDeselect(g.nThisPlayer);
 			if (xCommMyNumber()==0)
@@ -1395,7 +1396,7 @@ xWORD cTurn::GameElapsed(void)
 		m_lEndTime != -1 &&
 		m_lCurrentTime > m_lEndTime) {
 
-		if (nh <= 0) {
+		if (!hasLivingHuman) {
 			g.fEOG = TRUE;
 			msgDeselect(g.nThisPlayer);
 		}
@@ -1404,7 +1405,7 @@ xWORD cTurn::GameElapsed(void)
 	if (m_nEndTurn != -1 &&
 		m_nEndTurn < GetCurrentTurn()) {
 
-		if (nh <= 0) {
+		if (!hasLivingHuman) {
 			g.fEOG = TRUE;
 			msgDeselect(g.nThisPlayer);
 		}
@@ -1596,8 +1597,10 @@ void calculateTurnType(void)
 
 	for (i=0;i<MAX_PLAYERS;i++) {
 		if (g.Player[i].fUsed && g.Player[i].fAlive &&
-			g.Player[i].nLevel == HUMAN)
-				nHumans++;
+			g.Player[i].nLevel == HUMAN) {
+			nHumans++;
+			if (nHumans == 2) break;
+		}
 	}
 
 	if (nHumans > 1) {

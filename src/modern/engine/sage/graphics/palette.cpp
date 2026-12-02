@@ -353,9 +353,11 @@ xWORD xcPalette::xGetClosestColor(xBYTE p_bRed, xBYTE p_bGreen, xBYTE p_bBlue, x
 		return xk_PAL_TRANS;
 
 	origdist = COLDIST(0,0,0,p_bRed,p_bGreen,p_bBlue);
-	for (i=0;i<xk_MAX_PAL;i++) {
+	for (i=1;i<xk_MAX_PAL;i++) {
 		odist[i] = COLDIST(0,0,0,                  m_abRGB[3*i],m_abRGB[3*i+1],m_abRGB[3*i+2]);
 		dist[i]  = COLDIST(p_bRed,p_bGreen,p_bBlue,m_abRGB[3*i],m_abRGB[3*i+1],m_abRGB[3*i+2]);
+		// An exact RGB match has the requested brightness in either direction.
+		if (dist[i] == 0) return i;
 	}
 
 	bestdist = 10000L;

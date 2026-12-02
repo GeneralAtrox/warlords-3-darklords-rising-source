@@ -1124,8 +1124,10 @@ void msgSetupBegin(xWORD p_id)
 	xBOOL allDone = TRUE;
 	xWORD i;
 	for (i=0;i<xCommPlayerNumber();i++) {
-		if (!l_allDoneSetup[i])
+		if (!l_allDoneSetup[i]) {
 			allDone = FALSE;
+			break;
+		}
 	}
 	if (allDone) {
 		gDisplay.xCloseAllDialogs();

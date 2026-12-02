@@ -308,7 +308,7 @@ def main():
     jobs = []
     for row in json.loads(args.compdb.read_text(encoding="utf-8-sig")):
         path = Path(row["file"])
-        if path.is_relative_to(MODERN):
+        if path.is_relative_to(MODERN) and path.suffix.lower() in {".c", ".cpp"}:
             jobs.append((path.relative_to(ROOT).as_posix(), compiler_args(row, args.sdk_include)))
     if not jobs:
         parser.error("No maintained src/modern compilation units found in this database.")

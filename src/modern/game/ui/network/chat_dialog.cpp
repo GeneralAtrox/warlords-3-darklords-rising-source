@@ -405,7 +405,7 @@ void sendChatMessage(char *msg)
 		char name[128];
 		xWORD len=0,num=0;
 		name[0] = 0;
-		for (i=1;i<(xWORD)strlen(msg);i++) {
+		for (i=1;msg[i] != '\0';i++) {
 			if (msg[i] == ' ') break;
 			name[len++] = msg[i];
 			name[len] = 0;

@@ -140,7 +140,7 @@ static xWORD sidchosEvent(xcEvent *p_e)
 						xWORD i;
 						xBOOL fLegal=FALSE;
 						// Check for all spaces
-						for (i=0;i<(xWORD)strlen(newstr);i++) {
+						for (i=0;newstr[i] != '\0';i++) {
 							if (newstr[i] != ' ') {
 								fLegal = TRUE;
 								break;

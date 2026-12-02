@@ -404,8 +404,10 @@ static short countAGradeMen(short p_x, short p_y, short p_cy, short p_heroCanFly
 			if (PMAPXY(x,y)->bOvrType != OVR_CITY && g.Army[ar].aiTask) 
 				continue;
 			for (k=MAXGROUP; k--;) {
-				if (g.AI_PD[g_currentPlayer].adata.armies[k] == ar)
+				if (g.AI_PD[g_currentPlayer].adata.armies[k] == ar) {
 					alreadyUsed = TRUE;
+					break;
+				}
 			}
 			if (alreadyUsed) continue;
 		}

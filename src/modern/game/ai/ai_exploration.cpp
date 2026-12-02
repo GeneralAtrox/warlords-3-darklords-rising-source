@@ -192,8 +192,10 @@ static short recruitNewExplorer(void)
 		// if already recruited then skip this one
 		checkOk = FALSE;
 		for (k=MAX_EXPLORE; k--;) {
-			if (ar == g.AI_PD[g_currentPlayer].aexp.explorer[k])
+			if (ar == g.AI_PD[g_currentPlayer].aexp.explorer[k]) {
 				checkOk = TRUE;
+				break;
+			}
 		}
 		if (checkOk)								continue;
 		// if in the garrison slot then don't take the army
@@ -290,8 +292,10 @@ static void allocateHiddenCity(short p_index)
 		// not if it is already chosen
 		checkOk = FALSE;
 		for (j=MAX_EXPLORE; j--;) {
-			if (cy == g.AI_PD[g_currentPlayer].aexp.city[j]) 
+			if (cy == g.AI_PD[g_currentPlayer].aexp.city[j]) {
 				checkOk = TRUE;
+				break;
+			}
 		}
 		if (checkOk) continue;
 
