@@ -1,0 +1,72 @@
+// VOPTIONS.H  -  SAGE4 View-Resource Header file
+//
+
+
+#define STRC_TITLE  1
+#define BUTT_SEEMOVE  2
+#define BUTT_SEECITY  3
+#define BUTT_SEESTACK  4
+#define BUTT_DISCOVER  5
+#define BUTT_HIDDENMAP  6
+#define BUTT_FOGOFWAR  7
+#define PRIM_VIEWING  8
+#define STRC_VIEWING  9
+#define BUTT_NEUTACTIVE  10
+#define BUTT_NEUTSTR0  11
+#define BUTT_NEUTSTR1  12
+#define STRC_NEUTRALS  13
+#define PRIM_NEUTRALS  14
+#define BUTT_CITYSETUP0  15
+#define BUTT_CITYSETUP1  16
+#define BUTT_CITYSETUP2  17
+#define BUTT_CITYSETUP3  18
+#define BUTT_RANDOMCAPS  19
+#define STRV_NUMCITIES  20
+#define SBAR_NUMCITIES  21
+#define STRC_CITYSETUP  22
+#define PRIM_CITYSETUP  23
+#define BUTT_ARMYSETUP0  24
+#define BUTT_ARMYSETUP1  25
+#define BUTT_ARMYSETUP2  26
+#define BUTT_ARMYSETUP3  27
+#define STRC_ARMYSETUP  28
+#define STRV_ARMYPOINTS  29
+#define SBAR_ARMYPOINTS  30
+#define PRIM_ARMYSETUP  31
+#define BUTT_ADVISOR  32
+#define BUTT_CITYDAMAGE  33
+#define STRC_COMBATDICE  34
+#define STRV_COMBATDICE  35
+#define SBAR_COMBATDICE  36
+#define STRC_CDDESC  37
+#define STRC_COMBAT  38
+#define PRIM_COMBAT  39
+#define BUTT_DIPLOMACY  40
+#define BUTT_HIDDENRUINS  41
+#define BUTT_QUESTS  42
+#define BUTT_SPELLS  43
+#define BUTT_MERCHANTS  44
+#define BUTT_MERCENARIES  45
+#define STRC_GAME  46
+#define PRIM_GAME  47
+#define BUTT_RAZE0  48
+#define BUTT_RAZE1  49
+#define BUTT_RAZE2  50
+#define STRC_RAZE  51
+#define PRIM_RAZE  52
+#define BUTT_RANDOMTURNS  53
+#define BUTT_OKAY  54
+#define BUTT_CANCEL  55
+#define BUTT_CUSTCITY  56
+#define BUTT_CUSTARMY  57
+#define BUTT_COMBOPT  58
+#define BUTT_PREFERENCES  59
+#define STRC_BOAT  60
+#define STRV_BOAT  61
+#define SBAR_BOAT  62
+#define BUTT_TIMEVECTOR  63
+#define BUTT_NHV  64
+#define BUTT_CHOOSECAPS  65
+
+
+// End of file

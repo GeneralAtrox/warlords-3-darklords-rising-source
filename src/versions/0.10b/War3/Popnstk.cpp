@@ -1,0 +1,442 @@
+// POPNSTK.CPP
+//
+// Code file for the view: V_POPNSTK
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "popnstk.h"
+#include "vpopnstk.h"
+
+#include "poparmy.h"
+#include "pophero.h"
+#include "stack.h"
+#include "move.h"
+#include "options.h"
+#include "search.h"
+#include "herolst.h"
+#include "popmap.h"
+#include "frame.h"
+
+
+// Static function declarations
+static xWORD popnstkEvent(xcEvent *p_e);
+static void popnstkLegal(void);
+static void popnstkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void popnstkPrePost(xWORD p_nFlag);
+static void popnstkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY);
+
+
+static void doAction(xID id);
+
+static xBOOL l_fReadyToClose,l_fEnemy;
+static xWORD l_nMapX,l_nMapY,l_nSide, l_nX, l_nY;
+static xID   l_idPad;
+
+
+
+
+
+/////////////////////////////////////////////////////////
+//
+// openPopnstk()
+//
+void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
+{
+	xINT iX=-1, iY=-1;
+	xWORD num,arm,own,nCurr = gTurn.GetCurrentPlayer();
+	MAP *pmap = PMAPXY(p_nMapX,p_nMapY);
+	xBOOL fAlly=FALSE;
+
+	l_fReadyToClose = FALSE;
+	l_idPad = 0;
+
+	l_nMapX = p_nMapX;
+	l_nMapY = p_nMapY;
+	l_nX = p_nX;
+	l_nY = p_nY;
+
+	arm = findArmy(p_nMapX,p_nMapY,&num);
+	own = (num > 0) ? g.Army[arm].bOwner : -1;
+	l_nSide = own;
+	l_fEnemy = (nCurr != own);
+	fAlly = (g.Diplomacy[nCurr].bStanding[own] == ALLIED);
+	if (num <= 0) {
+		openPopmap(p_nX,p_nY,p_nMapX,p_nMapY);
+		return;
+	} else if (l_fEnemy && !g.Options.fViewEnemyStack && !fAlly) {
+		openPopmap(p_nX,p_nY,p_nMapX,p_nMapY);
+		return;
+	} else if (pmap->bOvrType == OVR_CITY && l_fEnemy && !g.Options.fViewEnemyCities) {
+		openPopmap(p_nX,p_nY,p_nMapX,p_nMapY);
+		return;
+	} else if (l_fEnemy && g.Options.fFogOfWar && pmap->fFoggy) {
+		openPopmap(p_nX,p_nY,p_nMapX,p_nMapY);
+		return;
+	}
+
+	if (p_nX >= 0 && p_nY >= 0)
+		xGetDialogCentreCoords(DLG_POPSTAK,p_nX,p_nY,&iX,&iY);
+
+
+    gDisplay.xOpenDialog(DLG_POPNSTK, popnstkEvent, popnstkLegal, popnstkCursor, popnstkPrePost, popnstkDraw, iX, iY);
+
+	iX = p_nX;
+	iY = p_nY;
+	gDisplay.xModifyForOffsetNeg(&iX,&iY);
+    xLegalButtons();
+    draw_popnstk(TRUE,iX,iY);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popnstkEvent()
+//
+static xWORD popnstkEvent(xcEvent *p_e)
+{
+	xID id;
+	xINT iX,iY;
+
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+			l_fReadyToClose = TRUE;
+			draw_popnstk(FALSE,p_e->xGetX(),p_e->xGetY());
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+			doAction(p_e->xGetMessage());
+            break;
+        case xk_ET_PADMOVE:
+ 			l_fReadyToClose = TRUE;
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+				default:
+					gDisplay.xCloseDialog();
+					break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_LEFTBUTTON:
+        case xk_ET_RIGHTBUTTON:
+			iX = p_e->xGetX();
+			iY = p_e->xGetY();
+			gDisplay.xModifyForOffsetNeg(&iX,&iY);
+			id = xGetButtonAt(iX,iY,xk_GB_UPDOWN);
+			if (!p_e->xGetMessage())	{
+				if (l_fReadyToClose) {
+					xcPad *ppad = GETPAD(id);
+					if (!ppad) {
+						gDisplay.xCloseDialog();
+						break;
+					}
+					if (ppad->xGetState() == xk_NOTACTIVE) {
+						gDisplay.xCloseDialog();
+						break;
+					}
+					doAction(id);
+				} else {
+					l_fReadyToClose = TRUE;
+				}
+			}
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popnstkLegal()
+//
+static void popnstkLegal(void)
+{
+	xBOOL fLock = gTurn.GetLock();
+	
+	xSetButton(PAD_SELECT,   (!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
+	xSetButton(PAD_SELECTALL,(!fLock && !l_fEnemy) ? xk_UP : xk_NOTACTIVE);
+	
+	xSetButton(PAD_MAPINFO,   xk_UP);
+
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popnstkCursor()
+//
+static void popnstkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    xID idButt2;
+
+	if (!idButt) {
+		idButt2 = xGetButtonAt(p_iX,p_iY);
+	} else {
+		idButt2 = idButt;
+	}
+
+
+    if (idButt) {
+
+		// If a new button -> alter display
+		
+		if (l_idPad != idButt) {
+
+
+			if (l_idPad) {
+				xMarkButton(l_idPad);
+			}
+
+			if (idButt >= PAD_SELECT &&
+				idButt <= PAD_MAPINFO) {
+					l_idPad = idButt;
+					xMarkButton(l_idPad);
+					xcButton *pbutt = GETBUTT(l_idPad);
+					char shorthelp[32],longhelp[64];
+					pbutt->xGetHelp(shorthelp,longhelp);
+					xSetStrvColor(STRV_HELP,kWhite,kBlack);
+					xSetStrv(STRV_HELP,longhelp);
+			} else {
+				xMarkButton(l_idPad);
+				l_idPad = 0;
+				xSetStrv(STRV_HELP,"");
+			}
+			xRefresh();
+
+		}
+
+		SETCURS(IDC_POINTER);
+	} else {
+
+		if (l_idPad) {
+			xMarkButton(l_idPad);
+			l_idPad = 0;
+			xSetStrv(STRV_HELP,"");
+			xRefresh();
+		}
+
+		if (idButt2) {
+			xcButton *pbutt = GETBUTT(idButt2);
+			char shorthelp[32],longhelp[64];
+			pbutt->xGetHelp(shorthelp,longhelp);
+			xSetStrvColor(STRV_HELP,kTextColor,kBlack);
+			xSetStrv(STRV_HELP,longhelp);
+			xRefresh();
+		}
+
+		ARROWCURS;
+	}
+
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popnstkPrePost()
+//
+static void popnstkPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popnstkDraw()
+//
+static void popnstkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+	xWORD id;
+	xWORD num,arr[40];
+
+    switch (p_id) {
+
+		case PAD_SELECT:
+			drawIconicButton(IB_SELECT,p_iX,p_iY,(l_idPad == p_id),p_id);
+			break;
+		case PAD_SELECTALL:
+			drawIconicButton(IB_SELECTALL,p_iX,p_iY,(l_idPad == p_id),p_id);
+			break;
+		case PAD_MAPINFO:
+			drawIconicButton(IB_MAPINFO,p_iX,p_iY,(l_idPad == p_id),p_id);
+			break;
+
+        case IM_ARMY0:
+        case IM_ARMY1:
+        case IM_ARMY2:
+        case IM_ARMY3:
+        case IM_ARMY4:
+        case IM_ARMY5:
+        case IM_ARMY6:
+        case IM_ARMY7:
+			num = countArmy(l_nMapX,l_nMapY,arr);
+			id = p_id - IM_ARMY0;
+			if (id >= num) 
+				drawArmy(p_iX,p_iY,-1,ARMY_INDEX,IMD_FRAME0+l_nSide);
+			else
+				drawArmy(p_iX,p_iY,arr[id],ARMY_INDEX,IMD_FRAME0+l_nSide);
+            break;
+        default:
+            break;
+    }
+
+	return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_popnstk()
+//
+static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY)
+{
+	if (p_fDrawAll) {
+		xSetImageData(IM_SHIELD0,IMD_SHIELD0+l_nSide);
+		xSetImageData(IM_SHIELD1,IMD_SHIELD0+l_nSide);
+		xSetStrvColor(STRV_SIDE,g.Player[l_nSide].nColor[0],g.Player[l_nSide].nColor[1]);
+		xSetStrv(STRV_SIDE,g.Player[l_nSide].szName);
+
+		if (l_nSide != g.nThisPlayer) {
+			xWORD stnd = g.Diplomacy[g.nThisPlayer].bStanding[l_nSide];
+			if (stnd == ALLIED)
+				xSetStrvColor(STRV_TEXT,kGreen,kBlack);
+			else if (stnd == PEACE)
+				xSetStrvColor(STRV_TEXT,kLightBlue,kBlack);
+			else
+				xSetStrvColor(STRV_TEXT,kRed,kBlack);
+			xSetStrvf(STRV_TEXT,wtText(k_TXT_DIPLOMATICRATING),
+				wtTextId(k_TXT_STANDING,stnd));
+		} else {
+			xWORD i,cnt,arr[MAX_ARMIESPERSQUARE],minmv=100;
+			cnt = countArmy(l_nMapX,l_nMapY,arr);
+			for (i=0;i<cnt;i++) {
+				if (g.Army[arr[i]].bMoveLeft < minmv) {
+					minmv = g.Army[arr[i]].bMoveLeft;
+				}
+			}
+			xSetStrvf(STRV_TEXT,wtText(k_TXT_GROUPMOVE),minmv);
+		}
+	}
+	xRefresh();
+
+    return;
+}
+
+static void doAction(xID id)
+{
+	xWORD anum,arm;
+
+	switch (id) {
+	case PAD_SELECT:
+		gDisplay.xCloseDialog();
+		arm = findArmy(l_nMapX,l_nMapY,&anum);
+		if (anum > 0) {
+			ccSelectGroup(gTurn.GetCurrentPlayer(),arm);
+		}
+		break;
+	case PAD_SELECTALL:
+		gDisplay.xCloseDialog();
+		arm = findArmy(l_nMapX,l_nMapY,&anum);
+		if (anum > 0) {
+			ccSelectGroup(gTurn.GetCurrentPlayer(),arm);
+			doGroup(TRUE);
+		}
+		break;
+	case PAD_MAPINFO:
+		gDisplay.xCloseDialog();
+		openPopmap(l_nX,l_nY,l_nMapX,l_nMapY);
+		break;
+	default:
+		gDisplay.xCloseDialog();
+		break;
+	}
+}
+
+
+
+
+
+// End of POPNSTK.CPP

@@ -1,0 +1,358 @@
+// RPTMANA.CPP
+//
+// Code file for the view: V_RPTMANA
+//
+
+// LOCALIZATION FRIENDLY 
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "rptmana.h"
+#include "vrptmana.h"
+
+#include "viewspl.h"
+#include "poprpt.h"
+
+
+// Static function declarations
+static xWORD rptmanaEvent(xcEvent *p_e);
+static void rptmanaLegal(void);
+static void rptmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void rptmanaPrePost(xWORD p_nFlag);
+static void rptmanaDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_rptmana(BOOL p_fDrawAll);
+
+
+
+/////////////////////////////////////////////////////////
+//
+// openRptmana()
+//
+void openRptmana(void)
+{
+	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
+	gBigStratDisplay.SetMode(STRATMODE_MANA);
+	recalcMana();
+
+    gDisplay.xOpenDialog(DLG_RPTMANA, rptmanaEvent, rptmanaLegal, rptmanaCursor, rptmanaPrePost, rptmanaDraw,
+		-1,-1,-1,TRUE);
+
+    draw_rptmana(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptmanaEvent()
+//
+static xWORD rptmanaEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+                case BUTT_REPORT:
+                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    break;
+                case BUTT_VIEWSPELLS:
+                    gDisplay.xCloseDialog();
+					openViewspl();
+                    break;
+                case BUTT_DONE:
+                    gDisplay.xCloseDialog();
+                    break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptmanaLegal()
+//
+static void rptmanaLegal(void)
+{
+    xSetButton(BUTT_REPORT,xk_UP);
+    xSetButton(BUTT_VIEWSPELLS,xk_UP);
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptmanaCursor()
+//
+static void rptmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptmanaPrePost()
+//
+static void rptmanaPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xLightenBehind();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptmanaDraw()
+//
+static void rptmanaDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+	xWORD id;
+
+    switch (p_id) {
+        case IM_STRAT:
+			gBigStratDisplay.Redraw(FALSE,p_iX,p_iY);
+            break;
+		case IM_MANA00:
+		case IM_MANA01:
+		case IM_MANA02:
+		case IM_MANA03:
+		case IM_MANA04:
+		case IM_MANA05:
+		case IM_MANA06:
+		case IM_MANA07:
+			// Mana Store
+			id = p_id - IM_MANA00;
+			if (!g.Player[id].fUsed || !g.Player[id].fAlive) {
+				drawNumberBox(p_iX,p_iY,0,FALSE,FALSE,FALSE);
+			} else {
+				drawNumberBox(p_iX,p_iY,g.Player[id].nMana,(id==g.nThisPlayer));
+			}
+			break;
+		case IM_MANA10:
+		case IM_MANA11:
+		case IM_MANA12:
+		case IM_MANA13:
+		case IM_MANA14:
+		case IM_MANA15:
+		case IM_MANA16:
+		case IM_MANA17:
+			// Mana Income
+			id = p_id - IM_MANA10;
+			if (!g.Player[id].fUsed || !g.Player[id].fAlive) {
+				drawNumberBox(p_iX,p_iY,0,FALSE,FALSE,FALSE);
+			} else {
+				drawNumberBox(p_iX,p_iY,gManaIncome[id],(id==g.nThisPlayer));
+			}
+			break;
+		case IM_MANA20:
+		case IM_MANA21:
+		case IM_MANA22:
+		case IM_MANA23:
+		case IM_MANA24:
+		case IM_MANA25:
+		case IM_MANA26:
+		case IM_MANA27:
+			// Mana Upkeep
+			id = p_id - IM_MANA20;
+			if (!g.Player[id].fUsed || !g.Player[id].fAlive) {
+				drawNumberBox(p_iX,p_iY,0,FALSE,FALSE,FALSE);
+			} else {
+				drawNumberBox(p_iX,p_iY,gManaUpkeep[id],(id==g.nThisPlayer));
+			}
+			break;
+		case IM_MANA30:
+		case IM_MANA31:
+		case IM_MANA32:
+		case IM_MANA33:
+		case IM_MANA34:
+		case IM_MANA35:
+		case IM_MANA36:
+		case IM_MANA37:
+			// Mana Limit
+			id = p_id - IM_MANA30;
+			if (!g.Player[id].fUsed || !g.Player[id].fAlive) {
+				drawNumberBox(p_iX,p_iY,0,FALSE,FALSE,FALSE);
+			} else {
+				drawNumberBox(p_iX,p_iY,g.Player[id].nManaLimit,(id==g.nThisPlayer));
+			}
+			break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_rptmana()
+//
+static void draw_rptmana(BOOL p_fDrawAll)
+{
+	xWORD i,nCount,nCount2;
+
+	if (p_fDrawAll) {
+		
+		// Set up icons
+		for (i=0;i<MAX_PLAYERS;i++) {
+			if (!g.Player[i].fUsed) {
+				xSetImageData(IM_SHIELD0+i,IMD_EMPTYSHIELD);
+				xSetImageData(IM_MT0+i,IMD_NULL);
+			} else {
+				xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+i);
+				switch (g.Player[i].nManaType) {
+				case xk_MANA_NONE:
+					xSetImageData(IM_MT0+i,IMD_NULL);
+					break;
+				case xk_MANA_WHITE:
+					xSetImageData(IM_MT0+i,IMD_WHITEMANA);
+					break;
+				case xk_MANA_GREY:
+					xSetImageData(IM_MT0+i,IMD_GRAYMANA);
+					break;
+				case xk_MANA_BLACK:
+					xSetImageData(IM_MT0+i,IMD_BLACKMANA);
+					break;
+				}
+			}
+		}
+
+		// Count spells & Mana
+		nCount = 0;
+		for (i=0;i<g.nMaxCities;i++) {
+			if (g.City[i].bLevel > 0 && g.City[i].bManaType != xk_MANA_NONE) {
+				nCount += g.City[i].bMana;
+			}
+		}
+		xSetStrvf(STRV_TOTALMANA,wtText(k_TXT_MANAEACHTURN),nCount);
+
+		nCount = nCount2 = 0;
+		for (i=0;i<MAX_CURRENTSPELL;i++) {
+			if (g.CurrentSpell[i].fUsed) {
+				nCount++;
+				if (g.Army[g.CurrentSpell[i].nArmy].bOwner == g.nThisPlayer)
+					nCount2++;
+			}
+		}
+		if (nCount == 1)
+			xSetStrvf(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,0),nCount);
+		else
+			xSetStrvf(STRV_TOTALSPELLS,wtTextId(k_TXT_TOTALSPELLS,1),nCount);
+		if (nCount2 == 1)
+			xSetStrvf(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,0),nCount2);
+		else
+			xSetStrvf(STRV_YOURSPELLS,wtTextId(k_TXT_SPELLSINPLAY,1),nCount2);
+
+		if (g.Player[g.nThisPlayer].nManaCrystals == 1)
+			xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,0),g.Player[g.nThisPlayer].nManaCrystals);
+		else
+			xSetStrvf(STRV_CRYSTALS,wtTextId(k_TXT_RPTMANACRYSTALS,1),g.Player[g.nThisPlayer].nManaCrystals);
+	}
+
+
+	xRefresh();
+
+    return;
+}
+
+
+
+// End of RPTMANA.CPP

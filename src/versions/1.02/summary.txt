@@ -1,0 +1,10 @@
+Darklords Rising 1.02
+Executable SHA-256: 5b22563b90fdaf539f8889e4b7a02dd1c221ae746e7addba7780baedd3446824
+Identified internal functions: 3309
+Decompiler outputs: 3309
+Failed functions: 0
+Outputs with warnings: 171
+Thunks included: 83
+Executable mapped bytes: 997888
+Recognized instruction bytes: 934744
+Instruction bytes in function bodies: 913944

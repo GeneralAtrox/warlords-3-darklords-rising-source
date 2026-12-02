@@ -1,0 +1,484 @@
+// RPTGOLD.CPP
+//
+// Code file for the view: V_RPTGOLD
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "rptgold.h"
+#include "vrptgold.h"
+
+#include "poprpt.h"
+#include "history.h"
+
+// Static function declarations
+static xWORD rptgoldEvent(xcEvent *p_e);
+static void rptgoldLegal(void);
+static void rptgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void rptgoldPrePost(xWORD p_nFlag);
+static void rptgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_rptgold(BOOL p_fDrawAll);
+
+static xDWORD *l_plGoldHistory;
+static char   *l_pcCityHistory;
+static xWORD  l_nCurrentTurn;
+
+/////////////////////////////////////////////////////////
+//
+// openRptgold()
+//
+void openRptgold(void)
+{
+	gfHistory = FALSE;
+	l_nCurrentTurn = 1;
+
+	l_pcCityHistory = (char *) xAllocMem(gTurn.GetCurrentTurn()*sizeof(char)*g.nMaxCities);
+	if (l_pcCityHistory) {
+		getCityHistory(l_pcCityHistory);
+	}
+	gpHistoryMem = l_pcCityHistory;
+
+	l_plGoldHistory = (xDWORD *) xAllocMem(gTurn.GetCurrentTurn()*sizeof(xDWORD)*MAX_PLAYERS);
+	if (l_plGoldHistory) {
+		getGoldHistory(l_plGoldHistory);
+	}
+
+	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
+	gBigStratDisplay.SetMode(STRATMODE_GOLDREPORT);
+
+    gDisplay.xOpenDialog(DLG_RPTGOLD, rptgoldEvent, rptgoldLegal, rptgoldCursor, rptgoldPrePost, rptgoldDraw,-1,-1,-1,TRUE);
+
+	xSetRadioGroup(BUTT_TYPE0);
+
+    draw_rptgold(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptgoldEvent()
+//
+static xWORD rptgoldEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+                case BUTT_REPORT:
+                    openPoprpt(p_e->xGetX(),p_e->xGetY(),FALSE);
+                    break;
+                case BUTT_DONE:
+                    gDisplay.xCloseDialog();
+                    break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            switch (p_e->xGetMessage()) {
+                case BUTT_TYPE0:
+					gfHistory = FALSE;
+					xMarkIcon(IM_REPORT);
+					gBigStratDisplay.ForceMode(STRATMODE_GOLDREPORT,-1);
+					xMarkIcon(IM_STRAT);
+					draw_rptgold(TRUE);
+					xLegalButtons();
+					xRefresh();
+                    break;
+                case BUTT_TYPE1:
+					gfHistory = TRUE;
+					xMarkIcon(IM_REPORT);
+					gBigStratDisplay.ForceMode(STRATMODE_GOLDREPORT,l_nCurrentTurn);
+					xMarkIcon(IM_STRAT);
+					draw_rptgold(TRUE);
+					xLegalButtons();
+					xRefresh();
+                    break;
+            }
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADMOVE:
+        case xk_ET_PADDOWN:
+            switch (p_e->xGetMessage()) {
+                case PAD_REPORT:
+					{
+						xDWORD lPixMax = 235;
+						xWORD nValue;
+
+						nValue = (xWORD)( ((xDWORD)gTurn.GetCurrentTurn() * (xDWORD)p_e->xGetLocalX())/lPixMax );
+						FORCERANGE(nValue,0,gTurn.GetCurrentTurn()-1);
+						if (l_nCurrentTurn == nValue+1) break;
+						l_nCurrentTurn = nValue+1;
+
+						gBigStratDisplay.SetMode(STRATMODE_GOLDREPORT,l_nCurrentTurn);
+						xMarkIcon(IM_STRAT);
+
+						draw_rptgold(TRUE);
+						xLegalButtons();
+						xRefresh();
+
+						xcIcon *picon=GETICON(IM_REPORT);
+						if (picon) {
+							drawHistory(picon->xLeft(),picon->xTop(),
+								l_plGoldHistory,TRUE,l_nCurrentTurn);
+						}
+					}
+					break;
+            }
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+			if (pbutt->xGetID() == PAD_REPORT) break;
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptgoldLegal()
+//
+static void rptgoldLegal(void)
+{
+	xSetButton(BUTT_TYPE0,xk_UP);
+	if (gTurn.GetCurrentTurn() == 1 || !l_plGoldHistory)
+		xSetButton(BUTT_TYPE1,xk_NOTACTIVE);
+	else
+		xSetButton(BUTT_TYPE1,xk_UP);
+
+	if (!gfHistory)
+		xSetButton(PAD_REPORT,xk_NOTACTIVE);
+	else
+		xSetButton(PAD_REPORT,xk_UP);
+
+
+    xSetButton(BUTT_REPORT,xk_UP);
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptgoldCursor()
+//
+static void rptgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptgoldPrePost()
+//
+static void rptgoldPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            //gDisplay.xDropShadow();
+            gDisplay.xLightenBehind();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+			if (l_plGoldHistory)
+				xFreeMem(l_plGoldHistory);
+			if (l_pcCityHistory)
+				xFreeMem(l_pcCityHistory);
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// rptgoldDraw()
+//
+static void rptgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+	xDWORD lArray[MAX_PLAYERS];
+	xWORD i;
+
+    switch (p_id) {
+        case IM_STRAT:
+			gBigStratDisplay.Redraw(FALSE,p_iX,p_iY);
+            break;
+        case IM_REPORT:
+			if (gfHistory) {
+				drawHistory(p_iX,p_iY,l_plGoldHistory,FALSE,l_nCurrentTurn);
+			} else {
+				for (i=0;i<MAX_PLAYERS;i++)
+					lArray[i] = g.Player[i].lGold;
+				drawReport(p_iX,p_iY,lArray);
+			}
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_rptgold()
+//
+static void draw_rptgold(BOOL p_fDrawAll)
+{
+	if (!gfHistory) {
+		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_RPTGOLD),goldString(g.Player[g.nThisPlayer].lGold));
+	} else {
+		xSetStrvf(STRV_MESSAGE,wtText(k_TXT_HISTGOLD),l_nCurrentTurn,goldString(GETTURNDATA(l_plGoldHistory,l_nCurrentTurn-1,g.nThisPlayer)));
+	}
+    return;
+}
+
+
+
+void drawReport(xWORD p_nX, xWORD p_nY, xDWORD p_lArray[MAX_PLAYERS])
+{
+	xWORD i,sx,sy,dx,dy;
+	xDWORD lBest=2L;
+	char str[10];
+	xDWORD lPix,lMaxPix;
+
+	// Calculate the limits
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (lBest < p_lArray[i]) lBest = p_lArray[i];	
+	}
+	if (ODD(lBest)) lBest += 1;
+
+	xSetFont(FO_SMALL,kTextColor,kBlack,kBlack,xk_FONTSHADOW);
+
+	// Draw horizontal axis
+	xLine(p_nX+20,p_nY+240, p_nX+270,p_nY+240, kWhite);
+	xLine(p_nX+20,p_nY+240, p_nX+20,p_nY+240+4, kWhite);
+	xLine(p_nX+145,p_nY+240, p_nX+145,p_nY+240+4, kWhite);
+	xLine(p_nX+270,p_nY+240, p_nX+270,p_nY+240+4, kWhite);
+
+	xStringC(p_nX+20,p_nY+240+6,"0");
+	sprintf(str,"%ld",lBest/2L); xStringC(p_nX+145,p_nY+240+6,str);
+	sprintf(str,"%ld",lBest); xStringC(p_nX+260,p_nY+240+6,str);
+
+	// Draw the vertical axis
+	xLine(p_nX+20,p_nY+10, p_nX+20,p_nY+240, kWhite);
+
+	// Draw the shields
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].fAlive) {
+			xDrawImageData(IMD_SHIELD0+i,p_nX+1,p_nY+i*29+10);
+		}
+	}
+
+	// Draw the bars
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].fAlive) {
+
+			lMaxPix = 248;
+			lPix = (lMaxPix * p_lArray[i])/lBest;
+
+			sx = 45 + (i%3)*53;
+			sy = 1 + (i/3)*37;
+
+			dx = p_nX+20+2;
+			dy = p_nY+i*29+13;
+
+			while (lPix > 0) {
+				xWORD w,h=8;
+				w =  min((xWORD)lPix,8);
+				xBlitScr(BM_SHIELDS,sx,sy,w,h, dx,dy);
+				dx += w;
+
+				lPix -= w;
+
+			}
+
+		}
+	}
+}
+
+xDWORD drawHistory(xWORD p_nX, xWORD p_nY, xDWORD *p_lArray, xBOOL p_fUpdate, xWORD p_nCurrentTurn) 
+{
+	xDWORD lValueBest=2L;
+	xWORD i,t;
+	xDWORD lTurnBest;
+	char str[10];
+	xWORD x1,y1,x2,y2,x,y;
+	xDWORD lPix,lMaxPix;
+
+
+	if (gTurn.GetCurrentTurn() == 1) return 0L;
+	xSetFont(FO_SMALL,kTextColor,kBlack,kBlack,xk_FONTSHADOW);
+	lTurnBest = gTurn.GetCurrentTurn() - 1;
+	p_nCurrentTurn -= 1;
+
+	if (!p_fUpdate) {
+
+		// Find the vertical scale
+		for (t=0;t<=(xWORD)lTurnBest;t++) {
+			for (i=0;i<MAX_PLAYERS;i++) {
+				if (lValueBest < GETTURNDATA(p_lArray,t,i)) lValueBest = GETTURNDATA(p_lArray,t,i);	
+			}
+		}
+		if (ODD(lValueBest)) lValueBest += 1;
+
+
+		// Draw the vertical (value) axis
+		xLine(p_nX+40,p_nY+10, p_nX+40,p_nY+240, kWhite);
+		xLine(p_nX+38,p_nY+10, p_nX+40,p_nY+10 , kWhite);
+		xLine(p_nX+38,p_nY+125, p_nX+40,p_nY+125 , kWhite);
+		xLine(p_nX+38,p_nY+240, p_nX+40,p_nY+240, kWhite);
+
+		// Write the values
+		sprintf(str,"%ld",lValueBest); xStringR(p_nX+36,p_nY+10-7,str);
+		sprintf(str,"%ld",lValueBest/2L); xStringR(p_nX+36,p_nY+125-7,str);
+		xStringR(p_nX+36,p_nY+240-7,"0");
+	}
+
+	if (p_fUpdate) {
+		// Redraw the backdrop
+		gDisplay.xRedrawBackdrop(p_nX,p_nY+240+4,280,16);
+	}
+
+	// Draw the horizontal (time) axis
+	xLine(p_nX+40,p_nY+240, p_nX+270,p_nY+240, kWhite);
+	xLine(p_nX+40,p_nY+240, p_nX+40 ,p_nY+242, kWhite);
+	xLine(p_nX+153,p_nY+240, p_nX+153 ,p_nY+242, kWhite);
+	xLine(p_nX+265,p_nY+240, p_nX+265,p_nY+242, kWhite);
+
+	// Write the values
+	xStringC(p_nX+40,p_nY+240+4,"1");
+	sprintf(str,"%ld",lTurnBest+1L); xStringC(p_nX+260,p_nY+240+4,str);
+
+	// Draw the cursor
+	lMaxPix = MAX_HISTORYTURNS;
+	lPix = (lMaxPix * p_nCurrentTurn)/lTurnBest;
+	x = p_nX + 40 + (xWORD)lPix - 12;
+	y = p_nY + 240 + 4;
+	xTransScr(BM_STDBUTT,128,96,24,16, x,y);
+
+
+	// Turn number on the cursor
+	xSetFont(FO_TINY,kBlack,kBlack,kBlack,0x00);
+	sprintf(str,"%d",p_nCurrentTurn+1); xStringC(x+12,y+5,str);
+
+
+	if (!p_fUpdate) {
+
+		// Graph each side
+		for (i=0;i<MAX_PLAYERS;i++) {
+			if (!g.Player[i].fUsed) continue;
+			for (t=0;t<=(xWORD)lTurnBest;t++) {
+
+				lMaxPix = MAX_HISTORYTURNS;
+				lPix = (lMaxPix * t)/lTurnBest;
+				x = p_nX + 40 + (xWORD)lPix;
+
+				lMaxPix = 230;
+				lPix = (lMaxPix * GETTURNDATA(p_lArray,t,i))/lValueBest;
+				y = p_nY + 240 - (xWORD)lPix - 1;
+
+				if (t==0) {
+					// Don't draw yet
+					x1 = x;
+					y1 = y;
+				} else {
+					// Draw a line
+					x2 = x;
+					y2 = y;
+					xLine(x1,y1,x2,y2,g.Player[i].nColor[0]);
+					x1 = x2;
+					y1 = y2;
+				}
+			}
+		}
+
+	}
+
+	return 0L;
+
+}
+
+
+// End of RPTGOLD.CPP

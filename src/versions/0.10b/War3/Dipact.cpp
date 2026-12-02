@@ -1,0 +1,542 @@
+// DIPACT.CPP
+//
+// Code file for the view: V_DIPACT
+//
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "dipact.h"
+#include "vdipact.h"
+
+#include "diprpt.h"
+#include "dipside.h"
+#include "bribe.h"
+#include "msgarea.h"
+#include "history.h"
+#include "aidip.h"
+
+
+// Static function declarations
+static xWORD dipactEvent(xcEvent *p_e);
+static void dipactLegal(void);
+static void dipactCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void dipactPrePost(xWORD p_nFlag);
+static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_dipact(BOOL p_fDrawAll);
+
+static void getOffers(xWORD *you, xWORD *me);
+
+
+/////////////////////////////////////////////////////////
+//
+// openDipact()
+//
+void openDipact(void)
+{
+    gDisplay.xOpenDialog(DLG_DIPACT, dipactEvent, dipactLegal, dipactCursor, dipactPrePost, dipactDraw,-1,-1,-1,TRUE);
+
+    draw_dipact(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// dipactEvent()
+//
+static xWORD dipactEvent(xcEvent *p_e)
+{
+	xWORD id;
+	DR_INFO dri;
+	//xWORD you[MAX_PLAYERS],me[MAX_PLAYERS];
+
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+                case BUTT_REPORT:
+                    gDisplay.xCloseDialog();
+                    openDiprpt();
+                    break;
+                case BUTT_DONE:
+					g.Diplomacy[g.nThisPlayer].fMessage = FALSE;
+                    gDisplay.xCloseDialog();
+                    break;
+                case BUTT_OP0:
+                case BUTT_OP1:
+                case BUTT_OP2:
+                case BUTT_OP3:
+                case BUTT_OP4:
+                case BUTT_OP5:
+                case BUTT_OP6:
+					id = p_e->xGetMessage() - BUTT_OP0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					if (id < dri.nCount)
+						openDipside(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
+                    break;
+                case BUTT_BRIBE0:
+                case BUTT_BRIBE1:
+                case BUTT_BRIBE2:
+                case BUTT_BRIBE3:
+                case BUTT_BRIBE4:
+                case BUTT_BRIBE5:
+                case BUTT_BRIBE6:
+					id = p_e->xGetMessage() - BUTT_BRIBE0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					openBribe(dri.nSide[id]);
+					break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            switch (p_e->xGetMessage()) {
+                case BUTT_YES0:
+                case BUTT_YES1:
+                case BUTT_YES2:
+                case BUTT_YES3:
+                case BUTT_YES4:
+                case BUTT_YES5:
+                case BUTT_YES6:
+					id = p_e->xGetMessage() - BUTT_YES0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					ccDiplomacyOffer(dri.nMe,dri.nSide[id],g.Diplomacy[dri.nSide[id]].bMyOffer[dri.nMe]);
+					break;
+                case BUTT_NO0:
+                case BUTT_NO1:
+                case BUTT_NO2:
+                case BUTT_NO3:
+                case BUTT_NO4:
+                case BUTT_NO5:
+                case BUTT_NO6:
+					id = p_e->xGetMessage() - BUTT_NO0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					ccDiplomacyOffer(dri.nMe,dri.nSide[id],g.Diplomacy[dri.nMe].bStanding[dri.nSide[id]]);
+					break;
+                case BUTT_ALLY0:
+                case BUTT_ALLY1:
+                case BUTT_ALLY2:
+                case BUTT_ALLY3:
+                case BUTT_ALLY4:
+                case BUTT_ALLY5:
+                case BUTT_ALLY6:
+					id = p_e->xGetMessage() - BUTT_ALLY0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					ccDiplomacyOffer(dri.nMe,dri.nSide[id],ALLIED);
+					break;
+                case BUTT_PEACE0:
+                case BUTT_PEACE1:
+                case BUTT_PEACE2:
+                case BUTT_PEACE3:
+                case BUTT_PEACE4:
+                case BUTT_PEACE5:
+                case BUTT_PEACE6:
+					id = p_e->xGetMessage() - BUTT_PEACE0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					ccDiplomacyOffer(dri.nMe,dri.nSide[id],PEACE);
+					break;
+                case BUTT_WAR0:
+                case BUTT_WAR1:
+                case BUTT_WAR2:
+                case BUTT_WAR3:
+                case BUTT_WAR4:
+                case BUTT_WAR5:
+                case BUTT_WAR6:
+					id = p_e->xGetMessage() - BUTT_WAR0;
+					getDipRptInfo(g.nThisPlayer,&dri);
+					ccDiplomacyOffer(dri.nMe,dri.nSide[id],WAR);
+					break;
+			}
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+			if (p_e->xGetMessage() >= BUTT_OP0 && p_e->xGetMessage() <= BUTT_OP6) {
+				// Popup Info
+				id = p_e->xGetMessage() - BUTT_OP0;
+				getDipRptInfo(g.nThisPlayer,&dri);
+				if (id < dri.nCount)
+					openDipside(dri.nSide[id],p_e->xGetX(),p_e->xGetY());
+			} else {
+				pbutt->xGetHelp(shorthelp,longhelp);
+				openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+			}
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// dipactLegal()
+//
+static void dipactLegal(void)
+{
+	xWORD i,you[MAX_PLAYERS],me[MAX_PLAYERS];
+	DR_INFO dri;
+
+	getOffers(you,me);
+	getDipRptInfo(g.nThisPlayer,&dri);
+
+	for (i=0;i<MAX_PLAYERS-1;i++) {
+		if (i < dri.nCount) {
+			xSetButton(BUTT_OP0+i,xk_UP);
+		} else {
+			xSetButton(BUTT_OP0+i,xk_NOTACTIVE);
+		}
+	}
+
+
+	for (i=0;i<MAX_PLAYERS-1;i++) {
+		if (i < dri.nCount) {
+			if (you[i] < 0) {
+				xSetButton(BUTT_YES0+i,xk_NOTACTIVE);
+				xSetButton(BUTT_NO0+i,xk_NOTACTIVE);
+			} else {
+				xSetButton(BUTT_YES0+i,xk_UP);
+				xSetButton(BUTT_NO0+i,xk_UP);
+			}
+			xSetButton(BUTT_WAR0+i,xk_UP);
+			xSetButton(BUTT_ALLY0+i,xk_UP);
+			xSetButton(BUTT_PEACE0+i,xk_UP);
+			if (g.Player[dri.nMe].lGold > 0) {
+				xSetButton(BUTT_BRIBE0+i,xk_UP);
+			} else {
+				xSetButton(BUTT_BRIBE0+i,xk_NOTACTIVE);
+			}
+		} else {
+			xSetButton(BUTT_YES0+i,xk_NOTACTIVE);
+			xSetButton(BUTT_NO0+i,xk_NOTACTIVE);
+			xSetButton(BUTT_WAR0+i,xk_NOTACTIVE);
+			xSetButton(BUTT_ALLY0+i,xk_NOTACTIVE);
+			xSetButton(BUTT_PEACE0+i,xk_NOTACTIVE);
+			xSetButton(BUTT_BRIBE0+i,xk_NOTACTIVE);
+		}
+	}
+
+
+    xSetButton(BUTT_REPORT,xk_UP);
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// dipactCursor()
+//
+static void dipactCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// dipactPrePost()
+//
+static void dipactPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            //gDisplay.xDropShadow();
+            gDisplay.xLightenBehind();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// dipactDraw()
+//
+static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+    switch (p_id) {
+        case 0:
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_dipact()
+//
+static void draw_dipact(BOOL p_fDrawAll)
+{
+	xWORD i,you[MAX_PLAYERS],me[MAX_PLAYERS],realMe;
+	DR_INFO dri;
+	xID idStatus;
+
+	getDipRptInfo(g.nThisPlayer,&dri);
+
+	getOffers(you,me);
+
+	if (p_fDrawAll) {
+
+		// Current Status
+		for (i=0;i<dri.nCount;i++) {
+			xSetImageData(IM_SHIELD0+i,IMD_BSHIELD0+dri.nSide[i]);
+			xSetStrv(STRV_OP0+i,wtTextId(k_TXT_DIPLOMACY,dri.nTitle[i]));
+			xSetStrvColor(STRV_OP0+i,dri.nColor[i],kBlack);
+			if (g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]] == WAR) {
+				idStatus = IMD_WAR;
+			} else if (g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]] == ALLIED) {
+				idStatus = IMD_ALLIED;
+			} else {
+				idStatus = IMD_PEACE;
+			}
+			xSetImageData(IM_STATUS0+i,idStatus);
+		}
+
+
+	}
+
+	// Set Radio Buttons
+	for (i=0;i<dri.nCount;i++) {
+		if (you[i] >= 0) {
+			if (you[i] == me[i]) {
+				xSetRadioGroup(BUTT_YES0+i);
+			} else {
+				xSetRadioGroup(BUTT_NO0+i);
+			}
+		}
+
+		realMe = me[i];
+		if (realMe < 0) realMe = g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]];
+
+		switch(realMe) {
+			case ALLIED: xSetRadioGroup(BUTT_ALLY0+i); break;
+			case WAR: xSetRadioGroup(BUTT_WAR0+i); break;
+			case PEACE: xSetRadioGroup(BUTT_PEACE0+i); break;
+			default: break;
+		}
+	}
+		
+	for (i=0;i<dri.nCount;i++) {
+
+ 		if (dri.nCount > i) {
+			switch (you[i]) {
+			case -1:     xSetStrvColor(STRV_THEM0+i,kBrownTextOff); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_NONE)); break;
+			case WAR:    xSetStrvColor(STRV_THEM0+i,kOrange); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_WAR)); break;
+			case PEACE:  xSetStrvColor(STRV_THEM0+i,kLightBlue); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_PEACE)); break;
+			case ALLIED: xSetStrvColor(STRV_THEM0+i,kGreen); xSetStrv(STRV_THEM0+i,wtText(k_TXT_OFFER_ALLY)); break;
+			}
+			switch (me[i]) {
+			case -1:     xSetStrvColor(STRV_ME0+i,kBrownTextOff); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_NONE)); break;
+			case WAR:    xSetStrvColor(STRV_ME0+i,kOrange); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_WAR)); break;
+			case PEACE:  xSetStrvColor(STRV_ME0+i,kLightBlue); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_PEACE)); break;
+			case ALLIED: xSetStrvColor(STRV_ME0+i,kGreen); xSetStrv(STRV_ME0+i,wtText(k_TXT_OFFER_ALLY)); break;
+			}
+		}
+	}
+
+
+    return;
+}
+
+static void getOffers(xWORD *you, xWORD *me)
+{
+	xWORD i;
+	DR_INFO dri;
+
+	getDipRptInfo(g.nThisPlayer,&dri);
+
+	for (i=0;i<dri.nCount;i++) {
+		if (g.Diplomacy[dri.nSide[i]].bStanding[dri.nMe] == g.Diplomacy[dri.nSide[i]].bMyOffer[dri.nMe]) {
+			you[i] = -1;
+		} else {
+			you[i] = g.Diplomacy[dri.nSide[i]].bMyOffer[dri.nMe];
+		}
+
+		if (g.Diplomacy[dri.nMe].bStanding[dri.nSide[i]] == g.Diplomacy[dri.nMe].bMyOffer[dri.nSide[i]]) {
+			me[i] = -1;
+		} else {
+			me[i] = g.Diplomacy[dri.nMe].bMyOffer[dri.nSide[i]];
+		}
+	}
+
+}
+
+void msgDiplomacyOffer(xWORD side0, xWORD side1, xWORD offer)
+{
+	if (g.Diplomacy[side0].bMyOffer[side1] != (xBYTE) offer) {
+		g.Diplomacy[side1].fMessage = TRUE;
+	}
+
+	g.Diplomacy[side0].bMyOffer[side1] = (xBYTE) offer;
+
+	if (gDisplay.xGetCurrentView() == V_DIPACT) {
+		if (side0 == g.nThisPlayer || side1 == g.nThisPlayer) {
+			draw_dipact(FALSE);
+			xLegalButtons();
+			xRefresh();
+		}
+	}
+}
+
+void msgDiplomacyStanding(xWORD side0, xWORD side1, xWORD standing, xWORD fMessage)
+{
+	xBOOL fDowngrade,fChange=FALSE;
+
+	if (g.Diplomacy[side0].bStanding[side1] != (xBYTE) standing) {
+		g.Diplomacy[side1].fMessage = TRUE;
+		fChange = TRUE;
+	}
+	fDowngrade = ((xBYTE) standing > g.Diplomacy[side0].bStanding[side1]) ? TRUE : FALSE;
+
+	g.Diplomacy[side0].bStanding[side1] = (xBYTE) standing;
+
+	if (fDowngrade && g.Diplomacy[side0].bMyOffer[side1] < (xBYTE) standing)
+		g.Diplomacy[side0].bMyOffer[side1] = (xBYTE) standing;
+
+	// Messages
+	if (fChange && fMessage) {
+		switch (standing) {
+		case ALLIED:
+			gMessageArea.AddMessage(AM_ALLY,side0,side1,"",-1,-1);
+			addEventRecord(EVT_ALLY,side0,side1,"");
+			break;
+		case PEACE:
+			gMessageArea.AddMessage(AM_PEACE,side0,side1,"",-1,-1);
+			addEventRecord(EVT_PEACE,side0,side1,"");
+			break;
+		case WAR:
+			gMessageArea.AddMessage(AM_WAR,side0,side1,"",-1,-1);
+			addEventRecord(EVT_WAR,side0,side1,"");
+			break;
+		}
+	}
+
+	if (gDisplay.xGetCurrentView() == V_DIPACT) {
+		if (side0 == g.nThisPlayer || side1 == g.nThisPlayer) {
+			draw_dipact(FALSE);
+			xLegalButtons();
+			xRefresh();
+		}
+	}
+}
+
+void checkTurnDiplomacy(xWORD p_nSide)
+{
+	xWORD i,nResult;
+
+	// Me downgrading things
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].fAlive) {
+			if (g.Diplomacy[p_nSide].bMyOffer[i] > g.Diplomacy[p_nSide].bStanding[i]) {
+				ccDiplomacyStanding(p_nSide,i,g.Diplomacy[p_nSide].bMyOffer[i],TRUE);
+				ccDiplomacyStanding(i,p_nSide,g.Diplomacy[p_nSide].bMyOffer[i],FALSE);
+			}
+		}
+	}
+
+	// Us agreeing to things!
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].fAlive) {
+			if (g.Diplomacy[p_nSide].bMyOffer[i] < g.Diplomacy[p_nSide].bStanding[i] &&
+				g.Diplomacy[i].bMyOffer[p_nSide] < g.Diplomacy[p_nSide].bStanding[i]) {
+				nResult = max(g.Diplomacy[p_nSide].bMyOffer[i], g.Diplomacy[i].bMyOffer[p_nSide]);
+				ccDiplomacyStanding(p_nSide,i,nResult,TRUE);
+				ccDiplomacyStanding(i,p_nSide,nResult,FALSE);
+			}
+		}
+	}
+}
+
+void msgTreachery(xWORD side, xWORD victim)
+{
+	// and for the AI - add number of treachery's to AI diplomacy data
+	recordDiplomaticIncidence(RECORD_DIP_TREACHERY, side, victim, NULL);
+	gMessageArea.AddMessage(AM_TREACHERY,side,victim,"",-1,-1);
+}
+
+
+// End of DIPACT.CPP

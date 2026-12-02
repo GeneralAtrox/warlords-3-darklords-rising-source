@@ -34,15 +34,28 @@ Addresses below are virtual addresses at image base `0x00400000`. The project ow
 | Dark Elf targeting | In the same combat preparation routine, US 1.02 adds the `darkelf` subtype to the Elfslayer target mask. Ordinary elves qualify in both releases. | [Fighter powers](../darklords-1.01/combat.cpp) apply the additional subtype in 1.02. |
 | Questing on carried items | Quest reward path `0x4AC2A8` → `0x4AC3C8`. 1.01 checks the learned ability. US 1.02 also checks an equipped item's power. | [Quest experience](../darklords-1.01/world.cpp) uses the matching release rule. [Quest reward comparison](../../../tests/compare_patch101.py) |
 
+## Army movement and city rules verified against retail
+
+| Rule | Donated Deluxe source and retail evidence | 1.02 target |
+| --- | --- | --- |
+| Loading a flying army | The donor and retail 1.00 (`0x42E2F0`) require uppercase `FLY` in the first movement slot. US 1.02 (`0x42F1B0`) checks all four slots, ignoring case. | The army loader recognizes flight in the same slots as US 1.02. The local record conversion preserves all four codes. The hero loader retains its first-slot rule. [Army and hero loaders](../../War3/load.cpp) · [Comparison](../../../tests/compare_army_flight.py) |
+| Selecting Utopia | The donor favors player-owned cities and can choose a winner before considering every capital. Retail 1.00 at `0x432EC0` and US 1.02 at `0x4340E0` favor neutral cities and compare each candidate's score after visiting every active side. | An existing city named Utopia keeps its stats. Otherwise the selected city becomes level 3 with 100 income and 10 grey mana. The loader refreshes the map and requests four groups of four troops if it chose a neutral city. [Scenario setup](../../War3/load.cpp) |
+| Utopia victory countdown | The donor displays `10 - turns held`. Retail 1.00 at `0x4BCC08` and US 1.02 at `0x4C2C68` both display `max(0, 11 - turns held)`. The victory check requires more than ten turns of ownership. | On the first turn of ownership the display shows ten turns remaining. On turn eleven it shows zero. [Main screen](../../War3/Mainscr.cpp) |
+| Rebuilding a razed city | At the rebuild notification the donor and retail 1.00 (`0x405230`) still have the old production list. US 1.02 (`0x405310`) clears the four production codes, their flags and indexes, the count, current selection, timer and active order before issuing the notification. | A single occupying side can claim the city. An empty or contested site keeps its owner and production. The check observes state at the notification, before the ordinary production setup resumes. [City rebuilding](../../War3/Build.cpp) |
+
+For malformed maps, the rebuilt 1.02 loader returns with no selected city when the city list is empty. It skips a side whose capital index falls outside the city list. The retail routine proceeds with city zero for an empty list and trusts stored capital indices. These two boundary cases are exercised only in the rebuilt game.
+
 ## Repeating the checks
 
 With Python packages `pefile` and `unicorn` installed, run from the repository root.
 
 ```powershell
 python tests/compare_patch102.py ResearchFiles/darklords-1.01/Darklord.exe ResearchFiles/w3d102us/Darklord.exe build/deluxe-102/war3.exe build/deluxe-102/war3.map
+python tests/compare_patch102_cities.py ResearchFiles/w3d102us/Darklord.exe build/deluxe-102/war3.exe build/deluxe-102/war3.map
+python tests/compare_army_flight.py build/patch-research/retail-cd-prog/Darklord.exe ResearchFiles/w3d102us/Darklord.exe build/deluxe-102/war3.exe build/deluxe-102/war3.map
 python tests/compare_patch101.py ResearchFiles/w3d102us/Darklord.exe build/deluxe-102/war3.exe build/deluxe-102/war3.map --rebuilt-version 1.02
 ```
 
-The first comparison runs 12 combat preparation cases, 8 city recruitment cases, 16 water survival cases and 9 quest sequences in each retail image and the rebuilt 1.02 game. It also checks every possible random-map roll against the US 1.02 branch. Recruitment supplies identical production statistics, then observes the blessing and strength actually stored by the game. Testing also exercised the native alternate-site file reader with valid, missing, truncated and malformed inputs.
+The first comparison runs 12 combat preparation cases, 8 city recruitment cases, 16 water survival cases and 9 quest sequences in each retail image and the rebuilt 1.02 game. It also checks every possible random-map roll against the US 1.02 branch. Recruitment supplies identical production statistics, then observes the blessing and strength actually stored by the game. The city comparison runs three Utopia selections, six countdown values and three rebuild scenarios against the US 1.02 executable. Testing also exercised the native alternate-site file reader with valid, missing, truncated and malformed inputs.
 
 These checks cover the listed game rules. They leave complete campaign playthroughs, multiplayer compatibility and loading retail saves unverified. The Slay Units counter is stored in different units across versions, so an active 1.01 quest's progress cannot be assumed to carry over unchanged into 1.02.

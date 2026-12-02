@@ -1,0 +1,280 @@
+// POPBON.CPP
+//
+// Code file for the view: V_POPBON
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "popbon.h"
+#include "vpopbon.h"
+
+
+// Static function declarations
+static xWORD popbonEvent(xcEvent *p_e);
+static void popbonLegal(void);
+static void popbonCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void popbonPrePost(xWORD p_nFlag);
+static void popbonDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_popbon(BOOL p_fDrawAll);
+
+
+static xWORD l_nMorale,l_nLeadership,l_nFortify,l_nSiege,l_nFear,l_nChaos;
+
+
+/////////////////////////////////////////////////////////
+//
+// openPopbon()
+//
+void openPopbon(xWORD p_nX, xWORD p_nY)
+{
+	xINT iX=-1, iY=-1;
+
+	// Init
+	l_nMorale = l_nLeadership = l_nFortify = l_nSiege = l_nFear = l_nChaos = 0;
+	if (!gCurrent[g.nThisPlayer].nArmy) return;
+
+	// Find bonuses
+	FIGHTBONUS fb;
+	findFightBonus(gCurrent[g.nThisPlayer].nNumber, 
+				   gCurrent[g.nThisPlayer].nGroup, 
+				   g.Army[gCurrent[g.nThisPlayer].nArmy].nX, 
+				   g.Army[gCurrent[g.nThisPlayer].nArmy].nX, 
+				   &fb);
+	l_nMorale = fb.bMorale;
+	l_nLeadership = fb.bLeadership;
+	l_nFortify = fb.bFortify;
+	l_nSiege = fb.bSiege;
+	l_nFear = fb.bFear;
+	l_nChaos = fb.bChaos;
+
+	// Centre dialog
+	if (p_nX >= 0 && p_nY >= 0)
+		xGetDialogCentreCoords(DLG_POPBON,p_nX,p_nY,&iX,&iY);
+
+    gDisplay.xOpenDialog(DLG_POPBON, popbonEvent, popbonLegal, popbonCursor, popbonPrePost, popbonDraw,iX,iY);
+
+    draw_popbon(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popbonEvent()
+//
+static xWORD popbonEvent(xcEvent *p_e)
+{
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+				default:
+					gDisplay.xCloseDialog();
+					break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        case xk_ET_LEFTBUTTON:
+        case xk_ET_RIGHTBUTTON:
+			if (!p_e->xGetMessage())	{
+				gDisplay.xCloseDialog();
+			}
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popbonLegal()
+//
+static void popbonLegal(void)
+{
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popbonCursor()
+//
+static void popbonCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popbonPrePost()
+//
+static void popbonPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// popbonDraw()
+//
+static void popbonDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+    switch (p_id) {
+        case IM_LEADERSHIP:
+			if (l_nLeadership > 0) {
+				drawNumberBox(p_iX,p_iY,l_nLeadership,FALSE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nLeadership,FALSE,FALSE,FALSE);
+			}
+            break;
+        case IM_MORALE:
+			if (l_nMorale > 0) {
+				drawNumberBox(p_iX,p_iY,l_nMorale,FALSE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nMorale,FALSE,FALSE,FALSE);
+			}
+            break;
+        case IM_FORTIFY:
+			if (l_nFortify > 0) {
+				drawNumberBox(p_iX,p_iY,l_nFortify,FALSE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nFortify,FALSE,FALSE,FALSE);
+			}
+            break;
+        case IM_CHAOS:
+			if (l_nChaos > 0) {
+				drawNumberBox(p_iX,p_iY,l_nChaos,TRUE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nChaos,TRUE,FALSE,FALSE);
+			}
+            break;
+        case IM_FEAR:
+			if (l_nFear > 0) {
+				drawNumberBox(p_iX,p_iY,l_nFear,TRUE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nFear,TRUE,FALSE,FALSE);
+			}
+            break;
+        case IM_SIEGE:
+			if (l_nSiege > 0) {
+				drawNumberBox(p_iX,p_iY,l_nSiege,TRUE,TRUE,TRUE);
+			} else {
+				drawNumberBox(p_iX,p_iY,l_nSiege,TRUE,FALSE,FALSE);
+			}
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_popbon()
+//
+static void draw_popbon(BOOL p_fDrawAll)
+{
+    return;
+}
+
+
+
+// End of POPBON.CPP

@@ -2661,7 +2661,11 @@ void updateScreenChatMessage(xID p_idBmap, xWORD p_nX, xWORD p_nY, xWORD p_nOffX
 	if (g.nVictoryConditions == VIC_KINGOFTHEHILL &&
 		INRANGE(g.nKingSide,0,MAX_PLAYERS-1)) {
 
+#ifdef WARLORDS_3_PATCH_102
+		xWORD nTimeLeft = max(0, KING_TURNS + 1 - g.nKingCounter);
+#else
 		xWORD nTimeLeft = KING_TURNS - g.nKingCounter;
+#endif
 		char str[80];
 		sprintf(str,wtText(k_TXT_KINGCITY),nTimeLeft);
 		xSetFont(FO_MEDIUM,g.Player[g.nKingSide].nColor[0],g.Player[g.nKingSide].nColor[1],g.Player[g.nKingSide].nColor[1],xk_FONTTRICOLOR);

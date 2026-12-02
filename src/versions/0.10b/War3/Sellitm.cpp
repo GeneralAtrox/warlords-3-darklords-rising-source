@@ -1,0 +1,512 @@
+// SELLITM.CPP
+//
+// Code file for the view: V_SELLITM
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "sellitm.h"
+#include "vsellitm.h"
+
+#include "power.h"
+#include "iteminf.h"
+
+
+// Static function declarations
+static xWORD sellitmEvent(xcEvent *p_e);
+static void sellitmLegal(void);
+static void sellitmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void sellitmPrePost(xWORD p_nFlag);
+static void sellitmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_sellitm(BOOL p_fDrawAll);
+
+static xWORD l_nCurr,l_nTotal,l_nItem,l_nArmy,l_nTotalItems;
+
+
+static xWORD getHeroIndex(xWORD p_nIndex);
+
+static xBOOL l_fMissedNotify;
+static xWORD l_nMissedNotifyX;
+static xWORD l_nMissedNotifyY;
+
+
+#define SELL_VALUE(v)  ((v)/2)
+
+/////////////////////////////////////////////////////////
+//
+// openSellitm()
+//
+void openSellitm(void)
+{
+	xWORD i,nCurr=gTurn.GetCurrentPlayer();
+
+	l_nCurr = l_nTotal = l_nTotalItems = 0;
+	l_nItem = -1;
+
+	l_fMissedNotify = FALSE;
+
+	// Number of heroes, etc...
+	for (i=1;i<g.nMaxArmies;i++) {
+		if (g.Army[i].fUsed && 
+			g.Army[i].bOwner == nCurr &&
+			g.Army[i].nX >= 0 &&
+			g.Army[i].nY >= 0 &&
+			g.Army[i].bType == AT_HERO) {
+
+			if (gCurrent[nCurr].nArmy == i) {
+				l_nCurr = l_nTotal;
+			}
+			if (l_nCurr == l_nTotal) {
+				l_nArmy = i;
+			}
+		
+			l_nTotal++;
+
+		}
+	}
+
+	if (l_nTotal <= 0) return;
+
+	// Strat Map
+	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
+	gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
+
+	// Dialog
+    gDisplay.xOpenDialog(DLG_SELLITM, sellitmEvent, sellitmLegal, sellitmCursor, sellitmPrePost, sellitmDraw,-1,-1,-1,TRUE);
+
+    draw_sellitm(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// sellitmEvent()
+//
+static xWORD sellitmEvent(xcEvent *p_e)
+{
+	xWORD lx,ly,x,y,i,cnt=0,bestd,d,besti,bestcnt,id;
+	xINT ix,iy;
+
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+				case BUTT_SELL:
+					for (i=0,id=-1,cnt=0;i<g.nMaxItems;i++) {
+						if (g.Item[i].bLocationType == LT_HERO &&
+							g.Item[i].nPlaceId == g.Army[l_nArmy].bHeroId) {
+							if (cnt == l_nItem) {
+								id = i;
+								break;
+							}
+							cnt++;
+						}
+					}
+
+					if (id >= 0)
+						ccSellItem(g.nThisPlayer,id,SELL_VALUE(getItemValue(id)));
+					break;
+                case BUTT_NEXT:
+					l_nCurr = (l_nCurr+1)%l_nTotal;
+					l_nItem = -1;
+					l_nArmy = getHeroIndex(l_nCurr);
+					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
+					xMarkIcon(IM_STRAT);
+					draw_sellitm(TRUE);
+					xLegalButtons();
+ 					xRefresh();
+                    break;
+                case BUTT_PREV:
+ 					l_nCurr -= 1;
+					l_nItem = -1;
+					if (l_nCurr < 0) l_nCurr = l_nTotal-1;
+					l_nArmy = getHeroIndex(l_nCurr);
+					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
+					xMarkIcon(IM_STRAT);
+					draw_sellitm(TRUE);
+					xLegalButtons();
+					xRefresh();
+                    break;
+                case BUTT_DONE:
+                    gDisplay.xCloseDialog();
+                    break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADDOWN:
+        case xk_ET_PADMOVE:
+            switch (p_e->xGetMessage()) {
+                case PAD_STRAT:
+					lx = (xWORD) p_e->xGetLocalX();
+					ly = (xWORD) p_e->xGetLocalY();
+					gBigStratDisplay.ConvertLocalXY(lx, ly, &x, &y);
+
+					besti = l_nArmy;
+					for (i=1,cnt=0,bestd=10000;i<g.nMaxArmies;i++) {
+						if (g.Army[i].fUsed && 
+							g.Army[i].bOwner == g.nThisPlayer &&
+							g.Army[i].nX >= 0 &&
+							g.Army[i].nY >= 0 &&
+							g.Army[i].bType == AT_HERO) {
+
+							d = APPROX_DIST(x,y,g.Army[i].nX,g.Army[i].nY);
+							if (d < bestd) {
+								besti = i;
+								bestcnt = cnt;
+								bestd = d;
+							}
+
+							cnt++;
+
+						}
+					}
+					if (besti == l_nArmy) break;
+
+					l_nCurr = bestcnt;
+					l_nArmy = besti;
+					l_nItem = -1;
+					gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
+					xMarkIcon(IM_STRAT);
+					draw_sellitm(TRUE);
+					xLegalButtons();
+					xRefresh();
+                    break;
+            }
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            switch (p_e->xGetMessage()) {
+                case LB_ITEMS:
+					l_nItem = (xWORD) p_e->xGetData();
+					xLegalButtons();
+					xRefresh();
+                    break;
+            }
+            break;
+        case xk_ET_LBRCLICK:
+            switch (p_e->xGetMessage()) {
+                case LB_ITEMS:
+					for (i=0,id=-1,cnt=0;i<g.nMaxItems;i++) {
+						if (g.Item[i].bLocationType == LT_HERO &&
+							g.Item[i].nPlaceId == g.Army[l_nArmy].bHeroId) {
+							if (cnt == p_e->xGetData()) {
+								id = i;
+								break;
+							}
+							cnt++;
+						}
+					}
+					if (id >= 0) {
+						ix = p_e->xGetX();
+						iy = p_e->xGetY();
+						gDisplay.xModifyForOffsetNeg(&ix,&iy);
+						openIteminf(id,ix,iy);
+					}
+                    break;
+            }
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// sellitmLegal()
+//
+static void sellitmLegal(void)
+{
+	if (l_nTotal <= 1) {
+		xSetButton(BUTT_PREV,xk_NOTACTIVE);
+		xSetButton(BUTT_NEXT,xk_NOTACTIVE);
+	} else {
+		xSetButton(BUTT_PREV,xk_UP);
+		xSetButton(BUTT_NEXT,xk_UP);
+	}
+
+	if (l_nItem < 0) {
+		xSetButton(BUTT_SELL,xk_NOTACTIVE);
+	} else {
+		xSetButton(BUTT_SELL,xk_UP);
+	}
+
+    xSetButton(PAD_STRAT,xk_UP);
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// sellitmCursor()
+//
+static void sellitmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// sellitmPrePost()
+//
+static void sellitmPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            //gDisplay.xDropShadow();
+            gDisplay.xLightenBehind();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+			if (l_fMissedNotify) {
+				msgNotifySellitm(l_nMissedNotifyX,l_nMissedNotifyY);
+			}
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// sellitmDraw()
+//
+static void sellitmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+{
+	xcListbox *plb;
+	xBOOL fCurr=FALSE;
+	xWORD id,picid,i,cnt;
+	char str[80];
+
+    switch (p_id) {
+        case IM_STRAT:
+			gBigStratDisplay.Redraw(FALSE,p_iX,p_iY);
+            break;
+
+        case LB_ITEMS:
+			plb = GETLBOX(LB_ITEMS);
+			if (plb) {
+				fCurr = (p_iData == plb->xGetCurrent());
+			}
+			if (p_iData < 0 || p_iData >= l_nTotalItems) break;
+
+			for (i=0,cnt=0;i<g.nMaxItems;i++) {
+				if (g.Item[i].bLocationType == LT_HERO &&
+					g.Item[i].nPlaceId == g.Army[l_nArmy].bHeroId) {
+
+					if (cnt == p_iData) {
+						id = i;
+						break;
+					}
+					cnt++;
+				}
+			}
+			
+			picid = g.Item[id].bIconId;
+			xFillRect(p_iX,p_iY,ITEM_WIDTH,ITEM_HEIGHT,xk_BLACK);
+			xTransScr(BM_ITEMS,(picid%8)*ITEM_WIDTH,(picid/8)*ITEM_HEIGHT,
+					  ITEM_WIDTH,ITEM_HEIGHT,
+					  p_iX,p_iY);
+			if (fCurr)
+				xSetFont(FO_SMALL,kWhite,0,0,0x00);
+			else
+				xSetFont(FO_SMALL,kLightBrowm,0,0,0x00);
+
+
+			sprintf(str,"%s (%s)",g.Item[id].szName,goldString(SELL_VALUE(getItemValue(id))));
+			xStringL(p_iX+ITEM_WIDTH+4, p_iY+9, str);
+            break;
+
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_sellitm()
+//
+static void draw_sellitm(BOOL p_fDrawAll)
+{
+
+	xWORD i;
+	xBOOL fAddIt;
+
+	xcListboxGfx *plb;
+
+	xSetStrvf(STRV_HERO,wtText(k_TXT_HEROID),l_nCurr+1,l_nTotal);
+	xSetStrvf(STRV_GOLD,wtText(k_TXT_BUYPROD_GOLD),goldString(g.Player[g.nThisPlayer].lGold));
+	xSetStrv(STRV_NAME,g.Hero[g.Army[l_nArmy].bHeroId].szName);
+
+	plb = GETLBOXGFX(LB_ITEMS);
+	if (plb) {
+
+		plb->xResetData();
+		l_nTotalItems = 0;
+
+		// Add all the items
+		for (i=0;i<g.nMaxItems;i++) {
+			if (g.Item[i].bLocationType == LT_HERO &&
+				g.Item[i].nPlaceId == g.Army[l_nArmy].bHeroId) {
+
+				fAddIt = TRUE;
+
+
+				// Add to list
+				if (fAddIt) {
+					l_nTotalItems++;
+					plb->xAddData();
+				}
+			}
+		}
+	}
+
+    return;
+}
+
+
+void msgSellItem(xWORD p_nSide, xWORD p_nItem, xWORD p_nGold)
+{
+
+	g.Item[p_nItem].bLocationType = LT_NOTONMAP;
+	msgAdjustGold(p_nSide,p_nGold);
+
+
+	if (gDisplay.xGetCurrentView() == V_SELLITM && g.nThisPlayer == p_nSide) {
+		l_nItem = -1;
+		draw_sellitm(TRUE);
+		xLegalButtons();
+		xRefresh();
+	}
+
+	return;
+}
+
+static xWORD getHeroIndex(xWORD p_nIndex)
+{
+	xWORD i,cnt=0;
+
+	for (i=1;i<g.nMaxArmies;i++) {
+		if (g.Army[i].fUsed && 
+			g.Army[i].bOwner == g.nThisPlayer &&
+			g.Army[i].nX >= 0 &&
+			g.Army[i].nY >= 0 &&
+			g.Army[i].bType == AT_HERO) {
+
+			if (cnt == p_nIndex) {
+				return i;
+			}
+
+			cnt++;
+
+		}
+	}
+
+	return 0;
+
+}
+
+void msgNotifySellitm(xWORD p_nX, xWORD p_nY)
+{
+	l_fMissedNotify = TRUE;
+	l_nMissedNotifyX = p_nX;
+	l_nMissedNotifyY = p_nY;
+	if (gDisplay.xGetCurrentView() == V_SELLITM) {
+		l_fMissedNotify = FALSE;
+		if (g.Army[l_nArmy].nX == p_nX && g.Army[l_nArmy].nY == p_nY) {
+			gDisplay.xCloseDialog();
+			writeScreenMessage(wtTextId(k_TXT_COMBATNOTIFY,0),40);
+			writeScreenMessage(wtTextId(k_TXT_COMBATNOTIFY,1),50);
+		}
+	}
+}
+
+
+
+// End of SELLITM.CPP

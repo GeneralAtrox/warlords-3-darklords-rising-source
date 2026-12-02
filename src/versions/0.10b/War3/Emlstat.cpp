@@ -1,0 +1,243 @@
+// EMLSTAT.CPP
+//
+// Code file for the view: V_EMLSTAT
+//
+
+// LOCALIZATION FRIENDLY
+
+#include <stdafx.h>
+#include <sage4.h>
+#include "resource.h"
+#include "res.h"
+// User include file (SAGE.INC)
+#include "war3.h"
+#include "extern.h"
+#include "comms.h"
+#include "mainscr.h"
+#include "army.h"
+#include "turn.h"
+#include "ds.h"
+#include "select.h"
+#include "mapdisp.h"
+#include "strdisp.h"
+#include "prod.h"
+#include "prodcty.h"
+#include "fight.h"
+#include "help.h"
+// End of user include file
+#include "emlstat.h"
+#include "vemlstat.h"
+
+#include "message.h"
+
+
+// Static function declarations
+static xWORD emlstatEvent(xcEvent *p_e);
+static void emlstatLegal(void);
+static void emlstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void emlstatPrePost(xWORD p_nFlag);
+static void emlstatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static void draw_emlstat(BOOL p_fDrawAll);
+
+
+
+/////////////////////////////////////////////////////////
+//
+// openEmlstat()
+//
+void openEmlstat(void)
+{
+    gDisplay.xOpenDialog(DLG_EMAILSTAT, emlstatEvent, emlstatLegal, emlstatCursor, emlstatPrePost, NULL);
+
+    draw_emlstat(TRUE);
+    xLegalButtons();
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// emlstatEvent()
+//
+static xWORD emlstatEvent(xcEvent *p_e)
+{
+	xWORD id;
+
+    switch (p_e->xGetType()) {
+        case xk_ET_MOUSEMOVE:
+            break;
+        case xk_ET_COMMAND:
+            break;
+        case xk_ET_BUTTON:
+            switch (p_e->xGetMessage()) {
+				case BUTT_SIDE0:
+				case BUTT_SIDE1:
+				case BUTT_SIDE2:
+				case BUTT_SIDE3:
+				case BUTT_SIDE4:
+				case BUTT_SIDE5:
+				case BUTT_SIDE6:
+				case BUTT_SIDE7:
+					id = p_e->xGetMessage() - BUTT_SIDE0;
+					openMessage(g.EMail.szPlayer[id],g.EMail.szAddress[id]);
+					break;
+                case BUTT_DONE:
+                    gDisplay.xCloseDialog();
+                    break;
+            }
+            break;
+        case xk_ET_RADIOBUTT:
+            break;
+        case xk_ET_CHECKBOX:
+            break;
+        case xk_ET_PADDOWN:
+            break;
+        case xk_ET_PADUP:
+            break;
+        case xk_ET_PADMOVE:
+            break;
+        case xk_ET_PADTIME:
+            break;
+        case xk_ET_TIMER:
+			checkCountdown();
+            break;
+        case xk_ET_KEY:
+            switch (p_e->xGetMessage()) {
+                case xk_K_CTRL_S:
+                    xScreenCapture();
+                    break;
+            }
+            break;
+        case xk_ET_STRING:
+            break;
+        case xk_ET_LISTBOX:
+            break;
+        case xk_ET_LBDCLICK:
+            break;
+        case xk_ET_SCROLLBAR:
+            break;
+        case xk_ET_HELPON:
+            {
+            xcButton *pbutt = GETBUTT(p_e->xGetMessage());
+			if (pbutt->xGetID() >= BUTT_SIDE0 && pbutt->xGetID() <= BUTT_SIDE7) {
+				id = pbutt->xGetID() - BUTT_SIDE0;
+				if (g.Player[id].fUsed && g.Player[id].nLevel == HUMAN) {
+					openMessage(g.EMail.szPlayer[id],g.EMail.szAddress[id]);
+				}
+				break;
+			}
+            char shorthelp[32],longhelp[64];
+            pbutt->xGetHelp(shorthelp,longhelp);
+            openHelp(shorthelp,longhelp,p_e->xGetX(),p_e->xGetY());
+            }
+            break;
+        default:
+            break;
+    }
+    return xk_NO_ERROR;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// emlstatLegal()
+//
+static void emlstatLegal(void)
+{
+	xWORD i;
+
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
+			xSetButton(BUTT_SIDE0+i,xk_UP);
+		} else {
+			xSetButton(BUTT_SIDE0+i,xk_NOTACTIVE);
+		}
+	}
+
+    xSetButton(BUTT_DONE,xk_UP);
+    xRefresh();
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// emlstatCursor()
+//
+static void emlstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+{
+	if (checkCountdownCursor()) return;
+    xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
+    if (idButt) SETCURS(IDC_POINTER)
+    else        ARROWCURS
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// emlstatPrePost()
+//
+static void emlstatPrePost(xWORD p_nFlag)
+{
+    switch (p_nFlag) {
+        case xk_PRE_ON:
+            // This is called before the dialog/screen opens
+            break;
+        case xk_PRE_OFF:
+            // This is called before the dialog/screen closes
+            break;
+        case xk_POST_ON:
+            // This is called after the dialog/screen opens
+            gDisplay.xDropShadow();
+            break;
+        case xk_POST_OFF:
+            // This is called after the dialog/screen closes
+            break;
+        case xk_DEACT:
+            // This is called when the dialog/screen loses focus
+            break;
+        case xk_REACT:
+            // This is called when the dialog/screen regains focus
+            xLegalButtons();
+            xRefresh();
+            break;
+        case xk_REDRAW:
+            // Emergency Redraw (after minimize etc...)! Redraw any weird stuff
+            break;
+        default:
+            break;
+    }
+    return;
+}
+
+
+/////////////////////////////////////////////////////////
+//
+// draw_emlstat()
+//
+static void draw_emlstat(BOOL p_fDrawAll)
+{
+	xWORD i;
+
+	xSetStrvf(STRV_TURN,wtText(k_TXT_EMAIL_TURN),gTurn.GetCurrentTurn());
+
+	for (i=0;i<MAX_PLAYERS;i++) {
+		if (g.Player[i].fUsed && g.Player[i].nLevel == HUMAN) {
+			xSetStrv(STRV_SIDE0+i,g.Player[i].szName);
+			xSetStrvf(STRV_LOAD0+i,"%d",g.EMail.nLoads[i]);
+			xSetStrvf(STRV_SWITCH0+i,"%d",g.EMail.nSwitches[i]);
+		} else if (g.Player[i].fUsed) {
+			xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_COMPUTER));
+		} else {
+			xSetStrv(STRV_SIDE0+i,wtText(k_TXT_EMAIL_NOTUSED));
+		}
+	}
+
+    return;
+}
+
+
+
+// End of EMLSTAT.CPP

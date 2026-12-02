@@ -440,6 +440,18 @@ void msgBuild(xWORD p_nCity, xWORD p_nLevel, xWORD p_nCost)
 		}
 		if (own == -1) return;
 		g.City[p_nCity].bOwner = (xBYTE) own;
+#ifdef WARLORDS_3_PATCH_102
+		CITY& city = g.City[p_nCity];
+		for (i=0; i<MAX_PROD; ++i) {
+			city.szProdCode[i][0] = '\0';
+			city.fProdUsed[i] = FALSE;
+			city.bProd[i] = 0;
+		}
+		city.bNumProd = 0;
+		city.bCurrent = 0;
+		city.bTime = 0;
+		city.fOrderOn = FALSE;
+#endif
 
 		gMessageArea.AddMessage(AM_REBUILD,own,p_nCity,g.Player[own].szName,
 					g.City[p_nCity].nX,g.City[p_nCity].nY);

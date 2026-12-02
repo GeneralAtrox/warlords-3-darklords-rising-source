@@ -937,7 +937,18 @@ static BOOL loadAnArmy(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDa
 		else if (pat->szMoveBonusCode[i][0] && stricmp(pat->szMoveBonusCode[i],gTerrainList.szBonus[1])==0)
 			fGotBonus2 = TRUE;
 	}
-	if (strcmp(pat->szMoveBonusCode[0],FLYCODE)==0) {
+#ifdef WARLORDS_3_PATCH_102
+	bool flies = false;
+	for (const auto& code : pat->szMoveBonusCode) {
+		if (stricmp(code, FLYCODE) == 0) {
+			flies = true;
+			break;
+		}
+	}
+#else
+	const bool flies = strcmp(pat->szMoveBonusCode[0], FLYCODE) == 0;
+#endif
+	if (flies) {
 		pat->bMoveBonus = MB_FLIER;
 	} else if (fGotBonus1 && fGotBonus2) {
 		pat->bMoveBonus = MB_BONUS12;
@@ -2898,6 +2909,12 @@ static void loadKingOfTheHill(void)
 	g.nKingCity = 0;
 	g.nKingCounter = 0;
 	g.nKingSide = -1;
+#ifdef WARLORDS_3_PATCH_102
+	if (g.nMaxCities < 1) {
+		g.nKingCity = -1;
+		return;
+	}
+#endif
 
 	// If we have Utopia... okay!
 	xWORD i;
@@ -2911,6 +2928,9 @@ static void loadKingOfTheHill(void)
 	// Make a city near the middle Utopia
 	xWORD j,kingcity = 0,closest=0,bestdist,dist;
 	xBOOL fOK;
+#ifdef WARLORDS_3_PATCH_102
+	closest = -1;
+#endif
 
 	// Get city furthest from all capitols
 	for (i=0;i<g.nMaxCities;i++) {
@@ -2918,20 +2938,36 @@ static void loadKingOfTheHill(void)
 		fOK = FALSE;
 		for (j=0;j<MAX_PLAYERS;j++) {
 			if (!g.Player[j].fUsed) continue;
+#ifdef WARLORDS_3_PATCH_102
+			if (g.Player[j].nCapitolCity < 0 || g.Player[j].nCapitolCity >= g.nMaxCities) continue;
+#endif
 			dist = APPROX_DIST(g.City[i].nX,g.City[i].nY,g.City[g.Player[j].nCapitolCity].nX,g.City[g.Player[j].nCapitolCity].nY);
 			if (dist > 4) dist += xDice(1,10,0);
+#ifdef WARLORDS_3_PATCH_102
+			if (g.City[i].bOwner >= MAX_PLAYERS) dist += 100;
+#else
 			if (g.City[i].bOwner < MAX_PLAYERS) dist += 100;
+#endif
 			if (dist < bestdist) {
 				bestdist = dist;
 				fOK = TRUE;
 			}
+#ifndef WARLORDS_3_PATCH_102
 			if (!fOK) continue;
 
 			if (bestdist > closest) {
 				kingcity = i;
 				closest = bestdist;
 			}
+#endif
 		}
+#ifdef WARLORDS_3_PATCH_102
+		// Choose by distance to the nearest capital after examining every side.
+		if (fOK && bestdist > closest) {
+			kingcity = i;
+			closest = bestdist;
+		}
+#endif
 	}
 
 	// Set it up
@@ -2941,6 +2977,9 @@ static void loadKingOfTheHill(void)
 	g.City[kingcity].bManaType = xk_MANA_GREY;
 	g.City[kingcity].bMana = 10;
 	g.City[kingcity].bLevel = 3;
+#ifdef WARLORDS_3_PATCH_102
+	adjustMapData();
+#endif
 
 	if (g.City[kingcity].bOwner == MAX_PLAYERS) {
 		// Stick some neutrals in here!

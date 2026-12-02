@@ -1,0 +1,19 @@
+1.00	1.02	name	evidence
+00405230	00405310	msgBuild	War3/Build.cpp, city rebuild and notification 27
+00409bf0	00409d20	getSpellPower	War3/turn.cpp, spell power used by msgResetMovement
+00409c80	00409db0	isSpellActive	War3/turn.cpp, spell test used by msgResetMovement
+00422440	00422ac0	msgResetMovement	War3/turn.cpp and tests/compare_speed.py
+0042e2f0	0042f1b0	loadAnArmy	War3/load.cpp, army .ARM loader and movement flags
+0042e560	0042f490	loadAnArmyPicture	War3/load.cpp, single 48x48 army blit
+0042e600	0042f550	loadAHero	War3/load.cpp, hero .HER loader and movement flags
+0042e820	0042f790	loadAHeroPicture	War3/load.cpp, paired 48x48 hero blits
+00432ec0	004340e0	loadKingOfTheHill	War3/load.cpp, Utopia city selection and garrison
+00438310	00439880	msgSave	War3/disk.cpp, three save folders and state serialization
+00438750	00439cc0	msgLoad	War3/disk.cpp, state deserialization and roster pictures
+004393e0	0043a960	msgProdArmyXY	War3/prod.cpp and tests/retail_versions.py
+0043e8c0	0043feb0	getHeroPower	War3/turn.cpp, hero power lookup used by msgResetMovement
+0043fa60	004411b0	countArmy	War3/turn.cpp, army count used by msgResetMovement
+	0043b120	msgProdArmy	tests/compare_patch102.py, city production
+	0043b6d0	findProdStats	tests/compare_patch102.py, production stats
+	0043c240	isNonBoatOverWater	tests/compare_patch102.py, water survival
+	00467240	findFightStats	tests/compare_patch102.py, Curse and Elfslayer stats

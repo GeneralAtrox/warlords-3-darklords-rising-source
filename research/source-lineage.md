@@ -23,6 +23,21 @@ One dated input survives in the original archive. The project's makefile links `
 
 The separately donated `Extra file called extern.h` was supplied as a **later reference**. It contains the 1.01 power definitions and later layouts. The game's own original header, `War3/extern.h`, is the one that determines the donation's capabilities. The contributor's 2005 handover dates receipt of the archive. [Preserved later header](extern-patch.h) · [Research provenance](darklords-1.01-sources.md)
 
+## What the retail functions show
+
+The original Deluxe `0.10b` fits **before Darklords Rising retail 1.00**. Some of its game rules survived into 1.00 and even 1.02. Others had changed by the first retail release. The three [version folders](../src/versions/) let a reviewer follow these differences from the donated C++ to the code recovered from each executable.
+
+| Behavior or format | Donated Deluxe 0.10b | English 1.00 | US 1.02 |
+| --- | --- | --- | --- |
+| Turn-start Speed bonus per source | Full base movement | Full base movement | Half base movement, rounded down |
+| Army / hero / main save block, in bytes | 250 / 1,378 / 185,968 | 252 / 1,380 / 186,516 | 252 / 1,380 / 186,516 |
+| Flight while reading an army definition | Uppercase `FLY` in the first movement slot | Same | Case-insensitive `FLY` in any of four slots |
+| Automatically choosing Utopia | Gives a player-owned city a 100-point advantage and compares cities while visiting each capital | Gives a neutral city the advantage and compares cities after visiting all capitals | Same as retail 1.00 |
+| Utopia countdown after the first turn held | Displays 9 | Displays 10 | Displays 10 |
+| Rebuilding a ruined city with one occupying side | Retains the old production codes when announcing the rebuild | Same | Clears the codes and production state before announcing the rebuild |
+
+The [paired function addresses](../tools/ghidra/retail-symbols.tsv) identify the relevant routines in both executables. For example, `msgSave` and `msgLoad` both use the larger retail state size. The army and hero loaders independently read the larger retail record sizes. The US 1.02 army loader accepts lower-case flight codes and checks all four slots. The hero loader retains the earlier first-slot rule. These observations establish the fields and paths tested. They leave compatibility of other parts of a complete save open. [English 1.00 functions](../src/versions/1.00/functions.tsv) · [US 1.02 functions](../src/versions/1.02/functions.tsv) · [Utopia and city comparison](../tests/compare_patch102_cities.py)
+
 ## Repeating the text comparison
 
 The US Reign of Heroes installer is `ResearchFiles/w3usv102.exe`, SHA-256 `45a3cef8f65262e144a043293d8651c7a6aaf988961ae67515dff7626a5028ea`. Its embedded InstallShield archive at file offset 638458 contains `Sagetext.tex`, SHA-256 `7be290ae4c1c001d2855b7bd9063e607d9513dad850309843b06597a81366f93`. The donated text is `7342dbaa9d0c4280ab92b125cd9dc363b7d01c4bdff88be9d42fa14e44ade0d7`. The comparison below uses local extracted files and verifies their identities.

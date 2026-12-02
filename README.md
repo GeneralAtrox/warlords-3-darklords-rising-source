@@ -20,6 +20,8 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 
 ## Project layout
 
+The [version folders](src/versions/) contain the untouched donated Deluxe 0.10b source and the recovered English 1.00 and US 1.02 retail code. The latest playable target is the [Darklords Rising US 1.02 reconstruction](src/patches/darklords-1.02/).
+
 | Location | Contents |
 | --- | --- |
 | `src/War3` | Game code and resources |

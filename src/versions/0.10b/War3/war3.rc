@@ -1,0 +1,295 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_CONNBG2             BITMAP  DISCARDABLE     "Winga2.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Cursor
+//
+
+IDC_RUIN                CURSOR  DISCARDABLE     "cur00005.cur"
+IDC_MYARROW             CURSOR  DISCARDABLE     "cur00006.cur"
+IDC_MYWAIT              CURSOR  DISCARDABLE     "cursor2.cur"
+IDC_CURSOR1             CURSOR  DISCARDABLE     "cur00007.cur"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_WAR3                ICON    DISCARDABLE     "W3Icon4.ico"
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,2,0
+ PRODUCTVERSION 1,0,2,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "SSG & Broderbund\0"
+            VALUE "FileDescription", "Warlords III: Reign of Heroes\0"
+            VALUE "FileVersion", "1, 0, 2, 0\0"
+            VALUE "InternalName", "war3\0"
+            VALUE "LegalCopyright", "Copyright © 1997 Broderbund & SSG  All Rights Reserved\0"
+            VALUE "LegalTrademarks", "Warlords III: Reign of Heroes is a trademark of Broderbund.\0"
+            VALUE "OriginalFilename", "war3.exe\0"
+            VALUE "ProductName", "Warlords III\0"
+            VALUE "ProductVersion", "1, 0, 2, 0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_ERROR               "Error!"
+    IDS_ERROR_CREATEPLAYER  "Error creating a player"
+    IDS_GAMECREATED         "Game has been created..."
+    IDS_NOSESSIONS          "No Sessions"
+    IDS_NOSESSIONS_MSG      "No sessions were found to connect to"
+    IDS_JOINEDGAME          "You have joined the game"
+    IDS_WAITINGFOROTHERS    "   Waiting for others..."
+    IDS_ERROR_OPENSESSION   "Error opening a DirectPlay Session"
+    IDS_ERROR_MEMORY        "Memory Error - Aborting Game"
+    IDS_JOINED              "   %s has joined"
+    IDS_ABORTED             "Aborted!"
+    IDS_ABORTED_MSG         "The game has been aborted"
+    IDS_NOCD                "CD not found.  Please insert the Warlords III CD before starting the game."
+    IDS_WARLORDS3           "Warlords III"
+    IDS_ERRORINPROGRESS     "That game has already started"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_KICKEDOUT           "The host has removed you from the game"
+    IDS_WARLORDS3DEMO       "Warlords | Demo"
+    IDS_W3DEMO_MULTIPLAYER  "Multiplayer not available in the demo"
+    IDS_ERROR_ROZ           "Error starting Red Orb Zone"
+    IDS_STARTUPSCREEN       "Warlords | - Startup Screen"
+    IDS_W3DEMO_STARTUPSCREEN "Warlords | Demo - Startup Screen"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////
+// English (Australia) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENA)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_CONNECT             BITMAP  DISCARDABLE     "bitmap1.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Cursor
+//
+
+IDC_WALK                CURSOR  DISCARDABLE     "cur00001.cur"
+IDC_SELECT              CURSOR  DISCARDABLE     "select.cur"
+IDC_POINTER             CURSOR  DISCARDABLE     "pointer.cur"
+IDC_MAGNIFY             CURSOR  DISCARDABLE     "cursor1.cur"
+IDC_SEARCH              CURSOR  DISCARDABLE     "cur00002.cur"
+IDC_PRODCTY             CURSOR  DISCARDABLE     "cur00003.cur"
+IDC_FIGHT               CURSOR  DISCARDABLE     "cur00004.cur"
+IDC_ADVISOR             CURSOR  DISCARDABLE     "fight1.cur"
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#define _AFX_NO_SPLITTER_RESOURCES\r\n"
+    "#define _AFX_NO_OLE_RESOURCES\r\n"
+    "#define _AFX_NO_TRACKER_RESOURCES\r\n"
+    "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
+    "\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "#ifdef _WIN32\r\n"
+    "LANGUAGE 9, 1\r\n"
+    "#pragma code_page(1252)\r\n"
+    "#endif\r\n"
+    "#include ""res\\war3.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
+    "#include ""afxres.rc""         // Standard components\r\n"
+    "#endif\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAINFRAME MENU DISCARDABLE 
+BEGIN
+    MENUITEM "File",                        65535
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_CONNECT DIALOG DISCARDABLE  0, 0, 288, 205
+STYLE DS_MODALFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | 
+    WS_CAPTION | WS_SYSMENU
+CAPTION "Warlords 3"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "Start Game",IDOK,218,160,56,14
+    PUSHBUTTON      "Quit",IDCANCEL,218,178,56,14
+    CONTROL         "Solo Game",IDC_TYPE0,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP,47,7,54,9
+    CONTROL         "Network Game",IDC_TYPE1,"Button",BS_AUTORADIOBUTTON,109,
+                    7,70,9
+    GROUPBOX        " Network Options ",IDC_STATIC,7,25,205,173
+    LTEXT           "Game",IDC_STATIC,16,36,21,10
+    EDITTEXT        IDC_NETID,40,33,65,14,ES_AUTOHSCROLL
+    LTEXT           "Player",IDC_STATIC,115,36,21,10
+    EDITTEXT        IDC_NAME,139,33,65,14,ES_AUTOHSCROLL
+    LISTBOX         IDC_LISTPROVIDER,20,66,134,41,LBS_NOINTEGRALHEIGHT | 
+                    WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Choose Provider",IDC_STATIC,23,55,56,10
+    PUSHBUTTON      "Create",IDC_CREATENET,157,71,48,13
+    PUSHBUTTON      "Connect",IDC_CONNECTNET,157,87,48,13
+    LISTBOX         IDC_LISTGAME,20,121,134,71,LBS_NOINTEGRALHEIGHT | 
+                    WS_HSCROLL | WS_TABSTOP
+    LTEXT           "Choose Game",IDC_STATIC,23,110,56,10
+    PUSHBUTTON      "Join Game",IDC_JOINNET,159,128,48,13
+    PUSHBUTTON      "Cancel Game",IDC_CANCELNET,159,144,48,13
+    GROUPBOX        "Screen Size",IDC_STATIC,213,19,68,42
+    CONTROL         "640 x 480",IDC_RADIO640,"Button",BS_AUTORADIOBUTTON | 
+                    WS_GROUP,218,30,43,8
+    CONTROL         "800 x 600",IDC_RADIO800,"Button",BS_AUTORADIOBUTTON,218,
+                    39,43,8
+    CONTROL         "1024 x 768",IDC_RADIO1024,"Button",BS_AUTORADIOBUTTON,
+                    218,48,54,8
+    PUSHBUTTON      "BroderNet",IDC_BRODERNET,218,113,56,31
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_CONNECT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 281
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 198
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+#endif    // English (Australia) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE 9, 1
+#pragma code_page(1252)
+#endif
+#include "res\war3.rc2"  // non-Microsoft Visual C++ edited resources
+#include "afxres.rc"         // Standard components
+#endif
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
