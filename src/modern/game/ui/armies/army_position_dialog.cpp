@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD armyposEvent(xcEvent *p_e);
-static void armyposLegal(void);
-static void armyposCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void armyposPrePost(xWORD p_nFlag);
-static void armyposDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleArmyPositionEvent(xcEvent *p_e);
+static void updateArmyPositionControls(void);
+static void updateArmyPositionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleArmyPositionLifecycle(xWORD p_nFlag);
+static void drawArmyPositionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_armypos(BOOL p_fDrawAll);
 
 static BOOL armyPosLegal(xWORD p_nSide, xWORD p_nArmy, xWORD p_nX, xWORD p_nY);
@@ -177,7 +177,7 @@ void openArmypos(xWORD p_nStartHere)
 		l_pmap->MoveCentre(g.City[g.Player[l_nSide].nHomeCity].nX,g.City[g.Player[l_nSide].nHomeCity].nY);
 
 		//debugMsg((DL+0, "openArmypos() open dlg\n"));
-    	gDisplay.xOpenDialog(DLG_ARMYPOS, armyposEvent, armyposLegal, armyposCursor, armyposPrePost, armyposDraw);
+    	gDisplay.xOpenDialog(DLG_ARMYPOS, handleArmyPositionEvent, updateArmyPositionControls, updateArmyPositionCursor, handleArmyPositionLifecycle, drawArmyPositionElement);
 
 		//debugMsg((DL+0, "openArmypos() done open dlg\n"));
 
@@ -211,9 +211,9 @@ void openArmypos(xWORD p_nStartHere)
 
 /////////////////////////////////////////////////////////
 //
-// armyposEvent()
+// handleArmyPositionEvent()
 //
-static xWORD armyposEvent(xcEvent *p_e)
+static xWORD handleArmyPositionEvent(xcEvent *p_e)
 {
 	xWORD nX,nY,nExtraX,nExtraY,id,i,x,y;
 	MAP *pmap;
@@ -365,9 +365,9 @@ static xWORD armyposEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// armyposLegal()
+// updateArmyPositionControls()
 //
-static void armyposLegal(void)
+static void updateArmyPositionControls(void)
 {
 	xWORD i;
 
@@ -397,9 +397,9 @@ static void armyposLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// armyposCursor()
+// updateArmyPositionCursor()
 //
-static void armyposCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateArmyPositionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt == PAD_STRAT) SETCURS(IDC_MAGNIFY)
@@ -411,9 +411,9 @@ static void armyposCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// armyposPrePost()
+// handleArmyPositionLifecycle()
 //
-static void armyposPrePost(xWORD p_nFlag)
+static void handleArmyPositionLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -453,9 +453,9 @@ static void armyposPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// armyposDraw()
+// drawArmyPositionElement()
 //
-static void armyposDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawArmyPositionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 

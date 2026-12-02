@@ -40,10 +40,10 @@
 
 
 // Static function declarations
-static xWORD popscenEvent(xcEvent *p_e);
-static void popscenLegal(void);
-static void popscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popscenPrePost(xWORD p_nFlag);
+static xWORD handleScenarioPopupEvent(xcEvent *p_e);
+static void updateScenarioPopupControls(void);
+static void updateScenarioPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioPopupLifecycle(xWORD p_nFlag);
 static void popscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popscen(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
@@ -71,7 +71,7 @@ void openPopscen(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPSCEN,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPSCEN, popscenEvent, popscenLegal, popscenCursor, popscenPrePost, popscenDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPSCEN, handleScenarioPopupEvent, updateScenarioPopupControls, updateScenarioPopupCursor, handleScenarioPopupLifecycle, popscenDraw, iX, iY);
 
  	iX = p_nX;
 	iY = p_nY;
@@ -85,9 +85,9 @@ void openPopscen(xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// popscenEvent()
+// handleScenarioPopupEvent()
 //
-static xWORD popscenEvent(xcEvent *p_e)
+static xWORD handleScenarioPopupEvent(xcEvent *p_e)
 {
 	xINT iX,iY;
 	xID id;
@@ -171,9 +171,9 @@ static xWORD popscenEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popscenLegal()
+// updateScenarioPopupControls()
 //
-static void popscenLegal(void)
+static void updateScenarioPopupControls(void)
 {
 	xBOOL fLock = gTurn.GetLock();
 	xBOOL fOverride = TRUE;
@@ -195,9 +195,9 @@ static void popscenLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// popscenCursor()
+// updateScenarioPopupCursor()
 //
-static void popscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -209,9 +209,9 @@ static void popscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popscenPrePost()
+// handleScenarioPopupLifecycle()
 //
-static void popscenPrePost(xWORD p_nFlag)
+static void handleScenarioPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

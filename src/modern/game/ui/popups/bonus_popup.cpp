@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD popbonEvent(xcEvent *p_e);
-static void popbonLegal(void);
-static void popbonCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popbonPrePost(xWORD p_nFlag);
-static void popbonDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleBonusPopupEvent(xcEvent *p_e);
+static void updateBonusPopupControls(void);
+static void updateBonusPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleBonusPopupLifecycle(xWORD p_nFlag);
+static void drawBonusPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popbon(BOOL p_fDrawAll);
 
 
@@ -95,7 +95,7 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_POPBON,p_nX,p_nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_POPBON, popbonEvent, popbonLegal, popbonCursor, popbonPrePost, popbonDraw,iX,iY);
+    gDisplay.xOpenDialog(DLG_POPBON, handleBonusPopupEvent, updateBonusPopupControls, updateBonusPopupCursor, handleBonusPopupLifecycle, drawBonusPopupElement,iX,iY);
 
     draw_popbon(TRUE);
     xLegalButtons();
@@ -106,9 +106,9 @@ void openPopbon(xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// popbonEvent()
+// handleBonusPopupEvent()
 //
-static xWORD popbonEvent(xcEvent *p_e)
+static xWORD handleBonusPopupEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -173,9 +173,9 @@ static xWORD popbonEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popbonLegal()
+// updateBonusPopupControls()
 //
-static void popbonLegal(void)
+static void updateBonusPopupControls(void)
 {
     xRefresh();
     return;
@@ -184,9 +184,9 @@ static void popbonLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// popbonCursor()
+// updateBonusPopupCursor()
 //
-static void popbonCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateBonusPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -198,9 +198,9 @@ static void popbonCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popbonPrePost()
+// handleBonusPopupLifecycle()
 //
-static void popbonPrePost(xWORD p_nFlag)
+static void handleBonusPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -236,9 +236,9 @@ static void popbonPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// popbonDraw()
+// drawBonusPopupElement()
 //
-static void popbonDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawBonusPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_LEADERSHIP:

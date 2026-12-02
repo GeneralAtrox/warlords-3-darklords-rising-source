@@ -11,17 +11,17 @@
 
 namespace darklords101 {
 namespace {
-bool liveArmy(int index)
+bool isUsedArmySlot(int index)
 {
     return index > 0 && index < g.nMaxArmies && g.Army[index].fUsed;
 }
 
-bool inRange(const ARMY& caster, int x, int y, int radius)
+bool isWithinAreaPowerRadius(const ARMY& caster, int x, int y, int radius)
 {
     return x >= 0 && y >= 0 && abs(caster.nX - x) + abs(caster.nY - y) <= radius;
 }
 
-bool flagItem(const ITEM& item)
+bool isCaptureTheFlagArtifact(const ITEM& item)
 {
     static const char* codes[] = {"artwhite", "artyello", "artorang", "artred",
                                   "artgreen", "artblue", "artcyan", "artblack"};
@@ -31,9 +31,9 @@ bool flagItem(const ITEM& item)
     return false;
 }
 
-bool shatterTarget(const ARMY& caster, ITEM& item, int radius, int level)
+bool tryShatterItem(const ARMY& caster, ITEM& item, int radius, int level)
 {
-    if (item.bStrength > level / 2 || flagItem(item)) return false;
+    if (item.bStrength > level / 2 || isCaptureTheFlagArtifact(item)) return false;
     int x = item.nX, y = item.nY;
     if (item.bLocationType == LT_HERO) {
         if (item.nPlaceId == caster.bHeroId) return false;
@@ -52,7 +52,7 @@ bool shatterTarget(const ARMY& caster, ITEM& item, int radius, int level)
             y = g.City[city].nY;
         }
     } else if (item.bLocationType != LT_GROUND) return false;
-    if (!inRange(caster, x, y, radius)) return false;
+    if (!isWithinAreaPowerRadius(caster, x, y, radius)) return false;
     item.bLocationType = LT_NOTONMAP;
     return true;
 }
@@ -67,15 +67,15 @@ void castAreaPower(xWORD casterId, const POWER& power)
     if (power.nType == POWER_SHATTER) {
         action = "Items shattered";
         for (int i = 0; i < g.nMaxItems && count <= level; ++i)
-            if (shatterTarget(caster, g.Item[i], radius, level)) ++count;
+            if (tryShatterItem(caster, g.Item[i], radius, level)) ++count;
     } else if (power.nType == POWER_DISPEL) {
         action = "Spells dispelled";
         for (int i = 0; i < MAX_CURRENTSPELL && count <= level; ++i) {
             const CURRENTSPELL& spell = g.CurrentSpell[i];
-            if (!spell.fUsed || !liveArmy(spell.nArmy) || spell.nArmy == casterId) continue;
+            if (!spell.fUsed || !isUsedArmySlot(spell.nArmy) || spell.nArmy == casterId) continue;
             const ARMY& other = g.Army[spell.nArmy];
             if (other.bType == AT_HERO && g.Hero[other.bHeroId].bLevel < level &&
-                inRange(caster, other.nX, other.nY, radius)) {
+                isWithinAreaPowerRadius(caster, other.nX, other.nY, radius)) {
                 msgCloseSpell(i);
                 ++count;
             }
@@ -85,7 +85,7 @@ void castAreaPower(xWORD casterId, const POWER& power)
         for (int i = 1; i < g.nMaxArmies && count <= level; ++i) {
             const ARMY& army = g.Army[i];
             if (!army.fUsed || army.bOwner >= MAX_PLAYERS || !(army.bFlags & AF_SUMMONED) ||
-                army.bType == AT_HERO || !inRange(caster, army.nX, army.nY, radius)) continue;
+                army.bType == AT_HERO || !isWithinAreaPowerRadius(caster, army.nX, army.nY, radius)) continue;
             // Retail selects by army instance within the flattened roster. Beyond
             // its last record, use the unit's own production time.
             const int index = army.bOwner * MAX_AS_TOTAL + i;
@@ -163,7 +163,7 @@ void drainMana(xWORD income[MAX_PLAYERS])
     int drain[MAX_PLAYERS] = {};
     for (int i = 0; i < MAX_CURRENTSPELL; ++i) {
         const CURRENTSPELL& spell = g.CurrentSpell[i];
-        if (!spell.fUsed || !liveArmy(spell.nArmy)) continue;
+        if (!spell.fUsed || !isUsedArmySlot(spell.nArmy)) continue;
         int side = g.Army[spell.nArmy].bOwner;
         if (side >= MAX_PLAYERS) continue;
         for (const POWER& power : spell.Power)

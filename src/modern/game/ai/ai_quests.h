@@ -15,7 +15,7 @@ typedef struct {
 
 extern short doHeroQuest		(short p_hero, QuestInfo *p_qi);
 extern short checkHeroQuest		(short p_id, short *p_combat);
-extern short whatCurrentQuest	(short *p_x, short *p_y, short *p_cy);
+extern short getCurrentQuestTarget	(short *p_x, short *p_y, short *p_cy);
 
 
 #else //************************************************************

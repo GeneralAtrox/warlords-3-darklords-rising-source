@@ -109,12 +109,12 @@ static xWORD nFlags,nX,nY;
 static RECT rectArea;
 
 
-static void InitPal(HWND wh)
+static void captureDisplayPaletteForVideo(HWND wh)
 {
     gpDirectDraw->GetColors(0, 256, pal);
 }
 
-static void dopal(void)
+static void applySmackerFramePalette(void)
 {
   u32 i;
   u8* c;
@@ -130,23 +130,23 @@ static void dopal(void)
 
 static xBYTE l_savepal[256*3];
 
-static void savepal(void)
+static void saveGamePaletteBeforeVideo(void)
 {
 	gPalette.xGetEntries(0,256,l_savepal);
 }
 
-static void resetpal(void)
+static void restoreGamePaletteAfterVideo(void)
 {
 	gPalette.xSetEntries(0,256,l_savepal);
 }
 
-static xBOOL DoAdvance( HWND win_handle )
+static xBOOL decodeAndPresentSmackerFrame( HWND win_handle )
 {
 	//debugMsg((DL+4,"doAdvance: entry\n"));
 
 	if (smk->NewPalette) {  
 		//debugMsg((DL+5,"doAdvance: requires new palette\n"));
-		dopal();
+		applySmackerFramePalette();
 		//debugMsg((DL+5,"doAdvance: done new palette\n"));
 	}
 
@@ -184,13 +184,13 @@ static xBOOL DoAdvance( HWND win_handle )
 }
 
 
-static xBOOL DoAdvanceOSBM( HWND win_handle , xcBmap *posbm, xcBmap *pmaskbm)
+static xBOOL decodeAndPresentMaskedSmackerFrame( HWND win_handle , xcBmap *posbm, xcBmap *pmaskbm)
 {
 	//debugMsg((DL+4,"doAdvance: entry\n"));
 
 	if (smk->NewPalette) {  
 		//debugMsg((DL+5,"doAdvance: requires new palette\n"));
-		dopal();
+		applySmackerFramePalette();
 		//debugMsg((DL+5,"doAdvance: done new palette\n"));
 	}
 
@@ -255,9 +255,9 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 
 
 	// Set up a base palette
-	if (nFlags & PV_PALETTE) savepal();
+	if (nFlags & PV_PALETTE) saveGamePaletteBeforeVideo();
 	wh = gSage.xGetHMainWnd();
-	InitPal(wh);
+	captureDisplayPaletteForVideo(wh);
 	//debugMsg((DL+1,"playSmack: initialized palette\n"));
 
 	// Do we need to black out the whole screen?
@@ -313,7 +313,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 				// Handle Smacker frames
 				if (!SmackWait(smk)) {
 					//debugMsg((DL+3,"playSmack: time for a new frame\n"));
-					if (!DoAdvanceOSBM(wh,&osbm,pmaskbm)) {
+					if (!decodeAndPresentMaskedSmackerFrame(wh,&osbm,pmaskbm)) {
 						//debugMsg((DL+4,"playSmack: error advancing\n"));
 						break;
 					}
@@ -365,7 +365,7 @@ static xBOOL playSmack(char *p_szFile, xWORD p_nFlags,
 				// Handle Smacker frames
 				if (!SmackWait(smk)) {
 					//debugMsg((DL+3,"playSmack: time for a new frame\n"));
-					if (!DoAdvance(wh)) {
+					if (!decodeAndPresentSmackerFrame(wh)) {
 						//debugMsg((DL+4,"playSmack: error advancing\n"));
 						break;
 					}
@@ -410,7 +410,7 @@ endvideoloop:
 		xFillRect(&rectArea,0);
 	}
 	if (nFlags & PV_PALETTE) {
-		resetpal();
+		restoreGamePaletteAfterVideo();
 	}
 
 	// Turn on the cursor

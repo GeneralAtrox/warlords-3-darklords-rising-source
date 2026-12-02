@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD sceninfEvent(xcEvent *p_e);
-static void sceninfLegal(void);
-static void sceninfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sceninfPrePost(xWORD p_nFlag);
+static xWORD handleScenarioInformationEvent(xcEvent *p_e);
+static void updateScenarioInformationControls(void);
+static void updateScenarioInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioInformationLifecycle(xWORD p_nFlag);
 static void sceninfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sceninf(BOOL p_fDrawAll);
 
@@ -45,7 +45,7 @@ static void draw_sceninf(BOOL p_fDrawAll);
 //
 void openSceninf(void)
 {
-    gDisplay.xOpenDialog(DLG_SCENINF, sceninfEvent, sceninfLegal, sceninfCursor, sceninfPrePost, sceninfDraw);
+    gDisplay.xOpenDialog(DLG_SCENINF, handleScenarioInformationEvent, updateScenarioInformationControls, updateScenarioInformationCursor, handleScenarioInformationLifecycle, sceninfDraw);
 
     draw_sceninf(TRUE);
     xLegalButtons();
@@ -56,9 +56,9 @@ void openSceninf(void)
 
 /////////////////////////////////////////////////////////
 //
-// sceninfEvent()
+// handleScenarioInformationEvent()
 //
-static xWORD sceninfEvent(xcEvent *p_e)
+static xWORD handleScenarioInformationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -119,9 +119,9 @@ static xWORD sceninfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sceninfLegal()
+// updateScenarioInformationControls()
 //
-static void sceninfLegal(void)
+static void updateScenarioInformationControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -131,9 +131,9 @@ static void sceninfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// sceninfCursor()
+// updateScenarioInformationCursor()
 //
-static void sceninfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -145,9 +145,9 @@ static void sceninfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sceninfPrePost()
+// handleScenarioInformationLifecycle()
 //
-static void sceninfPrePost(xWORD p_nFlag)
+static void handleScenarioInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

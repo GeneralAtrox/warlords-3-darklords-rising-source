@@ -15,6 +15,8 @@ The graphs index the active files, function definitions and call expressions in 
 | Unresolved constructor or conversion expressions | 7 | 8 | 8 |
 | Explicit allocation / deallocation expressions | 54 / 56 | 54 / 56 | 54 / 56 |
 
+The naming pass changed 479 Clang function identities in Standard and 486 in each Deluxe build. Comparison with revision `1564734` matched every definition and declaration by its unchanged identity or its file, definition/declaration status and line. For each parsed relationship, the caller, source line, call kind, destination and number of occurrences matched after accounting for the renamed functions. The translation-unit and diagnostic tables also matched. Each edition’s additional MSVC-confirmed call was checked against its rebuilt executable.
+
 ## What the tables record
 
 All four tables per edition use UTF-8, tab-separated fields and gzip. `nodes.tsv.gz` identifies each function by a shortened SHA-256 of Clang's declaration identity (USR); the table also contains the full identity, qualified name, signature and file/line. Internal-linkage header functions include the translation unit in their identity. A node marked `definition` has a body in the maintained sources or headers. A `declaration` is a named dependency for which the exporter recorded a declaration. SDK/system headers use their file names. No system-library bodies are traversed.
@@ -29,7 +31,7 @@ All four tables per edition use UTF-8, tab-separated fields and gzip. `nodes.tsv
 
 The parser uses libclang 18.1.1 targeting 32-bit MSVC, MSVC 14.44.35207 MFC and CRT headers, and Windows SDK 10.0.28000.0. The active C++ language mode is C++14 with Microsoft extensions and the DLL runtime definitions. Clang's STL minimum-version check is disabled for parsing. The original MSVC builds accept legacy for-loop scoping and string conversions. The diagnostic tables expose cases this parser rejects.
 
-Each edition has four diagnostics in handle/zero comparisons in the shield interface. There are no calls in those four comparisons. The file reads and closes inside the surrounding code remain indexed. The fifth diagnostic is in `openSetup` at `setup_dialog.cpp:129`. MSVC accepts the conditional string argument to `openMessage(char*, char*, ...)`. Clang retains a recovery expression and one candidate declaration. The exporter keeps that `diagnosed_call` record and adds a separate `msvc_confirmed_call` only when the matching executable also contains a unique direct call for those names and the caller has no other resolved source call to that function. The compiled call sites are RVA `00031a4c` in Standard, `00034d9c` in Deluxe 1.01 and `00034d2c` in Deluxe 1.02.
+Each edition has four diagnostics in handle/zero comparisons in the shield interface. There are no calls in those four comparisons. The file reads and closes inside the surrounding code remain indexed. The fifth diagnostic is in `openSetup` at `setup_dialog.cpp:129`. MSVC accepts the conditional string argument to `openMessage(char*, char*, ...)`. Clang retains a recovery expression and one candidate declaration. The exporter keeps that `diagnosed_call` record and adds a separate `msvc_confirmed_call` only when the matching executable also contains a unique direct call for those names and the caller has no other resolved source call to that function. The compiled call sites are RVA `00031a2c` in Standard, `00034cfc` in Deluxe 1.01 and `00034cec` in Deluxe 1.02.
 
 The renderer's `IID_PPV_ARGS` macro uses the argument inside an unevaluated `__uuidof` expression and then passes it to the actual helper. The exporter skips that unevaluated operand. At `d3d11_display.cpp:110` and `:112`, each smart-pointer address operator now appears once for the evaluated argument. Each expression also retains the actual COM virtual call. The game’s `stackPowers` lambda in Deluxe has its own function identity and five recorded calls at `combat.cpp:97–101`.
 
@@ -43,7 +45,7 @@ Use a Windows x64 Python with the `libclang==18.1.1` wheel. The graph itself req
 python -m pip install --target build/source-callgraph/deps libclang==18.1.1
 $env:PYTHONPATH = (Resolve-Path build/source-callgraph/deps).Path
 $sdk = "${env:ProgramFiles(x86)}/Windows Kits/10/Include/10.0.28000.0"
-$builds = "build/loop-exits/msvc-14.44"
+$builds = "build/naming-pass/msvc-14.44"
 foreach ($cfg in "standard", "deluxe-101", "deluxe-102") {
     $edition = $cfg.Replace("deluxe-", "")
     python tools/map_source_calls.py "$builds/$cfg/compile_commands.json" "research/callgraph/source-$edition" --sdk-include "$sdk" --binary-graph "research/callgraph/build-$edition"

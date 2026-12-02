@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD scnitemEvent(xcEvent *p_e);
-static void scnitemLegal(void);
-static void scnitemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void scnitemPrePost(xWORD p_nFlag);
-static void scnitemDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleScenarioItemEvent(xcEvent *p_e);
+static void updateScenarioItemControls(void);
+static void updateScenarioItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioItemLifecycle(xWORD p_nFlag);
+static void drawScenarioItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_scnitem(BOOL p_fDrawAll);
 
 
@@ -48,7 +48,7 @@ static void draw_scnitem(BOOL p_fDrawAll);
 //
 void openScnitem(void)
 {
-    gDisplay.xOpenDialog(DLG_SCNITEM, scnitemEvent, scnitemLegal, scnitemCursor, scnitemPrePost, scnitemDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_SCNITEM, handleScenarioItemEvent, updateScenarioItemControls, updateScenarioItemCursor, handleScenarioItemLifecycle, drawScenarioItemElement,-1,-1,-1,TRUE);
 
     draw_scnitem(TRUE);
     xLegalButtons();
@@ -59,9 +59,9 @@ void openScnitem(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnitemEvent()
+// handleScenarioItemEvent()
 //
-static xWORD scnitemEvent(xcEvent *p_e)
+static xWORD handleScenarioItemEvent(xcEvent *p_e)
 {
 	xINT ix,iy;
 
@@ -129,9 +129,9 @@ static xWORD scnitemEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// scnitemLegal()
+// updateScenarioItemControls()
 //
-static void scnitemLegal(void)
+static void updateScenarioItemControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -141,9 +141,9 @@ static void scnitemLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnitemCursor()
+// updateScenarioItemCursor()
 //
-static void scnitemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -155,9 +155,9 @@ static void scnitemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// scnitemPrePost()
+// handleScenarioItemLifecycle()
 //
-static void scnitemPrePost(xWORD p_nFlag)
+static void handleScenarioItemLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -194,9 +194,9 @@ static void scnitemPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// scnitemDraw()
+// drawScenarioItemElement()
 //
-static void scnitemDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD picid,nCost;
 	ITEM *pitm;

@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD rptmanaEvent(xcEvent *p_e);
-static void rptmanaLegal(void);
-static void rptmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptmanaPrePost(xWORD p_nFlag);
-static void rptmanaDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleManaReportEvent(xcEvent *p_e);
+static void updateManaReportControls(void);
+static void updateManaReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleManaReportLifecycle(xWORD p_nFlag);
+static void drawManaReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptmana(BOOL p_fDrawAll);
 
 
@@ -52,7 +52,7 @@ void openRptmana(void)
 	gBigStratDisplay.SetMode(STRATMODE_MANA);
 	recalcMana();
 
-    gDisplay.xOpenDialog(DLG_RPTMANA, rptmanaEvent, rptmanaLegal, rptmanaCursor, rptmanaPrePost, rptmanaDraw,
+    gDisplay.xOpenDialog(DLG_RPTMANA, handleManaReportEvent, updateManaReportControls, updateManaReportCursor, handleManaReportLifecycle, drawManaReportElement,
 		-1,-1,-1,TRUE);
 
     draw_rptmana(TRUE);
@@ -64,9 +64,9 @@ void openRptmana(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptmanaEvent()
+// handleManaReportEvent()
 //
-static xWORD rptmanaEvent(xcEvent *p_e)
+static xWORD handleManaReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -134,9 +134,9 @@ static xWORD rptmanaEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptmanaLegal()
+// updateManaReportControls()
 //
-static void rptmanaLegal(void)
+static void updateManaReportControls(void)
 {
     xSetButton(BUTT_REPORT,xk_UP);
     xSetButton(BUTT_VIEWSPELLS,xk_UP);
@@ -148,9 +148,9 @@ static void rptmanaLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptmanaCursor()
+// updateManaReportCursor()
 //
-static void rptmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateManaReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -162,9 +162,9 @@ static void rptmanaCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptmanaPrePost()
+// handleManaReportLifecycle()
 //
-static void rptmanaPrePost(xWORD p_nFlag)
+static void handleManaReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -200,9 +200,9 @@ static void rptmanaPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptmanaDraw()
+// drawManaReportElement()
 //
-static void rptmanaDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawManaReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 

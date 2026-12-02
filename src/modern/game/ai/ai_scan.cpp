@@ -529,7 +529,7 @@ static void aScanForEnemyHeros(short p_isHero, short p_x, short p_y)
 			items = aCountItemsHeroCarrying(ar);
 
 		testCombat = testThisCombat(ax, ay);
-		atWar = amIAtWarWith(g.Army[ar].bOwner);
+		atWar = isHostileToCurrentAI(g.Army[ar].bOwner);
 		goForIt = testForTreachory(ar, TEST_HERO);
 		if (items) {
 			atWar = TRUE;
@@ -734,7 +734,7 @@ static void aScanForEnemyCities(short p_isHero, short p_x, short p_y)
 		if (p_isHero && testCombat < 90) continue;
 		if (! p_isHero && testCombat < 60) continue;
 
-		atWar = amIAtWarWith(g.City[cy].bOwner);
+		atWar = isHostileToCurrentAI(g.City[cy].bOwner);
 		goForIt = testForTreachory(cy, TEST_CITY);
 		if (! atWar && ! goForIt) continue;
 
@@ -811,11 +811,11 @@ static void aScanForRaze(short p_x, short p_y)
 			normOps = min(100, g_AIMatrix.link[cy][k].linkPt[LINK_NORMAL].ops);
 			//sprintf(tempStr, "'%d' %d City %s: Arson %d Ops %2d War %d Own %d level %d :%d %s", 
 			//	k, cy, g.City[cy].szName, g.AI_PD[g_currentPlayer].arsonist,
-			//	normOps, amIAtWarWith(g.City[ncy].bOwner), g.City[ncy].bOwner,
+			//	normOps, isHostileToCurrentAI(g.City[ncy].bOwner), g.City[ncy].bOwner,
 			//	g.City[ncy].bLevel, ncy, g.City[ncy].szName);
 			//xErrorBox(tempStr);
 			if (! normOps) continue;
-			if (! amIAtWarWith(g.City[ncy].bOwner)) continue;
+			if (! isHostileToCurrentAI(g.City[ncy].bOwner)) continue;
 
 			if (normOps > closeOps) continue;
 			notClear = TRUE;

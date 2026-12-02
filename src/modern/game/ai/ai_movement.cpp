@@ -307,7 +307,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	sprintf(tempStr, "Hero %d grp hero %d", 
 		gCurrent[g_currentPlayer].nHero, groupHero);
 	setupPrintMatrix(17, tempStr);
-	if (! questCity && razeThisCity(p_cy, aGrade))
+	if (! questCity && shouldRazeCapturedCity(p_cy, aGrade))
 		razeQuest = TRUE;
 
 	if (g.nVictoryConditions == VIC_KINGOFTHEHILL && g.nKingCity == p_cy) 
@@ -919,7 +919,7 @@ static void nowAttackCity(short p_cy, short p_fx, short p_fy)
 	sprintf(tempStr, "Hero %d grp hero %d", 
 		gCurrent[g_currentPlayer].nHero, groupHero);
 	setupPrintMatrix(17, tempStr);
-	if (! questCity && razeThisCity(p_cy, aGrade))
+	if (! questCity && shouldRazeCapturedCity(p_cy, aGrade))
 		razeQuest = TRUE;
 
 	//sprintf(tempStr, "xp/yp (%d, %d) hero (%d, %d)", xp, yp, g.Army[hero].nX, g.Army[hero].nY);

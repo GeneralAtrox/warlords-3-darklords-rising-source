@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD rptruinEvent(xcEvent *p_e);
-static void rptruinLegal(void);
-static void rptruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptruinPrePost(xWORD p_nFlag);
-static void rptruinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleRuinReportEvent(xcEvent *p_e);
+static void updateRuinReportControls(void);
+static void updateRuinReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleRuinReportLifecycle(xWORD p_nFlag);
+static void drawRuinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptruin(BOOL p_fDrawAll);
 
 static xWORD l_nRuin;
@@ -65,7 +65,7 @@ void openRptruin(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_RUINS,l_nRuin);
 
-    gDisplay.xOpenDialog(DLG_RPTRUIN, rptruinEvent, rptruinLegal, rptruinCursor, rptruinPrePost, rptruinDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTRUIN, handleRuinReportEvent, updateRuinReportControls, updateRuinReportCursor, handleRuinReportLifecycle, drawRuinReportElement,-1,-1,-1,TRUE);
 
     draw_rptruin(TRUE);
     xLegalButtons();
@@ -76,9 +76,9 @@ void openRptruin(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 
 /////////////////////////////////////////////////////////
 //
-// rptruinEvent()
+// handleRuinReportEvent()
 //
-static xWORD rptruinEvent(xcEvent *p_e)
+static xWORD handleRuinReportEvent(xcEvent *p_e)
 {
 	xWORD lx,ly,x,y,r;
 
@@ -157,9 +157,9 @@ static xWORD rptruinEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptruinLegal()
+// updateRuinReportControls()
 //
-static void rptruinLegal(void)
+static void updateRuinReportControls(void)
 {
     xSetButton(PAD_STRAT,xk_UP);
     xSetButton(BUTT_REPORT,xk_UP);
@@ -171,9 +171,9 @@ static void rptruinLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptruinCursor()
+// updateRuinReportCursor()
 //
-static void rptruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateRuinReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -185,9 +185,9 @@ static void rptruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptruinPrePost()
+// handleRuinReportLifecycle()
 //
-static void rptruinPrePost(xWORD p_nFlag)
+static void handleRuinReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -224,9 +224,9 @@ static void rptruinPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptruinDraw()
+// drawRuinReportElement()
 //
-static void rptruinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawRuinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

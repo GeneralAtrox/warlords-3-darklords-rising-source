@@ -57,9 +57,9 @@ typedef struct {
 } AI_Rescue_Data;
 
 static short l_line;
-static short testEnvironment		(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short p_extend);
+static short findNearbyRescueTargets		(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short p_extend);
 static void	chooseAndActOnRescue	(AI_Rescue_Data *p_rd);
-static short numberOfAttachedCities	(short p_cy);
+static short scoreLinksToCitiesOutsideAIControl	(short p_cy);
 
 /*------------------------------------------------------------*/
 /* 	doInitialRescue : 970128
@@ -116,10 +116,10 @@ void doInitialRescue(void)
 		armysMaxMove = g.Army[gCurrent[g_currentPlayer].nArmy].bMoveMax;
 		doCurrentBurst(2*armysMaxMove);
 		extend = FALSE;
-		if (! testEnvironment(xp, yp, &rd, extend)) {
+		if (! findNearbyRescueTargets(xp, yp, &rd, extend)) {
 			doCurrentBurst(200);
 			extend = TRUE;
-			testEnvironment(xp, yp, &rd, extend);
+			findNearbyRescueTargets(xp, yp, &rd, extend);
 		}
 		// and wire out of the loop for the moment - so multiple restarts are avoided
 		setGroupTask(ATASK_WAITING, NULL, NULL, NULL);
@@ -225,9 +225,9 @@ static void	chooseAndActOnRescue(AI_Rescue_Data *p_rd)
 }
 
 /*------------------------------------------------------------*/
-/* 	testEnvironment : 970128
+/* 	findNearbyRescueTargets : 970128
 */
-static short testEnvironment(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short p_extend)
+static short findNearbyRescueTargets(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short p_extend)
 {
 	short xq, yq, nx, ny, nsea, nops, testCombat;
 	short ncy, cost, testMps, status;
@@ -266,10 +266,10 @@ static short testEnvironment(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short
 				// bias toward attack cities and neutral cities
 				status = g.AI_PD[g_currentPlayer].cityStatus[ncy];
 				if (status >= CYS_ATTACK && status <= CYS_VERY_FAST_ATTACK)	{
-					cValue = numberOfAttachedCities(ncy);
+					cValue = scoreLinksToCitiesOutsideAIControl(ncy);
 					cost = max(1, cost - (10 + cValue)); 
 				} else {
-					cValue = numberOfAttachedCities(ncy);
+					cValue = scoreLinksToCitiesOutsideAIControl(ncy);
 					cost = max(1, cost - cValue); 
 				}
 
@@ -296,7 +296,7 @@ static short testEnvironment(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short
 					p_rd->neutralX = nx;
 					p_rd->neutralY = ny;
 				}
-			} else if (amIAtWarWith(g.City[ncy].bOwner)) {
+			} else if (isHostileToCurrentAI(g.City[ncy].bOwner)) {
 				// XTBD - must test this for a real enemy
 				// this is an enemy city
 				testMps = lowestMpAroundCity(ncy, &nx, &ny, &nsea,  &nops, g_currentPlayer);
@@ -324,7 +324,7 @@ static short testEnvironment(short p_fx, short p_fy, AI_Rescue_Data *p_rd, short
 /*------------------------------------------------------------*/
 /* 	numberOfNeutrals : 970303
 */
-static short numberOfAttachedCities(short p_cy)
+static short scoreLinksToCitiesOutsideAIControl(short p_cy)
 {
 	short k, ny, normOps, number = 0;
 

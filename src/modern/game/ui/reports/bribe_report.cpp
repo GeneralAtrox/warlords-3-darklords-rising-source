@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD bribrptEvent(xcEvent *p_e);
-static void bribrptLegal(void);
-static void bribrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void bribrptPrePost(xWORD p_nFlag);
-static void bribrptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleBribeReportEvent(xcEvent *p_e);
+static void updateBribeReportControls(void);
+static void updateBribeReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleBribeReportLifecycle(xWORD p_nFlag);
+static void drawBribeReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_bribrpt(BOOL p_fDrawAll);
 
 static xWORD l_nSide,l_nAmount;
@@ -51,7 +51,7 @@ static xWORD l_nSide,l_nAmount;
 void openBribrpt(void)
 {
 
-    gDisplay.xOpenDialog(DLG_BRIBRPT, bribrptEvent, bribrptLegal, bribrptCursor, bribrptPrePost, bribrptDraw);
+    gDisplay.xOpenDialog(DLG_BRIBRPT, handleBribeReportEvent, updateBribeReportControls, updateBribeReportCursor, handleBribeReportLifecycle, drawBribeReportElement);
 
     draw_bribrpt(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openBribrpt(void)
 
 /////////////////////////////////////////////////////////
 //
-// bribrptEvent()
+// handleBribeReportEvent()
 //
-static xWORD bribrptEvent(xcEvent *p_e)
+static xWORD handleBribeReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -125,9 +125,9 @@ static xWORD bribrptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// bribrptLegal()
+// updateBribeReportControls()
 //
-static void bribrptLegal(void)
+static void updateBribeReportControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -137,9 +137,9 @@ static void bribrptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// bribrptCursor()
+// updateBribeReportCursor()
 //
-static void bribrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateBribeReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -150,9 +150,9 @@ static void bribrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// bribrptPrePost()
+// handleBribeReportLifecycle()
 //
-static void bribrptPrePost(xWORD p_nFlag)
+static void handleBribeReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -188,9 +188,9 @@ static void bribrptPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// bribrptDraw()
+// drawBribeReportElement()
 //
-static void bribrptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawBribeReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_BRIBE:

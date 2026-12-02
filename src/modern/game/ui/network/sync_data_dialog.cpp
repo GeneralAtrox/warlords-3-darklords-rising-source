@@ -36,10 +36,10 @@
 
 
 // Static function declarations
-static xWORD syncdatEvent(xcEvent *p_e);
-static void syncdatLegal(void);
-static void syncdatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void syncdatPrePost(xWORD p_nFlag);
+static xWORD handleSyncDataEvent(xcEvent *p_e);
+static void updateSyncDataControls(void);
+static void updateSyncDataCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSyncDataLifecycle(xWORD p_nFlag);
 static void syncdatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_syncdat(BOOL p_fDrawAll);
 
@@ -70,7 +70,7 @@ void openSyncdat(void)
 	l_nCircular=0;
 	l_lOpenTime=gTimer.xGetTimer();;
 
-    gDisplay.xOpenDialog(DLG_SYNCDAT, syncdatEvent, syncdatLegal, syncdatCursor, syncdatPrePost, syncdatDraw);
+    gDisplay.xOpenDialog(DLG_SYNCDAT, handleSyncDataEvent, updateSyncDataControls, updateSyncDataCursor, handleSyncDataLifecycle, syncdatDraw);
 
     draw_syncdat(TRUE);
     xLegalButtons();
@@ -81,9 +81,9 @@ void openSyncdat(void)
 
 /////////////////////////////////////////////////////////
 //
-// syncdatEvent()
+// handleSyncDataEvent()
 //
-static xWORD syncdatEvent(xcEvent *p_e)
+static xWORD handleSyncDataEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -135,9 +135,9 @@ static xWORD syncdatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// syncdatLegal()
+// updateSyncDataControls()
 //
-static void syncdatLegal(void)
+static void updateSyncDataControls(void)
 {
     xRefresh();
     return;
@@ -146,9 +146,9 @@ static void syncdatLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// syncdatCursor()
+// updateSyncDataCursor()
 //
-static void syncdatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSyncDataCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -159,9 +159,9 @@ static void syncdatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// syncdatPrePost()
+// handleSyncDataLifecycle()
 //
-static void syncdatPrePost(xWORD p_nFlag)
+static void handleSyncDataLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

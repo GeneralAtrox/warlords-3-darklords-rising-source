@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD expruinEvent(xcEvent *p_e);
-static void expruinLegal(void);
-static void expruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void expruinPrePost(xWORD p_nFlag);
-static void expruinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleExploreRuinEvent(xcEvent *p_e);
+static void updateExploreRuinControls(void);
+static void updateExploreRuinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleExploreRuinLifecycle(xWORD p_nFlag);
+static void drawExploreRuinElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_expruin(BOOL p_fDrawAll);
 
 
@@ -52,7 +52,7 @@ void openExpruin(xWORD p_nRuin, char *p_szMessage)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_EXPRUIN,p_nRuin);
 
-	gDisplay.xOpenDialog(DLG_EXPRUIN, expruinEvent, expruinLegal, expruinCursor, expruinPrePost, expruinDraw);
+	gDisplay.xOpenDialog(DLG_EXPRUIN, handleExploreRuinEvent, updateExploreRuinControls, updateExploreRuinCursor, handleExploreRuinLifecycle, drawExploreRuinElement);
 
 	xSetStrv(STRV_TITLE,g.Ruin[p_nRuin].szName);
 	xSetStrv(STRV_MESSAGE,p_szMessage);
@@ -67,9 +67,9 @@ void openExpruin(xWORD p_nRuin, char *p_szMessage)
 
 /////////////////////////////////////////////////////////
 //
-// expruinEvent()
+// handleExploreRuinEvent()
 //
-static xWORD expruinEvent(xcEvent *p_e)
+static xWORD handleExploreRuinEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -130,9 +130,9 @@ static xWORD expruinEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// expruinLegal()
+// updateExploreRuinControls()
 //
-static void expruinLegal(void)
+static void updateExploreRuinControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -142,9 +142,9 @@ static void expruinLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// expruinCursor()
+// updateExploreRuinCursor()
 //
-static void expruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateExploreRuinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -156,9 +156,9 @@ static void expruinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// expruinPrePost()
+// handleExploreRuinLifecycle()
 //
-static void expruinPrePost(xWORD p_nFlag)
+static void handleExploreRuinLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -194,9 +194,9 @@ static void expruinPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// expruinDraw()
+// drawExploreRuinElement()
 //
-static void expruinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawExploreRuinElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

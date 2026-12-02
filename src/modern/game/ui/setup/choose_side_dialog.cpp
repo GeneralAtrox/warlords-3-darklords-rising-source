@@ -33,10 +33,10 @@
 #include "game/ui/messages/message_dialog.h"
 
 // Static function declarations
-static xWORD sidchosEvent(xcEvent *p_e);
-static void sidchosLegal(void);
-static void sidchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sidchosPrePost(xWORD p_nFlag);
+static xWORD handleChooseSideEvent(xcEvent *p_e);
+static void updateChooseSideControls(void);
+static void updateChooseSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleChooseSideLifecycle(xWORD p_nFlag);
 static void sidchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sidchos(BOOL p_fDrawAll);
 
@@ -52,7 +52,7 @@ void openSidchos(xWORD p_nSide)
 {
 	l_nSide = p_nSide;
 
-    gDisplay.xOpenDialog(DLG_SIDCHOS, sidchosEvent, sidchosLegal, sidchosCursor, sidchosPrePost, sidchosDraw);
+    gDisplay.xOpenDialog(DLG_SIDCHOS, handleChooseSideEvent, updateChooseSideControls, updateChooseSideCursor, handleChooseSideLifecycle, sidchosDraw);
 
     draw_sidchos(TRUE);
     xLegalButtons();
@@ -63,9 +63,9 @@ void openSidchos(xWORD p_nSide)
 
 /////////////////////////////////////////////////////////
 //
-// sidchosEvent()
+// handleChooseSideEvent()
 //
-static xWORD sidchosEvent(xcEvent *p_e)
+static xWORD handleChooseSideEvent(xcEvent *p_e)
 {
 	char str[80];
 	char *newstr;
@@ -268,9 +268,9 @@ static xWORD sidchosEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sidchosLegal()
+// updateChooseSideControls()
 //
-static void sidchosLegal(void)
+static void updateChooseSideControls(void)
 {
 	
 	if (xGetListboxSelection(LB_PGS) < 0) {
@@ -292,9 +292,9 @@ static void sidchosLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// sidchosCursor()
+// updateChooseSideCursor()
 //
-static void sidchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateChooseSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -305,9 +305,9 @@ static void sidchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sidchosPrePost()
+// handleChooseSideLifecycle()
 //
-static void sidchosPrePost(xWORD p_nFlag)
+static void handleChooseSideLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

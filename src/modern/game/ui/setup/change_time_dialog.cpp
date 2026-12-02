@@ -28,10 +28,10 @@
 
 
 // Static function declarations
-static xWORD chgtimeEvent(xcEvent *p_e);
-static void chgtimeLegal(void);
-static void chgtimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chgtimePrePost(xWORD p_nFlag);
+static xWORD handleChangeTimeEvent(xcEvent *p_e);
+static void updateChangeTimeControls(void);
+static void updateChangeTimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleChangeTimeLifecycle(xWORD p_nFlag);
 static void chgtimeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chgtime(BOOL p_fDrawAll);
 
@@ -57,7 +57,7 @@ xBOOL checkChangeTime(void)
 //
 void openChgtime(void)
 {
-    gDisplay.xOpenDialog(DLG_CHGTIME, chgtimeEvent, chgtimeLegal, chgtimeCursor, chgtimePrePost, chgtimeDraw);
+    gDisplay.xOpenDialog(DLG_CHGTIME, handleChangeTimeEvent, updateChangeTimeControls, updateChangeTimeCursor, handleChangeTimeLifecycle, chgtimeDraw);
 
 	xSetScrollbar(SBAR_TIMELIMIT,g.Options.bTimeLimit);
 
@@ -70,9 +70,9 @@ void openChgtime(void)
 
 /////////////////////////////////////////////////////////
 //
-// chgtimeEvent()
+// handleChangeTimeEvent()
 //
-static xWORD chgtimeEvent(xcEvent *p_e)
+static xWORD handleChangeTimeEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -138,9 +138,9 @@ static xWORD chgtimeEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chgtimeLegal()
+// updateChangeTimeControls()
 //
-static void chgtimeLegal(void)
+static void updateChangeTimeControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -150,9 +150,9 @@ static void chgtimeLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// chgtimeCursor()
+// updateChangeTimeCursor()
 //
-static void chgtimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateChangeTimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -163,9 +163,9 @@ static void chgtimeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chgtimePrePost()
+// handleChangeTimeLifecycle()
 //
-static void chgtimePrePost(xWORD p_nFlag)
+static void handleChangeTimeLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

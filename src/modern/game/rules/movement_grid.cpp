@@ -74,7 +74,7 @@ static short l_testX, l_testY, l_noHiddenEffect = FALSE;
 
 // -----------------------------------------------------------------
 
-//static xBOOL lordsCurmv0	(short *xc, short *yc, short kyprs);
+//static xBOOL stepMapCoordinates	(short *xc, short *yc, short kyprs);
 static void generateGrid	(short p_type);
 static short doScan			(short scanNumber);
 static short realScan		(short p_x, short p_y);
@@ -211,7 +211,7 @@ void doInitMapScan(void)
 			short terr1;
 			xp = x;
 			yp = y;
-			if (lordsCurmv0(&xp, &yp, k) == ERROR) continue;
+			if (stepMapCoordinates(&xp, &yp, k) == ERROR) continue;
 			terr1 = PMAPXY(xp,yp)->bTerr;
 
 			// SCF - Added AI flag for random maps
@@ -698,9 +698,9 @@ static short generatePath(void)
 #define GC_AT_SEA	1
 #define GC_ON_LAND	2
 /*-------------------------------------------------------------*/
-/* 	newGenerateCosting : 930204
+/* 	evaluateMovePathCosts : 930204
 */
-short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_sea)
+short evaluateMovePathCosts(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_sea)
 {
 	short k, fX, fY, pnum, status, bonus, atSea, nowSeaOnly, nowLandOnly, maxmv;
 	short flyer, newmv, boatmv, cost, changeToSeaMove, changeToLandMove;
@@ -710,7 +710,7 @@ short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_se
 
 	// are we starting in boats or on the land
 
-	//debugMsg((DL+0,"newGenerateCosting() entry (side=%d mps=%d)\n",p_player,p_mps));
+	//debugMsg((DL+0,"evaluateMovePathCosts() entry (side=%d mps=%d)\n",p_player,p_mps));
 
 	currentMPs = p_mps;
 	fX		= g.Army[gCurrent[p_player].nArmy].nX;
@@ -734,12 +734,12 @@ short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_se
 	for (pnum=0; pnum<MAXCOST; pnum++)
 		{
 
-		//debugMsg((DL+0,"newGenerateCosting() inside loop (pnum=%d mps=%d)\n",pnum,currentMPs));
+		//debugMsg((DL+0,"evaluateMovePathCosts() inside loop (pnum=%d mps=%d)\n",pnum,currentMPs));
 
 
 		if (ires[pnum] == NOT_SELECTED ||
-			lordsCurmv0(&fX, &fY, ires[pnum]) == ERROR) {
-				//debugMsg((DL+1,"newGenerateCosting() NOT_SELECTED break (ires=%d)\n",ires[pnum]));
+			stepMapCoordinates(&fX, &fY, ires[pnum]) == ERROR) {
+				//debugMsg((DL+1,"evaluateMovePathCosts() NOT_SELECTED break (ires=%d)\n",ires[pnum]));
 				break;
 		}
 
@@ -755,7 +755,7 @@ short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_se
 			newmv = (currentMPs * boatmv)/(maxmv);
 			currentMPs = newmv-gAdditions101.nBoatPenalty;
 		}
-		//debugMsg((DL+1,"newGenerateCosting() checked sea (mps=%d)\n",currentMPs));
+		//debugMsg((DL+1,"evaluateMovePathCosts() checked sea (mps=%d)\n",currentMPs));
 		if (atSea == GC_AT_SEA && nowLandOnly) {
 			atSea = GC_ON_LAND;
 			changeToLandMove = TRUE;
@@ -773,7 +773,7 @@ short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_se
 			//currentMPs = newmv;
 		}
 		cost = terrainCost(p_player, fX, fY, bonus, status);
-		//debugMsg((DL+1,"newGenerateCosting() (cost=%d)\n",cost));
+		//debugMsg((DL+1,"evaluateMovePathCosts() (cost=%d)\n",cost));
 		currentMPs -= cost;
 		if (! noRecord && pnum < MAXCOST) {
 			if (currentMPs < 0) p_cost[pnum] = NOT_SELECTED;
@@ -781,10 +781,10 @@ short newGenerateCosting(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_se
 			p_sea[pnum] = (atSea == GC_AT_SEA);
 		}
 		if (currentMPs >= 0) numberOfLegalMoves++;
-		//debugMsg((DL+1,"newGenerateCosting() end loop (moves=%d)\n",numberOfLegalMoves));
+		//debugMsg((DL+1,"evaluateMovePathCosts() end loop (moves=%d)\n",numberOfLegalMoves));
 		}
 
-	//debugMsg((DL+0,"newGenerateCosting() exit (moves=%d)\n",numberOfLegalMoves));
+	//debugMsg((DL+0,"evaluateMovePathCosts() exit (moves=%d)\n",numberOfLegalMoves));
 
 	return numberOfLegalMoves;
 }

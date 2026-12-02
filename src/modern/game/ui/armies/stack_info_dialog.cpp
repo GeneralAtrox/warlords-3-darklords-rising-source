@@ -36,11 +36,11 @@
 
 
 // Static function declarations
-static xWORD stakinfEvent(xcEvent *p_e);
-static void stakinfLegal(void);
-static void stakinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void stakinfPrePost(xWORD p_nFlag);
-static void stakinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleStackInformationEvent(xcEvent *p_e);
+static void updateStackInformationControls(void);
+static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleStackInformationLifecycle(xWORD p_nFlag);
+static void drawStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_stakinf(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 static void doAction(xID id);
@@ -73,7 +73,7 @@ void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 		xGetDialogCentreCoords(DLG_STACKINFO,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_STACKINFO, stakinfEvent, stakinfLegal, stakinfCursor, stakinfPrePost, stakinfDraw, iX,iY);
+    gDisplay.xOpenDialog(DLG_STACKINFO, handleStackInformationEvent, updateStackInformationControls, updateStackInformationCursor, handleStackInformationLifecycle, drawStackInformationElement, iX,iY);
 
 	iX = p_nX;
 	iY = p_nY;
@@ -87,9 +87,9 @@ void openStakinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 
 /////////////////////////////////////////////////////////
 //
-// stakinfEvent()
+// handleStackInformationEvent()
 //
-static xWORD stakinfEvent(xcEvent *p_e)
+static xWORD handleStackInformationEvent(xcEvent *p_e)
 {
 	xID id;
 	xINT iX,iY;
@@ -170,9 +170,9 @@ static xWORD stakinfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// stakinfLegal()
+// updateStackInformationControls()
 //
-static void stakinfLegal(void)
+static void updateStackInformationControls(void)
 {
  	STAKINF_COMMANDS c;
 
@@ -192,9 +192,9 @@ static void stakinfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// stakinfCursor()
+// updateStackInformationCursor()
 //
-static void stakinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -263,9 +263,9 @@ static void stakinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// stakinfPrePost()
+// handleStackInformationLifecycle()
 //
-static void stakinfPrePost(xWORD p_nFlag)
+static void handleStackInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -301,9 +301,9 @@ static void stakinfPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// stakinfDraw()
+// drawStackInformationElement()
 //
-static void stakinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD a = gStackInfo.nArmy[l_nArmy];
 	ARMYSTATS stats;

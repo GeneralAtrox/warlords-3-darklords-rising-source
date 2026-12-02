@@ -44,7 +44,7 @@ static void fillArea(xWORD p_nX, xWORD p_nY, xWORD p_nArea, xWORD p_nRadius, xWO
 
 static void createBridges(xWORD nBridges, xWORD p_tl[MAX_TERRAIN]);
 static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN]);
-static xBOOL structAt(xWORD x, xWORD y);
+static xBOOL hasMapStructureAt(xWORD x, xWORD y);
 static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN]);
 static void cityToCoord(xWORD x, xWORD y, xWORD *px, xWORD *py, xWORD p_tl[MAX_TERRAIN]);
 
@@ -395,7 +395,7 @@ static void setupCity(xWORD p_tl[MAX_TERRAIN],char *p_szPath, char *p_szNamePath
 
 
 	// Set city data
-	getName(p_szNamePath,g.City[c].szName);
+	generateNameFromRulesFile(p_szNamePath,g.City[c].szName);
     g.City[c].bLevel = (xBYTE) level[xDice(1,10,-1)];
     g.City[c].bType  = (xBYTE) ((2*x)/gMapHdr.nWidth)*2 + ((2*y)/gMapHdr.nHeight)%2;
     g.City[c].bIncome  = (xBYTE) 9 + g.City[c].bLevel*2 + xDice(2,8,0);
@@ -609,7 +609,7 @@ static void setupRuin(xWORD p_tl[MAX_TERRAIN],char *p_szNamePath)
 	pmap->fForest = 0;
 
 	// Set ruin data
-	getName(p_szNamePath,g.Ruin[r].szName);
+	generateNameFromRulesFile(p_szNamePath,g.Ruin[r].szName);
     g.Ruin[r].bType = (xBYTE) xDice(1,8,-1);
 
 	// Modify Type depending upon name
@@ -964,8 +964,8 @@ static void createBridges(xWORD nBridges, xWORD p_tl[MAX_TERRAIN])
 
 				// HORIZONTAL
 				horizontal = TRUE;
-				if (structAt(x,y)) goto testvert;
-				if (structAt(x+1,y)) goto testvert;
+				if (hasMapStructureAt(x,y)) goto testvert;
+				if (hasMapStructureAt(x+1,y)) goto testvert;
 				if (p_tl[PMAPXY(x,y)->bTerr] != TL_WATER) goto testvert;
 				if (p_tl[PMAPXY(x+1,y)->bTerr] != TL_WATER) goto testvert;
 				if (p_tl[PMAPXY(x,y-1)->bTerr] != TL_WATER) goto testvert;
@@ -980,8 +980,8 @@ static void createBridges(xWORD nBridges, xWORD p_tl[MAX_TERRAIN])
 				// VERTICAL
 testvert:
 				horizontal = FALSE;
-				if (structAt(x,y)) continue;
-				if (structAt(x,y+1)) continue;
+				if (hasMapStructureAt(x,y)) continue;
+				if (hasMapStructureAt(x,y+1)) continue;
 				if (p_tl[PMAPXY(x,y)->bTerr] != TL_WATER) continue;
 				if (p_tl[PMAPXY(x,y+1)->bTerr] != TL_WATER) continue;
 				if (p_tl[PMAPXY(x-1,y)->bTerr] != TL_WATER) continue;
@@ -1032,7 +1032,7 @@ testvert:
 }
 
 
-static xBOOL structAt(xWORD x, xWORD y)
+static xBOOL hasMapStructureAt(xWORD x, xWORD y)
 {
 	xWORD i;
 
@@ -1224,7 +1224,7 @@ static void createRoadsAround(xWORD p_nCentral, xWORD p_tl[MAX_TERRAIN])
 
 			if (fPattern) {
 				for (j=0;j<2;j++) {
-					if (structAt(ax[ind[j]], ay[ind[j]])) continue;
+					if (hasMapStructureAt(ax[ind[j]], ay[ind[j]])) continue;
 					if (p_tl[amap[ind[j]]->bTerr] == TL_WATER) continue;
 
 					amap[ind[j]]->bOvrType = OVR_ROAD;
@@ -1289,7 +1289,7 @@ static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN])
 	xBOOL fExtra;
 
 	// First piece of road
-	if (!structAt(x,y)) {
+	if (!hasMapStructureAt(x,y)) {
 		pmap = PMAPXY(x,y);
 		if (pmap->bOvrType != OVR_ROAD) {
 			if (p_tl[pmap->bTerr] != TL_WATER) {
@@ -1313,7 +1313,7 @@ static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN])
 		i++;
 
 		// Test the road here
-		if (structAt(x,y)) continue;
+		if (hasMapStructureAt(x,y)) continue;
 		pmap = PMAPXY(x,y);
 		if (p_tl[pmap->bTerr] == TL_WATER) continue;
 		if (pmap->bOvrType == OVR_ROAD && !pmap->ovr.road.fBridge) continue;
@@ -1377,7 +1377,7 @@ static void runRoad(xWORD x, xWORD y, xBYTE *ires, xWORD p_tl[MAX_TERRAIN])
 				ind[1] = 0;
 			}
 			for (j=0;j<2;j++) {
-				if (structAt(exx[ind[j]],exy[ind[j]])) continue;
+				if (hasMapStructureAt(exx[ind[j]],exy[ind[j]])) continue;
 				pmap = PMAPXY(exx[ind[j]],exy[ind[j]]);
 				if (pmap->bOvrType == OVR_ROAD) continue;
 				if (p_tl[pmap->bTerr] == TL_WATER) continue;

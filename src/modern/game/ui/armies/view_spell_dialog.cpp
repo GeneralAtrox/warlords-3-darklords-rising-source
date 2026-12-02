@@ -35,11 +35,11 @@
 
 
 // Static function declarations
-static xWORD viewsplEvent(xcEvent *p_e);
-static void viewsplLegal(void);
-static void viewsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void viewsplPrePost(xWORD p_nFlag);
-static void viewsplDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleViewSpellEvent(xcEvent *p_e);
+static void updateViewSpellControls(void);
+static void updateViewSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleViewSpellLifecycle(xWORD p_nFlag);
+static void drawViewSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_viewspl(BOOL p_fDrawAll);
 
 static void initViewspl(void);
@@ -71,7 +71,7 @@ void openViewspl(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VIEWSPELLS);
 
-    gDisplay.xOpenDialog(DLG_VIEWSPL, viewsplEvent, viewsplLegal, viewsplCursor, viewsplPrePost, viewsplDraw,
+    gDisplay.xOpenDialog(DLG_VIEWSPL, handleViewSpellEvent, updateViewSpellControls, updateViewSpellCursor, handleViewSpellLifecycle, drawViewSpellElement,
 		-1,-1,-1,TRUE);
 
 	if (gViewSpellData.nCount > MAXSCREEN) {
@@ -87,9 +87,9 @@ void openViewspl(void)
 
 /////////////////////////////////////////////////////////
 //
-// viewsplEvent()
+// handleViewSpellEvent()
 //
-static xWORD viewsplEvent(xcEvent *p_e)
+static xWORD handleViewSpellEvent(xcEvent *p_e)
 {
 	xWORD id,x,y,lx,ly;
 	xWORD i,bestd,d;
@@ -289,9 +289,9 @@ static xWORD viewsplEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// viewsplLegal()
+// updateViewSpellControls()
 //
-static void viewsplLegal(void)
+static void updateViewSpellControls(void)
 {
 	xWORD i;
 
@@ -323,9 +323,9 @@ static void viewsplLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// viewsplCursor()
+// updateViewSpellCursor()
 //
-static void viewsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateViewSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -337,9 +337,9 @@ static void viewsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// viewsplPrePost()
+// handleViewSpellLifecycle()
 //
-static void viewsplPrePost(xWORD p_nFlag)
+static void handleViewSpellLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -376,9 +376,9 @@ static void viewsplPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// viewsplDraw()
+// drawViewSpellElement()
 //
-static void viewsplDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawViewSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,nCurr = gTurn.GetCurrentPlayer();
 

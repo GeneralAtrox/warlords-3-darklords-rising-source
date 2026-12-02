@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD showqstEvent(xcEvent *p_e);
-static void showqstLegal(void);
-static void showqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void showqstPrePost(xWORD p_nFlag);
-static void showqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleShowQuestEvent(xcEvent *p_e);
+static void updateShowQuestControls(void);
+static void updateShowQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleShowQuestLifecycle(xWORD p_nFlag);
+static void drawShowQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_showqst(BOOL p_fDrawAll);
 
 static void saqCallback(xBOOL p_fResult);
@@ -58,7 +58,7 @@ void openShowqst(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_QUEST,-1);
 
-    gDisplay.xOpenDialog(DLG_SHOWQST, showqstEvent, showqstLegal, showqstCursor, showqstPrePost, showqstDraw);
+    gDisplay.xOpenDialog(DLG_SHOWQST, handleShowQuestEvent, updateShowQuestControls, updateShowQuestCursor, handleShowQuestLifecycle, drawShowQuestElement);
 
     draw_showqst(TRUE);
     xLegalButtons();
@@ -69,9 +69,9 @@ void openShowqst(void)
 
 /////////////////////////////////////////////////////////
 //
-// showqstEvent()
+// handleShowQuestEvent()
 //
-static xWORD showqstEvent(xcEvent *p_e)
+static xWORD handleShowQuestEvent(xcEvent *p_e)
 {
 	char str[80];
 
@@ -145,9 +145,9 @@ static xWORD showqstEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// showqstLegal()
+// updateShowQuestControls()
 //
-static void showqstLegal(void)
+static void updateShowQuestControls(void)
 {
 #ifdef WARLORDS_3_DELUXE
     xSetButton(BUTT_SETASIDE,xk_UP);
@@ -160,9 +160,9 @@ static void showqstLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// showqstCursor()
+// updateShowQuestCursor()
 //
-static void showqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateShowQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -174,9 +174,9 @@ static void showqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// showqstPrePost()
+// handleShowQuestLifecycle()
 //
-static void showqstPrePost(xWORD p_nFlag)
+static void handleShowQuestLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -212,9 +212,9 @@ static void showqstPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// showqstDraw()
+// drawShowQuestElement()
 //
-static void showqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawShowQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

@@ -55,10 +55,10 @@ static void randomPointAround(short* x, short* y, short dev, short edge,
 							  short cx=-1, short cy=-1, short cw=-1, short ch=-1);
 
 static void createCoast(xWORD x, xWORD y, xWORD w, xWORD h);
-static short distancePoints(xPOINT p1, xPOINT p2);
+static short chebyshevDistance(xPOINT p1, xPOINT p2);
 static void giveDirection(xPOINT p1,xPOINT p2,xPOINT *p);
-static short plainAdjoins(short x, short y);
-static short typeAdjoins(short x, short y, short type);
+static short hasAdjacentPlain(short x, short y);
+static short hasAdjacentTerrainType(short x, short y, short type);
 static void getRandomPoint5(xPOINT *p);
 static void createShore(void);
 
@@ -384,7 +384,7 @@ static void fillInLand(xWORD x, xWORD y, xWORD w, xWORD h);
 static void joinWithCrookedLine(xPOINT p1, xPOINT p2);
 static void joinWithStraightLine(xPOINT p1, xPOINT p2);
 
-static short giveEdge(xPOINT p);
+static short mapEdgeAtPoint(xPOINT p);
 static short outsideAdjoins(short x, short y);
 
 
@@ -546,7 +546,7 @@ static void generateCoastEdge(short edge)
 		return;
 	}
 
-	edge_length = distancePoints(rmd->lastEdge[edge],rmd->firstEdge[edge]);
+	edge_length = chebyshevDistance(rmd->lastEdge[edge],rmd->firstEdge[edge]);
 	edge_length /= (rmd->numberCoasts[edge]-1);  /* eg 3 pieces from 4 pts */
 
 	while (!done) {
@@ -559,7 +559,7 @@ static void generateCoastEdge(short edge)
 		makePoint(&rmd->saveEdge[edge][count],x,y);
 		rmd->numEdge[edge] += 1;
 
-		if ((distancePoints(rmd->lastEdge[edge],rmd->saveEdge[edge][count]) < edge_length) ||
+		if ((chebyshevDistance(rmd->lastEdge[edge],rmd->saveEdge[edge][count]) < edge_length) ||
 		    (rmd->numEdge[edge] >= rmd->numberCoasts[edge]-1)) {
 			done = 1;
 		}
@@ -658,7 +658,7 @@ static void joinWithCrookedLine(xPOINT p1, xPOINT p2)
 	while (!done) {
 		giveDirection(tp,p2,&pdir);
 
-		if (distancePoints(tp,p2) < 3) { /* Go there */
+		if (chebyshevDistance(tp,p2) < 3) { /* Go there */
 			tp.x += pdir.x;
 			tp.y += pdir.y;
 		} else {
@@ -692,8 +692,8 @@ static void joinWithStraightLine(xPOINT p1, xPOINT p2)  /* Along edge */
 	xPOINT p,tp,cp;
 	short e1,e2,corner;
 
-	e1 = giveEdge(p1);
-	e2 = giveEdge(p2);
+	e1 = mapEdgeAtPoint(p1);
+	e2 = mapEdgeAtPoint(p2);
 	if (e1 == e2) {  /* Same edge */
 		giveDirection(p1,p2,&p);
 		tp = p1;
@@ -744,13 +744,13 @@ void createShore(void)
 	for (x=0; x<gMapHdr.nWidth; x++) {
 		for (y=0; y<gMapHdr.nHeight; y++) {
 			if (rmd->map[x][y] == RMG_WATER) {
-				if (plainAdjoins(x,y)) {
+				if (hasAdjacentPlain(x,y)) {
 					SETRMAP(x,y,RMG_WATER);
 				}
-				if (typeAdjoins(x,y,RMG_HILL)) {
+				if (hasAdjacentTerrainType(x,y,RMG_HILL)) {
 					SETRMAP(x,y,RMG_WATER);
 				}
-				if (typeAdjoins(x,y,RMG_MNTN)) {
+				if (hasAdjacentTerrainType(x,y,RMG_MNTN)) {
 					SETRMAP(x,y,RMG_WATER);
 				}
 			}
@@ -793,7 +793,7 @@ void giveDirection(xPOINT p1,xPOINT p2,xPOINT *p)	/* p1 -> p2 */
 	return;
 }
 
-short distancePoints(xPOINT p1, xPOINT p2)
+short chebyshevDistance(xPOINT p1, xPOINT p2)
 {
 	short d1,d2;
 
@@ -803,7 +803,7 @@ short distancePoints(xPOINT p1, xPOINT p2)
 	return max(d1,d2);
 }
 
-static short giveEdge(xPOINT p)
+static short mapEdgeAtPoint(xPOINT p)
 {
 	if (p.x == 0) return EDGE3;
 	if (p.y == 0) return EDGE0;
@@ -842,7 +842,7 @@ static short outsideAdjoins(short x, short y)
 	return 0;
 }
 
-short plainAdjoins(short x, short y)
+short hasAdjacentPlain(short x, short y)
 {
 	short i;
 
@@ -856,7 +856,7 @@ short plainAdjoins(short x, short y)
 	return 0;
 }
 
-short typeAdjoins(short x, short y, short type)
+short hasAdjacentTerrainType(short x, short y, short type)
 {
 	short i;
 
@@ -938,7 +938,7 @@ static void tidyMountains(void)
 			}
 			/* Mntn next to shore */
 			if (rmd->map[x][y] == RMG_MNTN) {
-				if (typeAdjoins(x,y,RMG_WATER)) {
+				if (hasAdjacentTerrainType(x,y,RMG_WATER)) {
 					SETRMAP(x,y,RMG_PLAIN);
 				}
 			}
@@ -986,7 +986,7 @@ void putHillsAroundMountains(void)
 		for (y=0;y<gMapHdr.nHeight;y++)
 		{
 			if (rmd->map[x][y] != RMG_MNTN && rmd->map[x][y] != RMG_HILL) {
-				if (typeAdjoins(x,y,RMG_MNTN)) {
+				if (hasAdjacentTerrainType(x,y,RMG_MNTN)) {
 					SETRMAP(x,y,RMG_HILL);
 				}
 			}
@@ -1062,7 +1062,7 @@ static void joinMountainsAndHills(void)
 						break;
 				}
 				if (l != j) continue; /* Already got it! */
-				d = distancePoints(rmd->hillPoints[k].p,rmd->hillPoints[i].p);
+				d = chebyshevDistance(rmd->hillPoints[k].p,rmd->hillPoints[i].p);
 				if (d< bestd) {
 					bestd = d;
 					best  = k;
@@ -1157,7 +1157,7 @@ static void joinHillsWithCrookedLine(xPOINT p1, xPOINT p2, short width, short ty
 	while (!done) {
 		giveDirection(tp,p2,&pdir);
 
-		if (distancePoints(tp,p2) < 3) { /* Go there */
+		if (chebyshevDistance(tp,p2) < 3) { /* Go there */
 			tp.x += pdir.x;
 			tp.y += pdir.y;
 			thisp = pdir;
@@ -1918,10 +1918,10 @@ static void newMarsh(void)
 
 		if (!gotone) continue;
 		if (i<4) {
-			if (typeAdjoins(x,y,RMG_WATER))	done = TRUE;
-			if (typeAdjoins(x+1,y,RMG_WATER))	done = TRUE;
-			if (typeAdjoins(x,y+1,RMG_WATER))	done = TRUE;
-			if (typeAdjoins(x+1,y+1,RMG_WATER))	done = TRUE;
+			if (hasAdjacentTerrainType(x,y,RMG_WATER))	done = TRUE;
+			if (hasAdjacentTerrainType(x+1,y,RMG_WATER))	done = TRUE;
+			if (hasAdjacentTerrainType(x,y+1,RMG_WATER))	done = TRUE;
+			if (hasAdjacentTerrainType(x+1,y+1,RMG_WATER))	done = TRUE;
 			i ++;
 	   } else {
 			done = TRUE;

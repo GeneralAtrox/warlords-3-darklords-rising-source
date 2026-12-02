@@ -33,10 +33,10 @@
 
 
 // Static function declarations
-static xWORD viewoptEvent(xcEvent *p_e);
-static void viewoptLegal(void);
-static void viewoptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void viewoptPrePost(xWORD p_nFlag);
+static xWORD handleViewOptionsEvent(xcEvent *p_e);
+static void updateViewOptionsControls(void);
+static void updateViewOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleViewOptionsLifecycle(xWORD p_nFlag);
 static void viewoptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_viewopt(BOOL p_fDrawAll);
 
@@ -48,7 +48,7 @@ static void draw_viewopt(BOOL p_fDrawAll);
 //
 void openViewopt(void)
 {
-    gDisplay.xOpenDialog(DLG_VIEWOPT, viewoptEvent, viewoptLegal, viewoptCursor, viewoptPrePost, viewoptDraw);
+    gDisplay.xOpenDialog(DLG_VIEWOPT, handleViewOptionsEvent, updateViewOptionsControls, updateViewOptionsCursor, handleViewOptionsLifecycle, viewoptDraw);
 
     draw_viewopt(TRUE);
     xLegalButtons();
@@ -59,9 +59,9 @@ void openViewopt(void)
 
 /////////////////////////////////////////////////////////
 //
-// viewoptEvent()
+// handleViewOptionsEvent()
 //
-static xWORD viewoptEvent(xcEvent *p_e)
+static xWORD handleViewOptionsEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -125,9 +125,9 @@ static xWORD viewoptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// viewoptLegal()
+// updateViewOptionsControls()
 //
-static void viewoptLegal(void)
+static void updateViewOptionsControls(void)
 {
     xSetButton(BUTT_SETPREFS,xk_UP);
     xSetButton(BUTT_DONE,xk_UP);
@@ -138,9 +138,9 @@ static void viewoptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// viewoptCursor()
+// updateViewOptionsCursor()
 //
-static void viewoptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateViewOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -152,9 +152,9 @@ static void viewoptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// viewoptPrePost()
+// handleViewOptionsLifecycle()
 //
-static void viewoptPrePost(xWORD p_nFlag)
+static void handleViewOptionsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

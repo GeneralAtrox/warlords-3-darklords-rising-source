@@ -43,10 +43,10 @@
 
 
 // Static function declarations
-static xWORD poprptEvent(xcEvent *p_e);
-static void poprptLegal(void);
-static void poprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void poprptPrePost(xWORD p_nFlag);
+static xWORD handleReportPopupEvent(xcEvent *p_e);
+static void updateReportPopupControls(void);
+static void updateReportPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleReportPopupLifecycle(xWORD p_nFlag);
 static void poprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_poprpt(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
@@ -75,7 +75,7 @@ void openPoprpt(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr/*=TRUE*/)
 		xGetDialogCentreCoords(DLG_POPRPT,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPRPT, poprptEvent, poprptLegal, poprptCursor, poprptPrePost, poprptDraw,iX,iY);
+    gDisplay.xOpenDialog(DLG_POPRPT, handleReportPopupEvent, updateReportPopupControls, updateReportPopupCursor, handleReportPopupLifecycle, poprptDraw,iX,iY);
 	iX = p_nX;
 	iY = p_nY;
 	gDisplay.xModifyForOffsetNeg(&iX,&iY);
@@ -89,9 +89,9 @@ void openPoprpt(xWORD p_nX, xWORD p_nY, xBOOL p_fMainScr/*=TRUE*/)
 
 /////////////////////////////////////////////////////////
 //
-// poprptEvent()
+// handleReportPopupEvent()
 //
-static xWORD poprptEvent(xcEvent *p_e)
+static xWORD handleReportPopupEvent(xcEvent *p_e)
 {
 	xID id;
 	xINT iX,iY;
@@ -175,9 +175,9 @@ static xWORD poprptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// poprptLegal()
+// updateReportPopupControls()
 //
-static void poprptLegal(void)
+static void updateReportPopupControls(void)
 {
  	REPORT_COMMANDS rc;
 
@@ -203,9 +203,9 @@ static void poprptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// poprptCursor()
+// updateReportPopupCursor()
 //
-static void poprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateReportPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -217,9 +217,9 @@ static void poprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// poprptPrePost()
+// handleReportPopupLifecycle()
 //
-static void poprptPrePost(xWORD p_nFlag)
+static void handleReportPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

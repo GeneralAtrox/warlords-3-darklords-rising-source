@@ -32,10 +32,10 @@
 
 
 // Static function declarations
-static xWORD netsaveEvent(xcEvent *p_e);
-static void netsaveLegal(void);
-static void netsaveCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void netsavePrePost(xWORD p_nFlag);
+static xWORD handleNetworkSaveEvent(xcEvent *p_e);
+static void updateNetworkSaveControls(void);
+static void updateNetworkSaveCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNetworkSaveLifecycle(xWORD p_nFlag);
 static void netsaveDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_netsave(BOOL p_fDrawAll);
 
@@ -49,7 +49,7 @@ static char  l_szName[40]="";
 //
 void openNetsave(void)
 {
-    gDisplay.xOpenDialog(DLG_NETSAVE, netsaveEvent, netsaveLegal, netsaveCursor, netsavePrePost, netsaveDraw);
+    gDisplay.xOpenDialog(DLG_NETSAVE, handleNetworkSaveEvent, updateNetworkSaveControls, updateNetworkSaveCursor, handleNetworkSaveLifecycle, netsaveDraw);
 
 	xSetScrollbar(SBAR_HORIZ,l_nBackupTurns);
 	xSetScrollbarPage(SBAR_HORIZ, 2);
@@ -65,9 +65,9 @@ void openNetsave(void)
 
 /////////////////////////////////////////////////////////
 //
-// netsaveEvent()
+// handleNetworkSaveEvent()
 //
-static xWORD netsaveEvent(xcEvent *p_e)
+static xWORD handleNetworkSaveEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -139,9 +139,9 @@ static xWORD netsaveEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// netsaveLegal()
+// updateNetworkSaveControls()
 //
-static void netsaveLegal(void)
+static void updateNetworkSaveControls(void)
 {
 	xBOOL fAllSpaces = TRUE;
 	xWORD i;
@@ -168,9 +168,9 @@ static void netsaveLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// netsaveCursor()
+// updateNetworkSaveCursor()
 //
-static void netsaveCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNetworkSaveCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -181,9 +181,9 @@ static void netsaveCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// netsavePrePost()
+// handleNetworkSaveLifecycle()
 //
-static void netsavePrePost(xWORD p_nFlag)
+static void handleNetworkSaveLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

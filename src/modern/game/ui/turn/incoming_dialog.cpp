@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD incomngEvent(xcEvent *p_e);
-static void incomngLegal(void);
-static void incomngCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void incomngPrePost(xWORD p_nFlag);
-static void incomngDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleIncomingEvent(xcEvent *p_e);
+static void updateIncomingControls(void);
+static void updateIncomingCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleIncomingLifecycle(xWORD p_nFlag);
+static void drawIncomingElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_incomng(BOOL p_fDrawAll);
 
 static xWORD l_nCity;
@@ -49,7 +49,7 @@ void openIncomng(xWORD p_nCity)
 {
 	l_nCity = p_nCity;
 
-    gDisplay.xOpenDialog(DLG_INCOMNG, incomngEvent, incomngLegal, incomngCursor, incomngPrePost, incomngDraw);
+    gDisplay.xOpenDialog(DLG_INCOMNG, handleIncomingEvent, updateIncomingControls, updateIncomingCursor, handleIncomingLifecycle, drawIncomingElement);
 
     draw_incomng(TRUE);
     xLegalButtons();
@@ -60,9 +60,9 @@ void openIncomng(xWORD p_nCity)
 
 /////////////////////////////////////////////////////////
 //
-// incomngEvent()
+// handleIncomingEvent()
 //
-static xWORD incomngEvent(xcEvent *p_e)
+static xWORD handleIncomingEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -123,9 +123,9 @@ static xWORD incomngEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// incomngLegal()
+// updateIncomingControls()
 //
-static void incomngLegal(void)
+static void updateIncomingControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -135,9 +135,9 @@ static void incomngLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// incomngCursor()
+// updateIncomingCursor()
 //
-static void incomngCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateIncomingCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -149,9 +149,9 @@ static void incomngCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// incomngPrePost()
+// handleIncomingLifecycle()
 //
-static void incomngPrePost(xWORD p_nFlag)
+static void handleIncomingLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -190,9 +190,9 @@ static void incomngPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// incomngDraw()
+// drawIncomingElement()
 //
-static void incomngDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawIncomingElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	// Find who's arriving when...
 	xWORD i,maxcnt=MAX_I;

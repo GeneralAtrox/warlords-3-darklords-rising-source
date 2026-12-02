@@ -2,9 +2,9 @@
 
 #include "engine/sage/core/sage4.h"
 
-static void xTableBM(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE *table);
-static void xBlitTable(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, BOOL fTrans, xBYTE *table);
-static void xMaskTable(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, xBYTE *table);
+static void remapRectanglePaletteIndices(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE *table);
+static void blitRemappedPaletteIndices(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, BOOL fTrans, xBYTE *table);
+static void remapDestinationThroughMask(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, xBYTE *table);
 
 void xDarken(RECT *p_prect)
 {
@@ -24,7 +24,7 @@ void xDarkenBM(xID p_idBmap, RECT *p_prect)
 void xDarkenBM(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xTableBM(p_idBmap,p_iX,p_iY,p_iW,p_iH,darken);
+	remapRectanglePaletteIndices(p_idBmap,p_iX,p_iY,p_iW,p_iH,darken);
 }
 
 
@@ -46,81 +46,81 @@ void xLightenBM(xID p_idBmap, RECT *p_prect)
 void xLightenBM(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xTableBM(p_idBmap,p_iX,p_iY,p_iW,p_iH,lighten);
+	remapRectanglePaletteIndices(p_idBmap,p_iX,p_iY,p_iW,p_iH,lighten);
 }
 
 
 void xBlitDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,darken);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,darken);
 }
 
 void xTransDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,darken);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,darken);
 }
 
 void xBlitScrDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,darken);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,darken);
 }
 
 void xTransScrDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,darken);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,darken);
 }
 
 
 void xBlitLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,lighten);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,FALSE,lighten);
 }
 
 void xTransLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,lighten);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,TRUE,lighten);
 }
 
 void xBlitScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,lighten);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,FALSE,lighten);
 }
 
 void xTransScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xBlitTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,lighten);
+	blitRemappedPaletteIndices(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,TRUE,lighten);
 }
 
 void xMaskDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xMaskTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,darken);
+	remapDestinationThroughMask(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,darken);
 }
 
 void xMaskScrDarken(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *darken = gPalette.xDarkenTable();
-	xMaskTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,darken);
+	remapDestinationThroughMask(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,darken);
 }
 
 void xMaskLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xMaskTable(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,lighten);
+	remapDestinationThroughMask(p_src,p_ix,p_iy,p_iw,p_ih,p_dest,p_idx,p_idy,lighten);
 }
 
 void xMaskScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy)
 {
 	xBYTE *lighten = gPalette.xLightenTable();
-	xMaskTable(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,lighten);
+	remapDestinationThroughMask(p_src,p_ix,p_iy,p_iw,p_ih,0,p_idx,p_idy,lighten);
 }
 
 
@@ -129,7 +129,7 @@ void xMaskScrLighten(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID 
 //////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////
 
-static void xTableBM(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE *table)
+static void remapRectanglePaletteIndices(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xBYTE *table)
 {
 	xcBmap *pbm;
 	xBYTE *pmem,*ptemp;
@@ -200,7 +200,7 @@ static void xTableBM(xID p_idBmap, INT p_iX, xINT p_iY, xINT p_iW, xINT p_iH, xB
 //////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////
 
-static void xBlitTable(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, BOOL fTrans, xBYTE *table)
+static void blitRemappedPaletteIndices(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, BOOL fTrans, xBYTE *table)
 {
 	xcBmap *pbm,*pdestbm;
 	xBYTE *pdestmem,*psrcmem,*pdesttemp,*psrctemp;
@@ -331,7 +331,7 @@ static void xBlitTable(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xI
 //////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////
 
-static void xMaskTable(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, xBYTE *table)
+static void remapDestinationThroughMask(xID p_src, xINT p_ix, xINT p_iy, xINT p_iw, xINT p_ih, xID p_dest, xINT p_idx, xINT p_idy, xBYTE *table)
 {
 	xcBmap *pbm,*pdestbm;
 	xBYTE *pdestmem,*psrcmem,*pdesttemp,*psrctemp;

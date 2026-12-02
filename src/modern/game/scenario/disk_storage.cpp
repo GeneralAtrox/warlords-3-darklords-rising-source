@@ -389,7 +389,7 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 	} else if (!fSame || p_nType == SAVE_EMAIL) {
 
 		// Load all the terrain pics
-		actualLoadTerrain();
+		loadTerrainGraphics();
 #ifdef WARLORDS_3_DELUXE
 		loadSummonedTypes();
 		bool loaded[MAX_PLAYERS+1][MAX_SUMMON_TYPES] = {};
@@ -407,22 +407,22 @@ void msgLoad(char *p_szFile, xWORD p_nType)
 		for (i=0;i<MAX_PLAYERS+1;i++) {
 			if (g.Player[i].fUsed || i == MAX_PLAYERS) {
 				for (j=0;j<g.ArmyData.nRegulars[i];j++) {
-					loadAnArmyPicture(i,j);
+					loadArmyTypeSprite(i,j);
 				}
 				addProgress(1);
 				for (j=0;j<g.ArmyData.nAllies[i];j++) {
-					loadAnArmyPicture(i,MAX_AS_REGULAR+j);
+					loadArmyTypeSprite(i,MAX_AS_REGULAR+j);
 				}
 				for (j=0;j<g.ArmyData.nMercs[i];j++) {
-					loadAnArmyPicture(i,MAX_AS_REGULAR+MAX_AS_ALLY+j);
+					loadArmyTypeSprite(i,MAX_AS_REGULAR+MAX_AS_ALLY+j);
 				}
 				for (j=0;j<g.ArmyData.nShips[i];j++) {
-					loadAnArmyPicture(i,MAX_AS_REGULAR+MAX_AS_ALLY+MAX_AS_MERC+j);
+					loadArmyTypeSprite(i,MAX_AS_REGULAR+MAX_AS_ALLY+MAX_AS_MERC+j);
 				}
 				addProgress(1);
 				if (i < MAX_PLAYERS) {
 					for (j=0;j<MAX_AS_HERO;j++) {
-						loadAHeroPicture(i,j);
+						loadHeroTypeSprites(i,j);
 					}
 				}
 			}

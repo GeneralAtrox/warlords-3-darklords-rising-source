@@ -36,21 +36,21 @@ char *getHeroName(xWORD p_nSide, xWORD p_nSex)
 	sprintf(str,"HeroNm%c%d.DAT",extrac,p_nSide);
 	xcFile f1(str,xk_MODE_READ,kPathScenario);
 	if (f1.xExists()) {
-		return getName(f1.xGetName(),l_szName);
+		return generateNameFromRulesFile(f1.xGetName(),l_szName);
 	}
 
 	// Try a SCENARIO\\HERONAME.DAT file
 	sprintf(str,"HeroNm%c.DAT",extrac);
 	xcFile f2(str,xk_MODE_READ,kPathScenario);
 	if (f2.xExists()) {
-		return getName(f2.xGetName(),l_szName);
+		return generateNameFromRulesFile(f2.xGetName(),l_szName);
 	}
 
 	return NULL;
 }
 
 
-xBOOL seekSection(xcTextFile *pf, char *p_szSection)
+xBOOL seekTextSection(xcTextFile *pf, char *p_szSection)
 {
 	xBOOL fDone = FALSE;
 	char buff[256];
@@ -70,7 +70,7 @@ xBOOL seekSection(xcTextFile *pf, char *p_szSection)
 	return FALSE;
 }
 
-xWORD countEntries(xcTextFile *pf)
+xWORD countTextSectionEntries(xcTextFile *pf)
 {
 	xWORD nCount = 0;
 	xBOOL fDone = FALSE;
@@ -92,7 +92,7 @@ xWORD countEntries(xcTextFile *pf)
 	return nCount;
 }
 
-void getEntry(xcTextFile *pf, xWORD p_nEntry, char *p_szString)
+void readTextSectionEntry(xcTextFile *pf, xWORD p_nEntry, char *p_szString)
 {
 	xWORD nCount = 0;
 	xBOOL fDone = FALSE;
@@ -120,7 +120,7 @@ void getEntry(xcTextFile *pf, xWORD p_nEntry, char *p_szString)
 }
 
 
-char *getName(char *p_szFile, char *p_szString)
+char *generateNameFromRulesFile(char *p_szFile, char *p_szString)
 {
 	xcTextFile f;
 	xWORD nRules,nRead,nConv,nUse,i,nRoll,nEntry,nNumEntries;
@@ -134,17 +134,17 @@ char *getName(char *p_szFile, char *p_szString)
 	p_szString[0] = 0;
 	if (!f.xOpen(p_szFile,xk_MODE_READ)) return NULL;
 
-	//debugMsg((DL+0,"getName: File exists!\n"));
+	//debugMsg((DL+0,"generateNameFromRulesFile: File exists!\n"));
 
 	// Read the rules section
-	if (!seekSection(&f,"[RULES]")) return NULL;
-	//debugMsg((DL+0,"getName: Rules section found\n"));
+	if (!seekTextSection(&f,"[RULES]")) return NULL;
+	//debugMsg((DL+0,"generateNameFromRulesFile: Rules section found\n"));
 	fDone = FALSE;
 	nRules = 0;
 	while (!fDone && nRules < MAX_RULE) {
 		nRead = f.xReadLineNL(buff,79);
 		if (nRead == xk_EOF) return NULL;
-		//debugMsg((DL+0,"getName: Read a line <%s>\n",buff));
+		//debugMsg((DL+0,"generateNameFromRulesFile: Read a line <%s>\n",buff));
 		if (nRead <= 4) continue;
 		if (buff[0] == '[') {
 			fDone = TRUE;
@@ -156,12 +156,12 @@ char *getName(char *p_szFile, char *p_szString)
 					namesRule[nRules].szSection[1],
 					namesRule[nRules].szSection[2],
 					namesRule[nRules].szSection[3]);
-		//debugMsg((DL+0,"getName: Converted %d items\n",nConv));
+		//debugMsg((DL+0,"generateNameFromRulesFile: Converted %d items\n",nConv));
 		if (nConv < 2) continue;
 		for (i=nConv-1;i<MAX_NRSECT;i++)
 			namesRule[nRules].szSection[i][0] = 0;
 
-		//debugMsg((DL+0,"getName: Added rule %d\n",nRules));
+		//debugMsg((DL+0,"generateNameFromRulesFile: Added rule %d\n",nRules));
 		nRules++;
 	}
 	if (nRules <= 0) return NULL;
@@ -169,7 +169,7 @@ char *getName(char *p_szFile, char *p_szString)
 
 	// Decide which rule to use
 	nRoll = xDice(1,100,-1);
-	//debugMsg((DL+0,"getName: Rolled a %d\n",nRoll));
+	//debugMsg((DL+0,"generateNameFromRulesFile: Rolled a %d\n",nRoll));
 	nUse = 0;
 	for (i=0;i<nRules;i++) {
 		if (namesRule[i].nChance > nRoll) {
@@ -177,30 +177,30 @@ char *getName(char *p_szFile, char *p_szString)
 			break;
 		}
 	}
-	//debugMsg((DL+0,"getName: Using rule %d\n",nUse));
+	//debugMsg((DL+0,"generateNameFromRulesFile: Using rule %d\n",nUse));
 
 	// Construct the name section by section
 	for (i=0;i<MAX_NRSECT;i++) {
 		if (namesRule[nUse].szSection[i][0]) {
-			//debugMsg((DL+0,"getName: Seeking section <%s>\n",namesRule[nUse].szSection[i]));
-			if (!seekSection(&f,namesRule[nUse].szSection[i])) return NULL;
-			//debugMsg((DL+0,"getName: Section found\n"));
-			nNumEntries = countEntries(&f);
-			//debugMsg((DL+0,"getName: section has %d entries\n",nNumEntries));
+			//debugMsg((DL+0,"generateNameFromRulesFile: Seeking section <%s>\n",namesRule[nUse].szSection[i]));
+			if (!seekTextSection(&f,namesRule[nUse].szSection[i])) return NULL;
+			//debugMsg((DL+0,"generateNameFromRulesFile: Section found\n"));
+			nNumEntries = countTextSectionEntries(&f);
+			//debugMsg((DL+0,"generateNameFromRulesFile: section has %d entries\n",nNumEntries));
 			if (nNumEntries <= 0) continue;
 			nEntry = xDice(1,nNumEntries,-1);
-			//debugMsg((DL+0,"getName: Use entry %d\n",nEntry));
-			if (!seekSection(&f,namesRule[nUse].szSection[i])) return NULL;
-			getEntry(&f,nEntry,str);
-			//debugMsg((DL+0,"getName: Got it --> <%s>\n",str));
+			//debugMsg((DL+0,"generateNameFromRulesFile: Use entry %d\n",nEntry));
+			if (!seekTextSection(&f,namesRule[nUse].szSection[i])) return NULL;
+			readTextSectionEntry(&f,nEntry,str);
+			//debugMsg((DL+0,"generateNameFromRulesFile: Got it --> <%s>\n",str));
 			strcat(p_szString,str);
-			//debugMsg((DL+0,"getName: Name so far <%s>\n",p_szString));
+			//debugMsg((DL+0,"generateNameFromRulesFile: Name so far <%s>\n",p_szString));
 
 
 		}
 	}
 
-	//debugMsg((DL+0,"getName: end\n\n"));
+	//debugMsg((DL+0,"generateNameFromRulesFile: end\n\n"));
 	return p_szString;
 }
 

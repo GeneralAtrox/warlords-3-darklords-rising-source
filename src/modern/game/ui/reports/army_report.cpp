@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD rptarmyEvent(xcEvent *p_e);
-static void rptarmyLegal(void);
-static void rptarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptarmyPrePost(xWORD p_nFlag);
-static void rptarmyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleArmyReportEvent(xcEvent *p_e);
+static void updateArmyReportControls(void);
+static void updateArmyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleArmyReportLifecycle(xWORD p_nFlag);
+static void drawArmyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptarmy(BOOL p_fDrawAll);
 
 
@@ -52,7 +52,7 @@ void openRptarmy(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_ARMIES);
 
-    gDisplay.xOpenDialog(DLG_RPTARMY, rptarmyEvent, rptarmyLegal, rptarmyCursor, rptarmyPrePost, rptarmyDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTARMY, handleArmyReportEvent, updateArmyReportControls, updateArmyReportCursor, handleArmyReportLifecycle, drawArmyReportElement,-1,-1,-1,TRUE);
 
     draw_rptarmy(TRUE);
     xLegalButtons();
@@ -63,9 +63,9 @@ void openRptarmy(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptarmyEvent()
+// handleArmyReportEvent()
 //
-static xWORD rptarmyEvent(xcEvent *p_e)
+static xWORD handleArmyReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -129,9 +129,9 @@ static xWORD rptarmyEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptarmyLegal()
+// updateArmyReportControls()
 //
-static void rptarmyLegal(void)
+static void updateArmyReportControls(void)
 {
     xSetButton(BUTT_REPORT,xk_UP);
     xSetButton(BUTT_DONE,xk_UP);
@@ -142,9 +142,9 @@ static void rptarmyLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptarmyCursor()
+// updateArmyReportCursor()
 //
-static void rptarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateArmyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -156,9 +156,9 @@ static void rptarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptarmyPrePost()
+// handleArmyReportLifecycle()
 //
-static void rptarmyPrePost(xWORD p_nFlag)
+static void handleArmyReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -195,9 +195,9 @@ static void rptarmyPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptarmyDraw()
+// drawArmyReportElement()
 //
-static void rptarmyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawArmyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD i;
 	xDWORD lArray[MAX_PLAYERS];

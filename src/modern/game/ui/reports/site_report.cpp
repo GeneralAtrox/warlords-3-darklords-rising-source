@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD rptsiteEvent(xcEvent *p_e);
-static void rptsiteLegal(void);
-static void rptsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptsitePrePost(xWORD p_nFlag);
-static void rptsiteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleSiteReportEvent(xcEvent *p_e);
+static void updateSiteReportControls(void);
+static void updateSiteReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSiteReportLifecycle(xWORD p_nFlag);
+static void drawSiteReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptsite(BOOL p_fDrawAll);
 
 
@@ -66,7 +66,7 @@ void openRptsite(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_SITES,l_nSite);
 
-    gDisplay.xOpenDialog(DLG_RPTSITE, rptsiteEvent, rptsiteLegal, rptsiteCursor, rptsitePrePost, rptsiteDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTSITE, handleSiteReportEvent, updateSiteReportControls, updateSiteReportCursor, handleSiteReportLifecycle, drawSiteReportElement,-1,-1,-1,TRUE);
 
     draw_rptsite(TRUE);
     xLegalButtons();
@@ -77,9 +77,9 @@ void openRptsite(xWORD p_nX/*=-1*/, xWORD p_nY/*=-1*/)
 
 /////////////////////////////////////////////////////////
 //
-// rptsiteEvent()
+// handleSiteReportEvent()
 //
-static xWORD rptsiteEvent(xcEvent *p_e)
+static xWORD handleSiteReportEvent(xcEvent *p_e)
 {
 	xWORD lx,ly,x,y,s;
 
@@ -158,9 +158,9 @@ static xWORD rptsiteEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptsiteLegal()
+// updateSiteReportControls()
 //
-static void rptsiteLegal(void)
+static void updateSiteReportControls(void)
 {
     xSetButton(PAD_STRAT,xk_UP);
     xSetButton(BUTT_REPORT,xk_UP);
@@ -172,9 +172,9 @@ static void rptsiteLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptsiteCursor()
+// updateSiteReportCursor()
 //
-static void rptsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSiteReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -186,9 +186,9 @@ static void rptsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptsitePrePost()
+// handleSiteReportLifecycle()
 //
-static void rptsitePrePost(xWORD p_nFlag)
+static void handleSiteReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -225,9 +225,9 @@ static void rptsitePrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptsiteDraw()
+// drawSiteReportElement()
 //
-static void rptsiteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawSiteReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

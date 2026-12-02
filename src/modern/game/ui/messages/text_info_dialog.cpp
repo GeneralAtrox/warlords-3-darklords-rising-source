@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD textinfEvent(xcEvent *p_e);
-static void textinfLegal(void);
-static void textinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void textinfPrePost(xWORD p_nFlag);
+static xWORD handleTextInformationEvent(xcEvent *p_e);
+static void updateTextInformationControls(void);
+static void updateTextInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleTextInformationLifecycle(xWORD p_nFlag);
 static void textinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_textinf(BOOL p_fDrawAll);
 
@@ -50,7 +50,7 @@ void openTextinf(char *title, char *text, xINT p_iX, xINT p_iY)
 	if (p_iX >= 0 && p_iY >= 0)
 		xGetDialogCentreCoords(DLG_ITEMINF,p_iX,p_iY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_TEXTINF, textinfEvent, textinfLegal, textinfCursor, textinfPrePost, textinfDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_TEXTINF, handleTextInformationEvent, updateTextInformationControls, updateTextInformationCursor, handleTextInformationLifecycle, textinfDraw, iX, iY);
 
 	xSetStrv(STRV_TITLE,title);
 	xSetDocString(DOC_TEXT,text);
@@ -64,9 +64,9 @@ void openTextinf(char *title, char *text, xINT p_iX, xINT p_iY)
 
 /////////////////////////////////////////////////////////
 //
-// textinfEvent()
+// handleTextInformationEvent()
 //
-static xWORD textinfEvent(xcEvent *p_e)
+static xWORD handleTextInformationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -117,9 +117,9 @@ static xWORD textinfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// textinfLegal()
+// updateTextInformationControls()
 //
-static void textinfLegal(void)
+static void updateTextInformationControls(void)
 {
     xRefresh();
     return;
@@ -128,9 +128,9 @@ static void textinfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// textinfCursor()
+// updateTextInformationCursor()
 //
-static void textinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateTextInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -142,9 +142,9 @@ static void textinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// textinfPrePost()
+// handleTextInformationLifecycle()
 //
-static void textinfPrePost(xWORD p_nFlag)
+static void handleTextInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

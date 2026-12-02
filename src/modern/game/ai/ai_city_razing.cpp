@@ -76,9 +76,9 @@ void arsonistPhase(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	razeThisCity : 970513
+/* 	shouldRazeCapturedCity : 970513
 */
-short razeThisCity(short p_cy, short p_aGrade)
+short shouldRazeCapturedCity(short p_cy, short p_aGrade)
 {
 	short k, lcy, cy, myCloseCities, cityPoints, myCities, enemyCloseCities;
 	short pillage, dice = xDice(1, 20, 0);
@@ -121,7 +121,7 @@ short razeThisCity(short p_cy, short p_aGrade)
 			myCloseCities += adjust;
 		else if (g.City[lcy].bOwner == NO_OWNER)
 			continue;
-		else if (amIAtWarWith(g.City[lcy].bOwner))
+		else if (isHostileToCurrentAI(g.City[lcy].bOwner))
 			enemyCloseCities += adjust;
 	}
 	// this could take the number into the negative

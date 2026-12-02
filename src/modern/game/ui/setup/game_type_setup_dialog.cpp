@@ -28,11 +28,11 @@
 
 
 // Static function declarations
-static xWORD gtsetupEvent(xcEvent *p_e);
-static void gtsetupLegal(void);
-static void gtsetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void gtsetupPrePost(xWORD p_nFlag);
-static void gtsetupDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleGameTypeSetupEvent(xcEvent *p_e);
+static void updateGameTypeSetupControls(void);
+static void updateGameTypeSetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleGameTypeSetupLifecycle(xWORD p_nFlag);
+static void drawGameTypeSetupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_gtsetup(BOOL p_fDrawAll);
 
 static xWORD l_nType,l_nSides[4];
@@ -48,7 +48,7 @@ void openGtsetup(xWORD p_nType, xWORD p_nSides[4])
 	l_nType = p_nType;
 	for (i=0;i<4;i++) l_nSides[i] = p_nSides[i];
 
-    gDisplay.xOpenDialog(DLG_GTSETUP, gtsetupEvent, gtsetupLegal, gtsetupCursor, gtsetupPrePost, gtsetupDraw);
+    gDisplay.xOpenDialog(DLG_GTSETUP, handleGameTypeSetupEvent, updateGameTypeSetupControls, updateGameTypeSetupCursor, handleGameTypeSetupLifecycle, drawGameTypeSetupElement);
 
     draw_gtsetup(TRUE);
     xLegalButtons();
@@ -59,9 +59,9 @@ void openGtsetup(xWORD p_nType, xWORD p_nSides[4])
 
 /////////////////////////////////////////////////////////
 //
-// gtsetupEvent()
+// handleGameTypeSetupEvent()
 //
-static xWORD gtsetupEvent(xcEvent *p_e)
+static xWORD handleGameTypeSetupEvent(xcEvent *p_e)
 {
 	xWORD id,side,i;
 	xBOOL fDone;
@@ -166,9 +166,9 @@ static xWORD gtsetupEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// gtsetupLegal()
+// updateGameTypeSetupControls()
 //
-static void gtsetupLegal(void)
+static void updateGameTypeSetupControls(void)
 {
 	xWORD i;
 
@@ -189,9 +189,9 @@ static void gtsetupLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// gtsetupCursor()
+// updateGameTypeSetupCursor()
 //
-static void gtsetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateGameTypeSetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -202,9 +202,9 @@ static void gtsetupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// gtsetupPrePost()
+// handleGameTypeSetupLifecycle()
 //
-static void gtsetupPrePost(xWORD p_nFlag)
+static void handleGameTypeSetupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -240,9 +240,9 @@ static void gtsetupPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// gtsetupDraw()
+// drawGameTypeSetupElement()
 //
-static void gtsetupDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawGameTypeSetupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 	static xWORD nColor[] = {kWhite,kYellow,kOrange,kRed,kGreen,kBlue,kLightBlue,kPurple};

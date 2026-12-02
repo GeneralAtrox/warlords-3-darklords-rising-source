@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD rptwinEvent(xcEvent *p_e);
-static void rptwinLegal(void);
-static void rptwinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptwinPrePost(xWORD p_nFlag);
-static void rptwinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleWinReportEvent(xcEvent *p_e);
+static void updateWinReportControls(void);
+static void updateWinReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleWinReportLifecycle(xWORD p_nFlag);
+static void drawWinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptwin(BOOL p_fDrawAll);
 
 
@@ -73,7 +73,7 @@ void openRptwin(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_WINNINGREPORT);
 
-    gDisplay.xOpenDialog(DLG_RPTWIN, rptwinEvent, rptwinLegal, rptwinCursor, rptwinPrePost, rptwinDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTWIN, handleWinReportEvent, updateWinReportControls, updateWinReportCursor, handleWinReportLifecycle, drawWinReportElement,-1,-1,-1,TRUE);
 
  	xSetRadioGroup(BUTT_TYPE0);
 
@@ -86,9 +86,9 @@ void openRptwin(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptwinEvent()
+// handleWinReportEvent()
 //
-static xWORD rptwinEvent(xcEvent *p_e)
+static xWORD handleWinReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -198,9 +198,9 @@ static xWORD rptwinEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptwinLegal()
+// updateWinReportControls()
 //
-static void rptwinLegal(void)
+static void updateWinReportControls(void)
 {
 	xSetButton(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plWinHistory)
@@ -223,9 +223,9 @@ static void rptwinLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptwinCursor()
+// updateWinReportCursor()
 //
-static void rptwinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateWinReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -237,9 +237,9 @@ static void rptwinCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptwinPrePost()
+// handleWinReportLifecycle()
 //
-static void rptwinPrePost(xWORD p_nFlag)
+static void handleWinReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -283,9 +283,9 @@ static void rptwinPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptwinDraw()
+// drawWinReportElement()
 //
-static void rptwinDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawWinReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xDWORD lArray[MAX_PLAYERS];
 	xWORD i;

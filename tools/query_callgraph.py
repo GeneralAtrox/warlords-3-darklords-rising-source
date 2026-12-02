@@ -61,6 +61,8 @@ class Graph:
             for row in rows(directory / "aliases.tsv"):
                 self.add_alias(row["id"], row["name"])
             sites = rows(directory / "edges.tsv")
+        if not edition.startswith("retail-"):
+            self.add_historical_names(root.parent / "function-name-index.tsv", edition)
         for row in sites:
             callee = row["callee"]
             if not callee and row["kind"] in ("import_call", "import_jump") and row.get("symbol"):
@@ -94,6 +96,24 @@ class Graph:
     def add_alias(self, key, name):
         self.names[name].add(key)
         self.aliases[key].add(name)
+
+    def add_historical_names(self, index, edition):
+        if not index.is_file():
+            return
+        view, config = edition.split("-", 1)
+        for row in rows(index):
+            if row["decision"] != "rename" or config not in row["configs"].split(","):
+                continue
+            key = row["source_id"] if view == "source" else row["build_" + config]
+            # Inlined routines can lack a standalone linker entry.
+            if not key:
+                continue
+            if key not in self.nodes:
+                raise ValueError(f"Stale naming index: {edition} {row['maintained']} at {key}")
+            self.add_alias(key, row["original"])
+            self.add_alias(key, row["original_signature"])
+            if view == "source":
+                self.add_alias(key, row["original_id"])
 
     def label(self, key):
         if not key:

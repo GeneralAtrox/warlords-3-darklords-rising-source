@@ -289,10 +289,10 @@ static unsigned long l_lastNumber=0;
 #define xkl_MODULUS             65536L
 #define xkl_INCREMENT           13849L
 #define xkl_MULTIPLIER          25173L
-#define MY_RAND() 	(myrand())
+#define MY_RAND() 	(nextDiceRandomValue())
 #define MY_RAND_MAX (65535)
 
-static long myrand(void)
+static long nextDiceRandomValue(void)
 {
 	unsigned long last,res;
 

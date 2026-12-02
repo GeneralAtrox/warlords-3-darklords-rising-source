@@ -36,10 +36,10 @@
 
 
 // Static function declarations
-static xWORD netchosEvent(xcEvent *p_e);
-static void netchosLegal(void);
-static void netchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void netchosPrePost(xWORD p_nFlag);
+static xWORD handleNetworkChoiceEvent(xcEvent *p_e);
+static void updateNetworkChoiceControls(void);
+static void updateNetworkChoiceCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNetworkChoiceLifecycle(xWORD p_nFlag);
 static void netchosDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_netchos(BOOL p_fDrawAll);
 
@@ -77,7 +77,7 @@ void openNetchos(void)
 		}
 	}
 
-    gDisplay.xOpenDialog(DLG_NETCHOS, netchosEvent, netchosLegal, netchosCursor, netchosPrePost, netchosDraw);
+    gDisplay.xOpenDialog(DLG_NETCHOS, handleNetworkChoiceEvent, updateNetworkChoiceControls, updateNetworkChoiceCursor, handleNetworkChoiceLifecycle, netchosDraw);
 
     draw_netchos(TRUE);
     xLegalButtons();
@@ -88,9 +88,9 @@ void openNetchos(void)
 
 /////////////////////////////////////////////////////////
 //
-// netchosEvent()
+// handleNetworkChoiceEvent()
 //
-static xWORD netchosEvent(xcEvent *p_e)
+static xWORD handleNetworkChoiceEvent(xcEvent *p_e)
 {
 	xWORD id,i;
 
@@ -189,9 +189,9 @@ static xWORD netchosEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// netchosLegal()
+// updateNetworkChoiceControls()
 //
-static void netchosLegal(void)
+static void updateNetworkChoiceControls(void)
 {
 	xBOOL fOkay = FALSE;
 	xWORD i;
@@ -237,9 +237,9 @@ static void netchosLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// netchosCursor()
+// updateNetworkChoiceCursor()
 //
-static void netchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNetworkChoiceCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -250,9 +250,9 @@ static void netchosCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// netchosPrePost()
+// handleNetworkChoiceLifecycle()
 //
-static void netchosPrePost(xWORD p_nFlag)
+static void handleNetworkChoiceLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

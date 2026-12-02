@@ -46,7 +46,7 @@
 #include "engine/sage/core/debug.h"
 #define DL 0
 
-static void codeCopy(char *dest, char *src)
+static void copyFixedWidthCode(char *dest, char *src)
 {
 	xWORD i;
 	xBOOL fNullFound=FALSE;
@@ -78,8 +78,8 @@ static BOOL loadMisc(void);
 static BOOL loadFlags(void);
 static BOOL loadRuins(void);
 static BOOL loadSites(void);
-static BOOL loadAnArmy(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly=FALSE);
-static BOOL loadAHero(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly=FALSE);
+static BOOL loadArmyTypeDefinition(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly=FALSE);
+static BOOL loadHeroTypeDefinition(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly=FALSE);
 
 static BOOL initArmies(void);
 static BOOL initHeroes(void);
@@ -115,7 +115,7 @@ static CAMPAIGN_RULES cr;
 static xBOOL  l_fChangeCaps[MAX_PLAYERS];
 static xPOINT l_ptOldCaps[MAX_PLAYERS];
 static xPOINT l_ptNewCaps[MAX_PLAYERS];
-void modifyXYForNewCaps(xWORD *p_pnX,xWORD *p_pnY)
+void remapRelocatedCapitalCoordinates(xWORD *p_pnX,xWORD *p_pnY)
 {
 	for (xWORD i=0;i<MAX_PLAYERS;i++) {
 		if (l_fChangeCaps[i] &&
@@ -541,7 +541,7 @@ static BOOL loadMisc(void)
 	return TRUE;
 }
 
-xBOOL actualLoadTerrain(void)
+xBOOL loadTerrainGraphics(void)
 {
 	xWORD i;
 
@@ -706,7 +706,7 @@ xBOOL loadTerrain(xBOOL fLoadPics/*=TRUE*/)
 
 	//debugMsg((DL+2, "loadTerrain(): end\n"));
 	if (fLoadPics)
-		return actualLoadTerrain();
+		return loadTerrainGraphics();
 	return TRUE;
 }
 
@@ -778,10 +778,10 @@ void loadSummonedTypes()
 	}
 	memset(summonedTypes,0,sizeof(summonedTypes));
 	for (int i = 0; i < count; ++i)
-		if (!loadAnArmy(0,FIRST_SUMMON_TYPE+i,codes[i],TRUE)) summonedTypes[i] = {};
+		if (!loadArmyTypeDefinition(0,FIRST_SUMMON_TYPE+i,codes[i],TRUE)) summonedTypes[i] = {};
 }
 
-int summonedType(const char* code)
+int findSummonedArmyTypeByCode(const char* code)
 {
 	for (int i=0; i<MAX_SUMMON_TYPES; ++i)
 		if (*summonedTypes[i].szCode && !stricmp(summonedTypes[i].szCode,code))
@@ -805,7 +805,7 @@ bool loadSummonedPicture(int side,int type)
 		if (sheet->xLoad()) return false;
 		original.xBlit(0,0,width,height,sheet,0,0);
 	}
-	return loadAnArmyPicture(side,type) != FALSE;
+	return loadArmyTypeSprite(side,type) != FALSE;
 }
 #endif
 
@@ -828,7 +828,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 			n=0;
 			for (j=0;j<MAX_AS_REGULAR;j++,n++) {
 				if (g.Player[i].ArmySet.szRegular[j][0]) {
-					if (!loadAnArmy(i,n,g.Player[i].ArmySet.szRegular[j],p_fDataOnly))	
+					if (!loadArmyTypeDefinition(i,n,g.Player[i].ArmySet.szRegular[j],p_fDataOnly))	
 						return 0;
 					g.ArmyData.nRegulars[i] += 1;
 				} else {
@@ -840,7 +840,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 
 			for (j=0;j<MAX_AS_ALLY;j++,n++) {
 				if (g.Player[i].ArmySet.szAlly[j][0]) {
-					if (!loadAnArmy(i,n,g.Player[i].ArmySet.szAlly[j],p_fDataOnly))	
+					if (!loadArmyTypeDefinition(i,n,g.Player[i].ArmySet.szAlly[j],p_fDataOnly))	
 						return 0;
 					g.ArmyData.nAllies[i] += 1;
 				} else {
@@ -849,7 +849,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 			}
 			for (j=0;j<MAX_AS_MERC;j++,n++) {
 				if (g.Player[i].ArmySet.szMerc[j][0]) {
-					if (!loadAnArmy(i,n,g.Player[i].ArmySet.szMerc[j],p_fDataOnly))	
+					if (!loadArmyTypeDefinition(i,n,g.Player[i].ArmySet.szMerc[j],p_fDataOnly))	
 						return 0;
 					g.ArmyData.nMercs[i] += 1;
 				} else {
@@ -861,7 +861,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 
 			for (j=0;j<MAX_AS_SHIP;j++,n++) {
 				if (g.Player[i].ArmySet.szShip[j][0]) {
-					if (!loadAnArmy(i,n,g.Player[i].ArmySet.szShip[j],p_fDataOnly))	
+					if (!loadArmyTypeDefinition(i,n,g.Player[i].ArmySet.szShip[j],p_fDataOnly))	
 						return 0;
 					g.ArmyData.nShips[i] += 1;
 				}
@@ -872,7 +872,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 				// Load the heroes
 				for (j=0;j<MAX_AS_HERO;j++) {
 					if (g.Player[i].ArmySet.szHero[j][0]) {
-						if (!loadAHero(i,j,g.Player[i].ArmySet.szHero[j],p_fDataOnly))	
+						if (!loadHeroTypeDefinition(i,j,g.Player[i].ArmySet.szHero[j],p_fDataOnly))	
 							return 0;
 						g.ArmyData.nHeroes[i] += 1;
 					}
@@ -905,7 +905,7 @@ xBOOL loadArmies(xBOOL p_fDataOnly/*=FALSE*/)
 	return TRUE;
 }
 
-static BOOL loadAnArmy(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly/*=FALSE*/)
+static BOOL loadArmyTypeDefinition(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly/*=FALSE*/)
 {
 	char szFile[80];
 	xcFile f;
@@ -962,7 +962,7 @@ static BOOL loadAnArmy(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDa
 
 	// Load the picture
 	if (!p_fDataOnly) {
-		if (!loadAnArmyPicture(p_nSide,p_nSlot))
+		if (!loadArmyTypeSprite(p_nSide,p_nSlot))
 			return FALSE;
 	}
 
@@ -970,7 +970,7 @@ static BOOL loadAnArmy(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDa
 	return TRUE;	
 }
 
-xBOOL loadAnArmyPicture(xWORD p_nSide, xWORD p_nSlot)
+xBOOL loadArmyTypeSprite(xWORD p_nSide, xWORD p_nSlot)
 {
 	ARMYTYPE *pat;
 
@@ -987,7 +987,7 @@ xBOOL loadAnArmyPicture(xWORD p_nSide, xWORD p_nSlot)
 	return TRUE;
 }
 
-static BOOL loadAHero(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly/*=FALSE*/)
+static BOOL loadHeroTypeDefinition(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDataOnly/*=FALSE*/)
 {
 	char szFile[80];
 	xcFile f;
@@ -1024,14 +1024,14 @@ static BOOL loadAHero(xWORD p_nSide, xWORD p_nSlot, char *p_szName, xBOOL p_fDat
 	}
 
 	if (!p_fDataOnly) {
-		if (!loadAHeroPicture(p_nSide,p_nSlot))
+		if (!loadHeroTypeSprites(p_nSide,p_nSlot))
 			return FALSE;
 	}
 
 	return TRUE;	
 }
 
-xBOOL loadAHeroPicture(xWORD p_nSide, xWORD p_nSlot)
+xBOOL loadHeroTypeSprites(xWORD p_nSide, xWORD p_nSlot)
 {
 	HEROTYPE *pht;
 
@@ -1357,7 +1357,7 @@ xBOOL loadCities(xBOOL p_fForceLoad/*=FALSE*/)
 
 			// Production
 			for (j=0;j<MAX_PROD;j++) {
-				codeCopy(g.City[n].szProdCode[j], sc.szProdCode[j]);
+				copyFixedWidthCode(g.City[n].szProdCode[j], sc.szProdCode[j]);
 			}
 			setCityProdForSide(n,NO_OWNER);
 
@@ -1454,7 +1454,7 @@ static BOOL initCities(void)
 				if (fSetCapitol) {
 					arr_cap[nSide] = n;	 // YEAHHH!
 					for (j=0;j<MAX_PROD;j++) {
-						codeCopy(arr_prod[nSide][j],sc.szProdCode[j]);
+						copyFixedWidthCode(arr_prod[nSide][j],sc.szProdCode[j]);
 					}
 				}
 				l_ptOldCaps[nSide].x = g.City[n].nX;
@@ -1506,7 +1506,7 @@ static BOOL initCities(void)
 				if (fSetCapitol) {
 					arr_cap[nSide] = n;	 // YEAHHH!
 					for (j=0;j<MAX_PROD;j++) {
-						codeCopy(arr_prod[nSide][j],sc.szProdCode[j]);
+						copyFixedWidthCode(arr_prod[nSide][j],sc.szProdCode[j]);
 					}
 				}
 #ifdef WARLORDS_3_DELUXE
@@ -1532,7 +1532,7 @@ static BOOL initCities(void)
 					xWORD nCount=0;
 					for (j=0;j<MAX_PROD;j++) {
 						if (arr_prod[i][j][0]) {
-							codeCopy(g.City[arr_cap[i]].szProdCode[nCount++], arr_prod[i][j]);
+							copyFixedWidthCode(g.City[arr_cap[i]].szProdCode[nCount++], arr_prod[i][j]);
 							//addCityProdForSide(arr_cap[i],i,arr_prod[i][j]);
 						}
 					}
@@ -1595,7 +1595,7 @@ static BOOL initCities(void)
 			xWORD nCount=0;
 			for (j=0;j<MAX_PROD;j++) {
 				if (so.szProdCode[j][0]) {
-					codeCopy(g.City[n].szProdCode[nCount++], so.szProdCode[j]);
+					copyFixedWidthCode(g.City[n].szProdCode[nCount++], so.szProdCode[j]);
 					//addCityProdForSide(n,nSide,so.szProdCode[j]);
 				}
 			}
@@ -1629,16 +1629,16 @@ static BOOL initCities(void)
 						g.City[j].bLevel = 3;
 
 						// Reset for 4
-						codeCopy(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod0[xDice(1,10,-1)]].szCode);
-						codeCopy(g.City[j].szProdCode[1],g.ArmyData.Army[i][prod1[xDice(1,10,-1)]].szCode);
-						codeCopy(g.City[j].szProdCode[2],g.ArmyData.Army[i][prod2[xDice(1,10,-1)]].szCode);
-						codeCopy(g.City[j].szProdCode[3],g.ArmyData.Army[i][prod3[xDice(1,10,-1)]].szCode);
+						copyFixedWidthCode(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod0[xDice(1,10,-1)]].szCode);
+						copyFixedWidthCode(g.City[j].szProdCode[1],g.ArmyData.Army[i][prod1[xDice(1,10,-1)]].szCode);
+						copyFixedWidthCode(g.City[j].szProdCode[2],g.ArmyData.Army[i][prod2[xDice(1,10,-1)]].szCode);
+						copyFixedWidthCode(g.City[j].szProdCode[3],g.ArmyData.Army[i][prod3[xDice(1,10,-1)]].szCode);
 					} else {
 						// Reset for 1
 						if (xDice(1,100,0) < 66)
-							codeCopy(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod0[xDice(1,10,-1)]].szCode);
+							copyFixedWidthCode(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod0[xDice(1,10,-1)]].szCode);
 						else
-							codeCopy(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod1[xDice(1,10,-1)]].szCode);
+							copyFixedWidthCode(g.City[j].szProdCode[0],g.ArmyData.Army[i][prod1[xDice(1,10,-1)]].szCode);
 					}
 					setCityProdForSide(j,i);
 				}
@@ -1649,9 +1649,9 @@ static BOOL initCities(void)
 			if (g.City[i].bOwner < MAX_PLAYERS && g.City[i].bNumProd == 0) {
 
 				if (xDice(1,100,0) < 66)
-					codeCopy(g.City[i].szProdCode[0],g.ArmyData.Army[g.City[i].bOwner][prod0[xDice(1,10,-1)]].szCode);
+					copyFixedWidthCode(g.City[i].szProdCode[0],g.ArmyData.Army[g.City[i].bOwner][prod0[xDice(1,10,-1)]].szCode);
 				else
-					codeCopy(g.City[i].szProdCode[0],g.ArmyData.Army[g.City[i].bOwner][prod1[xDice(1,10,-1)]].szCode);
+					copyFixedWidthCode(g.City[i].szProdCode[0],g.ArmyData.Army[g.City[i].bOwner][prod1[xDice(1,10,-1)]].szCode);
 				setCityProdForSide(i,g.City[i].bOwner);
 			}
 		}
@@ -1951,7 +1951,7 @@ void addCityProdForSide(xWORD p_nCity, xWORD p_nSide, char *p_szProdCode, xWORD 
 	}
 
 	// Otherwise replace Spot "p_nSpot"!
-	codeCopy(pcit->szProdCode[p_nSpot], p_szProdCode);
+	copyFixedWidthCode(pcit->szProdCode[p_nSpot], p_szProdCode);
 
 	setCityProdForSide(p_nCity, p_nSide);
 
@@ -1989,7 +1989,7 @@ void setCityProdForSide(xWORD p_nCity, xWORD p_nSide)
 			if (stricmp(pcit->szProdCode[i],pcit->szProdCode[j]) == 0) {
 				// Move 'em down
 				for (k=j;k<MAX_PROD-1;k++) {
-					codeCopy(pcit->szProdCode[k],pcit->szProdCode[k+1]);
+					copyFixedWidthCode(pcit->szProdCode[k],pcit->szProdCode[k+1]);
 				}
 				pcit->szProdCode[k][0] = 0;
 			}
@@ -2126,7 +2126,7 @@ static BOOL initHeroes(void)
 			if (!fGotOne && (sh.nChance >= 100 || xDice(1,100,0) <= sh.nChance))	{
 
 #ifdef WARLORDS_3_DELUXE
-				modifyXYForNewCaps(&(sh.nX),&(sh.nY));
+				remapRelocatedCapitalCoordinates(&(sh.nX),&(sh.nY));
 #endif
 				// Add the hero
 				nh.nSide = sh.nSide;

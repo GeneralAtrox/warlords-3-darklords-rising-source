@@ -27,11 +27,11 @@
 
 
 // Static function declarations
-static xWORD expmapEvent(xcEvent *p_e);
-static void expmapLegal(void);
-static void expmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void expmapPrePost(xWORD p_nFlag);
-static void expmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleExposeMapEvent(xcEvent *p_e);
+static void updateExposeMapControls(void);
+static void updateExposeMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleExposeMapLifecycle(xWORD p_nFlag);
+static void drawExposeMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_expmap(BOOL p_fDrawAll);
 
 
@@ -42,7 +42,7 @@ static void draw_expmap(BOOL p_fDrawAll);
 //
 void openExpmap(void)
 {
-    gDisplay.xOpenDialog(DLG_EXPMAP, expmapEvent, expmapLegal, expmapCursor, expmapPrePost, expmapDraw);
+    gDisplay.xOpenDialog(DLG_EXPMAP, handleExposeMapEvent, updateExposeMapControls, updateExposeMapCursor, handleExposeMapLifecycle, drawExposeMapElement);
 
     draw_expmap(TRUE);
     xLegalButtons();
@@ -53,9 +53,9 @@ void openExpmap(void)
 
 /////////////////////////////////////////////////////////
 //
-// expmapEvent()
+// handleExposeMapEvent()
 //
-static xWORD expmapEvent(xcEvent *p_e)
+static xWORD handleExposeMapEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -106,9 +106,9 @@ static xWORD expmapEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// expmapLegal()
+// updateExposeMapControls()
 //
-static void expmapLegal(void)
+static void updateExposeMapControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -118,9 +118,9 @@ static void expmapLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// expmapCursor()
+// updateExposeMapCursor()
 //
-static void expmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateExposeMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -131,9 +131,9 @@ static void expmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// expmapPrePost()
+// handleExposeMapLifecycle()
 //
-static void expmapPrePost(xWORD p_nFlag)
+static void handleExposeMapLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -166,7 +166,7 @@ static void expmapPrePost(xWORD p_nFlag)
     return;
 }
 
-static void expmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawExposeMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	switch(p_id) {
 	case IM_EXPMAP:

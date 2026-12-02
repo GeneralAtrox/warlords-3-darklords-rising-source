@@ -32,10 +32,10 @@
 
 
 // Static function declarations
-static xWORD comboptEvent(xcEvent *p_e);
-static void comboptLegal(void);
-static void comboptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void comboptPrePost(xWORD p_nFlag);
+static xWORD handleCombatOptionsEvent(xcEvent *p_e);
+static void updateCombatOptionsControls(void);
+static void updateCombatOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCombatOptionsLifecycle(xWORD p_nFlag);
 static void comboptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_combopt(BOOL p_fDrawAll);
 
@@ -51,7 +51,7 @@ cCombatOptions gCombatOptions;
 //
 void openCombopt(void)
 {
-    gDisplay.xOpenDialog(DLG_COMBOPT, comboptEvent, comboptLegal, comboptCursor, comboptPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_COMBOPT, handleCombatOptionsEvent, updateCombatOptionsControls, updateCombatOptionsCursor, handleCombatOptionsLifecycle, NULL);
 
     draw_combopt(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openCombopt(void)
 
 /////////////////////////////////////////////////////////
 //
-// comboptEvent()
+// handleCombatOptionsEvent()
 //
-static xWORD comboptEvent(xcEvent *p_e)
+static xWORD handleCombatOptionsEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -176,9 +176,9 @@ static xWORD comboptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// comboptLegal()
+// updateCombatOptionsControls()
 //
-static void comboptLegal(void)
+static void updateCombatOptionsControls(void)
 {
 	if (xCommMyNumber() == 0) {
  		xEnableScrollbar(SBAR_SPEED);
@@ -231,9 +231,9 @@ static void comboptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// comboptCursor()
+// updateCombatOptionsCursor()
 //
-static void comboptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCombatOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -244,9 +244,9 @@ static void comboptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// comboptPrePost()
+// handleCombatOptionsLifecycle()
 //
-static void comboptPrePost(xWORD p_nFlag)
+static void handleCombatOptionsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

@@ -36,11 +36,11 @@
 
 
 // Static function declarations
-static xWORD newmercEvent(xcEvent *p_e);
-static void newmercLegal(void);
-static void newmercCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newmercPrePost(xWORD p_nFlag);
-static void newmercDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleNewMercenaryEvent(xcEvent *p_e);
+static void updateNewMercenaryControls(void);
+static void updateNewMercenaryCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNewMercenaryLifecycle(xWORD p_nFlag);
+static void drawNewMercenaryElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newmerc(BOOL p_fDrawAll);
 
 static NEWMERC *l_nm=NULL;
@@ -87,7 +87,7 @@ void openNewmerc(NEWMERC *p_nm)
 	gBigStratDisplay.SetMode(STRATMODE_NEWMERC,l_nm->nCity);
 	xSetBmapName(BM_ARMYTEMP,g.ArmyData.Army[g.nThisPlayer][l_nm->nType].szCode,kPathArmy);
 
-    gDisplay.xOpenDialog(DLG_NEWMERC, newmercEvent, newmercLegal, newmercCursor, newmercPrePost, newmercDraw,
+    gDisplay.xOpenDialog(DLG_NEWMERC, handleNewMercenaryEvent, updateNewMercenaryControls, updateNewMercenaryCursor, handleNewMercenaryLifecycle, drawNewMercenaryElement,
 		-1,-1,-1,TRUE);
 
     draw_newmerc(TRUE);
@@ -99,9 +99,9 @@ void openNewmerc(NEWMERC *p_nm)
 
 /////////////////////////////////////////////////////////
 //
-// newmercEvent()
+// handleNewMercenaryEvent()
 //
-static xWORD newmercEvent(xcEvent *p_e)
+static xWORD handleNewMercenaryEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -111,16 +111,16 @@ static xWORD newmercEvent(xcEvent *p_e)
         case xk_ET_BUTTON:
             switch (p_e->xGetMessage()) {
                 case BUTT_OKAY:
-					//debugMsg((DL+0,"newmercEvent() Okay has been pressed\n"));
+					//debugMsg((DL+0,"handleNewMercenaryEvent() Okay has been pressed\n"));
 					ccProdArmy(l_nm->nCity, l_nm->nType,l_nm->nNumber,FALSE);
-					//debugMsg((DL+1,"newmercEvent() Sent armies %d\n",l_nm->nNumber));
+					//debugMsg((DL+1,"handleNewMercenaryEvent() Sent armies %d\n",l_nm->nNumber));
 					if (l_nm->nCost > 0)
 						ccAdjustGold(l_nm->nSide,-l_nm->nCost);
-					//debugMsg((DL+0,"newmercEvent() Deducted cost %d\n",l_nm->nCost));
+					//debugMsg((DL+0,"handleNewMercenaryEvent() Deducted cost %d\n",l_nm->nCost));
                     gDisplay.xCloseDialog();
-					//debugMsg((DL+0,"newmercEvent() Dialog closed\n"));
+					//debugMsg((DL+0,"handleNewMercenaryEvent() Dialog closed\n"));
 					continuePlayerSetup(CPS_MERC);
-					//debugMsg((DL+0,"newmercEvent() Continued player setup (CPS_MERC)\n"));
+					//debugMsg((DL+0,"handleNewMercenaryEvent() Continued player setup (CPS_MERC)\n"));
                     break;
                 case BUTT_CANCEL:
                     gDisplay.xCloseDialog();
@@ -181,9 +181,9 @@ static xWORD newmercEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newmercLegal()
+// updateNewMercenaryControls()
 //
-static void newmercLegal(void)
+static void updateNewMercenaryControls(void)
 {
     xSetButton(BUTT_MERC,xk_UP);
     xSetButton(BUTT_OKAY,xk_UP);
@@ -195,9 +195,9 @@ static void newmercLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// newmercCursor()
+// updateNewMercenaryCursor()
 //
-static void newmercCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNewMercenaryCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -208,9 +208,9 @@ static void newmercCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newmercPrePost()
+// handleNewMercenaryLifecycle()
 //
-static void newmercPrePost(xWORD p_nFlag)
+static void handleNewMercenaryLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -218,7 +218,7 @@ static void newmercPrePost(xWORD p_nFlag)
             break;
         case xk_PRE_OFF:
             // This is called before the dialog/screen closes
-			//debugMsg((DL+0,"newmercPrePost() PRE-OFF\n"));
+			//debugMsg((DL+0,"handleNewMercenaryLifecycle() PRE-OFF\n"));
             break;
         case xk_POST_ON:
             // This is called after the dialog/screen opens
@@ -227,12 +227,12 @@ static void newmercPrePost(xWORD p_nFlag)
             break;
         case xk_POST_OFF:
             // This is called after the dialog/screen closes
-			//debugMsg((DL+0,"newmercPrePost() POST-OFF\n"));
+			//debugMsg((DL+0,"handleNewMercenaryLifecycle() POST-OFF\n"));
 			if (l_nm) {
 				xFreeMem(l_nm);
 				l_nm = NULL;
 			}
-			//debugMsg((DL+0,"newmercPrePost() Freed memory\n"));
+			//debugMsg((DL+0,"handleNewMercenaryLifecycle() Freed memory\n"));
             break;
         case xk_DEACT:
             // This is called when the dialog/screen loses focus
@@ -254,9 +254,9 @@ static void newmercPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// newmercDraw()
+// drawNewMercenaryElement()
 //
-static void newmercDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawNewMercenaryElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 

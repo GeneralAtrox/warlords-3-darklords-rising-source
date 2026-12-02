@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD armyimpEvent(xcEvent *p_e);
-static void armyimpLegal(void);
-static void armyimpCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void armyimpPrePost(xWORD p_nFlag);
-static void armyimpDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleArmyImprovementEvent(xcEvent *p_e);
+static void updateArmyImprovementControls(void);
+static void updateArmyImprovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleArmyImprovementLifecycle(xWORD p_nFlag);
+static void drawArmyImprovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_armyimp(BOOL p_fDrawAll);
 
 static xBOOL isLegalToSpend(xWORD p_nArmy, xWORD p_nStat, xWORD p_nAdd);
@@ -95,7 +95,7 @@ void openArmyimp(CAMPAIGN_REWARDS *pcr)
 		}
 	}
 
-    gDisplay.xOpenDialog(DLG_ARMYIMP, armyimpEvent, armyimpLegal, armyimpCursor, armyimpPrePost, armyimpDraw);
+    gDisplay.xOpenDialog(DLG_ARMYIMP, handleArmyImprovementEvent, updateArmyImprovementControls, updateArmyImprovementCursor, handleArmyImprovementLifecycle, drawArmyImprovementElement);
 
     draw_armyimp(TRUE);
     xLegalButtons();
@@ -106,9 +106,9 @@ void openArmyimp(CAMPAIGN_REWARDS *pcr)
 
 /////////////////////////////////////////////////////////
 //
-// armyimpEvent()
+// handleArmyImprovementEvent()
 //
-static xWORD armyimpEvent(xcEvent *p_e)
+static xWORD handleArmyImprovementEvent(xcEvent *p_e)
 {
 	xWORD nArmy,nStat;
 
@@ -224,9 +224,9 @@ static xWORD armyimpEvent(xcEvent *p_e)
  
 /////////////////////////////////////////////////////////
 //
-// armyimpLegal()
+// updateArmyImprovementControls()
 //
-static void armyimpLegal(void)
+static void updateArmyImprovementControls(void)
 {
 	xWORD i,me;
 
@@ -254,9 +254,9 @@ static void armyimpLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// armyimpCursor()
+// updateArmyImprovementCursor()
 //
-static void armyimpCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateArmyImprovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
 	if (idButt == PAD_IMPROVE) {
@@ -283,9 +283,9 @@ static void armyimpCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// armyimpPrePost()
+// handleArmyImprovementLifecycle()
 //
-static void armyimpPrePost(xWORD p_nFlag)
+static void handleArmyImprovementLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -325,9 +325,9 @@ static void armyimpPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// armyimpDraw()
+// drawArmyImprovementElement()
 //
-static void armyimpDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawArmyImprovementElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,i,me;
 

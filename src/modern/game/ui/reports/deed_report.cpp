@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD rptdeedEvent(xcEvent *p_e);
-static void rptdeedLegal(void);
-static void rptdeedCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptdeedPrePost(xWORD p_nFlag);
-static void rptdeedDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleDeedReportEvent(xcEvent *p_e);
+static void updateDeedReportControls(void);
+static void updateDeedReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleDeedReportLifecycle(xWORD p_nFlag);
+static void drawDeedReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptdeed(BOOL p_fDrawAll);
 
 static char   *l_pEventHistory;
@@ -63,7 +63,7 @@ void openRptdeed(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_DEEDS,l_nIndex);
 
-    gDisplay.xOpenDialog(DLG_RPTDEED, rptdeedEvent, rptdeedLegal, rptdeedCursor, rptdeedPrePost, rptdeedDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTDEED, handleDeedReportEvent, updateDeedReportControls, updateDeedReportCursor, handleDeedReportLifecycle, drawDeedReportElement,-1,-1,-1,TRUE);
 
     draw_rptdeed(TRUE);
     xLegalButtons();
@@ -74,9 +74,9 @@ void openRptdeed(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptdeedEvent()
+// handleDeedReportEvent()
 //
-static xWORD rptdeedEvent(xcEvent *p_e)
+static xWORD handleDeedReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -154,9 +154,9 @@ static xWORD rptdeedEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptdeedLegal()
+// updateDeedReportControls()
 //
-static void rptdeedLegal(void)
+static void updateDeedReportControls(void)
 {
 	if (l_nTotal <= 1) {
 		xSetButton(BUTT_PREV,xk_NOTACTIVE);
@@ -174,9 +174,9 @@ static void rptdeedLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptdeedCursor()
+// updateDeedReportCursor()
 //
-static void rptdeedCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateDeedReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -188,9 +188,9 @@ static void rptdeedCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptdeedPrePost()
+// handleDeedReportLifecycle()
 //
-static void rptdeedPrePost(xWORD p_nFlag)
+static void handleDeedReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -229,9 +229,9 @@ static void rptdeedPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptdeedDraw()
+// drawDeedReportElement()
 //
-static void rptdeedDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawDeedReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

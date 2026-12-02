@@ -152,8 +152,8 @@ void initItemAndRuinData(void)
 			if (ii.fGround) {
 
 #ifdef WARLORDS_3_DELUXE
-				extern void modifyXYForNewCaps(xWORD *p_pnX,xWORD *p_pnY);
-				modifyXYForNewCaps(&(ii.nX),&(ii.nY));
+				extern void remapRelocatedCapitalCoordinates(xWORD *p_pnX,xWORD *p_pnY);
+				remapRelocatedCapitalCoordinates(&(ii.nX),&(ii.nY));
 #endif
 
 				g.Item[n].bLocationType = LT_GROUND;

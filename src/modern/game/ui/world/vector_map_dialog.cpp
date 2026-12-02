@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD vectmapEvent(xcEvent *p_e);
-static void vectmapLegal(void);
-static void vectmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void vectmapPrePost(xWORD p_nFlag);
-static void vectmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleVectorMapEvent(xcEvent *p_e);
+static void updateVectorMapControls(void);
+static void updateVectorMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleVectorMapLifecycle(xWORD p_nFlag);
+static void drawVectorMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_vectmap(BOOL p_fDrawAll);
 
 static xWORD l_nCity;
@@ -64,7 +64,7 @@ void openVectmap(xWORD x, xWORD y)
  	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VECTORTO,l_nCity);
 
-    gDisplay.xOpenDialog(DLG_VECTMAP, vectmapEvent, vectmapLegal, vectmapCursor, vectmapPrePost, vectmapDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_VECTMAP, handleVectorMapEvent, updateVectorMapControls, updateVectorMapCursor, handleVectorMapLifecycle, drawVectorMapElement, iX, iY);
 
     draw_vectmap(TRUE);
     xLegalButtons();
@@ -75,9 +75,9 @@ void openVectmap(xWORD x, xWORD y)
 
 /////////////////////////////////////////////////////////
 //
-// vectmapEvent()
+// handleVectorMapEvent()
 //
-static xWORD vectmapEvent(xcEvent *p_e)
+static xWORD handleVectorMapEvent(xcEvent *p_e)
 {
 	xWORD c,lx,ly,x,y;
 
@@ -158,9 +158,9 @@ static xWORD vectmapEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// vectmapLegal()
+// updateVectorMapControls()
 //
-static void vectmapLegal(void)
+static void updateVectorMapControls(void)
 {
     xSetButton(PAD_STRAT,xk_UP);
     xSetButton(BUTT_DONE,xk_UP);
@@ -171,9 +171,9 @@ static void vectmapLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// vectmapCursor()
+// updateVectorMapCursor()
 //
-static void vectmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateVectorMapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -250,9 +250,9 @@ static void vectmapCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// vectmapPrePost()
+// handleVectorMapLifecycle()
 //
-static void vectmapPrePost(xWORD p_nFlag)
+static void handleVectorMapLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -288,9 +288,9 @@ static void vectmapPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// vectmapDraw()
+// drawVectorMapElement()
 //
-static void vectmapDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawVectorMapElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

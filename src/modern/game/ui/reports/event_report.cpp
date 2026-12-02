@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD rptevtEvent(xcEvent *p_e);
-static void rptevtLegal(void);
-static void rptevtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptevtPrePost(xWORD p_nFlag);
-static void rptevtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleEventReportEvent(xcEvent *p_e);
+static void updateEventReportControls(void);
+static void updateEventReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEventReportLifecycle(xWORD p_nFlag);
+static void drawEventReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptevt(BOOL p_fDrawAll);
 
 static void drawEvents(xWORD p_nX,xWORD p_nY, char *pMem, xWORD p_nTurn);
@@ -73,7 +73,7 @@ void openRptevt(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_EVENTS,l_nCurrentTurn);
 
-	gDisplay.xOpenDialog(DLG_RPTEVT, rptevtEvent, rptevtLegal, rptevtCursor, rptevtPrePost, rptevtDraw, -1,-1,-1,TRUE);
+	gDisplay.xOpenDialog(DLG_RPTEVT, handleEventReportEvent, updateEventReportControls, updateEventReportCursor, handleEventReportLifecycle, drawEventReportElement, -1,-1,-1,TRUE);
 
     draw_rptevt(TRUE);
     xLegalButtons();
@@ -84,9 +84,9 @@ void openRptevt(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptevtEvent()
+// handleEventReportEvent()
 //
-static xWORD rptevtEvent(xcEvent *p_e)
+static xWORD handleEventReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -176,9 +176,9 @@ static xWORD rptevtEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptevtLegal()
+// updateEventReportControls()
 //
-static void rptevtLegal(void)
+static void updateEventReportControls(void)
 {
 	xSetButton(PAD_REPORT,xk_UP);
 
@@ -191,9 +191,9 @@ static void rptevtLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptevtCursor()
+// updateEventReportCursor()
 //
-static void rptevtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEventReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -205,9 +205,9 @@ static void rptevtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptevtPrePost()
+// handleEventReportLifecycle()
 //
-static void rptevtPrePost(xWORD p_nFlag)
+static void handleEventReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -248,9 +248,9 @@ static void rptevtPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptevtDraw()
+// drawEventReportElement()
 //
-static void rptevtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawEventReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

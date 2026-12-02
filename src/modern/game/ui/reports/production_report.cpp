@@ -34,11 +34,11 @@
 #define MAXSCR 5
 
 // Static function declarations
-static xWORD rptprodEvent(xcEvent *p_e);
-static void rptprodLegal(void);
-static void rptprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptprodPrePost(xWORD p_nFlag);
-static void rptprodDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleProductionReportEvent(xcEvent *p_e);
+static void updateProductionReportControls(void);
+static void updateProductionReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleProductionReportLifecycle(xWORD p_nFlag);
+static void drawProductionReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptprod(BOOL p_fDrawAll);
 
 static xWORD l_nPage;
@@ -55,7 +55,7 @@ void openRptprod(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VECTORING);
 
-    gDisplay.xOpenDialog(DLG_RPTPROD, rptprodEvent, rptprodLegal, rptprodCursor, rptprodPrePost, rptprodDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTPROD, handleProductionReportEvent, updateProductionReportControls, updateProductionReportCursor, handleProductionReportLifecycle, drawProductionReportElement,-1,-1,-1,TRUE);
 
     draw_rptprod(TRUE);
     xLegalButtons();
@@ -66,9 +66,9 @@ void openRptprod(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptprodEvent()
+// handleProductionReportEvent()
 //
-static xWORD rptprodEvent(xcEvent *p_e)
+static xWORD handleProductionReportEvent(xcEvent *p_e)
 {
 	xWORD nMaxPage;
 
@@ -149,9 +149,9 @@ static xWORD rptprodEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptprodLegal()
+// updateProductionReportControls()
 //
-static void rptprodLegal(void)
+static void updateProductionReportControls(void)
 {
 	if (g.ProdData.nNumber > 1) {
 		xSetButton(BUTT_PREV,xk_UP);
@@ -170,9 +170,9 @@ static void rptprodLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptprodCursor()
+// updateProductionReportCursor()
 //
-static void rptprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateProductionReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -184,9 +184,9 @@ static void rptprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptprodPrePost()
+// handleProductionReportLifecycle()
 //
-static void rptprodPrePost(xWORD p_nFlag)
+static void handleProductionReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -223,9 +223,9 @@ static void rptprodPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptprodDraw()
+// drawProductionReportElement()
 //
-static void rptprodDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawProductionReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,rid;
 

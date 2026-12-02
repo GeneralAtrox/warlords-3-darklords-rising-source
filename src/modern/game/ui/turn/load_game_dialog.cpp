@@ -34,10 +34,10 @@
 
 
 // Static function declarations
-static xWORD loadgmEvent(xcEvent *p_e);
-static void loadgmLegal(void);
-static void loadgmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void loadgmPrePost(xWORD p_nFlag);
+static xWORD handleLoadGameEvent(xcEvent *p_e);
+static void updateLoadGameControls(void);
+static void updateLoadGameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleLoadGameLifecycle(xWORD p_nFlag);
 static void loadgmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_loadgm(BOOL p_fDrawAll);
 
@@ -63,7 +63,7 @@ void openLoadgm(void)
 	for (i=0;i<MAX_PLAYERS;i++)
 		l_fGotTheGame[i] = FALSE;
 
-    gDisplay.xOpenDialog(DLG_LOADGM, loadgmEvent, loadgmLegal, loadgmCursor, loadgmPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_LOADGM, handleLoadGameEvent, updateLoadGameControls, updateLoadGameCursor, handleLoadGameLifecycle, NULL);
 
     draw_loadgm(TRUE);
     xLegalButtons();
@@ -74,9 +74,9 @@ void openLoadgm(void)
 
 /////////////////////////////////////////////////////////
 //
-// loadgmEvent()
+// handleLoadGameEvent()
 //
-static xWORD loadgmEvent(xcEvent *p_e)
+static xWORD handleLoadGameEvent(xcEvent *p_e)
 {
 	char name[80],szFile[80],extra[80];
 
@@ -196,9 +196,9 @@ static xWORD loadgmEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// loadgmLegal()
+// updateLoadGameControls()
 //
-static void loadgmLegal(void)
+static void updateLoadGameControls(void)
 {
 	if (xGetListboxSelection(LB_LOAD) < 0 || l_fWaitOnNetLoad) {
 		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
@@ -229,9 +229,9 @@ static void loadgmLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// loadgmCursor()
+// updateLoadGameCursor()
 //
-static void loadgmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateLoadGameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -242,9 +242,9 @@ static void loadgmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// loadgmPrePost()
+// handleLoadGameLifecycle()
 //
-static void loadgmPrePost(xWORD p_nFlag)
+static void handleLoadGameLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

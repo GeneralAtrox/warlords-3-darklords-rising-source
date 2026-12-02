@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD optmsgEvent(xcEvent *p_e);
-static void optmsgLegal(void);
-static void optmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void optmsgPrePost(xWORD p_nFlag);
+static xWORD handleMessageOptionsEvent(xcEvent *p_e);
+static void updateMessageOptionsControls(void);
+static void updateMessageOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleMessageOptionsLifecycle(xWORD p_nFlag);
 static void optmsgDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_optmsg(BOOL p_fDrawAll);
 
@@ -50,7 +50,7 @@ void openOptmsg(xWORD x, xWORD y)
 	if (x >= 0 && y >= 0)
 		xGetDialogCentreCoords(DLG_OPTMSG,x,y,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_OPTMSG, optmsgEvent, optmsgLegal, optmsgCursor, optmsgPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_OPTMSG, handleMessageOptionsEvent, updateMessageOptionsControls, updateMessageOptionsCursor, handleMessageOptionsLifecycle, NULL, iX, iY);
 
     draw_optmsg(TRUE);
     xLegalButtons();
@@ -61,9 +61,9 @@ void openOptmsg(xWORD x, xWORD y)
 
 /////////////////////////////////////////////////////////
 //
-// optmsgEvent()
+// handleMessageOptionsEvent()
 //
-static xWORD optmsgEvent(xcEvent *p_e)
+static xWORD handleMessageOptionsEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -135,9 +135,9 @@ static xWORD optmsgEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// optmsgLegal()
+// updateMessageOptionsControls()
 //
-static void optmsgLegal(void)
+static void updateMessageOptionsControls(void)
 {
     xSetButton(BUTT_ENEMYMESSAGES,xk_UP);
     xSetButton(BUTT_HIDDENMESSAGES,xk_UP);
@@ -149,9 +149,9 @@ static void optmsgLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// optmsgCursor()
+// updateMessageOptionsCursor()
 //
-static void optmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateMessageOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -163,9 +163,9 @@ static void optmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// optmsgPrePost()
+// handleMessageOptionsLifecycle()
 //
-static void optmsgPrePost(xWORD p_nFlag)
+static void handleMessageOptionsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

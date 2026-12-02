@@ -18,12 +18,12 @@ static void resetTextCursorPage(TEXTSOURCE *p_ts);
 static int getTextBottom(TEXTSOURCE *p_ts);
 static char writeTextLine(TEXTSOURCE *p_ts);
 static BOOL getNextWord(TEXTSOURCE *p_ts, char *p_word);
-static int isFormatWord(char *p_word);
-static int doFormat(TEXTSOURCE *p_ts, char *p_word, int p_code, int *p_data);
+static int classifyTextFormatToken(char *p_word);
+static int applyTextFormatDirective(TEXTSOURCE *p_ts, char *p_word, int p_code, int *p_data);
 static xINT calcNumPages(TEXTSOURCE *p_ts);
-static short definePage(TEXTSOURCE *p_ts);
+static short initializeDocumentPagination(TEXTSOURCE *p_ts);
 static void setPage(TEXTSOURCE *p_ts, xINT id);
-static void thisPage(TEXTSOURCE *p_ts);
+static void drawCurrentDocumentPage(TEXTSOURCE *p_ts);
 //..................................................................................
 //..................................................................................
 
@@ -214,7 +214,7 @@ void xcDoc::xSetupTS(void)
 					m_nStyle)) {
 		return;
 	}
-	definePage(&m_ts);
+	initializeDocumentPagination(&m_ts);
 
 }
 
@@ -227,7 +227,7 @@ xWORD xcDoc::xCalculateNumPages(void)
 void  xcDoc::xDrawPage(xWORD p_nPage)
 {
 	setPage(&m_ts,m_nPage);
-	thisPage(&m_ts);
+	drawCurrentDocumentPage(&m_ts);
 }
 
 //...................................................................................
@@ -346,7 +346,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 
 		//DEBUG("writeTextLine - w=<%s> num=%d\n",tempstr,wordnum,0);
 
-		code = isFormatWord(tempstr);
+		code = classifyTextFormatToken(tempstr);
 		if (code == k_TSI_ENDPARAGRAPH) {
 			//DEBUG("writeTextLine - FORMAT ENDPARA\n",0,0,0);
 			p_ts->LastLine = 1;
@@ -359,7 +359,7 @@ static char writeTextLine(TEXTSOURCE *p_ts)
 			}
 		} else if (code) {
 			//DEBUG("writeTextLine - FORMAT code=%d\n",code,0,0);
-			f = doFormat(p_ts,tempstr,code,&d);
+			f = applyTextFormatDirective(p_ts,tempstr,code,&d);
 			if (!fmt[wordnum][0]) {
 				fmt[wordnum][0] = f;
 				data[wordnum][0] = d;
@@ -557,7 +557,7 @@ static BOOL getNextWord(TEXTSOURCE *p_ts, char *p_word)
 	return TRUE;
 }
 
-static int isFormatWord(char *p_word)
+static int classifyTextFormatToken(char *p_word)
 {
 	if (strcmp(p_word,k_TS_LEFTJUSTIFY) == 0) {
 		return k_TSI_LEFTJUSTIFY;
@@ -603,7 +603,7 @@ static int isFormatWord(char *p_word)
 	return 0;
 }
 
-static int doFormat(TEXTSOURCE *p_ts, char *p_word, int p_code, int *p_data)
+static int applyTextFormatDirective(TEXTSOURCE *p_ts, char *p_word, int p_code, int *p_data)
 {
 	int w,h,id,ir,ig,ib;
 	char file[40],fullname[80];
@@ -797,7 +797,7 @@ static xINT calcNumPages(TEXTSOURCE *p_ts)
 	return n;
 }
 
-static short definePage(TEXTSOURCE *p_ts)
+static short initializeDocumentPagination(TEXTSOURCE *p_ts)
 {
 	p_ts->TheIndex = 0;
 
@@ -814,7 +814,7 @@ static void setPage(TEXTSOURCE *p_ts, xINT id)
 }
 
 
-static void thisPage(TEXTSOURCE *p_ts)
+static void drawCurrentDocumentPage(TEXTSOURCE *p_ts)
 {
 	short i,ret;
 
@@ -865,9 +865,9 @@ void xPrintDocString(int x, int y, int w, int h,
 					p_fontflags)) {
 		return;
 	}
-	definePage(&ts);
+	initializeDocumentPagination(&ts);
 	setPage(&ts,0);
-	thisPage(&ts);
+	drawCurrentDocumentPage(&ts);
 
 	return;
 }

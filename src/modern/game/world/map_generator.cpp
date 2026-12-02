@@ -337,7 +337,7 @@ xBOOL GenerateRandomMap(RANDOMMAP *p_rm, xWORD p_nMethod, char *p_szDataSet)
 ///////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////
 
-static void doKOTH(char *p_szPath)
+static void configureKingOfTheHillMap(char *p_szPath)
 {
 	xWORD i,kingcity = -1,bestdist=1000;
 
@@ -500,7 +500,7 @@ static void doKOTH(char *p_szPath)
 
 }
 
-static void doATH(char *p_szPath)
+static void configureAgainstTheHordeMap(char *p_szPath)
 {
 #define MAXHORDECITIES 18
 #define HORDESIDE (l_nSides[0])
@@ -755,7 +755,7 @@ static void doATH(char *p_szPath)
 	}
 }
 
-static void doBOTT(char *p_szPath)
+static void configureBattleOfTheTitansMap(char *p_szPath)
 {
 	xWORD i,nCount,j;
 	SCENARIO_HERO sh[MAX_PLAYERS];
@@ -871,7 +871,7 @@ static void doBOTT(char *p_szPath)
 
 }
 
-static void doHTAAP(char *p_szPath)
+static void configureHeirsToAnAncientPowerMap(char *p_szPath)
 {
 	SCENARIO_ITEMS si;
 	xWORD i;
@@ -990,7 +990,7 @@ static void doHTAAP(char *p_szPath)
 
 }
 
-static void doNVS(char *p_szPath)
+static void configureNorthVsSouthMap(char *p_szPath)
 {
 	xWORD sidearray[MAX_PLAYERS];
 	xWORD caps[MAX_PLAYERS];
@@ -1224,7 +1224,7 @@ static void doNVS(char *p_szPath)
 	}
 }
 
-static void doC(char *p_szPath)
+static void configureCrusadeMap(char *p_szPath)
 {
 #define MAXCRUSADECITIES 4
 #define CRUSADESIDE (l_nSides[0])
@@ -1524,7 +1524,7 @@ static void doC(char *p_szPath)
 	}
 }
 
-static void doIC(char *p_szPath)
+static void configureInstantChaosMap(char *p_szPath)
 {
 	// Cluster the capitols in the middle & provide 8 heroes
 
@@ -1743,7 +1743,7 @@ static void doIC(char *p_szPath)
 
 }
 
-static void doTATW(char *p_szPath)
+static void configureTwoAgainstTheWorldMap(char *p_szPath)
 {
 	// Two central capitols + 1 city each (allied)
 	// Everyone else around the edge (allied)
@@ -2076,7 +2076,7 @@ static void doTATW(char *p_szPath)
 	return;
 }
 
-static void doHAA(char *p_szPath)
+static void configureHammerAndAnvilMap(char *p_szPath)
 {
 	// Two cities in the north (Hammer)
 	// Two cities in the south (Anvil)
@@ -2421,39 +2421,39 @@ static void generateSpecialMap(RANDOMMAP *p_rm, char *p_szDest)
 	switch (p_rm->nGameType) {
 	case RMT_KING_OF_THE_HILL:
 		// Put one really tough city in the centre of the map
-		doKOTH(p_szDest);
+		configureKingOfTheHillMap(p_szDest);
 		break;
 	case RMT_AGAINST_THE_HORDE:
 		// Black starts in the north with LOTS of cities
-		doATH(p_szDest);
+		configureAgainstTheHordeMap(p_szDest);
 		break;
 	case RMT_BATTLE_OF_THE_TITANS:
 		// Each side gets one level 10 hero
-		doBOTT(p_szDest);
+		configureBattleOfTheTitansMap(p_szDest);
 		break;
 	case RMT_HEIRS_TO_AN_ANCIENT_POWER:
 		// All heroes get a really tough magic item
-		doHTAAP(p_szDest);
+		configureHeirsToAnAncientPowerMap(p_szDest);
 		break;
 	case RMT_NORTH_VS_SOUTH:
 		// 1,3,5,7 (North) vs 2,4,6,8 (South)
-		doNVS(p_szDest);
+		configureNorthVsSouthMap(p_szDest);
 		break;
 	case RMT_CRUSADE:
 		// White starts in north with LOTS of Armies
-		doC(p_szDest);
+		configureCrusadeMap(p_szDest);
 		break;
 	case RMT_INSTANT_CHAOS:
 		// Cluster all capitols together
-		doIC(p_szDest);
+		configureInstantChaosMap(p_szDest);
 		break;
 	case RMT_TWO_AGAINST_THE_WORLD:
 		// Two random starters against everyone else
-		doTATW(p_szDest);
+		configureTwoAgainstTheWorldMap(p_szDest);
 		break;
 	case RMT_HAMMER_AND_ANVIL:
 		// North & South vs Middle
-		doHAA(p_szDest);
+		configureHammerAndAnvilMap(p_szDest);
 		break;
 	}
 	return;

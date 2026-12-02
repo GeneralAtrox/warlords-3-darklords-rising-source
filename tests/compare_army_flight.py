@@ -37,7 +37,10 @@ class ArmyLoader(MovementTest):
         if self.rebuilt:
             entries = dict(re.findall(r"^ \w+:\w+\s+(\S+)\s+([\da-fA-F]{8})\b",
                                       symbols.read_text(), re.MULTILINE))
-            names = ("?loadAnArmy@@YAHFFPADD@Z", "??0xcFile@@QAE@XZ", "?xOpen@xcFile@@QAEHPADFJ@Z",
+            loader = "?loadArmyTypeDefinition@@YAHFFPADD@Z"
+            if loader not in entries and "?loadAnArmy@@YAHFFPADD@Z" in entries:
+                loader = "?loadAnArmy@@YAHFFPADD@Z"
+            names = (loader, "??0xcFile@@QAE@XZ", "?xOpen@xcFile@@QAEHPADFJ@Z",
                      "?xRead@xcFile@@QAEKPAXK@Z", "?xClose@xcFile@@QAEXXZ", "??1xcFile@@QAE@XZ")
             functions = [int(entries[name], 16) for name in names]
             sprintf = int(entries["_sprintf"], 16)

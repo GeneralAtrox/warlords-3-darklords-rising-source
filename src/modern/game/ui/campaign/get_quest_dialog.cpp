@@ -35,11 +35,11 @@
 #include "game/ui/campaign/show_quest_dialog.h"
 
 // Static function declarations
-static xWORD getqstEvent(xcEvent *p_e);
-static void getqstLegal(void);
-static void getqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void getqstPrePost(xWORD p_nFlag);
-static void getqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleGetQuestEvent(xcEvent *p_e);
+static void updateGetQuestControls(void);
+static void updateGetQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleGetQuestLifecycle(xWORD p_nFlag);
+static void drawGetQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_getqst(BOOL p_fDrawAll);
 
 
@@ -63,7 +63,7 @@ void openGetqst(xWORD p_nArmy)
 	if (!g.Army[l_nArmy].fUsed || g.Army[l_nArmy].bOwner != g.nThisPlayer)
 		return;
 
-    gDisplay.xOpenDialog(DLG_GETQST, getqstEvent, getqstLegal, getqstCursor, getqstPrePost, getqstDraw);
+    gDisplay.xOpenDialog(DLG_GETQST, handleGetQuestEvent, updateGetQuestControls, updateGetQuestCursor, handleGetQuestLifecycle, drawGetQuestElement);
 
     draw_getqst(TRUE);
     xLegalButtons();
@@ -74,9 +74,9 @@ void openGetqst(xWORD p_nArmy)
 
 /////////////////////////////////////////////////////////
 //
-// getqstEvent()
+// handleGetQuestEvent()
 //
-static xWORD getqstEvent(xcEvent *p_e)
+static xWORD handleGetQuestEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -149,9 +149,9 @@ static xWORD getqstEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// getqstLegal()
+// updateGetQuestControls()
 //
-static void getqstLegal(void)
+static void updateGetQuestControls(void)
 {
 	xWORD cit;
 
@@ -181,9 +181,9 @@ static void getqstLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// getqstCursor()
+// updateGetQuestCursor()
 //
-static void getqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateGetQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -195,9 +195,9 @@ static void getqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// getqstPrePost()
+// handleGetQuestLifecycle()
 //
-static void getqstPrePost(xWORD p_nFlag)
+static void handleGetQuestLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -236,9 +236,9 @@ static void getqstPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// getqstDraw()
+// drawGetQuestElement()
 //
-static void getqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawGetQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_ICON0:

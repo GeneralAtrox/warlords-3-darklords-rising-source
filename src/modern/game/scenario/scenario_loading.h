@@ -29,14 +29,14 @@ extern xBOOL  loadArmies(xBOOL p_fDataOnly=FALSE);
 extern xBOOL  adjustSides(void);
 
 
-extern xBOOL actualLoadTerrain(void);
+extern xBOOL loadTerrainGraphics(void);
 #ifdef WARLORDS_3_DELUXE
-extern int summonedType(const char* code);
+extern int findSummonedArmyTypeByCode(const char* code);
 extern void loadSummonedTypes();
 extern bool loadSummonedPicture(int side, int type);
 #endif
-extern xBOOL loadAnArmyPicture(xWORD p_nSide, xWORD p_nSlot);
-extern xBOOL loadAHeroPicture(xWORD p_nSide, xWORD p_nSlot);
+extern xBOOL loadArmyTypeSprite(xWORD p_nSide, xWORD p_nSlot);
+extern xBOOL loadHeroTypeSprites(xWORD p_nSide, xWORD p_nSlot);
 extern xBOOL loadCityPictures(void);
 extern xBOOL loadRuinPictures(void);
 extern xBOOL loadSitePictures(void);

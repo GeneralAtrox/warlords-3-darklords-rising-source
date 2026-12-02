@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD scnarmyEvent(xcEvent *p_e);
-static void scnarmyLegal(void);
-static void scnarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void scnarmyPrePost(xWORD p_nFlag);
-static void scnarmyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleScenarioArmyEvent(xcEvent *p_e);
+static void updateScenarioArmyControls(void);
+static void updateScenarioArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioArmyLifecycle(xWORD p_nFlag);
+static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_scnarmy(BOOL p_fDrawAll);
 
 static void setupTypes(void);
@@ -63,7 +63,7 @@ void openScnarmy(void)
 	l_nSide = g.nThisPlayer;
 	setupTypes();
 
-    gDisplay.xOpenDialog(DLG_SCNARMY, scnarmyEvent, scnarmyLegal, scnarmyCursor, scnarmyPrePost, scnarmyDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_SCNARMY, handleScenarioArmyEvent, updateScenarioArmyControls, updateScenarioArmyCursor, handleScenarioArmyLifecycle, drawScenarioArmyElement,-1,-1,-1,TRUE);
 
     draw_scnarmy(TRUE);
     xLegalButtons();
@@ -74,9 +74,9 @@ void openScnarmy(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnarmyEvent()
+// handleScenarioArmyEvent()
 //
-static xWORD scnarmyEvent(xcEvent *p_e)
+static xWORD handleScenarioArmyEvent(xcEvent *p_e)
 {
 	xWORD id,typ;
 	xINT ix,iy;
@@ -171,9 +171,9 @@ static xWORD scnarmyEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// scnarmyLegal()
+// updateScenarioArmyControls()
 //
-static void scnarmyLegal(void)
+static void updateScenarioArmyControls(void)
 {
 	xWORD i;
 
@@ -193,9 +193,9 @@ static void scnarmyLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnarmyCursor()
+// updateScenarioArmyCursor()
 //
-static void scnarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -207,9 +207,9 @@ static void scnarmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// scnarmyPrePost()
+// handleScenarioArmyLifecycle()
 //
-static void scnarmyPrePost(xWORD p_nFlag)
+static void handleScenarioArmyLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -246,9 +246,9 @@ static void scnarmyPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// scnarmyDraw()
+// drawScenarioArmyElement()
 //
-static void scnarmyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioArmyElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,typ,w,lw,x;
 	char str[80];

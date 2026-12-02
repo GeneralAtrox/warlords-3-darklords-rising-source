@@ -37,7 +37,7 @@
 static xBOOL isSideEnemy(xWORD p_nSide);
 static xWORD countDefenders(xWORD p_nCity);
 
-static xBOOL checkRoom(xWORD p_nSide, xWORD p_nX, xWORD p_nY, xWORD p_nCount);
+static xBOOL hasRoomForQuestRewardArmies(xWORD p_nSide, xWORD p_nX, xWORD p_nY, xWORD p_nCount);
 
 #define TOOCLOSE 8
 #define NEARBY  20
@@ -1459,7 +1459,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1485,7 +1485,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1609,7 +1609,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1637,7 +1637,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1762,7 +1762,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1790,7 +1790,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1860,7 +1860,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1889,7 +1889,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1944,7 +1944,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -1974,7 +1974,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -2041,7 +2041,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -2071,7 +2071,7 @@ xBOOL getPossibleReward(xWORD p_nArmy, xWORD p_nDiff, QUEST_REWARD *qr, xWORD *g
 #endif
 
 				// Check there's room for these guys
-				if (!checkRoom(nCurr,nX,nY,rwd.nAmount)) break;
+				if (!hasRoomForQuestRewardArmies(nCurr,nX,nY,rwd.nAmount)) break;
 
 				done = TRUE;
 
@@ -2176,7 +2176,7 @@ xBOOL checkTurnsSinceQuest(xWORD nCurr)
 }
 
 
-static xBOOL checkRoom(xWORD p_nSide, xWORD p_nX, xWORD p_nY, xWORD p_nCount)
+static xBOOL hasRoomForQuestRewardArmies(xWORD p_nSide, xWORD p_nX, xWORD p_nY, xWORD p_nCount)
 {
 	xWORD i,x,y;
 	MAP *pmap;

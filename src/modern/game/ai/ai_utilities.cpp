@@ -53,7 +53,7 @@ short lowestMpAroundCity(short p_cy, short *p_x, short *p_y, short *p_sea, short
 
 	for (;;) {
 		if (track[pnum] == -1) break;
-		if (lordsCurmv0(&x, &y, track[pnum]) == ERROR) break;
+		if (stepMapCoordinates(&x, &y, track[pnum]) == ERROR) break;
 		// first check the sea values
 		cost = getMapCost(p_player, x, y);
 		getTerrainInfo(x, y, &landInfo, &costInfo);
@@ -78,10 +78,10 @@ short lowestMpAroundCity(short p_cy, short *p_x, short *p_y, short *p_sea, short
 }
 
 /*------------------------------------------------------------*/
-/* 	lordsCurmv0 : 901001
+/* 	stepMapCoordinates : 901001
 	moves cursor to new co-ord via 0(up) to 7
 */
-xBOOL lordsCurmv0(short *xc, short *yc, short kyprs)
+xBOOL stepMapCoordinates(short *xc, short *yc, short kyprs)
 {
 	static short yinc[] = {-1, -1,  0,  1,  1,  1,  0, -1,  0};
 	static short xinc[] = { 0,  1,  1,  1,  0, -1, -1, -1,  0};
@@ -317,7 +317,7 @@ short findClosestCity(short p_x, short p_y, short p_includeRazed, short p_enemy)
 
 	for (cy=0; cy<g.nMaxCities; cy++) {
 		if (! (p_includeRazed == INCLUDE_RAZED)&& g.City[cy].bLevel == 0) continue;
-		if ((p_enemy == INCLUDE_ENEMY_ONLY) && ! amIAtWarWith(g.City[cy].bOwner)) continue;
+		if ((p_enemy == INCLUDE_ENEMY_ONLY) && ! isHostileToCurrentAI(g.City[cy].bOwner)) continue;
 
 
 		//dist = APPROX_DIST(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
@@ -486,7 +486,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 
 
 		temp = lordsDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
-		if (amIAtWarWith(g.Army[ar].bOwner)) {
+		if (isHostileToCurrentAI(g.Army[ar].bOwner)) {
 			if (temp < enemyDist) enemyDist = temp;
 		} else {
 			if (temp < anyDist) anyDist = temp;
@@ -503,7 +503,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 short testEnemyStatus(short p_thisPerson)
 {
 	if (p_thisPerson == NO_OWNER) return TRUE;
-	if (amIAtWarWith(p_thisPerson)) return TRUE;
+	if (isHostileToCurrentAI(p_thisPerson)) return TRUE;
 	// if this person is at the bottom of my league table then what the hell
 	if (mostHatedPlayer() == p_thisPerson) return TRUE;
 
@@ -616,7 +616,7 @@ short lowestMpAroundCity(short p_cy, short *p_x, short *p_y, short *p_sea, short
 
 	for (;;) {
 		if (track[pnum] == -1) break;
-		if (lordsCurmv0(&x, &y, track[pnum]) == ERROR) break;
+		if (stepMapCoordinates(&x, &y, track[pnum]) == ERROR) break;
 		// first check the sea values
 		cost = getMapCost(p_player, x, y);
 		getTerrainInfo(x, y, &landInfo, &costInfo);
@@ -641,10 +641,10 @@ short lowestMpAroundCity(short p_cy, short *p_x, short *p_y, short *p_sea, short
 }
 
 /*------------------------------------------------------------*/
-/* 	lordsCurmv0 : 901001
+/* 	stepMapCoordinates : 901001
 	moves cursor to new co-ord via 0(up) to 7
 */
-xBOOL lordsCurmv0(short *xc, short *yc, short kyprs)
+xBOOL stepMapCoordinates(short *xc, short *yc, short kyprs)
 {
 	static short yinc[] = {-1, -1,  0,  1,  1,  1,  0, -1,  0};
 	static short xinc[] = { 0,  1,  1,  1,  0, -1, -1, -1,  0};
@@ -880,7 +880,7 @@ short findClosestCity(short p_x, short p_y, short p_includeRazed, short p_enemy)
 
 	for (cy=0; cy<g.nMaxCities; cy++) {
 		if (! p_includeRazed && g.City[cy].bLevel == 0) continue;
-		if (p_enemy && ! amIAtWarWith(g.City[cy].bOwner)) continue;
+		if (p_enemy && ! isHostileToCurrentAI(g.City[cy].bOwner)) continue;
 
 
 		//dist = APPROX_DIST(p_x, p_y, g.City[cy].nX, g.City[cy].nY);
@@ -1049,7 +1049,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 
 
 		temp = lordsDistance(p_x, p_y, g.Army[ar].nX, g.Army[ar].nY);
-		if (amIAtWarWith(g.Army[ar].bOwner)) {
+		if (isHostileToCurrentAI(g.Army[ar].bOwner)) {
 			if (temp < enemyDist) enemyDist = temp;
 		} else {
 			if (temp < anyDist) anyDist = temp;
@@ -1066,7 +1066,7 @@ short closestEnemyArmy(short p_x, short p_y, short *p_any)
 short testEnemyStatus(short p_thisPerson)
 {
 	if (p_thisPerson == NO_OWNER) return TRUE;
-	if (amIAtWarWith(p_thisPerson)) return TRUE;
+	if (isHostileToCurrentAI(p_thisPerson)) return TRUE;
 	// if this person is at the bottom of my league table then what the hell
 	if (mostHatedPlayer() == p_thisPerson) return TRUE;
 

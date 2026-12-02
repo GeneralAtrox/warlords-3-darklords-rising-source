@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD camptxtEvent(xcEvent *p_e);
-static void camptxtLegal(void);
-static void camptxtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void camptxtPrePost(xWORD p_nFlag);
-static void camptxtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleCampaignTextEvent(xcEvent *p_e);
+static void updateCampaignTextControls(void);
+static void updateCampaignTextCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCampaignTextLifecycle(xWORD p_nFlag);
+static void drawCampaignTextElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_camptxt(BOOL p_fDrawAll);
 
 static void (*l_pfnCallback)(void);
@@ -57,7 +57,7 @@ void openCamptxt(char *p_szTitle,
 	strcpy(l_szFile,p_szFile);
 	l_idPath = p_idPath;
 
-    gDisplay.xOpenDialog(DLG_CAMPTXT, camptxtEvent, camptxtLegal, camptxtCursor, camptxtPrePost, camptxtDraw);
+    gDisplay.xOpenDialog(DLG_CAMPTXT, handleCampaignTextEvent, updateCampaignTextControls, updateCampaignTextCursor, handleCampaignTextLifecycle, drawCampaignTextElement);
 
 	xSetStrv(STRV_TITLE,p_szTitle);
 	xSetDocFile(DOC_TEXT,p_szFile,p_idPath);
@@ -71,9 +71,9 @@ void openCamptxt(char *p_szTitle,
 
 /////////////////////////////////////////////////////////
 //
-// camptxtEvent()
+// handleCampaignTextEvent()
 //
-static xWORD camptxtEvent(xcEvent *p_e)
+static xWORD handleCampaignTextEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -147,9 +147,9 @@ static xWORD camptxtEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// camptxtLegal()
+// updateCampaignTextControls()
 //
-static void camptxtLegal(void)
+static void updateCampaignTextControls(void)
 {
 	xcDoc *pdoc;
 	xWORD nPage=0,nNumPages=0;
@@ -180,9 +180,9 @@ static void camptxtLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// camptxtCursor()
+// updateCampaignTextCursor()
 //
-static void camptxtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCampaignTextCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -193,9 +193,9 @@ static void camptxtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// camptxtPrePost()
+// handleCampaignTextLifecycle()
 //
-static void camptxtPrePost(xWORD p_nFlag)
+static void handleCampaignTextLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -231,9 +231,9 @@ static void camptxtPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// camptxtDraw()
+// drawCampaignTextElement()
 //
-static void camptxtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCampaignTextElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xcDoc *pdoc;
 	xWORD nPage=0;

@@ -35,11 +35,11 @@
 
 
 // Static function declarations
-static xWORD chsqstEvent(xcEvent *p_e);
-static void chsqstLegal(void);
-static void chsqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chsqstPrePost(xWORD p_nFlag);
-static void chsqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleChooseQuestEvent(xcEvent *p_e);
+static void updateChooseQuestControls(void);
+static void updateChooseQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleChooseQuestLifecycle(xWORD p_nFlag);
+static void drawChooseQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chsqst(BOOL p_fDrawAll);
 
 static QUEST l_quest[3];
@@ -77,7 +77,7 @@ void openChsqst(xWORD p_nArmy, xWORD p_nDiff)
 
 	l_fMissedNotify = FALSE;
 
-    gDisplay.xOpenDialog(DLG_CHSQST, chsqstEvent, chsqstLegal, chsqstCursor, chsqstPrePost, chsqstDraw);
+    gDisplay.xOpenDialog(DLG_CHSQST, handleChooseQuestEvent, updateChooseQuestControls, updateChooseQuestCursor, handleChooseQuestLifecycle, drawChooseQuestElement);
 
     draw_chsqst(TRUE);
     xLegalButtons();
@@ -91,9 +91,9 @@ void openChsqst(xWORD p_nArmy, xWORD p_nDiff)
 
 /////////////////////////////////////////////////////////
 //
-// chsqstEvent()
+// handleChooseQuestEvent()
 //
-static xWORD chsqstEvent(xcEvent *p_e)
+static xWORD handleChooseQuestEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -161,9 +161,9 @@ static xWORD chsqstEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chsqstLegal()
+// updateChooseQuestControls()
 //
-static void chsqstLegal(void)
+static void updateChooseQuestControls(void)
 {
 	xWORD i;
 
@@ -181,9 +181,9 @@ static void chsqstLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// chsqstCursor()
+// updateChooseQuestCursor()
 //
-static void chsqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateChooseQuestCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -195,9 +195,9 @@ static void chsqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chsqstPrePost()
+// handleChooseQuestLifecycle()
 //
-static void chsqstPrePost(xWORD p_nFlag)
+static void handleChooseQuestLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -236,9 +236,9 @@ static void chsqstPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// chsqstDraw()
+// drawChooseQuestElement()
 //
-static void chsqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawChooseQuestElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_QUEST:

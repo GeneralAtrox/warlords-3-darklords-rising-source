@@ -22,11 +22,11 @@
 static char l_scenario[12];
 
 // Static function declarations
-static xWORD newscenEvent(xcEvent *p_e);
-static void newscenLegal(void);
-static void newscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newscenPrePost(xWORD p_nFlag);
-static void newscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleNewScenarioEvent(xcEvent *p_e);
+static void updateNewScenarioControls(void);
+static void updateNewScenarioCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNewScenarioLifecycle(xWORD p_nFlag);
+static void drawNewScenarioElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newscen(BOOL p_fDrawAll);
 
 static void drawScenarioStats(SCENARIO_STATS *pss, xINT p_iX, xINT p_iY);
@@ -41,7 +41,7 @@ void openNewscen(void)
 {
 	l_scenario[0] = 0;
 
-    gDisplay.xOpenDialog(DLG_NEWSCEN, newscenEvent, newscenLegal, newscenCursor, newscenPrePost, newscenDraw);
+    gDisplay.xOpenDialog(DLG_NEWSCEN, handleNewScenarioEvent, updateNewScenarioControls, updateNewScenarioCursor, handleNewScenarioLifecycle, drawNewScenarioElement);
     draw_newscen( TRUE );
     xLegalButtons();
     xRefresh();
@@ -51,9 +51,9 @@ void openNewscen(void)
 
 /////////////////////////////////////////////////////////
 //
-// newscenEvent()
+// handleNewScenarioEvent()
 //
-static xWORD newscenEvent(xcEvent *p_e)
+static xWORD handleNewScenarioEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -117,9 +117,9 @@ static xWORD newscenEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newscenLegal()
+// updateNewScenarioControls()
 //
-static void newscenLegal(void)
+static void updateNewScenarioControls(void)
 {			  
 	if (xGetListboxSelection(LB_WORLD) < 0)
 		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
@@ -137,9 +137,9 @@ static void newscenLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// newscenCursor()
+// updateNewScenarioCursor()
 //
-static void newscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNewScenarioCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -150,9 +150,9 @@ static void newscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newscenPrePost()
+// handleNewScenarioLifecycle()
 //
-static void newscenPrePost(xWORD p_nFlag)
+static void handleNewScenarioLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -183,9 +183,9 @@ static void newscenPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// newscenDraw()
+// drawNewScenarioElement()
 //
-static void newscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawNewScenarioElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD nScen,nWorld,nCnt=0;
 	char *fname,defwrld[40];

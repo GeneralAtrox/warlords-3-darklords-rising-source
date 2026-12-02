@@ -29,11 +29,11 @@
 
 
 // Static function declarations
-static xWORD buyprodEvent(xcEvent *p_e);
-static void buyprodLegal(void);
-static void buyprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void buyprodPrePost(xWORD p_nFlag);
-static void buyprodDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleBuyProductionEvent(xcEvent *p_e);
+static void updateBuyProductionControls(void);
+static void updateBuyProductionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleBuyProductionLifecycle(xWORD p_nFlag);
+static void drawBuyProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_buyprod(BOOL p_fDrawAll);
 
 static xWORD l_nCity;
@@ -60,7 +60,7 @@ void openBuyprod(xWORD p_nCity)
 	l_nProd = (g.City[l_nCity].bNumProd >= MAXPROD) ? -1 : g.City[l_nCity].bNumProd;
 	l_nEngy = getEngineeringSkill(g.nThisPlayer);
 
-    gDisplay.xOpenDialog(DLG_BUYPROD, buyprodEvent, buyprodLegal, buyprodCursor, buyprodPrePost, buyprodDraw);
+    gDisplay.xOpenDialog(DLG_BUYPROD, handleBuyProductionEvent, updateBuyProductionControls, updateBuyProductionCursor, handleBuyProductionLifecycle, drawBuyProductionElement);
 
     draw_buyprod(TRUE);
     xLegalButtons();
@@ -71,9 +71,9 @@ void openBuyprod(xWORD p_nCity)
 
 /////////////////////////////////////////////////////////
 //
-// buyprodEvent()
+// handleBuyProductionEvent()
 //
-static xWORD buyprodEvent(xcEvent *p_e)
+static xWORD handleBuyProductionEvent(xcEvent *p_e)
 {
 	xWORD id,prd;
 	PRODSTATS ps;
@@ -177,9 +177,9 @@ static xWORD buyprodEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// buyprodLegal()
+// updateBuyProductionControls()
 //
-static void buyprodLegal(void)
+static void updateBuyProductionControls(void)
 {
 	xWORD own = g.City[l_nCity].bOwner;
 	xWORD i,j;
@@ -226,9 +226,9 @@ static void buyprodLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// buyprodCursor()
+// updateBuyProductionCursor()
 //
-static void buyprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateBuyProductionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -240,9 +240,9 @@ static void buyprodCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// buyprodPrePost()
+// handleBuyProductionLifecycle()
 //
-static void buyprodPrePost(xWORD p_nFlag)
+static void handleBuyProductionLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -284,9 +284,9 @@ static void buyprodPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// buyprodDraw()
+// drawBuyProductionElement()
 //
-static void buyprodDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawBuyProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD own = g.City[l_nCity].bOwner;
 	xWORD id,j,i;

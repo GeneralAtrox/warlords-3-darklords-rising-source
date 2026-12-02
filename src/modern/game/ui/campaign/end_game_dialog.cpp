@@ -40,11 +40,11 @@
 
 
 // Static function declarations
-static xWORD eogEvent(xcEvent *p_e);
-static void eogLegal(void);
-static void eogCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void eogPrePost(xWORD p_nFlag);
-static void eogDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleEndGameEvent(xcEvent *p_e);
+static void updateEndGameControls(void);
+static void updateEndGameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEndGameLifecycle(xWORD p_nFlag);
+static void drawEndGameElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_eog(BOOL p_fDrawAll);
 
 static xBOOL l_fVictory,l_fAllied,l_fElapsed;
@@ -113,7 +113,7 @@ void openEOG(void)
 	}
 	playMusic(MUSIC_VICTORY);
 
-    gDisplay.xOpenDialog(DLG_EOG, eogEvent, eogLegal, eogCursor, eogPrePost, eogDraw);
+    gDisplay.xOpenDialog(DLG_EOG, handleEndGameEvent, updateEndGameControls, updateEndGameCursor, handleEndGameLifecycle, drawEndGameElement);
 
     draw_eog(TRUE);
     xLegalButtons();
@@ -129,9 +129,9 @@ void openEOG(void)
 
 /////////////////////////////////////////////////////////
 //
-// eogEvent()
+// handleEndGameEvent()
 //
-static xWORD eogEvent(xcEvent *p_e)
+static xWORD handleEndGameEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -209,9 +209,9 @@ static xWORD eogEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// eogLegal()
+// updateEndGameControls()
 //
-static void eogLegal(void)
+static void updateEndGameControls(void)
 {
 	xBOOL fCanFinish = (xCommMyNumber() == 0);
 	if (!fCanFinish) {
@@ -236,9 +236,9 @@ static void eogLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// eogCursor()
+// updateEndGameCursor()
 //
-static void eogCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEndGameCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -249,9 +249,9 @@ static void eogCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// eogPrePost()
+// handleEndGameLifecycle()
 //
-static void eogPrePost(xWORD p_nFlag)
+static void handleEndGameLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -287,9 +287,9 @@ static void eogPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// eogDraw()
+// drawEndGameElement()
 //
-static void eogDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawEndGameElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_EOG:

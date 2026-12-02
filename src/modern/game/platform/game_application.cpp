@@ -53,8 +53,8 @@ WAR3_SCRIPT gWar3Script;
 //static void myParseParam(LPCTSTR lpszParam, BOOL bFlag, BOOL bLast);
 //void (*g_pfnParseParam)(LPCTSTR lpszParam, BOOL bFlag, BOOL bLast)=myParseParam;
 //static xWORD nParam=0;
-static void actOnSwitches(void);
-static void initScript(void);
+static void applyCommandLineOptions(void);
+static void initializeStartupScriptDefaults(void);
 
 extern char gCDDrive;
 
@@ -72,11 +72,11 @@ BOOL SageInit(void)
 #endif
 
 	// Zero the Gamedata Memory
-	initScript();
+	initializeStartupScriptDefaults();
 	ZeroMemory(&g,sizeof(g)); // This may be a Win95 function????
 
 	// Command Line
-	actOnSwitches();
+	applyCommandLineOptions();
 
 	// Locate optional CD music and videos.
 	detectCD();
@@ -354,9 +354,9 @@ static void myParseParam(LPCTSTR lpszParam, BOOL bFlag, BOOL bLast)
 }
 */
 
-static void doSwitch(char *str, xWORD *ind);
+static void applyCommandLineOption(char *str, xWORD *ind);
 
-static void actOnSwitches(void)
+static void applyCommandLineOptions(void)
 {
 	char str[512];
 	xWORD ind=0;
@@ -383,14 +383,14 @@ static void actOnSwitches(void)
 				continue;
 			}
 #endif
-			doSwitch(str,&ind);
+			applyCommandLineOption(str,&ind);
 		}
 	}
 
 	return;
 }
 
-static void initScript(void)
+static void initializeStartupScriptDefaults(void)
 {
 	gWar3Script.fUsed = FALSE;
 	gWar3Script.fAutoAdvance = FALSE;
@@ -437,7 +437,7 @@ static void initScript(void)
 }
 
 
-static void doSwitch(char *str, xWORD *pind)
+static void applyCommandLineOption(char *str, xWORD *pind)
 {
 	xWORD i,nData,n_ind;
 	xWORD ind = *pind;

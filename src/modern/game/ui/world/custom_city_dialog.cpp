@@ -19,10 +19,10 @@
 
 
 // Static function declarations
-static xWORD custcitEvent(xcEvent *p_e);
-static void custcitLegal(void);
-static void custcitCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void custcitPrePost(xWORD p_nFlag);
+static xWORD handleCustomCityEvent(xcEvent *p_e);
+static void updateCustomCityControls(void);
+static void updateCustomCityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCustomCityLifecycle(xWORD p_nFlag);
 static void custcitDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_custcit(BOOL p_fDrawAll);
 
@@ -39,7 +39,7 @@ void openCustcit(OPTIONS *p_pOpt)
 	if (!l_pSaveOptions) return;
 	*l_pSaveOptions = *p_pOpt;
 
-    gDisplay.xOpenDialog(DLG_CUSTCIT, custcitEvent, custcitLegal, custcitCursor, custcitPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_CUSTCIT, handleCustomCityEvent, updateCustomCityControls, updateCustomCityCursor, handleCustomCityLifecycle, NULL);
 
     draw_custcit(TRUE);
     xLegalButtons();
@@ -50,9 +50,9 @@ void openCustcit(OPTIONS *p_pOpt)
 
 /////////////////////////////////////////////////////////
 //
-// custcitEvent()
+// handleCustomCityEvent()
 //
-static xWORD custcitEvent(xcEvent *p_e)
+static xWORD handleCustomCityEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -140,9 +140,9 @@ static xWORD custcitEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// custcitLegal()
+// updateCustomCityControls()
 //
-static void custcitLegal(void)
+static void updateCustomCityControls(void)
 {
 	xWORD i;
 
@@ -165,9 +165,9 @@ static void custcitLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// custcitCursor()
+// updateCustomCityCursor()
 //
-static void custcitCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCustomCityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -178,9 +178,9 @@ static void custcitCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// custcitPrePost()
+// handleCustomCityLifecycle()
 //
-static void custcitPrePost(xWORD p_nFlag)
+static void handleCustomCityLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD ftorderEvent(xcEvent *p_e);
-static void ftorderLegal(void);
-static void ftorderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void ftorderPrePost(xWORD p_nFlag);
-static void ftorderDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleFightOrderEvent(xcEvent *p_e);
+static void updateFightOrderControls(void);
+static void updateFightOrderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleFightOrderLifecycle(xWORD p_nFlag);
+static void drawFightOrderElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_ftorder(BOOL p_fDrawAll);
 
 static void defaultTypeOrder(xWORD p_nSide);
@@ -81,7 +81,7 @@ void openFtorder(void)
 	}
 
 	// Open dialog
-    gDisplay.xOpenDialog(DLG_FTORDER, ftorderEvent, ftorderLegal, ftorderCursor, ftorderPrePost, ftorderDraw);
+    gDisplay.xOpenDialog(DLG_FTORDER, handleFightOrderEvent, updateFightOrderControls, updateFightOrderCursor, handleFightOrderLifecycle, drawFightOrderElement);
 
     draw_ftorder(TRUE);
     xLegalButtons();
@@ -95,9 +95,9 @@ void openFtorder(void)
 
 /////////////////////////////////////////////////////////
 //
-// ftorderEvent()
+// handleFightOrderEvent()
 //
-static xWORD ftorderEvent(xcEvent *p_e)
+static xWORD handleFightOrderEvent(xcEvent *p_e)
 {
 	xWORD fo[MAXFO];
 	xWORD i,x,y,id,temp;
@@ -231,9 +231,9 @@ static xWORD ftorderEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// ftorderLegal()
+// updateFightOrderControls()
 //
-static void ftorderLegal(void)
+static void updateFightOrderControls(void)
 {
 	if (l_nIndex >= 0 && l_nIndex < l_nMax-1)
 		xSetButton(BUTT_NEXT,xk_UP);
@@ -256,9 +256,9 @@ static void ftorderLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// ftorderCursor()
+// updateFightOrderCursor()
 //
-static void ftorderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateFightOrderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -270,9 +270,9 @@ static void ftorderCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// ftorderPrePost()
+// handleFightOrderLifecycle()
 //
-static void ftorderPrePost(xWORD p_nFlag)
+static void handleFightOrderLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -308,9 +308,9 @@ static void ftorderPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// ftorderDraw()
+// drawFightOrderElement()
 //
-static void ftorderDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawFightOrderElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD i,x,y;
 	xID idFrame;

@@ -28,11 +28,11 @@
 
 
 // Static function declarations
-static xWORD teleprtEvent(xcEvent *p_e);
-static void teleprtLegal(void);
-static void teleprtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void teleprtPrePost(xWORD p_nFlag);
-static void teleprtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleTeleportEvent(xcEvent *p_e);
+static void updateTeleportControls(void);
+static void updateTeleportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleTeleportLifecycle(xWORD p_nFlag);
+static void drawTeleportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_teleprt(BOOL p_fDrawAll);
 
 
@@ -46,7 +46,7 @@ void openTeleprt(void)
  	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_VECTORTO,-1);
 
-    gDisplay.xOpenDialog(DLG_TELEPRT, teleprtEvent, teleprtLegal, teleprtCursor, teleprtPrePost, teleprtDraw);
+    gDisplay.xOpenDialog(DLG_TELEPRT, handleTeleportEvent, updateTeleportControls, updateTeleportCursor, handleTeleportLifecycle, drawTeleportElement);
 
     draw_teleprt(TRUE);
     xLegalButtons();
@@ -57,9 +57,9 @@ void openTeleprt(void)
 
 /////////////////////////////////////////////////////////
 //
-// teleprtEvent()
+// handleTeleportEvent()
 //
-static xWORD teleprtEvent(xcEvent *p_e)
+static xWORD handleTeleportEvent(xcEvent *p_e)
 {
 	xWORD c,lx,ly,x,y;
 
@@ -135,9 +135,9 @@ static xWORD teleprtEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// teleprtLegal()
+// updateTeleportControls()
 //
-static void teleprtLegal(void)
+static void updateTeleportControls(void)
 {
     xSetButton(PAD_STRAT,xk_UP);
     xSetButton(BUTT_DONE,xk_UP);
@@ -148,9 +148,9 @@ static void teleprtLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// teleprtCursor()
+// updateTeleportCursor()
 //
-static void teleprtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateTeleportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -185,9 +185,9 @@ static void teleprtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// teleprtPrePost()
+// handleTeleportLifecycle()
 //
-static void teleprtPrePost(xWORD p_nFlag)
+static void handleTeleportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -223,9 +223,9 @@ static void teleprtPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// teleprtDraw()
+// drawTeleportElement()
 //
-static void teleprtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawTeleportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

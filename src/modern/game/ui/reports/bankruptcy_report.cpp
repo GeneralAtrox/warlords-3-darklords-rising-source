@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD bankrptEvent(xcEvent *p_e);
-static void bankrptLegal(void);
-static void bankrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void bankrptPrePost(xWORD p_nFlag);
-static void bankrptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleBankruptcyReportEvent(xcEvent *p_e);
+static void updateBankruptcyReportControls(void);
+static void updateBankruptcyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleBankruptcyReportLifecycle(xWORD p_nFlag);
+static void drawBankruptcyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_bankrpt(BOOL p_fDrawAll);
 
 static xWORD l_nDeserted=0;
@@ -49,7 +49,7 @@ static xWORD l_nDeserted=0;
 //
 void openBankrpt(void)
 {
-    gDisplay.xOpenDialog(DLG_BANKRPT, bankrptEvent, bankrptLegal, bankrptCursor, bankrptPrePost, bankrptDraw);
+    gDisplay.xOpenDialog(DLG_BANKRPT, handleBankruptcyReportEvent, updateBankruptcyReportControls, updateBankruptcyReportCursor, handleBankruptcyReportLifecycle, drawBankruptcyReportElement);
 
     draw_bankrpt(TRUE);
     xLegalButtons();
@@ -60,9 +60,9 @@ void openBankrpt(void)
 
 /////////////////////////////////////////////////////////
 //
-// bankrptEvent()
+// handleBankruptcyReportEvent()
 //
-static xWORD bankrptEvent(xcEvent *p_e)
+static xWORD handleBankruptcyReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -115,9 +115,9 @@ static xWORD bankrptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// bankrptLegal()
+// updateBankruptcyReportControls()
 //
-static void bankrptLegal(void)
+static void updateBankruptcyReportControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -127,9 +127,9 @@ static void bankrptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// bankrptCursor()
+// updateBankruptcyReportCursor()
 //
-static void bankrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateBankruptcyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -140,9 +140,9 @@ static void bankrptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// bankrptPrePost()
+// handleBankruptcyReportLifecycle()
 //
-static void bankrptPrePost(xWORD p_nFlag)
+static void handleBankruptcyReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -175,7 +175,7 @@ static void bankrptPrePost(xWORD p_nFlag)
     return;
 }
 
-static void bankrptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawBankruptcyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	switch (p_id) {
 	case IM_BANKRUPT:

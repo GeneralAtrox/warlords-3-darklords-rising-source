@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD chscapsEvent(xcEvent *p_e);
-static void chscapsLegal(void);
-static void chscapsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chscapsPrePost(xWORD p_nFlag);
-static void chscapsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleChooseCapitalsEvent(xcEvent *p_e);
+static void updateChooseCapitalsControls(void);
+static void updateChooseCapitalsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleChooseCapitalsLifecycle(xWORD p_nFlag);
+static void drawChooseCapitalsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chscaps(BOOL p_fDrawAll);
 
 static xBOOL l_fAllDone[MAX_PLAYERS] = {0,0,0,0,0,0,0,0};
@@ -120,7 +120,7 @@ void openChscaps(void)
  	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_CHOOSECAPS,-1);
 
-    gDisplay.xOpenDialog(DLG_CHSCAPS, chscapsEvent, chscapsLegal, chscapsCursor, chscapsPrePost, chscapsDraw);
+    gDisplay.xOpenDialog(DLG_CHSCAPS, handleChooseCapitalsEvent, updateChooseCapitalsControls, updateChooseCapitalsCursor, handleChooseCapitalsLifecycle, drawChooseCapitalsElement);
 
     draw_chscaps(TRUE);
     xLegalButtons();
@@ -136,9 +136,9 @@ void openChscaps(void)
 
 /////////////////////////////////////////////////////////
 //
-// chscapsEvent()
+// handleChooseCapitalsEvent()
 //
-static xWORD chscapsEvent(xcEvent *p_e)
+static xWORD handleChooseCapitalsEvent(xcEvent *p_e)
 {
 	xWORD i;
 	xWORD c,lx,ly,x,y;
@@ -235,9 +235,9 @@ static xWORD chscapsEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chscapsLegal()
+// updateChooseCapitalsControls()
 //
-static void chscapsLegal(void)
+static void updateChooseCapitalsControls(void)
 {
 	if (l_fDoingAI || l_fAllDone[xCommMyNumber()])
 		xSetButton(PAD_STRAT,xk_NOTACTIVE);
@@ -255,9 +255,9 @@ static void chscapsLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// chscapsCursor()
+// updateChooseCapitalsCursor()
 //
-static void chscapsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateChooseCapitalsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -268,9 +268,9 @@ static void chscapsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chscapsPrePost()
+// handleChooseCapitalsLifecycle()
 //
-static void chscapsPrePost(xWORD p_nFlag)
+static void handleChooseCapitalsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -306,9 +306,9 @@ static void chscapsPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// chscapsDraw()
+// drawChooseCapitalsElement()
 //
-static void chscapsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawChooseCapitalsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRAT:

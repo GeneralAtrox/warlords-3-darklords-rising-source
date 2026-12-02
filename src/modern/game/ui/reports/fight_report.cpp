@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD frptEvent(xcEvent *p_e);
-static void frptLegal(void);
-static void frptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void frptPrePost(xWORD p_nFlag);
-static void frptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleFightReportEvent(xcEvent *p_e);
+static void updateFightReportControls(void);
+static void updateFightReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleFightReportLifecycle(xWORD p_nFlag);
+static void drawFightReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_frpt(BOOL p_fDrawAll);
 
 static xWORD findClosestFight(xWORD x, xWORD y);
@@ -72,7 +72,7 @@ void openFrpt(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_FRPT,l_nIndex);
 
-    gDisplay.xOpenDialog(DLG_FRPT, frptEvent, frptLegal, frptCursor, frptPrePost, frptDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_FRPT, handleFightReportEvent, updateFightReportControls, updateFightReportCursor, handleFightReportLifecycle, drawFightReportElement,-1,-1,-1,TRUE);
 
     draw_frpt(TRUE);
     xLegalButtons();
@@ -83,9 +83,9 @@ void openFrpt(void)
 
 /////////////////////////////////////////////////////////
 //
-// frptEvent()
+// handleFightReportEvent()
 //
-static xWORD frptEvent(xcEvent *p_e)
+static xWORD handleFightReportEvent(xcEvent *p_e)
 {
 	xWORD lx,ly,x,y;
 
@@ -197,9 +197,9 @@ static xWORD frptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// frptLegal()
+// updateFightReportControls()
 //
-static void frptLegal(void)
+static void updateFightReportControls(void)
 {
     xSetButton(PAD_STRAT,xk_UP);
     xSetButton(BUTT_VICTORIES,xk_UP);
@@ -220,9 +220,9 @@ static void frptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// frptCursor()
+// updateFightReportCursor()
 //
-static void frptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateFightReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -234,9 +234,9 @@ static void frptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// frptPrePost()
+// handleFightReportLifecycle()
 //
-static void frptPrePost(xWORD p_nFlag)
+static void handleFightReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -273,9 +273,9 @@ static void frptPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// frptDraw()
+// drawFightReportElement()
 //
-static void frptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawFightReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 	xWORD i,cnt;

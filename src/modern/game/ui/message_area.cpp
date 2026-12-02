@@ -92,7 +92,7 @@ xBOOL cMessageArea::Init(xWORD p_nX, xWORD p_nY, xWORD p_nW, xWORD p_nH)
 }
 
 
-xWORD cMessageArea::GetMessageAt(xWORD p_nX,xWORD p_nY)
+xWORD cMessageArea::GetMessageIndexAt(xWORD p_nX,xWORD p_nY)
 {
 	if (!m_fInitialized) return -1;
 
@@ -115,7 +115,7 @@ xBOOL cMessageArea::Contains(xWORD p_nX,xWORD p_nY)
 	return TRUE;
 }
 
-void  cMessageArea::ActOnMessage(xWORD p_nIndex)
+void  cMessageArea::CentreOnMessageLocation(xWORD p_nIndex)
 {
 	if (!m_fInitialized) return;
 

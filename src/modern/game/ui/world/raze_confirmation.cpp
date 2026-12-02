@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD chkrazeEvent(xcEvent *p_e);
-static void chkrazeLegal(void);
-static void chkrazeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void chkrazePrePost(xWORD p_nFlag);
-static void chkrazeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleRazeConfirmationEvent(xcEvent *p_e);
+static void updateRazeConfirmationControls(void);
+static void updateRazeConfirmationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleRazeConfirmationLifecycle(xWORD p_nFlag);
+static void drawRazeConfirmationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_chkraze(BOOL p_fDrawAll);
 
 
@@ -53,7 +53,7 @@ void openChkraze(xWORD p_nType, xWORD p_nData)
 	l_nType = p_nType;
 	l_nData = p_nData;
 
-    gDisplay.xOpenDialog(DLG_CHKRAZE, chkrazeEvent, chkrazeLegal, chkrazeCursor, chkrazePrePost, chkrazeDraw);
+    gDisplay.xOpenDialog(DLG_CHKRAZE, handleRazeConfirmationEvent, updateRazeConfirmationControls, updateRazeConfirmationCursor, handleRazeConfirmationLifecycle, drawRazeConfirmationElement);
 
     draw_chkraze(TRUE);
     xLegalButtons();
@@ -64,9 +64,9 @@ void openChkraze(xWORD p_nType, xWORD p_nData)
 
 /////////////////////////////////////////////////////////
 //
-// chkrazeEvent()
+// handleRazeConfirmationEvent()
 //
-static xWORD chkrazeEvent(xcEvent *p_e)
+static xWORD handleRazeConfirmationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -134,9 +134,9 @@ static xWORD chkrazeEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// chkrazeLegal()
+// updateRazeConfirmationControls()
 //
-static void chkrazeLegal(void)
+static void updateRazeConfirmationControls(void)
 {
     xSetButton(BUTT_OKAY,xk_UP);
     xSetButton(BUTT_CANCEL,xk_UP);
@@ -147,9 +147,9 @@ static void chkrazeLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// chkrazeCursor()
+// updateRazeConfirmationCursor()
 //
-static void chkrazeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateRazeConfirmationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -161,9 +161,9 @@ static void chkrazeCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// chkrazePrePost()
+// handleRazeConfirmationLifecycle()
 //
-static void chkrazePrePost(xWORD p_nFlag)
+static void handleRazeConfirmationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -199,9 +199,9 @@ static void chkrazePrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// chkrazeDraw()
+// drawRazeConfirmationElement()
 //
-static void chkrazeDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawRazeConfirmationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_RAZE:

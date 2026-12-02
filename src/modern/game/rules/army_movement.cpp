@@ -191,7 +191,7 @@ short findMovePath(short p_side, MOVEPATH *p_mp)
 
 	// Costing
 	//p_mp->nMaxAllowed = generateCosting(&mv, gCurrent[p_side].nMove, cost);
-	p_mp->nMaxAllowed = newGenerateCosting(p_side, gCurrent[p_side].nMove, cost, atSea);
+	p_mp->nMaxAllowed = evaluateMovePathCosts(p_side, gCurrent[p_side].nMove, cost, atSea);
 	for (i=0;i<num;i++) {
 		//p_mp->nMPsLeft[i] = atSea[i] ? - cost[i] : cost[i];
 		if (cost[i] != NOT_SELECTED) 

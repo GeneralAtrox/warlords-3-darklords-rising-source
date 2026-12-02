@@ -877,7 +877,7 @@ static void aScanForEnemyHeros(short p_x, short p_y)
 			if (! lowestMpAroundCity(acy, &xq, &yq, &sea, &cost, g_currentPlayer)) continue;
 		}
 		testCombat = testThisCombat(ax, ay);
-		atWar = amIAtWarWith(g.Army[ar].bOwner);
+		atWar = isHostileToCurrentAI(g.Army[ar].bOwner);
 
 		temp = max(0, 30 - cost) + xDice(1,6,0);
 		//sprintf(tempStr, "Value %2d Hero %d (%d, %d) com %d cost %d war %d in City %s", 

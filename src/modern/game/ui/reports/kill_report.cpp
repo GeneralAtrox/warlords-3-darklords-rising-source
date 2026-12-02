@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD rptkillEvent(xcEvent *p_e);
-static void rptkillLegal(void);
-static void rptkillCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptkillPrePost(xWORD p_nFlag);
-static void rptkillDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleKillReportEvent(xcEvent *p_e);
+static void updateKillReportControls(void);
+static void updateKillReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleKillReportLifecycle(xWORD p_nFlag);
+static void drawKillReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptkill(BOOL p_fDrawAll);
 
 static xWORD l_nSide;
@@ -50,7 +50,7 @@ void openRptkill(void)
 {
 	l_nSide = g.nThisPlayer;
 
-    gDisplay.xOpenDialog(DLG_RPTKILL, rptkillEvent, rptkillLegal, rptkillCursor, rptkillPrePost, rptkillDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTKILL, handleKillReportEvent, updateKillReportControls, updateKillReportCursor, handleKillReportLifecycle, drawKillReportElement,-1,-1,-1,TRUE);
 
     draw_rptkill(TRUE);
     xLegalButtons();
@@ -61,9 +61,9 @@ void openRptkill(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptkillEvent()
+// handleKillReportEvent()
 //
-static xWORD rptkillEvent(xcEvent *p_e)
+static xWORD handleKillReportEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -146,9 +146,9 @@ static xWORD rptkillEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptkillLegal()
+// updateKillReportControls()
 //
-static void rptkillLegal(void)
+static void updateKillReportControls(void)
 {
 	xWORD i;
 
@@ -171,9 +171,9 @@ static void rptkillLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptkillCursor()
+// updateKillReportCursor()
 //
-static void rptkillCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateKillReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -185,9 +185,9 @@ static void rptkillCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptkillPrePost()
+// handleKillReportLifecycle()
 //
-static void rptkillPrePost(xWORD p_nFlag)
+static void handleKillReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -224,9 +224,9 @@ static void rptkillPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptkillDraw()
+// drawKillReportElement()
 //
-static void rptkillDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawKillReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 

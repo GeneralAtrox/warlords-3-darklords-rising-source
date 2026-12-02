@@ -417,7 +417,7 @@ short idealGarrison(short p_cy)
 		normOps = min(100, g_AIMatrix.link[ncy][k].linkPt[LINK_NORMAL].ops);
 		if (! normOps) continue;
 
-		if (! amIAtWarWith(g.City[ncy].bOwner)) continue;
+		if (! isHostileToCurrentAI(g.City[ncy].bOwner)) continue;
 
 		if (normOps <= 20) garNum++;
 		else notMine++;
@@ -926,7 +926,7 @@ short idealGarrison(short p_cy)
 		normOps = min(100, g_AIMatrix.link[ncy][k].linkPt[LINK_NORMAL].ops);
 		if (! normOps) continue;
 
-		if (! amIAtWarWith(g.City[ncy].bOwner)) continue;
+		if (! isHostileToCurrentAI(g.City[ncy].bOwner)) continue;
 
 		if (normOps <= 20) garNum++;
 		else notMine++;

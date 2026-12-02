@@ -32,10 +32,10 @@ extern char gNickName[80];
 
 
 // Static function declarations
-static xWORD syschatEvent(xcEvent *p_e);
-static void syschatLegal(void);
-static void syschatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void syschatPrePost(xWORD p_nFlag);
+static xWORD handleSystemChatEvent(xcEvent *p_e);
+static void updateSystemChatControls(void);
+static void updateSystemChatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSystemChatLifecycle(xWORD p_nFlag);
 static void syschatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_syschat(BOOL p_fDrawAll);
 
@@ -53,7 +53,7 @@ static xBOOL l_fInChat = FALSE;
 //
 void openSyschat(void)
 {
-    gDisplay.xOpenDialog(DLG_SYSCHAT, syschatEvent, syschatLegal, syschatCursor, syschatPrePost, syschatDraw);
+    gDisplay.xOpenDialog(DLG_SYSCHAT, handleSystemChatEvent, updateSystemChatControls, updateSystemChatCursor, handleSystemChatLifecycle, syschatDraw);
 
  	xActivateStre(EDIT_MESSAGE);
 	xSetCheckbox(BUTT_MUTE,l_fMute);
@@ -68,9 +68,9 @@ void openSyschat(void)
 
 /////////////////////////////////////////////////////////
 //
-// syschatEvent()
+// handleSystemChatEvent()
 //
-static xWORD syschatEvent(xcEvent *p_e)
+static xWORD handleSystemChatEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -148,9 +148,9 @@ static xWORD syschatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// syschatLegal()
+// updateSystemChatControls()
 //
-static void syschatLegal(void)
+static void updateSystemChatControls(void)
 {
     xSetButton(EDIT_MESSAGE,xk_UP);
     xSetButton(BUTT_MUTE,xk_UP);
@@ -162,9 +162,9 @@ static void syschatLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// syschatCursor()
+// updateSystemChatCursor()
 //
-static void syschatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSystemChatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -175,9 +175,9 @@ static void syschatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// syschatPrePost()
+// handleSystemChatLifecycle()
 //
-static void syschatPrePost(xWORD p_nFlag)
+static void handleSystemChatLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

@@ -437,7 +437,7 @@ RECT *xcViewObj::xGetRect(RECT *p_prect)
 /////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////
 
-static xVIEWMOD *xGetViewMod(xID id)
+static xVIEWMOD *findViewModifierByObjectId(xID id)
 {
 	xWORD i;
 	xVIEWMOD *pret=NULL;
@@ -491,7 +491,7 @@ xBOOL xViewModXY(xID idObject, xINT *iX, xINT *iY)
 		*iY += l_vmhdr.iOffY;
 		break;
 	case xk_VM_LIST:
-		pvm = xGetViewMod(idObject);
+		pvm = findViewModifierByObjectId(idObject);
 		if (!pvm) return TRUE;
 		if (!pvm->fUsed) return FALSE;
 		*iX = pvm->iX;
@@ -513,7 +513,7 @@ xBOOL xViewModX2Y2(xID idObject, xINT *iX2, xINT *iY2)
 		*iY2 += l_vmhdr.iOffY;
 		break;
 	case xk_VM_LIST:
-		pvm = xGetViewMod(idObject);
+		pvm = findViewModifierByObjectId(idObject);
 		if (!pvm) return TRUE;
 		if (!pvm->fUsed) return FALSE;
 		*iX2 = pvm->iX + pvm->iWidth - 1;
@@ -534,7 +534,7 @@ xBOOL xViewModWH(xID idObject, xINT *iW, xINT *iH)
 		// No change
 		break;
 	case xk_VM_LIST:
-		pvm = xGetViewMod(idObject);
+		pvm = findViewModifierByObjectId(idObject);
 		if (!pvm) return TRUE;
 		if (!pvm->fUsed) return FALSE;
 		*iW = pvm->iWidth;

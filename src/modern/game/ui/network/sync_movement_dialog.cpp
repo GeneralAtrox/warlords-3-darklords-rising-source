@@ -33,10 +33,10 @@
 
 
 // Static function declarations
-static xWORD syncmovEvent(xcEvent *p_e);
-static void syncmovLegal(void);
-static void syncmovCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void syncmovPrePost(xWORD p_nFlag);
+static xWORD handleSyncMovementEvent(xcEvent *p_e);
+static void updateSyncMovementControls(void);
+static void updateSyncMovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSyncMovementLifecycle(xWORD p_nFlag);
 static void syncmovDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_syncmov(BOOL p_fDrawAll);
 
@@ -51,7 +51,7 @@ void openSyncmov(void)
 {
 	l_nCircular = 0;
 
-    gDisplay.xOpenDialog(DLG_SYNCMOV, syncmovEvent, syncmovLegal, syncmovCursor, syncmovPrePost, syncmovDraw);
+    gDisplay.xOpenDialog(DLG_SYNCMOV, handleSyncMovementEvent, updateSyncMovementControls, updateSyncMovementCursor, handleSyncMovementLifecycle, syncmovDraw);
 
     draw_syncmov(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openSyncmov(void)
 
 /////////////////////////////////////////////////////////
 //
-// syncmovEvent()
+// handleSyncMovementEvent()
 //
-static xWORD syncmovEvent(xcEvent *p_e)
+static xWORD handleSyncMovementEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -123,9 +123,9 @@ static xWORD syncmovEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// syncmovLegal()
+// updateSyncMovementControls()
 //
-static void syncmovLegal(void)
+static void updateSyncMovementControls(void)
 {
     xRefresh();
     return;
@@ -134,9 +134,9 @@ static void syncmovLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// syncmovCursor()
+// updateSyncMovementCursor()
 //
-static void syncmovCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSyncMovementCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -148,9 +148,9 @@ static void syncmovCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// syncmovPrePost()
+// handleSyncMovementLifecycle()
 //
-static void syncmovPrePost(xWORD p_nFlag)
+static void handleSyncMovementLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

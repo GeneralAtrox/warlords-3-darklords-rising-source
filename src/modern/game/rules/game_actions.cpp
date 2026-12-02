@@ -63,7 +63,7 @@ static xWORD l_nTreacheryX;
 static xWORD l_nTreacheryY;
 static void doTreachery(xBOOL p_fDoIt);
 
-xWORD stratType(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags/*=0*/)
+xWORD resolveStrategicMapAction(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags/*=0*/)
 {
 	xWORD nX,nY,nExtraX,nExtraY/*, cit*/;
 
@@ -92,7 +92,7 @@ xWORD stratType(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testO
 	return ACT_NULL;
 }
 
-xWORD tacType(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags/*=0*/, xBOOL p_fDown/*=TRUE*/)
+xWORD resolveTacticalMapAction(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags/*=0*/, xBOOL p_fDown/*=TRUE*/)
 {
 	short mx,my,x,y,oldx,oldy;
 	short a,ca,ch,own,cax=0,cay=0,dx,dy,anum,cit=-1,citlvl,rui=-1,seen=0,sit=-1;

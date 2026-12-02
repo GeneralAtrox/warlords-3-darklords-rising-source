@@ -11,5 +11,5 @@ Does not come with any assets, you will need the [Steam version](https://store.s
 - [Historical versions](src/versions/README.md)
 - [Patch comparison](research/patch-comparison.md)
 - [Function call maps](research/callgraph/README.md)
-- [Refactor plan](research/refactor-plan.md)
+- [Function names and refactor history](research/refactor-plan.md)
 - [Loop changes and their proofs](research/loop-exits.md)

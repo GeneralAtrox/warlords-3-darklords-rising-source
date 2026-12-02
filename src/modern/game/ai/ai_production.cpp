@@ -48,11 +48,11 @@ static short l_armyTypeCurrent;
 static unsigned short l_armyTypes, l_armyFlags[MAX_AS_REGULAR];
 
 static short rebuildThisCity	(short p_cy, short p_type, short p_army);
-static short canISpendMoney		(short p_spend, short p_cy, short p_quest, short *p_error);
+static short canFundCityProduction		(short p_spend, short p_cy, short p_quest, short *p_error);
 static short adviseBestArmy		(short p_type);
 static void buildUpThisCity		(short p_cy, short p_army);
-static void creatArmyIds		(void);
-static short goGetAnArmyToProd	(short p_cy, short *p_prodNum);
+static void classifyArmyProductionRoles		(void);
+static short chooseCityArmyProductionSlot	(short p_cy, short *p_prodNum);
 static void defineSearchingArmy	(void);
 
 /*------------------------------------------------------------*/
@@ -60,7 +60,7 @@ static void defineSearchingArmy	(void);
 */
 void setProductionArmies(void)
 {
-	creatArmyIds();
+	classifyArmyProductionRoles();
 	if (g.AI_PD[g_currentPlayer].searcher == AI_NO_ARMY_DEFINED) {
 		defineSearchingArmy();
 	}
@@ -76,7 +76,7 @@ void doProduction(void)
 
 	l_line = 1;
 	if (l_armyTypeCurrent != g_currentPlayer)
-		creatArmyIds();
+		classifyArmyProductionRoles();
 
 	for (cy=g.nMaxCities; cy--;) {
 		if (g.City[cy].bOwner != g_currentPlayer) continue;
@@ -91,7 +91,7 @@ void doProduction(void)
 		g.City[cy].bOrderTo = CITY_NOT_CONNECTED;
 
 		// try to get a proper army or just produce best one
-		if (! goGetAnArmyToProd(cy, &prodNum)) {
+		if (! chooseCityArmyProductionSlot(cy, &prodNum)) {
 			prodNum = g.City[cy].bNumProd - 1;
 		}
 		prodType = g.City[cy].bProd[prodNum];
@@ -128,7 +128,7 @@ static short rebuildThisCity(short p_cy, short p_type, short p_army)
 
 
 	newCost = g.ArmyData.Army[g_currentPlayer][adviceArmy].nNewCost;
-	spendOk = canISpendMoney(newCost, p_cy, FALSE, &error);
+	spendOk = canFundCityProduction(newCost, p_cy, FALSE, &error);
 	if (! spendOk) {
 #if 0
 		static char *reason[] = {"", "No H. & <1000gp", "No H. & No Prod & < 1500gp", 
@@ -156,9 +156,9 @@ static short rebuildThisCity(short p_cy, short p_type, short p_army)
 }
 
 /*------------------------------------------------------------*/
-/* 	canISpendMoney : 970508
+/* 	canFundCityProduction : 970508
 */
-static short canISpendMoney(short p_spend, short p_cy, short p_quest, short *p_error)
+static short canFundCityProduction(short p_spend, short p_cy, short p_quest, short *p_error)
 {
 	long currentGold = g.Player[g_currentPlayer].lGold;
 	short productionInCity = g.City[p_cy].bNumProd;
@@ -284,7 +284,7 @@ short getArmyValue(short p_army, short p_random)
 	short temp;
 
 	if (l_armyTypeCurrent != g_currentPlayer)
-		creatArmyIds();
+		classifyArmyProductionRoles();
 
 	short hits = g.ArmyData.Army[g_currentPlayer][p_army].bHits;
 	short strn = g.ArmyData.Army[g_currentPlayer][p_army].bStrength;
@@ -315,9 +315,9 @@ static void buildUpThisCity(short p_cy, short p_army)
 }
 
 /*------------------------------------------------------------*/
-/* 	creatArmyIds : 970227
+/* 	classifyArmyProductionRoles : 970227
 */
-static void creatArmyIds(void)
+static void classifyArmyProductionRoles(void)
 {
 	short k;
 
@@ -366,9 +366,9 @@ static void creatArmyIds(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	goGetAnArmyToProd : 970227
+/* 	chooseCityArmyProductionSlot : 970227
 */
-static short goGetAnArmyToProd(short p_cy, short *p_prodNum)
+static short chooseCityArmyProductionSlot(short p_cy, short *p_prodNum)
 {
 	short k, ar, tryToBuild;
 	short cityStatus = g.AI_PD[g_currentPlayer].cityStatus[p_cy];
@@ -569,7 +569,7 @@ short buildUpCity(short p_cy, short p_toLevel, short p_aGrade)
 	currentGold = g.Player[g_currentPlayer].lGold;
 	if (costToBuild >= currentGold) return FALSE;
 
-	spendOk = canISpendMoney(costToBuild, p_cy, p_aGrade ? TRUE : FALSE, &error);
+	spendOk = canFundCityProduction(costToBuild, p_cy, p_aGrade ? TRUE : FALSE, &error);
 
 	sprintf(tempStr, "Try to get a quest at %s", g.City[p_cy].szName);
 	setupPrintMatrix(2, tempStr);

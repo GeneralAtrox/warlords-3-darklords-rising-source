@@ -16,7 +16,7 @@
 
 
 extern short lowestMpAroundCity	(short p_cy, short *p_x, short *p_y, short *p_sea, short *p_ops, short p_player);
-extern xBOOL lordsCurmv0		(short *xc, short *yc, short kyprs);
+extern xBOOL stepMapCoordinates		(short *xc, short *yc, short kyprs);
 extern void waitPrint			(char *p_str);
 extern short isArmyFlying		(short p_ar, short p_player);
 extern void setTestArmy			(short p_army);

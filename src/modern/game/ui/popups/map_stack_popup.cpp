@@ -40,11 +40,11 @@
 
 
 // Static function declarations
-static xWORD popnstkEvent(xcEvent *p_e);
-static void popnstkLegal(void);
-static void popnstkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popnstkPrePost(xWORD p_nFlag);
-static void popnstkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleMapStackPopupEvent(xcEvent *p_e);
+static void updateMapStackPopupControls(void);
+static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleMapStackPopupLifecycle(xWORD p_nFlag);
+static void drawMapStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popnstk(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
@@ -100,7 +100,7 @@ void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
 		xGetDialogCentreCoords(DLG_POPSTAK,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPNSTK, popnstkEvent, popnstkLegal, popnstkCursor, popnstkPrePost, popnstkDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPNSTK, handleMapStackPopupEvent, updateMapStackPopupControls, updateMapStackPopupCursor, handleMapStackPopupLifecycle, drawMapStackPopupElement, iX, iY);
 
 	iX = p_nX;
 	iY = p_nY;
@@ -114,9 +114,9 @@ void openPopnstk(xWORD p_nX, xWORD p_nY, xWORD p_nMapX, xWORD p_nMapY)
 
 /////////////////////////////////////////////////////////
 //
-// popnstkEvent()
+// handleMapStackPopupEvent()
 //
-static xWORD popnstkEvent(xcEvent *p_e)
+static xWORD handleMapStackPopupEvent(xcEvent *p_e)
 {
 	xID id;
 	xINT iX,iY;
@@ -197,9 +197,9 @@ static xWORD popnstkEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popnstkLegal()
+// updateMapStackPopupControls()
 //
-static void popnstkLegal(void)
+static void updateMapStackPopupControls(void)
 {
 	xBOOL fLock = gTurn.GetLock();
 	
@@ -215,9 +215,9 @@ static void popnstkLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// popnstkCursor()
+// updateMapStackPopupCursor()
 //
-static void popnstkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateMapStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -287,9 +287,9 @@ static void popnstkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popnstkPrePost()
+// handleMapStackPopupLifecycle()
 //
-static void popnstkPrePost(xWORD p_nFlag)
+static void handleMapStackPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -325,9 +325,9 @@ static void popnstkPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// popnstkDraw()
+// drawMapStackPopupElement()
 //
-static void popnstkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawMapStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 	xWORD num,arr[40];

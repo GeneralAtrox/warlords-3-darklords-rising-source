@@ -32,10 +32,10 @@
 #define kl_MAXSTRING 16
 
 // Static function declarations
-static xWORD emlpwdEvent(xcEvent *p_e);
-static void emlpwdLegal(void);
-static void emlpwdCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void emlpwdPrePost(xWORD p_nFlag);
+static xWORD handleEmailPasswordEvent(xcEvent *p_e);
+static void updateEmailPasswordControls(void);
+static void updateEmailPasswordCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEmailPasswordLifecycle(xWORD p_nFlag);
 static void emlpwdDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_emlpwd(BOOL p_fDrawAll);
 
@@ -82,7 +82,7 @@ void openEmlpwd(char *p_szFile)
 	}
 	xFreeMem(pg);
 
-    gDisplay.xOpenDialog(DLG_EMLPWD, emlpwdEvent, emlpwdLegal, emlpwdCursor, emlpwdPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_EMLPWD, handleEmailPasswordEvent, updateEmailPasswordControls, updateEmailPasswordCursor, handleEmailPasswordLifecycle, NULL);
 
     draw_emlpwd(TRUE);
     xLegalButtons();
@@ -96,9 +96,9 @@ void openEmlpwd(char *p_szFile)
 
 /////////////////////////////////////////////////////////
 //
-// emlpwdEvent()
+// handleEmailPasswordEvent()
 //
-static xWORD emlpwdEvent(xcEvent *p_e)
+static xWORD handleEmailPasswordEvent(xcEvent *p_e)
 {
 
     switch (p_e->xGetType()) {
@@ -177,9 +177,9 @@ static xWORD emlpwdEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// emlpwdLegal()
+// updateEmailPasswordControls()
 //
-static void emlpwdLegal(void)
+static void updateEmailPasswordControls(void)
 {
     xSetButton(EDIT_STRING,xk_UP);
 
@@ -196,9 +196,9 @@ static void emlpwdLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// emlpwdCursor()
+// updateEmailPasswordCursor()
 //
-static void emlpwdCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEmailPasswordCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -209,9 +209,9 @@ static void emlpwdCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// emlpwdPrePost()
+// handleEmailPasswordLifecycle()
 //
-static void emlpwdPrePost(xWORD p_nFlag)
+static void handleEmailPasswordLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

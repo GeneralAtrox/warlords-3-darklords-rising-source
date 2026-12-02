@@ -47,11 +47,11 @@
 
 
 // Static function declarations
-static xWORD rwdqstEvent(xcEvent *p_e);
-static void rwdqstLegal(void);
-static void rwdqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rwdqstPrePost(xWORD p_nFlag);
-static void rwdqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleQuestRewardEvent(xcEvent *p_e);
+static void updateQuestRewardControls(void);
+static void updateQuestRewardCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleQuestRewardLifecycle(xWORD p_nFlag);
+static void drawQuestRewardElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rwdqst(BOOL p_fDrawAll);
 
 static xWORD l_nDiff;
@@ -103,7 +103,7 @@ void openRwdqst(void)
 
 	xSetBmapName(BM_ARMYTEMP,g.ArmyData.Hero[nCurr][g.Hero[hid].bClass].szPictureCode[g.Hero[hid].bSex],kPathHero);
 
-    gDisplay.xOpenDialog(DLG_RWDQST, rwdqstEvent, rwdqstLegal, rwdqstCursor, rwdqstPrePost, rwdqstDraw);
+    gDisplay.xOpenDialog(DLG_RWDQST, handleQuestRewardEvent, updateQuestRewardControls, updateQuestRewardCursor, handleQuestRewardLifecycle, drawQuestRewardElement);
 
     draw_rwdqst(TRUE);
     xLegalButtons();
@@ -117,9 +117,9 @@ void openRwdqst(void)
 
 /////////////////////////////////////////////////////////
 //
-// rwdqstEvent()
+// handleQuestRewardEvent()
 //
-static xWORD rwdqstEvent(xcEvent *p_e)
+static xWORD handleQuestRewardEvent(xcEvent *p_e)
 {
 	xWORD id;
 	QUEST_REWARD rwd;
@@ -195,9 +195,9 @@ static xWORD rwdqstEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rwdqstLegal()
+// updateQuestRewardControls()
 //
-static void rwdqstLegal(void)
+static void updateQuestRewardControls(void)
 {
 	xWORD i;
 
@@ -218,9 +218,9 @@ static void rwdqstLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rwdqstCursor()
+// updateQuestRewardCursor()
 //
-static void rwdqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateQuestRewardCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -232,9 +232,9 @@ static void rwdqstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rwdqstPrePost()
+// handleQuestRewardLifecycle()
 //
-static void rwdqstPrePost(xWORD p_nFlag)
+static void handleQuestRewardLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -273,9 +273,9 @@ static void rwdqstPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rwdqstDraw()
+// drawQuestRewardElement()
 //
-static void rwdqstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawQuestRewardElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_HERO:

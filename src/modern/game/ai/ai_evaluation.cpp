@@ -29,7 +29,7 @@ AIEVAL.CPP	970103
 #include "game/ai/ai_matrix.h"
 #include "game/rules/turn_processing.h"
 
-static void doClearCurrentData	(void);
+static void clearAIPlayerEvaluation	(void);
 #if 0
 typedef struct {
 	// first the current state of the cities
@@ -70,7 +70,7 @@ void doCurrentAIEvaluation(short p_printout)
 {
 	short cy, ar;
 
-	doClearCurrentData();
+	clearAIPlayerEvaluation();
 	// lets calculate the status of the current on-board cities
 	for (cy=0;cy<g.nMaxCities;cy++) {
 
@@ -123,9 +123,9 @@ void doCurrentAIEvaluation(short p_printout)
 }
 
 /*------------------------------------------------------------*/
-/* 	doClearCurrentData : 970109
+/* 	clearAIPlayerEvaluation : 970109
 */
-static void doClearCurrentData(void)
+static void clearAIPlayerEvaluation(void)
 {
 	AI_Current_Player_Data zPD = {0};
 

@@ -22,11 +22,11 @@
 
 
 // Static function declarations
-static xWORD shlddesEvent(xcEvent *p_e);
-static void shlddesLegal(void);
-static void shlddesCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void shlddesPrePost(xWORD p_nFlag);
-static void shlddesDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleShieldDesignEvent(xcEvent *p_e);
+static void updateShieldDesignControls(void);
+static void updateShieldDesignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleShieldDesignLifecycle(xWORD p_nFlag);
+static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_shlddes(BOOL p_fDrawAll);
 
 static void create_list(void);
@@ -56,7 +56,7 @@ void openShlddes(short p)
 	}
 	create_list();
 
-    gDisplay.xOpenDialog(DLG_SHLDDES, shlddesEvent, shlddesLegal, shlddesCursor, shlddesPrePost, shlddesDraw);
+    gDisplay.xOpenDialog(DLG_SHLDDES, handleShieldDesignEvent, updateShieldDesignControls, updateShieldDesignCursor, handleShieldDesignLifecycle, drawShieldDesignElement);
 
 	//debugMsg((DL+1,"openShlddes: opened dialog\n",p));
 
@@ -83,9 +83,9 @@ void openShlddes(short p)
 
 /////////////////////////////////////////////////////////
 //
-// shlddesEvent()
+// handleShieldDesignEvent()
 //
-static xWORD shlddesEvent(xcEvent *p_e)
+static xWORD handleShieldDesignEvent(xcEvent *p_e)
 {
 	short id,n,o,t;
 
@@ -179,9 +179,9 @@ static xWORD shlddesEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// shlddesLegal()
+// updateShieldDesignControls()
 //
-static void shlddesLegal(void)
+static void updateShieldDesignControls(void)
 {
 	short i;
 
@@ -198,9 +198,9 @@ static void shlddesLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// shlddesCursor()
+// updateShieldDesignCursor()
 //
-static void shlddesCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateShieldDesignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -211,23 +211,23 @@ static void shlddesCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// shlddesPrePost()
+// handleShieldDesignLifecycle()
 //
-static void shlddesPrePost(xWORD p_nFlag)
+static void handleShieldDesignLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
             // This is called before the dialog/screen opens
-			//debugMsg((DL+1,"shlddesPrePost: PRE_ON\n"));           
+			//debugMsg((DL+1,"handleShieldDesignLifecycle: PRE_ON\n"));           
 			break;
         case xk_PRE_OFF:
             // This is called before the dialog/screen closes
             break;
         case xk_POST_ON:
             // This is called before the dialog/screen opens
-			//debugMsg((DL+1,"shlddesPrePost: POST_ON\n"));           
+			//debugMsg((DL+1,"handleShieldDesignLifecycle: POST_ON\n"));           
 			gDisplay.xDropShadow();
-			//debugMsg((DL+1,"shlddesPrePost: POST_ON (done dropshadow)\n"));           
+			//debugMsg((DL+1,"handleShieldDesignLifecycle: POST_ON (done dropshadow)\n"));           
             break;
         case xk_POST_OFF:
             // This is called after the dialog/screen closes
@@ -251,15 +251,15 @@ static void shlddesPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// shlddesDraw()
+// drawShieldDesignElement()
 //
-static void shlddesDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawShieldDesignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	short t,n,w,h;
 	int ix,iy;
 	char filename[80];
 
-	//debugMsg((DL+4,"shlddesDraw: entry id=%ld\n",p_id));  
+	//debugMsg((DL+4,"drawShieldDesignElement: entry id=%ld\n",p_id));  
 
 	ix = p_iX;
 	iy = p_iY;
@@ -295,30 +295,30 @@ static void shlddesDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			t = (p_id-IM_SHLD0a)/3;
 			n = (p_id-IM_SHLD0a)%3;
 
-			//debugMsg((DL+4,"shlddesDraw: indices t=%d n=%d\n",t,n));  
+			//debugMsg((DL+4,"drawShieldDesignElement: indices t=%d n=%d\n",t,n));  
 			// Black it
 			xFillRect(ix,iy,w,h,kNeutral);
-			//debugMsg((DL+4,"shlddesDraw: filled rect\n"));  
+			//debugMsg((DL+4,"drawShieldDesignElement: filled rect\n"));  
 
 			if (l_sl->Top[t]+n >= l_sl->Num[t]) {
-				//debugMsg((DL+4,"shlddesDraw: break out-> not on list\n"));  
+				//debugMsg((DL+4,"drawShieldDesignElement: break out-> not on list\n"));  
 				break;
 			} else if (l_sl->Pict[t][l_sl->Top[t]+n][0] == 0) {
-				//debugMsg((DL+4,"shlddesDraw: drawing blank\n"));  
+				//debugMsg((DL+4,"drawShieldDesignElement: drawing blank\n"));  
 				xDrawImageData(IMD_BLANK,ix+1,iy+10);
 			} else {
-				//debugMsg((DL+4,"shlddesDraw: drawing shield\n"));  
+				//debugMsg((DL+4,"drawShieldDesignElement: drawing shield\n"));  
 				sprintf(filename,"%s",l_sl->Pict[t][l_sl->Top[t]+n]);
-				//debugMsg((DL+4,"shlddesDraw: name=<%s>\n",filename));  
+				//debugMsg((DL+4,"drawShieldDesignElement: name=<%s>\n",filename));  
 				xSetBmapName(BM_SHIELDDATA,filename,kPathShield);
 				xLoadPic(BM_SHIELDDATA);
 				xTransScr(BM_SHIELDDATA,1,1,w,h, ix,iy);
 			}
-			//debugMsg((DL+4,"shlddesDraw: done image\n"));  
+			//debugMsg((DL+4,"drawShieldDesignElement: done image\n"));  
 
 			// Selected
 			if (l_sl->List[t] == l_sl->Top[t]+n) {
-				//debugMsg((DL+4,"shlddesDraw: drawing rect\n"));  
+				//debugMsg((DL+4,"drawShieldDesignElement: drawing rect\n"));  
 				xDrawRect(ix,iy,w,h,kPurple);
 			}
 
@@ -329,7 +329,7 @@ static void shlddesDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 			break;
     }
 
-	//debugMsg((DL+4,"shlddesDraw: exit id=%ld\n",p_id));
+	//debugMsg((DL+4,"drawShieldDesignElement: exit id=%ld\n",p_id));
 	
     return;
 }

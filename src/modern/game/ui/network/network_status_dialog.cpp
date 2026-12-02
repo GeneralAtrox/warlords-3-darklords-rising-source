@@ -30,10 +30,10 @@
 #include "game/network/multiplayer_connection.h"
 
 // Static function declarations
-static xWORD netstatEvent(xcEvent *p_e);
-static void netstatLegal(void);
-static void netstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void netstatPrePost(xWORD p_nFlag);
+static xWORD handleNetworkStatusEvent(xcEvent *p_e);
+static void updateNetworkStatusControls(void);
+static void updateNetworkStatusCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNetworkStatusLifecycle(xWORD p_nFlag);
 static void netstatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_netstat(BOOL p_fDrawAll);
 
@@ -47,7 +47,7 @@ void openNetstat(void)
 {
 	if (xCommPlayerNumber() <= 1) return;
 
-    gDisplay.xOpenDialog(DLG_NETSTAT, netstatEvent, netstatLegal, netstatCursor, netstatPrePost, netstatDraw);
+    gDisplay.xOpenDialog(DLG_NETSTAT, handleNetworkStatusEvent, updateNetworkStatusControls, updateNetworkStatusCursor, handleNetworkStatusLifecycle, netstatDraw);
 
     draw_netstat(TRUE);
     xLegalButtons();
@@ -58,9 +58,9 @@ void openNetstat(void)
 
 /////////////////////////////////////////////////////////
 //
-// netstatEvent()
+// handleNetworkStatusEvent()
 //
-static xWORD netstatEvent(xcEvent *p_e)
+static xWORD handleNetworkStatusEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -120,9 +120,9 @@ static xWORD netstatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// netstatLegal()
+// updateNetworkStatusControls()
 //
-static void netstatLegal(void)
+static void updateNetworkStatusControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -132,9 +132,9 @@ static void netstatLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// netstatCursor()
+// updateNetworkStatusCursor()
 //
-static void netstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNetworkStatusCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -145,9 +145,9 @@ static void netstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// netstatPrePost()
+// handleNetworkStatusLifecycle()
 //
-static void netstatPrePost(xWORD p_nFlag)
+static void handleNetworkStatusLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

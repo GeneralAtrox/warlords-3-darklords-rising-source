@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD abilptsEvent(xcEvent *p_e);
-static void abilptsLegal(void);
-static void abilptsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void abilptsPrePost(xWORD p_nFlag);
-static void abilptsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleAbilityPointsEvent(xcEvent *p_e);
+static void updateAbilityPointsControls(void);
+static void updateAbilityPointsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleAbilityPointsLifecycle(xWORD p_nFlag);
+static void drawAbilityPointsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_abilpts(BOOL p_fDrawAll);
 
 static void findLegalAbilities(void);
@@ -83,7 +83,7 @@ void openAbilpts(xWORD p_nArmy, xBOOL p_fStartTurn)
 	//strcpy(name,g.ArmyData.Hero[g.nThisPlayer][g.Hero[l_ap->nHero].bClass].szPictureCode[g.Hero[l_ap->nHero].bSex]);
 	//xSetBmapName(BM_ARMYTEMP,name,kPathHero);
 
-    gDisplay.xOpenDialog(DLG_ABILPTS, abilptsEvent, abilptsLegal, abilptsCursor, abilptsPrePost, abilptsDraw);
+    gDisplay.xOpenDialog(DLG_ABILPTS, handleAbilityPointsEvent, updateAbilityPointsControls, updateAbilityPointsCursor, handleAbilityPointsLifecycle, drawAbilityPointsElement);
 
     draw_abilpts(TRUE);
     xLegalButtons();
@@ -101,9 +101,9 @@ void openAbilpts(xWORD p_nArmy, xBOOL p_fStartTurn)
 
 /////////////////////////////////////////////////////////
 //
-// abilptsEvent()
+// handleAbilityPointsEvent()
 //
-static xWORD abilptsEvent(xcEvent *p_e)
+static xWORD handleAbilityPointsEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -193,9 +193,9 @@ static xWORD abilptsEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// abilptsLegal()
+// updateAbilityPointsControls()
 //
-static void abilptsLegal(void)
+static void updateAbilityPointsControls(void)
 {
 	xWORD i;
 
@@ -216,9 +216,9 @@ static void abilptsLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// abilptsCursor()
+// updateAbilityPointsCursor()
 //
-static void abilptsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateAbilityPointsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -230,9 +230,9 @@ static void abilptsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// abilptsPrePost()
+// handleAbilityPointsLifecycle()
 //
-static void abilptsPrePost(xWORD p_nFlag)
+static void handleAbilityPointsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -272,9 +272,9 @@ static void abilptsPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// abilptsDraw()
+// drawAbilityPointsElement()
 //
-static void abilptsDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawAbilityPointsElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	POWER pwr;
 	xWORD nData=0;

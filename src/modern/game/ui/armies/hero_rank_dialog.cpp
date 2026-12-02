@@ -42,11 +42,11 @@ typedef struct {
 
 
 // Static function declarations
-static xWORD herornkEvent(xcEvent *p_e);
-static void herornkLegal(void);
-static void herornkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void herornkPrePost(xWORD p_nFlag);
-static void herornkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleHeroRankEvent(xcEvent *p_e);
+static void updateHeroRankControls(void);
+static void updateHeroRankCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleHeroRankLifecycle(xWORD p_nFlag);
+static void drawHeroRankElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_herornk(BOOL p_fDrawAll);
 
 static void getInfo(void);
@@ -69,7 +69,7 @@ void openHerornk(void)
 	getInfo();
 	l_nOffset=0;
 
-    gDisplay.xOpenDialog(DLG_HERORNK, herornkEvent, herornkLegal, herornkCursor, herornkPrePost, herornkDraw,
+    gDisplay.xOpenDialog(DLG_HERORNK, handleHeroRankEvent, updateHeroRankControls, updateHeroRankCursor, handleHeroRankLifecycle, drawHeroRankElement,
 		-1,-1,-1,TRUE);
 
     draw_herornk(TRUE);
@@ -81,9 +81,9 @@ void openHerornk(void)
 
 /////////////////////////////////////////////////////////
 //
-// herornkEvent()
+// handleHeroRankEvent()
 //
-static xWORD herornkEvent(xcEvent *p_e)
+static xWORD handleHeroRankEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -185,9 +185,9 @@ static xWORD herornkEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// herornkLegal()
+// updateHeroRankControls()
 //
-static void herornkLegal(void)
+static void updateHeroRankControls(void)
 {
 	xWORD i,n=0;
 	for (i=0;i<MAX_HERORNK;i++) 
@@ -218,9 +218,9 @@ static void herornkLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// herornkCursor()
+// updateHeroRankCursor()
 //
-static void herornkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateHeroRankCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -232,9 +232,9 @@ static void herornkCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// herornkPrePost()
+// handleHeroRankLifecycle()
 //
-static void herornkPrePost(xWORD p_nFlag)
+static void handleHeroRankLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -273,9 +273,9 @@ static void herornkPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// herornkDraw()
+// drawHeroRankElement()
 //
-static void herornkDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawHeroRankElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,t;
 

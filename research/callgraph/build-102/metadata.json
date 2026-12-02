@@ -1,8 +1,8 @@
 {
   "address_format": "8-digit lowercase RVA",
-  "exe_sha256": "bfe6c7f869e50983b835a11652ea8f22f020e43d842e32382618070070b31ea2",
-  "map_sha256": "d090f98928a11ea4222e7993875143a279ec51b08193466ecacac2498a96fd83",
-  "text_sha256": "5eaf4ed7e8341bffbfcda8d66df57108f821efe6e24f017ba4c32b29651a871b",
+  "exe_sha256": "ee1dacaae90c0c95fa3e0d832864f044464e29c9d4bf10bfc004e9aa35d0ff0b",
+  "map_sha256": "63a4df948d06e68066a578c8185f431d9bd0cf68a1a8cdf593eb7a69d62e4754",
+  "text_sha256": "abfad15578b03444616756a084f6dc6e7e05671173b00f8f72a23202f1db165c",
   "image_base": "00400000",
   "entry_rva": "000dc20c",
   "pe_has_codeview_record": false,

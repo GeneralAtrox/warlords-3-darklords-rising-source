@@ -38,10 +38,10 @@
 
 
 // Static function declarations
-static xWORD sideditEvent(xcEvent *p_e);
-static void sideditLegal(void);
-static void sideditCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sideditPrePost(xWORD p_nFlag);
+static xWORD handleEditSideEvent(xcEvent *p_e);
+static void updateEditSideControls(void);
+static void updateEditSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEditSideLifecycle(xWORD p_nFlag);
 static void sideditDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sidedit(BOOL p_fDrawAll);
 
@@ -120,7 +120,7 @@ void openSidedit(char *szFile)
 	if (!fillArmyInfo(szFile)) return;
 
 	//debugMsg((DL+0,"xcDisplay::openSidedit  about to open dialog %d\n",DLG_SIDEDIT));
-    gDisplay.xOpenDialog(DLG_SIDEDIT, sideditEvent, sideditLegal, sideditCursor, sideditPrePost, sideditDraw);
+    gDisplay.xOpenDialog(DLG_SIDEDIT, handleEditSideEvent, updateEditSideControls, updateEditSideCursor, handleEditSideLifecycle, sideditDraw);
 	//debugMsg((DL+0,"xcDisplay::openSidedit  opened it\n"));
 
 	xSetScrollbarRange(SBAR_MANA,0,l_info->pgs.nManaLimit);
@@ -135,9 +135,9 @@ void openSidedit(char *szFile)
 
 /////////////////////////////////////////////////////////
 //
-// sideditEvent()
+// handleEditSideEvent()
 //
-static xWORD sideditEvent(xcEvent *p_e)
+static xWORD handleEditSideEvent(xcEvent *p_e)
 {
 	xWORD id,oldid;
 	xBOOL fBlank=FALSE;
@@ -357,9 +357,9 @@ static xWORD sideditEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sideditLegal()
+// updateEditSideControls()
 //
-static void sideditLegal(void)
+static void updateEditSideControls(void)
 {
 	xWORD i;
 
@@ -413,9 +413,9 @@ static void sideditLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// sideditCursor()
+// updateEditSideCursor()
 //
-static void sideditCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEditSideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -426,9 +426,9 @@ static void sideditCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sideditPrePost()
+// handleEditSideLifecycle()
 //
-static void sideditPrePost(xWORD p_nFlag)
+static void handleEditSideLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

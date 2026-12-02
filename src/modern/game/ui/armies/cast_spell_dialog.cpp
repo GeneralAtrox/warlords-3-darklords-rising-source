@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD castsplEvent(xcEvent *p_e);
-static void castsplLegal(void);
-static void castsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void castsplPrePost(xWORD p_nFlag);
-static void castsplDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleCastSpellEvent(xcEvent *p_e);
+static void updateCastSpellControls(void);
+static void updateCastSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCastSpellLifecycle(xWORD p_nFlag);
+static void drawCastSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_castspl(BOOL p_fDrawAll);
 
 #define MAXCASTSPL 8
@@ -68,7 +68,7 @@ void openCastspl(xWORD p_nArmy)
 	l_nCurr = -1;
 	l_nCount = 0;
 
-    gDisplay.xOpenDialog(DLG_CASTSPL, castsplEvent, castsplLegal, castsplCursor, castsplPrePost, castsplDraw);
+    gDisplay.xOpenDialog(DLG_CASTSPL, handleCastSpellEvent, updateCastSpellControls, updateCastSpellCursor, handleCastSpellLifecycle, drawCastSpellElement);
 
     draw_castspl(TRUE);
     xLegalButtons();
@@ -79,9 +79,9 @@ void openCastspl(xWORD p_nArmy)
 
 /////////////////////////////////////////////////////////
 //
-// castsplEvent()
+// handleCastSpellEvent()
 //
-static xWORD castsplEvent(xcEvent *p_e)
+static xWORD handleCastSpellEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -177,9 +177,9 @@ static xWORD castsplEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// castsplLegal()
+// updateCastSpellControls()
 //
-static void castsplLegal(void)
+static void updateCastSpellControls(void)
 {
 	xWORD i;
 
@@ -208,9 +208,9 @@ static void castsplLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// castsplCursor()
+// updateCastSpellCursor()
 //
-static void castsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCastSpellCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -222,9 +222,9 @@ static void castsplCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// castsplPrePost()
+// handleCastSpellLifecycle()
 //
-static void castsplPrePost(xWORD p_nFlag)
+static void handleCastSpellLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -263,9 +263,9 @@ static void castsplPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// castsplDraw()
+// drawCastSpellElement()
 //
-static void castsplDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCastSpellElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD nCurr = gTurn.GetCurrentPlayer();
 

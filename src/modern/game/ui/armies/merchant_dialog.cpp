@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD merchntEvent(xcEvent *p_e);
-static void merchntLegal(void);
-static void merchntCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void merchntPrePost(xWORD p_nFlag);
-static void merchntDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleMerchantEvent(xcEvent *p_e);
+static void updateMerchantControls(void);
+static void updateMerchantCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleMerchantLifecycle(xWORD p_nFlag);
+static void drawMerchantElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_merchnt(BOOL p_fDrawAll);
 
 static MERCHANT l_merchant;
@@ -71,7 +71,7 @@ void openMerchnt(MERCHANT *p_pMerchant)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_ONEHERO,p_pMerchant->nArmy);
 
-    gDisplay.xOpenDialog(DLG_MERCHNT, merchntEvent, merchntLegal, merchntCursor, merchntPrePost, merchntDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_MERCHNT, handleMerchantEvent, updateMerchantControls, updateMerchantCursor, handleMerchantLifecycle, drawMerchantElement,-1,-1,-1,TRUE);
 
     draw_merchnt(TRUE);
     xLegalButtons();
@@ -82,9 +82,9 @@ void openMerchnt(MERCHANT *p_pMerchant)
 
 /////////////////////////////////////////////////////////
 //
-// merchntEvent()
+// handleMerchantEvent()
 //
-static xWORD merchntEvent(xcEvent *p_e)
+static xWORD handleMerchantEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -154,9 +154,9 @@ static xWORD merchntEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// merchntLegal()
+// updateMerchantControls()
 //
-static void merchntLegal(void)
+static void updateMerchantControls(void)
 {
     xSetButton(BUTT_MERCHANT,xk_UP);
     xSetButton(BUTT_OKAY,xk_UP);
@@ -168,9 +168,9 @@ static void merchntLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// merchntCursor()
+// updateMerchantCursor()
 //
-static void merchntCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateMerchantCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -181,9 +181,9 @@ static void merchntCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// merchntPrePost()
+// handleMerchantLifecycle()
 //
-static void merchntPrePost(xWORD p_nFlag)
+static void handleMerchantLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -220,9 +220,9 @@ static void merchntPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// merchntDraw()
+// drawMerchantElement()
 //
-static void merchntDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawMerchantElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD picid;
 

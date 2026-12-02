@@ -774,7 +774,7 @@ static void doSummon(xWORD p_nArmy, char *p_szCode, xWORD p_nNumber)
 
 	at = getArmyTypeIndex(own,p_szCode);
 #ifdef WARLORDS_3_DELUXE
-	if (at < 0) at = summonedType(p_szCode);
+	if (at < 0) at = findSummonedArmyTypeByCode(p_szCode);
 #endif
 	if (at < 0) return;
 

@@ -32,11 +32,11 @@
 static CHECKHEROLEVELS l_chl;
 
 // Static function declarations
-static xWORD newlvlEvent(xcEvent *p_e);
-static void newlvlLegal(void);
-static void newlvlCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newlvlPrePost(xWORD p_nFlag);
-static void newlvlDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleNewLevelEvent(xcEvent *p_e);
+static void updateNewLevelControls(void);
+static void updateNewLevelCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNewLevelLifecycle(xWORD p_nFlag);
+static void drawNewLevelElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newlvl(BOOL p_fDrawAll);
 
 
@@ -59,7 +59,7 @@ void openNewlvl(void)
 	strcpy(name,g.ArmyData.Hero[l_chl.nSide][g.Hero[l_chl.nHero].bClass].szPictureCode[g.Hero[l_chl.nHero].bSex]);
 	xSetBmapName(BM_ARMYTEMP,name,kPathHero);
 
-    gDisplay.xOpenDialog(DLG_NEWLVL, newlvlEvent, newlvlLegal, newlvlCursor, newlvlPrePost, newlvlDraw);
+    gDisplay.xOpenDialog(DLG_NEWLVL, handleNewLevelEvent, updateNewLevelControls, updateNewLevelCursor, handleNewLevelLifecycle, drawNewLevelElement);
 
     draw_newlvl(TRUE);
     xLegalButtons();
@@ -75,9 +75,9 @@ void openNewlvl(void)
 
 /////////////////////////////////////////////////////////
 //
-// newlvlEvent()
+// handleNewLevelEvent()
 //
-static xWORD newlvlEvent(xcEvent *p_e)
+static xWORD handleNewLevelEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -133,9 +133,9 @@ static xWORD newlvlEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newlvlLegal()
+// updateNewLevelControls()
 //
-static void newlvlLegal(void)
+static void updateNewLevelControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -145,9 +145,9 @@ static void newlvlLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// newlvlCursor()
+// updateNewLevelCursor()
 //
-static void newlvlCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNewLevelCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -158,9 +158,9 @@ static void newlvlCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newlvlPrePost()
+// handleNewLevelLifecycle()
 //
-static void newlvlPrePost(xWORD p_nFlag)
+static void handleNewLevelLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -193,7 +193,7 @@ static void newlvlPrePost(xWORD p_nFlag)
     return;
 }
 
-static void newlvlDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawNewLevelElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	switch (p_id) {
 	case IM_HERO:

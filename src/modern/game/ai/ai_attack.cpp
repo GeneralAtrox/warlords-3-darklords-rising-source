@@ -43,7 +43,7 @@ static void deleteAnAttack			(void);
 static short setupNewAttack			(void);
 static short setupLongNewAttack		(void);
 static short determineNewAttackCity	(short *p_from, short *p_to);
-static short andDoWeAttack			(short p_cy, short p_oneTurnOnly, short p_forced);
+static short tryLaunchCityAttack			(short p_cy, short p_oneTurnOnly, short p_forced);
 static void tryReverseLinking		(short *p_bestCity, short *p_fromCity);
 
 //#define CYS_MAX_TYPES		15	// for checking
@@ -334,7 +334,7 @@ static short determineNewAttackCity(short *p_from, short *p_to)
 			value = max(1, (100 - normOps)/10) + 100;
 
 			isTarget = FALSE;
-			if (amIAnAttackedCity(lcy)) {
+			if (isCityAlreadyTargetedForAttack(lcy)) {
 				targets++;
 				value -= 100;
 				isTarget = TRUE;
@@ -344,7 +344,7 @@ static short determineNewAttackCity(short *p_from, short *p_to)
 				peace += value;
 			else if (g.City[lcy].bOwner == NO_OWNER)
 				neutral += value;
-			else if (g.City[lcy].bOwner == enemy || amIAtWarWith(g.City[lcy].bOwner)) {
+			else if (g.City[lcy].bOwner == enemy || isHostileToCurrentAI(g.City[lcy].bOwner)) {
 				// quest cities only if no other available
 				if (g.AI_PD[g_currentPlayer].questCity == lcy)
 					value = 1;
@@ -376,7 +376,7 @@ static short determineNewAttackCity(short *p_from, short *p_to)
 	}
 
 	// we may get to use a reverse sweep here
-	if (toCity == -1 || amIAnAttackedCity(toCity)) {
+	if (toCity == -1 || isCityAlreadyTargetedForAttack(toCity)) {
 		tryReverseLinking(&toCity, &fromCity);
 	}
 
@@ -408,10 +408,10 @@ void attackPhase(void)
 			if (g.AI_PD[g_currentPlayer].cityStatus[cy] == CYS_QUESTING) continue;
 
 			city1 = city2 = NULL;
-			if (city1 = andDoWeAttack(cy, phase, TRUE)) {
+			if (city1 = tryLaunchCityAttack(cy, phase, TRUE)) {
 				// we may clean up city and try again
 				cleanUpCity(cy, TRUE);
-				if (city2 = andDoWeAttack(cy, phase, TRUE)) {
+				if (city2 = tryLaunchCityAttack(cy, phase, TRUE)) {
 					cleanUpCity(cy, TRUE);
 				}
 			}
@@ -420,7 +420,7 @@ void attackPhase(void)
 				ncy = city1 - CITY_ADJUST;
 				if (g.City[ncy].bOwner == g_currentPlayer && g.City[ncy].bLevel) {
 					cleanUpCity(ncy, TRUE);
-					andDoWeAttack(ncy, phase, TRUE);
+					tryLaunchCityAttack(ncy, phase, TRUE);
 				}
 			}
 			// and if we have really got lucky
@@ -428,7 +428,7 @@ void attackPhase(void)
 				ncy = city2 - CITY_ADJUST;
 					if (g.City[ncy].bOwner == g_currentPlayer && g.City[ncy].bLevel) {
 					cleanUpCity(ncy, TRUE);
-					andDoWeAttack(ncy, phase, TRUE);
+					tryLaunchCityAttack(ncy, phase, TRUE);
 				}
 			}
 		}
@@ -436,9 +436,9 @@ void attackPhase(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	andDoWeAttack : 970302
+/* 	tryLaunchCityAttack : 970302
 */
-static short andDoWeAttack(short p_cy, short p_oneTurnOnly, short p_forced)
+static short tryLaunchCityAttack(short p_cy, short p_oneTurnOnly, short p_forced)
 {
 	short armies[MAXGROUP], fliers[MAXGROUP];
 	short k, lcy, num, halfStack, fullStack, normOps, testCombat;
@@ -478,7 +478,7 @@ static short andDoWeAttack(short p_cy, short p_oneTurnOnly, short p_forced)
 		if ((lcy = g_AIMatrix.link[p_cy][k].linkCity) == MAX_CITIES) continue;
 		if (g.City[lcy].bLevel == 0) continue;
 		if (g.AI_PD[g_currentPlayer].questCity == lcy) continue;
-		if (! amIAtWarWith(g.City[lcy].bOwner)) continue;
+		if (! isHostileToCurrentAI(g.City[lcy].bOwner)) continue;
 		if (isCityHidden(lcy)) continue;
 
 		// work out the value of this city
@@ -506,7 +506,7 @@ static short andDoWeAttack(short p_cy, short p_oneTurnOnly, short p_forced)
 
 		// and evaluate this particular attack
 		sprintf(tempStr, "%d Cy %-20s War %d Com %d Ops %d Val %d Top4 %d One %d Leg %d",
-			lcy, g.City[lcy].szName, amIAtWarWith(g.City[lcy].bOwner), testCombat,
+			lcy, g.City[lcy].szName, isHostileToCurrentAI(g.City[lcy].bOwner), testCombat,
 			normOps, tempValue, topFour, oneTurn, thisAttackLegal);
 		setupPrintMatrix(l_line++, tempStr);
 
@@ -525,7 +525,7 @@ static short andDoWeAttack(short p_cy, short p_oneTurnOnly, short p_forced)
 	if (! p_oneTurnOnly && ! attackConsidered) {
 
 		lcy = g.AI_PD[g_currentPlayer].cityAttack[p_cy];
-		if (g.City[lcy].bLevel && amIAtWarWith(g.City[lcy].bOwner)) {
+		if (g.City[lcy].bLevel && isHostileToCurrentAI(g.City[lcy].bOwner)) {
 			testCombat = testThisCombat(g.City[lcy].nX, g.City[lcy].nY);
 
 			// check out the legality of attack
@@ -538,7 +538,7 @@ static short andDoWeAttack(short p_cy, short p_oneTurnOnly, short p_forced)
 
 			// and evaluate this particular attack
 			sprintf(tempStr, "Extended %d Cy %-20s War %d Com %d Val %d Leg %d", 
-				lcy, g.City[lcy].szName, amIAtWarWith(g.City[lcy].bOwner), testCombat,
+				lcy, g.City[lcy].szName, isHostileToCurrentAI(g.City[lcy].bOwner), testCombat,
 				tempValue, thisAttackLegal);
 			setupPrintMatrix(l_line++, tempStr);
 
@@ -653,7 +653,7 @@ static void tryReverseLinking(short *p_bestCity, short *p_fromCity)
 		if (g.City[cy].bOwner != NO_OWNER && 
 			g.Diplomacy[g.City[cy].bOwner].bStanding[g_currentPlayer] == ALLIED) continue;
 
-		attackAdjust = amIAnAttackedCity(cy) ? 0 : 400;
+		attackAdjust = isCityAlreadyTargetedForAttack(cy) ? 0 : 400;
 		friendCity = -1;
 		friendValue = 0;
 		for (k=0; k<MAX_LINKS; k++) {
@@ -690,7 +690,7 @@ static void tryReverseLinking(short *p_bestCity, short *p_fromCity)
 		c2y, c2y == -1 ? "" : g.City[c2y].szName,
 		c3y, c3y == -1 ? "" : g.City[c3y].szName,
 		c4y, c4y == -1 ? "" : g.City[c4y].szName,
-		c3y == -1 ? 0 : amIAnAttackedCity(enemyCity));
+		c3y == -1 ? 0 : isCityAlreadyTargetedForAttack(enemyCity));
 	setupPrintMatrix(l_line++, tempStr);
 	printWaitOrEvent(2000);
 
@@ -699,7 +699,7 @@ static void tryReverseLinking(short *p_bestCity, short *p_fromCity)
 	if (*p_bestCity == -1) {
 		*p_bestCity = enemyCity;
 		*p_fromCity = bestFriendCity;
-	} else if (! amIAnAttackedCity(enemyCity)) {
+	} else if (! isCityAlreadyTargetedForAttack(enemyCity)) {
 		*p_bestCity = enemyCity;
 		*p_fromCity = bestFriendCity;
 	}
@@ -739,7 +739,7 @@ static short setupLongNewAttack(void)
 
 		if (g.City[cy].bLevel == 0) continue;
 		if (g.City[cy].bOwner == g_currentPlayer) continue;
-		if (! amIAtWarWith(g.City[cy].bOwner)) continue;
+		if (! isHostileToCurrentAI(g.City[cy].bOwner)) continue;
 		gMapDisplay.Redraw();
 
 		xp = g.City[cy].nX;

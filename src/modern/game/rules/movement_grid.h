@@ -29,7 +29,7 @@ extern void rjkDisplayRoutine	(MAPDRAWDATA *p_mdd, short p_left, short p_top, sh
 extern void rjkTestRoutine		(void);
 extern short doBurst			(short p_player, short p_fromX, short p_fromY, short p_ops, short p_bonus, short p_status);
 extern xBYTE *getMovePath		(short p_side);
-extern short newGenerateCosting	(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_sea);
+extern short evaluateMovePathCosts	(short p_player, short p_mps, xBYTE *p_cost, xBYTE *p_sea);
 extern void getTerrainInfo		(short p_x, short p_y, xBYTE *p_info, xBYTE *p_cost);
 extern short isThisAPort		(short p_x, short p_y);	
 extern void setNoHiddenEffect	(short p_hidden);

@@ -32,10 +32,10 @@
 
 
 // Static function declarations
-static xWORD selistEvent(xcEvent *p_e);
-static void selistLegal(void);
-static void selistCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void selistPrePost(xWORD p_nFlag);
+static xWORD handleSelectionListEvent(xcEvent *p_e);
+static void updateSelectionListControls(void);
+static void updateSelectionListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSelectionListLifecycle(xWORD p_nFlag);
 static void selistDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_selist(BOOL p_fDrawAll);
 
@@ -79,7 +79,7 @@ void openSelist(SE_ARMYINFO *p_ai, xWORD p_num, xBOOL p_allowBlank, xWORD p_mult
 	l_nType = p_nType;
 	l_nPos = p_nPos;
 
-    gDisplay.xOpenDialog(DLG_SELIST, selistEvent, selistLegal, selistCursor, selistPrePost, selistDraw);
+    gDisplay.xOpenDialog(DLG_SELIST, handleSelectionListEvent, updateSelectionListControls, updateSelectionListCursor, handleSelectionListLifecycle, selistDraw);
 
     draw_selist(TRUE);
     xLegalButtons();
@@ -90,9 +90,9 @@ void openSelist(SE_ARMYINFO *p_ai, xWORD p_num, xBOOL p_allowBlank, xWORD p_mult
 
 /////////////////////////////////////////////////////////
 //
-// selistEvent()
+// handleSelectionListEvent()
 //
-static xWORD selistEvent(xcEvent *p_e)
+static xWORD handleSelectionListEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -178,9 +178,9 @@ static xWORD selistEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// selistLegal()
+// updateSelectionListControls()
 //
-static void selistLegal(void)
+static void updateSelectionListControls(void)
 {
     xSetButton(BUTT_OKAY,xk_UP);
     xRefresh();
@@ -190,9 +190,9 @@ static void selistLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// selistCursor()
+// updateSelectionListCursor()
 //
-static void selistCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSelectionListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -203,9 +203,9 @@ static void selistCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// selistPrePost()
+// handleSelectionListLifecycle()
 //
-static void selistPrePost(xWORD p_nFlag)
+static void handleSelectionListLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

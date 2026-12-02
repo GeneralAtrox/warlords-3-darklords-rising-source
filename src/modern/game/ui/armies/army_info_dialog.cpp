@@ -30,11 +30,11 @@
 
 
 // Static function declarations
-static xWORD armyinfEvent(xcEvent *p_e);
-static void armyinfLegal(void);
-static void armyinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void armyinfPrePost(xWORD p_nFlag);
-static void armyinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleArmyInformationEvent(xcEvent *p_e);
+static void updateArmyInformationControls(void);
+static void updateArmyInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleArmyInformationLifecycle(xWORD p_nFlag);
+static void drawArmyInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_armyinf(BOOL p_fDrawAll);
 
 
@@ -194,7 +194,7 @@ void openArmyinf(xWORD p_nX, xWORD p_nY)
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_ARMYINF,p_nX,p_nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_ARMYINF, armyinfEvent, armyinfLegal, armyinfCursor, armyinfPrePost, armyinfDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_ARMYINF, handleArmyInformationEvent, updateArmyInformationControls, updateArmyInformationCursor, handleArmyInformationLifecycle, drawArmyInformationElement, iX, iY);
 
     draw_armyinf(TRUE);
     xLegalButtons();
@@ -205,9 +205,9 @@ void openArmyinf(xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// armyinfEvent()
+// handleArmyInformationEvent()
 //
-static xWORD armyinfEvent(xcEvent *p_e)
+static xWORD handleArmyInformationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -267,9 +267,9 @@ static xWORD armyinfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// armyinfLegal()
+// updateArmyInformationControls()
 //
-static void armyinfLegal(void)
+static void updateArmyInformationControls(void)
 {
     xRefresh();
     return;
@@ -278,9 +278,9 @@ static void armyinfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// armyinfCursor()
+// updateArmyInformationCursor()
 //
-static void armyinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateArmyInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -292,9 +292,9 @@ static void armyinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// armyinfPrePost()
+// handleArmyInformationLifecycle()
 //
-static void armyinfPrePost(xWORD p_nFlag)
+static void handleArmyInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -330,9 +330,9 @@ static void armyinfPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// armyinfDraw()
+// drawArmyInformationElement()
 //
-static void armyinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawArmyInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_STRENGTH:

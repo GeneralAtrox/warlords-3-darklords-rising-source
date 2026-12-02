@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD iteminfEvent(xcEvent *p_e);
-static void iteminfLegal(void);
-static void iteminfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void iteminfPrePost(xWORD p_nFlag);
-static void iteminfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleItemInformationEvent(xcEvent *p_e);
+static void updateItemInformationControls(void);
+static void updateItemInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleItemInformationLifecycle(xWORD p_nFlag);
+static void drawItemInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_iteminf(BOOL p_fDrawAll);
 
 
@@ -55,7 +55,7 @@ void openIteminf(xWORD p_nItem, xINT p_iX, xINT p_iY)
 	if (p_iX >= 0 && p_iY >= 0)
 		xGetDialogCentreCoords(DLG_ITEMINF,p_iX,p_iY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_ITEMINF, iteminfEvent, iteminfLegal, iteminfCursor, iteminfPrePost, iteminfDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_ITEMINF, handleItemInformationEvent, updateItemInformationControls, updateItemInformationCursor, handleItemInformationLifecycle, drawItemInformationElement, iX, iY);
 
     draw_iteminf(TRUE);
     xLegalButtons();
@@ -66,9 +66,9 @@ void openIteminf(xWORD p_nItem, xINT p_iX, xINT p_iY)
 
 /////////////////////////////////////////////////////////
 //
-// iteminfEvent()
+// handleItemInformationEvent()
 //
-static xWORD iteminfEvent(xcEvent *p_e)
+static xWORD handleItemInformationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -119,9 +119,9 @@ static xWORD iteminfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// iteminfLegal()
+// updateItemInformationControls()
 //
-static void iteminfLegal(void)
+static void updateItemInformationControls(void)
 {
     xRefresh();
     return;
@@ -130,9 +130,9 @@ static void iteminfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// iteminfCursor()
+// updateItemInformationCursor()
 //
-static void iteminfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateItemInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     ARROWCURS;
@@ -142,9 +142,9 @@ static void iteminfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// iteminfPrePost()
+// handleItemInformationLifecycle()
 //
-static void iteminfPrePost(xWORD p_nFlag)
+static void handleItemInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -180,9 +180,9 @@ static void iteminfPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// iteminfDraw()
+// drawItemInformationElement()
 //
-static void iteminfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawItemInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
  	xWORD picid;
 

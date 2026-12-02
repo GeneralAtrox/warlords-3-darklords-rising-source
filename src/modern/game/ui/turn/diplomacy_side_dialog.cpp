@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD dipsideEvent(xcEvent *p_e);
-static void dipsideLegal(void);
-static void dipsideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void dipsidePrePost(xWORD p_nFlag);
+static xWORD handleDiplomacySideEvent(xcEvent *p_e);
+static void updateDiplomacySideControls(void);
+static void updateDiplomacySideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleDiplomacySideLifecycle(xWORD p_nFlag);
 static void dipsideDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_dipside(BOOL p_fDrawAll);
 
@@ -54,7 +54,7 @@ void openDipside(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_DIPSIDE,p_nX,p_nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_DIPSIDE, dipsideEvent, dipsideLegal, dipsideCursor, dipsidePrePost, dipsideDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_DIPSIDE, handleDiplomacySideEvent, updateDiplomacySideControls, updateDiplomacySideCursor, handleDiplomacySideLifecycle, dipsideDraw, iX, iY);
 
     draw_dipside(TRUE);
     xLegalButtons();
@@ -65,9 +65,9 @@ void openDipside(xWORD p_nSide, xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// dipsideEvent()
+// handleDiplomacySideEvent()
 //
-static xWORD dipsideEvent(xcEvent *p_e)
+static xWORD handleDiplomacySideEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -119,9 +119,9 @@ static xWORD dipsideEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// dipsideLegal()
+// updateDiplomacySideControls()
 //
-static void dipsideLegal(void)
+static void updateDiplomacySideControls(void)
 {
     xRefresh();
     return;
@@ -130,9 +130,9 @@ static void dipsideLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// dipsideCursor()
+// updateDiplomacySideCursor()
 //
-static void dipsideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateDiplomacySideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -144,9 +144,9 @@ static void dipsideCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// dipsidePrePost()
+// handleDiplomacySideLifecycle()
 //
-static void dipsidePrePost(xWORD p_nFlag)
+static void handleDiplomacySideLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

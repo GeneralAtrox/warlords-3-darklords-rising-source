@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD bldsiteEvent(xcEvent *p_e);
-static void bldsiteLegal(void);
-static void bldsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void bldsitePrePost(xWORD p_nFlag);
-static void bldsiteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleBuildSiteEvent(xcEvent *p_e);
+static void updateBuildSiteControls(void);
+static void updateBuildSiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleBuildSiteLifecycle(xWORD p_nFlag);
+static void drawBuildSiteElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_bldsite(BOOL p_fDrawAll);
 
 static xWORD l_nSite;
@@ -52,7 +52,7 @@ void openBldsite(xWORD p_nSite)
 	l_nSite = p_nSite;
 	if (!g.Site[l_nSite].fRazed) return;
 
-    gDisplay.xOpenDialog(DLG_BLDSITE, bldsiteEvent, bldsiteLegal, bldsiteCursor, bldsitePrePost, bldsiteDraw);
+    gDisplay.xOpenDialog(DLG_BLDSITE, handleBuildSiteEvent, updateBuildSiteControls, updateBuildSiteCursor, handleBuildSiteLifecycle, drawBuildSiteElement);
 
     draw_bldsite(TRUE);
     xLegalButtons();
@@ -63,9 +63,9 @@ void openBldsite(xWORD p_nSite)
 
 /////////////////////////////////////////////////////////
 //
-// bldsiteEvent()
+// handleBuildSiteEvent()
 //
-static xWORD bldsiteEvent(xcEvent *p_e)
+static xWORD handleBuildSiteEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -130,9 +130,9 @@ static xWORD bldsiteEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// bldsiteLegal()
+// updateBuildSiteControls()
 //
-static void bldsiteLegal(void)
+static void updateBuildSiteControls(void)
 {
 	if (buildingSiteCosts(l_nSite,g.nThisPlayer) <= g.Player[g.nThisPlayer].lGold)
 		xSetButton(BUTT_OKAY,xk_UP);
@@ -146,9 +146,9 @@ static void bldsiteLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// bldsiteCursor()
+// updateBuildSiteCursor()
 //
-static void bldsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateBuildSiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -160,9 +160,9 @@ static void bldsiteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// bldsitePrePost()
+// handleBuildSiteLifecycle()
 // 
-static void bldsitePrePost(xWORD p_nFlag)
+static void handleBuildSiteLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -198,9 +198,9 @@ static void bldsitePrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// bldsiteDraw()
+// drawBuildSiteElement()
 //
-static void bldsiteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawBuildSiteElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_SITE:

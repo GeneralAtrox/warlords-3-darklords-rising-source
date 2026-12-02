@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD campintEvent(xcEvent *p_e);
-static void campintLegal(void);
-static void campintCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void campintPrePost(xWORD p_nFlag);
-static void campintDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleCampaignCarryoverEvent(xcEvent *p_e);
+static void updateCampaignCarryoverControls(void);
+static void updateCampaignCarryoverCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCampaignCarryoverLifecycle(xWORD p_nFlag);
+static void drawCampaignCarryoverElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_campint(BOOL p_fDrawAll);
 
 
@@ -49,7 +49,7 @@ static void draw_campint(BOOL p_fDrawAll);
 //
 void openCampint(void)
 {
-    gDisplay.xOpenDialog(DLG_CAMPINT, campintEvent, campintLegal, campintCursor, campintPrePost, campintDraw);
+    gDisplay.xOpenDialog(DLG_CAMPINT, handleCampaignCarryoverEvent, updateCampaignCarryoverControls, updateCampaignCarryoverCursor, handleCampaignCarryoverLifecycle, drawCampaignCarryoverElement);
 
     draw_campint(TRUE);
     xLegalButtons();
@@ -60,9 +60,9 @@ void openCampint(void)
 
 /////////////////////////////////////////////////////////
 //
-// campintEvent()
+// handleCampaignCarryoverEvent()
 //
-static xWORD campintEvent(xcEvent *p_e)
+static xWORD handleCampaignCarryoverEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -135,9 +135,9 @@ static xWORD campintEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// campintLegal()
+// updateCampaignCarryoverControls()
 //
-static void campintLegal(void)
+static void updateCampaignCarryoverControls(void)
 {
     xSetButton(BUTT_QUIT,xk_UP);
     xSetButton(BUTT_NEWGAME,xk_UP);
@@ -150,9 +150,9 @@ static void campintLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// campintCursor()
+// updateCampaignCarryoverCursor()
 //
-static void campintCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCampaignCarryoverCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -163,9 +163,9 @@ static void campintCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// campintPrePost()
+// handleCampaignCarryoverLifecycle()
 //
-static void campintPrePost(xWORD p_nFlag)
+static void handleCampaignCarryoverLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -201,9 +201,9 @@ static void campintPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// campintDraw()
+// drawCampaignCarryoverElement()
 //
-static void campintDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCampaignCarryoverElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,i,me;
 

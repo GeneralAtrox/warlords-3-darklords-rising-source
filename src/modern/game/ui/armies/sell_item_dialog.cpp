@@ -33,11 +33,11 @@
 
 
 // Static function declarations
-static xWORD sellitmEvent(xcEvent *p_e);
-static void sellitmLegal(void);
-static void sellitmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void sellitmPrePost(xWORD p_nFlag);
-static void sellitmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleSellItemEvent(xcEvent *p_e);
+static void updateSellItemControls(void);
+static void updateSellItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleSellItemLifecycle(xWORD p_nFlag);
+static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_sellitm(BOOL p_fDrawAll);
 
 static xWORD l_nCurr,l_nTotal,l_nItem,l_nArmy,l_nTotalItems;
@@ -92,7 +92,7 @@ void openSellitm(void)
 	gBigStratDisplay.SetMode(STRATMODE_HEROES,l_nCurr);
 
 	// Dialog
-    gDisplay.xOpenDialog(DLG_SELLITM, sellitmEvent, sellitmLegal, sellitmCursor, sellitmPrePost, sellitmDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_SELLITM, handleSellItemEvent, updateSellItemControls, updateSellItemCursor, handleSellItemLifecycle, drawSellItemElement,-1,-1,-1,TRUE);
 
     draw_sellitm(TRUE);
     xLegalButtons();
@@ -103,9 +103,9 @@ void openSellitm(void)
 
 /////////////////////////////////////////////////////////
 //
-// sellitmEvent()
+// handleSellItemEvent()
 //
-static xWORD sellitmEvent(xcEvent *p_e)
+static xWORD handleSellItemEvent(xcEvent *p_e)
 {
 	xWORD lx,ly,x,y,i,cnt=0,bestd,d,besti,bestcnt,id;
 	xINT ix,iy;
@@ -270,9 +270,9 @@ static xWORD sellitmEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// sellitmLegal()
+// updateSellItemControls()
 //
-static void sellitmLegal(void)
+static void updateSellItemControls(void)
 {
 	if (l_nTotal <= 1) {
 		xSetButton(BUTT_PREV,xk_NOTACTIVE);
@@ -297,9 +297,9 @@ static void sellitmLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// sellitmCursor()
+// updateSellItemCursor()
 //
-static void sellitmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateSellItemCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -311,9 +311,9 @@ static void sellitmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// sellitmPrePost()
+// handleSellItemLifecycle()
 //
-static void sellitmPrePost(xWORD p_nFlag)
+static void handleSellItemLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -353,9 +353,9 @@ static void sellitmPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// sellitmDraw()
+// drawSellItemElement()
 //
-static void sellitmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawSellItemElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xcListbox *plb;
 	xBOOL fCurr=FALSE;

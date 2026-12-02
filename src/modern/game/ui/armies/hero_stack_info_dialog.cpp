@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD hstkinfEvent(xcEvent *p_e);
-static void hstkinfLegal(void);
-static void hstkinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void hstkinfPrePost(xWORD p_nFlag);
-static void hstkinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleHeroStackInformationEvent(xcEvent *p_e);
+static void updateHeroStackInformationControls(void);
+static void updateHeroStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleHeroStackInformationLifecycle(xWORD p_nFlag);
+static void drawHeroStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_hstkinf(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
@@ -76,7 +76,7 @@ void openHstkinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 	if (p_nX >= 0 && p_nY >= 0)
 		xGetDialogCentreCoords(DLG_HSTKINF,p_nX,p_nY,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_HSTKINF, hstkinfEvent, hstkinfLegal, hstkinfCursor, hstkinfPrePost, hstkinfDraw,iX,iY);
+    gDisplay.xOpenDialog(DLG_HSTKINF, handleHeroStackInformationEvent, updateHeroStackInformationControls, updateHeroStackInformationCursor, handleHeroStackInformationLifecycle, drawHeroStackInformationElement,iX,iY);
 
 	iX = p_nX;
 	iY = p_nY;
@@ -90,9 +90,9 @@ void openHstkinf(xWORD p_nX, xWORD p_nY, xWORD p_nArmy)
 
 /////////////////////////////////////////////////////////
 //
-// hstkinfEvent()
+// handleHeroStackInformationEvent()
 //
-static xWORD hstkinfEvent(xcEvent *p_e)
+static xWORD handleHeroStackInformationEvent(xcEvent *p_e)
 {
 	xID id;
 	xINT iX,iY;
@@ -173,9 +173,9 @@ static xWORD hstkinfEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// hstkinfLegal()
+// updateHeroStackInformationControls()
 //
-static void hstkinfLegal(void)
+static void updateHeroStackInformationControls(void)
 {
  	STAKINF_COMMANDS c;
 
@@ -195,9 +195,9 @@ static void hstkinfLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// hstkinfCursor()
+// updateHeroStackInformationCursor()
 //
-static void hstkinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateHeroStackInformationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -266,9 +266,9 @@ static void hstkinfCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// hstkinfPrePost()
+// handleHeroStackInformationLifecycle()
 //
-static void hstkinfPrePost(xWORD p_nFlag)
+static void handleHeroStackInformationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -304,9 +304,9 @@ static void hstkinfPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// hstkinfDraw()
+// drawHeroStackInformationElement()
 //
-static void hstkinfDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawHeroStackInformationElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD a = gStackInfo.nArmy[l_nArmy];
 	ARMYSTATS stats;

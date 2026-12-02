@@ -118,9 +118,9 @@ void printCityStatus(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	amIAtWarWith : 970226
+/* 	isHostileToCurrentAI : 970226
 */
-short amIAtWarWith(short p_player)
+short isHostileToCurrentAI(short p_player)
 {
 	if (p_player == g_currentPlayer) return FALSE;
 
@@ -140,9 +140,9 @@ short amIAtWarWith(short p_player)
 }
 
 /*------------------------------------------------------------*/
-/* 	amIAnAttackedCity : 970226
+/* 	isCityAlreadyTargetedForAttack : 970226
 */
-short amIAnAttackedCity(short p_thisCity)
+short isCityAlreadyTargetedForAttack(short p_thisCity)
 {
 	short cy;
 

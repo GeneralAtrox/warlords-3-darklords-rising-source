@@ -33,10 +33,10 @@
 
 
 // Static function declarations
-static xWORD emlstatEvent(xcEvent *p_e);
-static void emlstatLegal(void);
-static void emlstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void emlstatPrePost(xWORD p_nFlag);
+static xWORD handleEmailStatusEvent(xcEvent *p_e);
+static void updateEmailStatusControls(void);
+static void updateEmailStatusCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEmailStatusLifecycle(xWORD p_nFlag);
 static void emlstatDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_emlstat(BOOL p_fDrawAll);
 
@@ -48,7 +48,7 @@ static void draw_emlstat(BOOL p_fDrawAll);
 //
 void openEmlstat(void)
 {
-    gDisplay.xOpenDialog(DLG_EMAILSTAT, emlstatEvent, emlstatLegal, emlstatCursor, emlstatPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_EMAILSTAT, handleEmailStatusEvent, updateEmailStatusControls, updateEmailStatusCursor, handleEmailStatusLifecycle, NULL);
 
     draw_emlstat(TRUE);
     xLegalButtons();
@@ -59,9 +59,9 @@ void openEmlstat(void)
 
 /////////////////////////////////////////////////////////
 //
-// emlstatEvent()
+// handleEmailStatusEvent()
 //
-static xWORD emlstatEvent(xcEvent *p_e)
+static xWORD handleEmailStatusEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -157,9 +157,9 @@ static xWORD emlstatEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// emlstatLegal()
+// updateEmailStatusControls()
 //
-static void emlstatLegal(void)
+static void updateEmailStatusControls(void)
 {
 	xWORD i;
 
@@ -179,9 +179,9 @@ static void emlstatLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// emlstatCursor()
+// updateEmailStatusCursor()
 //
-static void emlstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEmailStatusCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -193,9 +193,9 @@ static void emlstatCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// emlstatPrePost()
+// handleEmailStatusLifecycle()
 //
-static void emlstatPrePost(xWORD p_nFlag)
+static void handleEmailStatusLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

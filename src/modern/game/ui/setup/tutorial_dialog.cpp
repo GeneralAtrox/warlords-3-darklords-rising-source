@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD tuteEvent(xcEvent *p_e);
-static void tuteLegal(void);
-static void tuteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void tutePrePost(xWORD p_nFlag);
+static xWORD handleTutorialEvent(xcEvent *p_e);
+static void updateTutorialControls(void);
+static void updateTutorialCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleTutorialLifecycle(xWORD p_nFlag);
 static void tuteDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_tute(BOOL p_fDrawAll);
 
@@ -50,7 +50,7 @@ void openTute(char *p_szTitle,
 {
 	l_pfnCallback = p_pfnCallback;
 
-    gDisplay.xOpenDialog(DLG_TUTE, tuteEvent, tuteLegal, tuteCursor, tutePrePost, tuteDraw);
+    gDisplay.xOpenDialog(DLG_TUTE, handleTutorialEvent, updateTutorialControls, updateTutorialCursor, handleTutorialLifecycle, tuteDraw);
 
 	xSetStrv(STRV_TITLE,p_szTitle);
 	xSetDocFile(DOC_TEXT,p_szFile,p_idPath);
@@ -67,9 +67,9 @@ void openTute(char *p_szTitle,
 
 /////////////////////////////////////////////////////////
 //
-// tuteEvent()
+// handleTutorialEvent()
 //
-static xWORD tuteEvent(xcEvent *p_e)
+static xWORD handleTutorialEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -131,9 +131,9 @@ static xWORD tuteEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// tuteLegal()
+// updateTutorialControls()
 //
-static void tuteLegal(void)
+static void updateTutorialControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -143,9 +143,9 @@ static void tuteLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// tuteCursor()
+// updateTutorialCursor()
 //
-static void tuteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateTutorialCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -156,9 +156,9 @@ static void tuteCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// tutePrePost()
+// handleTutorialLifecycle()
 //
-static void tutePrePost(xWORD p_nFlag)
+static void handleTutorialLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

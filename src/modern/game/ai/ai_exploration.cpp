@@ -43,13 +43,13 @@ AI_EXPLORE_DATA l_exp;
 
 static void checkAndFreeCurrentExplorers	(void);
 static short recruitNewExplorer		(void);
-static void allocateHiddenCity		(short p_index);
+static void assignHiddenCityToExplorer		(short p_index);
 static void doSearchPhase			(void);
 static void doArmySearch			(short p_ar, short p_city);
-static void newScanSearchMap		(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
-static void goDirectToCity			(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
+static void chooseScoutDestinationNearArmy		(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
+static void chooseScoutDestinationNearCity			(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy);
 static short newAttackThisCity		(short p_ar);
-static short closestHiddenCity		(short p_x, short p_y);
+static short scoreNearestHiddenCityProximity		(short p_x, short p_y);
 
 /*------------------------------------------------------------*/
 /* 	doExplorePhase : 970602
@@ -210,7 +210,7 @@ static short recruitNewExplorer(void)
 
 		temp = 0;
 		if (l_hiddenCities <= 10) {
-			temp += closestHiddenCity(g.Army[ar].nX, g.Army[ar].nY);
+			temp += scoreNearestHiddenCityProximity(g.Army[ar].nX, g.Army[ar].nY);
 		}
 		if (isArmyFlying(ar, g_currentPlayer)) temp += 100;
 		// are you an 'old' explorer
@@ -234,7 +234,7 @@ static short recruitNewExplorer(void)
 
 	if (! newExp) return FALSE;
 
-	//sprintf(tempStr, "***** %d", closestHiddenCity(g.Army[newExp].nX, g.Army[newExp].nY));
+	//sprintf(tempStr, "***** %d", scoreNearestHiddenCityProximity(g.Army[newExp].nX, g.Army[newExp].nY));
 	//setupPrintMatrix(l_line++, tempStr);
 	g.AI_PD[g_currentPlayer].aexp.explorer[l_currentExplorers] = newExp;
 	g.AI_PD[g_currentPlayer].aexp.city[l_currentExplorers] = MAX_CITIES;
@@ -252,9 +252,9 @@ static short recruitNewExplorer(void)
 }
 
 /*------------------------------------------------------------*/
-/* 	closestHiddenCity : 970603
+/* 	scoreNearestHiddenCityProximity : 970603
 */
-static short closestHiddenCity(short p_x, short p_y)
+static short scoreNearestHiddenCityProximity(short p_x, short p_y)
 {
 	short cy, temp, dist = 10000;
 
@@ -273,7 +273,7 @@ static short closestHiddenCity(short p_x, short p_y)
 /*------------------------------------------------------------*/
 /* 	allocateHiddenCities : 970603
 */
-static void allocateHiddenCity(short p_index)
+static void assignHiddenCityToExplorer(short p_index)
 {
 	short ar, j, xp, yp, xq, yq, temp, value, city, checkOk;
 
@@ -303,7 +303,7 @@ static void allocateHiddenCity(short p_index)
 		yq = g.City[cy].nY;
 		temp = 500 - lordsDistance(xp, yp, xq, yq);
 		temp += xDice(1, 20, 0);
-		if (! amIAtWarWith(g.City[cy].bOwner)) temp += 10;
+		if (! isHostileToCurrentAI(g.City[cy].bOwner)) temp += 10;
 
 		if (temp > value) {
 			value = temp;
@@ -331,7 +331,7 @@ static void doSearchPhase(void)
 		if (! (ar = g.AI_PD[g_currentPlayer].aexp.explorer[k])) continue;
 
 		// allocate hidden cities to each explorer
-		allocateHiddenCity(k);
+		assignHiddenCityToExplorer(k);
 		city = g.AI_PD[g_currentPlayer].aexp.city[k];
 		if (city == MAX_CITIES) continue;
 
@@ -361,10 +361,10 @@ static void doArmySearch(short p_ar, short p_city)
 	dist = lordsDistance(xp, yp, g.City[p_city].nX, g.City[p_city].nY);
 
 	if (dist >= 15) {
-		goDirectToCity(p_ar, &xp, &yp, g.City[p_city].nX, g.City[p_city].nY);
+		chooseScoutDestinationNearCity(p_ar, &xp, &yp, g.City[p_city].nX, g.City[p_city].nY);
 		scan = FALSE;
 	} else {
-		newScanSearchMap(p_ar, &xp, &yp, g.City[p_city].nX, g.City[p_city].nY);
+		chooseScoutDestinationNearArmy(p_ar, &xp, &yp, g.City[p_city].nX, g.City[p_city].nY);
 		scan = TRUE;
 	}
 
@@ -385,7 +385,7 @@ static void doArmySearch(short p_ar, short p_city)
 /*------------------------------------------------------------*/
 /* 	scanSearchMap : 970603
 */				 
-static void newScanSearchMap(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy)
+static void chooseScoutDestinationNearArmy(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy)
 {
 	short fX, fY, xq, yq, cost, hiddenNum, dist, temp, value = 0;
 	short fromX = g.City[g.Army[p_ar].aiCity].nX;
@@ -439,9 +439,9 @@ static void newScanSearchMap(short p_ar, short *p_xp, short *p_yp, short p_cx, s
 }
 
 /*------------------------------------------------------------*/
-/* 	goDirectToCity : 970603
+/* 	chooseScoutDestinationNearCity : 970603
 */				 
-static void goDirectToCity(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy)
+static void chooseScoutDestinationNearCity(short p_ar, short *p_xp, short *p_yp, short p_cx, short p_cy)
 {
 	short fX, fY, xq, yq, cost, hiddenNum, dist, temp, value = 0;
 	short fromX = g.City[g.Army[p_ar].aiCity].nX;
@@ -517,7 +517,7 @@ static short newAttackThisCity(short p_ar)
 			short xp, yp, sea, xq, yq, ops;
 
 			if (g.City[cy].bLevel == 0) continue;
-			if (g.City[cy].bOwner != enemy && ! amIAtWarWith(g.City[cy].bOwner)) continue;
+			if (g.City[cy].bOwner != enemy && ! isHostileToCurrentAI(g.City[cy].bOwner)) continue;
 			if ((g.AI_PD[g_currentPlayer].cityFlags[cy] & CF_HIDDEN) && 
 				! isCityObserved(cy, g_currentPlayer)) continue; 
 
@@ -527,7 +527,7 @@ static short newAttackThisCity(short p_ar)
 
 			testCombat = testThisCombat(g.City[cy].nX, g.City[cy].nY);
 			// treachory no use unless successful
-			if (testCombat < 95 && ! amIAtWarWith(g.City[cy].bOwner))
+			if (testCombat < 95 && ! isHostileToCurrentAI(g.City[cy].bOwner))
 				continue;
 			if (testCombat >= 80 && 100 - testCombat + ops < bestOps) {
 				bestOps = 100 - testCombat + ops;

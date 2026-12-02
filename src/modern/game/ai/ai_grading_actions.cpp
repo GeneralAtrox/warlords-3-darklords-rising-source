@@ -327,7 +327,7 @@ static short aGotoQuest(void)
 
 	if (qx == -1 || qy == -1) return TRUE;
 
-	if (! (type = whatCurrentQuest(&xp, &yp, &num))) return TRUE;
+	if (! (type = getCurrentQuestTarget(&xp, &yp, &num))) return TRUE;
 
 	sprintf(tempStr, "*******New Quest Stuff (%d, %d) *******", qx, qy); 
 	setupPrintMatrix(g_line++, tempStr);
@@ -522,7 +522,7 @@ static short aGotoEnemyHero(short p_hero)
 
 		if (! moveAStack(toX, toY)) return FALSE;
 		// we may be 1 away and not had a fight so go for it
-		if (! amIAtWarWith(g.Army[p_hero].bOwner) && g.Army[leader].fUsed) {
+		if (! isHostileToCurrentAI(g.Army[p_hero].bOwner) && g.Army[leader].fUsed) {
 			xp = g.Army[leader].nX;
 			yp = g.Army[leader].nY;
 			if (! killHumanOnSquare(xp, yp, toX, toY)) return FALSE;

@@ -32,11 +32,11 @@
 
 
 // Static function declarations
-static xWORD scnheroEvent(xcEvent *p_e);
-static void scnheroLegal(void);
-static void scnheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void scnheroPrePost(xWORD p_nFlag);
-static void scnheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleScenarioHeroEvent(xcEvent *p_e);
+static void updateScenarioHeroControls(void);
+static void updateScenarioHeroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioHeroLifecycle(xWORD p_nFlag);
+static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_scnhero(BOOL p_fDrawAll);
 
 static xWORD l_nSide,l_nHero;
@@ -51,7 +51,7 @@ void openScnhero(void)
 	l_nSide = g.nThisPlayer;
 	l_nHero = 0;
 
-    gDisplay.xOpenDialog(DLG_SCNHERO, scnheroEvent, scnheroLegal, scnheroCursor, scnheroPrePost, scnheroDraw, -1, -1, -1, TRUE);
+    gDisplay.xOpenDialog(DLG_SCNHERO, handleScenarioHeroEvent, updateScenarioHeroControls, updateScenarioHeroCursor, handleScenarioHeroLifecycle, drawScenarioHeroElement, -1, -1, -1, TRUE);
 
     draw_scnhero(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openScnhero(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnheroEvent()
+// handleScenarioHeroEvent()
 //
-static xWORD scnheroEvent(xcEvent *p_e)
+static xWORD handleScenarioHeroEvent(xcEvent *p_e)
 {
 	xWORD id;
 
@@ -155,9 +155,9 @@ static xWORD scnheroEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// scnheroLegal()
+// updateScenarioHeroControls()
 //
-static void scnheroLegal(void)
+static void updateScenarioHeroControls(void)
 {
  	xWORD i;
 
@@ -180,9 +180,9 @@ static void scnheroLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// scnheroCursor()
+// updateScenarioHeroCursor()
 //
-static void scnheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioHeroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -194,9 +194,9 @@ static void scnheroCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// scnheroPrePost()
+// handleScenarioHeroLifecycle()
 //
-static void scnheroPrePost(xWORD p_nFlag)
+static void handleScenarioHeroLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -233,9 +233,9 @@ static void scnheroPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// scnheroDraw()
+// drawScenarioHeroElement()
 //
-static void scnheroDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawScenarioHeroElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id,i;
 	char str[80];

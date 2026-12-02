@@ -40,10 +40,10 @@
 
 
 // Static function declarations
-static xWORD popstruEvent(xcEvent *p_e);
-static void popstruLegal(void);
-static void popstruCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popstruPrePost(xWORD p_nFlag);
+static xWORD handleStructurePopupEvent(xcEvent *p_e);
+static void updateStructurePopupControls(void);
+static void updateStructurePopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleStructurePopupLifecycle(xWORD p_nFlag);
 static void popstruDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popstru(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
@@ -73,7 +73,7 @@ void openPopstru(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPSTRU,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPSTRU, popstruEvent, popstruLegal, popstruCursor, popstruPrePost, popstruDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPSTRU, handleStructurePopupEvent, updateStructurePopupControls, updateStructurePopupCursor, handleStructurePopupLifecycle, popstruDraw, iX, iY);
 
  	iX = p_nX;
 	iY = p_nY;
@@ -87,9 +87,9 @@ void openPopstru(xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// popstruEvent()
+// handleStructurePopupEvent()
 //
-static xWORD popstruEvent(xcEvent *p_e)
+static xWORD handleStructurePopupEvent(xcEvent *p_e)
 {
 	xINT iX,iY;
 	xID id;
@@ -174,9 +174,9 @@ static xWORD popstruEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popstruLegal()
+// updateStructurePopupControls()
 //
-static void popstruLegal(void)
+static void updateStructurePopupControls(void)
 {
  	ARMY_COMMANDS ac;
 	xBOOL fLock = gTurn.GetLock();
@@ -209,9 +209,9 @@ static void popstruLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// popstruCursor()
+// updateStructurePopupCursor()
 //
-static void popstruCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateStructurePopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -223,9 +223,9 @@ static void popstruCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popstruPrePost()
+// handleStructurePopupLifecycle()
 //
-static void popstruPrePost(xWORD p_nFlag)
+static void handleStructurePopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

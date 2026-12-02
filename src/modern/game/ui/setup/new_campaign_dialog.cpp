@@ -34,11 +34,11 @@
 static char l_campaign[12];
 
 // Static function declarations
-static xWORD newcampEvent(xcEvent *p_e);
-static void newcampLegal(void);
-static void newcampCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void newcampPrePost(xWORD p_nFlag);
-static void newcampDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleNewCampaignEvent(xcEvent *p_e);
+static void updateNewCampaignControls(void);
+static void updateNewCampaignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleNewCampaignLifecycle(xWORD p_nFlag);
+static void drawNewCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_newcamp(BOOL p_fDrawAll);
 
 
@@ -54,7 +54,7 @@ void openNewcamp(void)
 
 	gfCampaignEasy = FALSE;
 
-    gDisplay.xOpenDialog(DLG_NEWCAMP, newcampEvent, newcampLegal, newcampCursor, newcampPrePost, newcampDraw);
+    gDisplay.xOpenDialog(DLG_NEWCAMP, handleNewCampaignEvent, updateNewCampaignControls, updateNewCampaignCursor, handleNewCampaignLifecycle, drawNewCampaignElement);
 
     draw_newcamp(TRUE);
     xLegalButtons();
@@ -65,9 +65,9 @@ void openNewcamp(void)
 
 /////////////////////////////////////////////////////////
 //
-// newcampEvent()
+// handleNewCampaignEvent()
 //
-static xWORD newcampEvent(xcEvent *p_e)
+static xWORD handleNewCampaignEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -158,9 +158,9 @@ static xWORD newcampEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// newcampLegal()
+// updateNewCampaignControls()
 //
-static void newcampLegal(void)
+static void updateNewCampaignControls(void)
 {
 	if (xGetListboxSelection(LB_CAMPAIGN) < 0)
 		xSetButton(BUTT_OKAY,xk_NOTACTIVE);
@@ -176,9 +176,9 @@ static void newcampLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// newcampCursor()
+// updateNewCampaignCursor()
 //
-static void newcampCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateNewCampaignCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -189,9 +189,9 @@ static void newcampCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// newcampPrePost()
+// handleNewCampaignLifecycle()
 //
-static void newcampPrePost(xWORD p_nFlag)
+static void handleNewCampaignLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -227,9 +227,9 @@ static void newcampPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// newcampDraw()
+// drawNewCampaignElement()
 //
-static void newcampDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawNewCampaignElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD nCamp,nWorld,nCnt=0;
 	char *fname,defwrld[12];

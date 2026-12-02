@@ -19,10 +19,10 @@
 
 
 // Static function declarations
-static xWORD custarmEvent(xcEvent *p_e);
-static void custarmLegal(void);
-static void custarmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void custarmPrePost(xWORD p_nFlag);
+static xWORD handleCustomArmyEvent(xcEvent *p_e);
+static void updateCustomArmyControls(void);
+static void updateCustomArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCustomArmyLifecycle(xWORD p_nFlag);
 static void custarmDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_custarm(BOOL p_fDrawAll);
 
@@ -40,7 +40,7 @@ void openCustarm(OPTIONS *p_pOpt)
 	if (!l_pSaveOptions) return;
 	*l_pSaveOptions = *p_pOpt;
 
-    gDisplay.xOpenDialog(DLG_CUSTARM, custarmEvent, custarmLegal, custarmCursor, custarmPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_CUSTARM, handleCustomArmyEvent, updateCustomArmyControls, updateCustomArmyCursor, handleCustomArmyLifecycle, NULL);
 
     draw_custarm(TRUE);
     xLegalButtons();
@@ -51,9 +51,9 @@ void openCustarm(OPTIONS *p_pOpt)
 
 /////////////////////////////////////////////////////////
 //
-// custarmEvent()
+// handleCustomArmyEvent()
 //
-static xWORD custarmEvent(xcEvent *p_e)
+static xWORD handleCustomArmyEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -125,9 +125,9 @@ static xWORD custarmEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// custarmLegal()
+// updateCustomArmyControls()
 //
-static void custarmLegal(void)
+static void updateCustomArmyControls(void)
 {
 	xWORD i;
 
@@ -148,9 +148,9 @@ static void custarmLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// custarmCursor()
+// updateCustomArmyCursor()
 //
-static void custarmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCustomArmyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -161,9 +161,9 @@ static void custarmCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// custarmPrePost()
+// handleCustomArmyLifecycle()
 //
-static void custarmPrePost(xWORD p_nFlag)
+static void handleCustomArmyLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

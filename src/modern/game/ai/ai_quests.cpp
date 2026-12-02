@@ -333,7 +333,7 @@ short checkHeroQuest(short p_id, short *p_combat)
 	} else if (checkEnemyCity) {
 		if (g.City[data].bLevel == 0)				return FALSE;
 		if (g.City[data].bOwner == g_currentPlayer) return FALSE;
-		if (! amIAtWarWith(g.City[data].bOwner))	return FALSE;
+		if (! isHostileToCurrentAI(g.City[data].bOwner))	return FALSE;
 		setTestGroup(p_aid->armies);
 		testCombat = testThisCombat(g.City[data].nX, g.City[data].nY);
 		*p_combat = testCombat;
@@ -357,9 +357,9 @@ short checkHeroQuest(short p_id, short *p_combat)
 }
 
 /*------------------------------------------------------------*/
-/* 	whatCurrentQuest : 971203
+/* 	getCurrentQuestTarget : 971203
 */
-short whatCurrentQuest(short *p_x, short *p_y, short *p_num)
+short getCurrentQuestTarget(short *p_x, short *p_y, short *p_num)
 {
 	short type, data;
 
@@ -639,7 +639,7 @@ void carryOutHardQuest(void)
 	if (g.Army[hero].bOwner != g_currentPlayer) fail = 2;
 	if (g.Army[hero].bType != AT_HERO)			fail = 3;
 	if (g.City[qcy].bOwner == g_currentPlayer)	fail = 4;
-	if (! amIAtWarWith(g.City[qcy].bOwner))		fail = 5;
+	if (! isHostileToCurrentAI(g.City[qcy].bOwner))		fail = 5;
 	if (qcy == -1 || qcy >= MAX_CITIES)         fail = 6;
 
 	if (fail) {
@@ -820,7 +820,7 @@ static short overwhelmingCityStatus(void)
 		if (g.City[cy].bLevel == 0) continue;
 
 		if (g.City[cy].bOwner == g_currentPlayer) myCities++;
-		else if (amIAtWarWith(g.City[cy].bOwner)) atWar++;
+		else if (isHostileToCurrentAI(g.City[cy].bOwner)) atWar++;
 		else otherCities++;
 	}
 	if (otherCities + atWar < 6) return TRUE;

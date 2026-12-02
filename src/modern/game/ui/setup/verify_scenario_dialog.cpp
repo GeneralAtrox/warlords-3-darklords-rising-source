@@ -32,10 +32,10 @@
 
 
 // Static function declarations
-static xWORD verscenEvent(xcEvent *p_e);
-static void verscenLegal(void);
-static void verscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void verscenPrePost(xWORD p_nFlag);
+static xWORD handleScenarioVerificationEvent(xcEvent *p_e);
+static void updateScenarioVerificationControls(void);
+static void updateScenarioVerificationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleScenarioVerificationLifecycle(xWORD p_nFlag);
 static void verscenDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_verscen(BOOL p_fDrawAll);
 
@@ -57,7 +57,7 @@ static xDWORD getScenarioCRC(char *scen);
 //
 void openVerscen(void)
 {
-    gDisplay.xOpenDialog(DLG_VERSCEN, verscenEvent, verscenLegal, verscenCursor, verscenPrePost, verscenDraw);
+    gDisplay.xOpenDialog(DLG_VERSCEN, handleScenarioVerificationEvent, updateScenarioVerificationControls, updateScenarioVerificationCursor, handleScenarioVerificationLifecycle, verscenDraw);
 
     draw_verscen(TRUE);
     xLegalButtons();
@@ -78,9 +78,9 @@ void openVerscen(void)
 
 /////////////////////////////////////////////////////////
 //
-// verscenEvent()
+// handleScenarioVerificationEvent()
 //
-static xWORD verscenEvent(xcEvent *p_e)
+static xWORD handleScenarioVerificationEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -143,9 +143,9 @@ static xWORD verscenEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// verscenLegal()
+// updateScenarioVerificationControls()
 //
-static void verscenLegal(void)
+static void updateScenarioVerificationControls(void)
 {
 	if (xCommMyNumber()==0 && l_nStatus == k_VERIFIED) {
 		xSetButton(BUTT_OKAY,xk_UP);
@@ -166,9 +166,9 @@ static void verscenLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// verscenCursor()
+// updateScenarioVerificationCursor()
 //
-static void verscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateScenarioVerificationCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -179,9 +179,9 @@ static void verscenCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// verscenPrePost()
+// handleScenarioVerificationLifecycle()
 //
-static void verscenPrePost(xWORD p_nFlag)
+static void handleScenarioVerificationLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

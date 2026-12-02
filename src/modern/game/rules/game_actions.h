@@ -30,8 +30,8 @@ enum {
 	ACT_STRATOPTIONS,
 };
 
-extern xWORD tacType(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags=0, xBOOL p_fDown=TRUE);
-extern xWORD stratType(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags=0);
+extern xWORD resolveTacticalMapAction(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags=0, xBOOL p_fDown=TRUE);
+extern xWORD resolveStrategicMapAction(short p_x, short p_y, short p_butt, short *p_data, xBOOL p_testOnly, xDWORD p_flags=0);
 extern void  performAction(short p_act, short p_x, short p_y, short *p_data);
 
 extern xBOOL gDraggingMap;

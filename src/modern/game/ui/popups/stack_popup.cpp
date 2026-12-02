@@ -47,11 +47,11 @@
 
 
 // Static function declarations
-static xWORD popstakEvent(xcEvent *p_e);
-static void popstakLegal(void);
-static void popstakCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void popstakPrePost(xWORD p_nFlag);
-static void popstakDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleStackPopupEvent(xcEvent *p_e);
+static void updateStackPopupControls(void);
+static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleStackPopupLifecycle(xWORD p_nFlag);
+static void drawStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_popstak(BOOL p_fDrawAll, xWORD nX, xWORD nY);
 
 
@@ -80,7 +80,7 @@ void openPopstak(xWORD p_nX, xWORD p_nY)
 		xGetDialogCentreCoords(DLG_POPSTAK,p_nX,p_nY,&iX,&iY);
 
 
-    gDisplay.xOpenDialog(DLG_POPSTAK, popstakEvent, popstakLegal, popstakCursor, popstakPrePost, popstakDraw, iX, iY);
+    gDisplay.xOpenDialog(DLG_POPSTAK, handleStackPopupEvent, updateStackPopupControls, updateStackPopupCursor, handleStackPopupLifecycle, drawStackPopupElement, iX, iY);
 
 	iX = p_nX;
 	iY = p_nY;
@@ -94,9 +94,9 @@ void openPopstak(xWORD p_nX, xWORD p_nY)
 
 /////////////////////////////////////////////////////////
 //
-// popstakEvent()
+// handleStackPopupEvent()
 //
-static xWORD popstakEvent(xcEvent *p_e)
+static xWORD handleStackPopupEvent(xcEvent *p_e)
 {
 	xID id;
 	xINT iX,iY;
@@ -177,9 +177,9 @@ static xWORD popstakEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// popstakLegal()
+// updateStackPopupControls()
 //
-static void popstakLegal(void)
+static void updateStackPopupControls(void)
 {
  	ARMY_COMMANDS ac;
  	HERO_COMMANDS hc;
@@ -208,9 +208,9 @@ static void popstakLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// popstakCursor()
+// updateStackPopupCursor()
 //
-static void popstakCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateStackPopupCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -281,9 +281,9 @@ static void popstakCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// popstakPrePost()
+// handleStackPopupLifecycle()
 //
-static void popstakPrePost(xWORD p_nFlag)
+static void handleStackPopupLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -319,9 +319,9 @@ static void popstakPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// popstakDraw()
+// drawStackPopupElement()
 //
-static void popstakDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawStackPopupElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD id;
 	xWORD nCurr = gTurn.GetCurrentPlayer();

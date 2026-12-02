@@ -35,11 +35,11 @@
 
 
 // Static function declarations
-static xWORD prodctyEvent(xcEvent *p_e);
-static void prodctyLegal(void);
-static void prodctyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void prodctyPrePost(xWORD p_nFlag);
-static void prodctyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleCityProductionEvent(xcEvent *p_e);
+static void updateCityProductionControls(void);
+static void updateCityProductionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCityProductionLifecycle(xWORD p_nFlag);
+static void drawCityProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_prodcty(BOOL p_fDrawAll);
 
 static xWORD l_city=-1;
@@ -78,7 +78,7 @@ void openProdcty(xWORD p_nX, xWORD p_nY, xBOOL p_fFirstTurn/*=FALSE*/)
 	else
 		gBigStratDisplay.SetMode(STRATMODE_VECTORING,l_city);
 
-    gDisplay.xOpenDialog(DLG_PRODCTY, prodctyEvent, prodctyLegal, prodctyCursor, prodctyPrePost, prodctyDraw,
+    gDisplay.xOpenDialog(DLG_PRODCTY, handleCityProductionEvent, updateCityProductionControls, updateCityProductionCursor, handleCityProductionLifecycle, drawCityProductionElement,
 		-1,-1,-1,TRUE);
 
     draw_prodcty(TRUE);
@@ -102,9 +102,9 @@ void openProdcty(xWORD p_nX, xWORD p_nY, xBOOL p_fFirstTurn/*=FALSE*/)
 
 /////////////////////////////////////////////////////////
 //
-// prodctyEvent()
+// handleCityProductionEvent()
 //
-static xWORD prodctyEvent(xcEvent *p_e)
+static xWORD handleCityProductionEvent(xcEvent *p_e)
 {
 	xWORD lx,ly,x,y,c,prd,nMouseButt,i;
 
@@ -270,9 +270,9 @@ static xWORD prodctyEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// prodctyLegal()
+// updateCityProductionControls()
 //
-static void prodctyLegal(void)
+static void updateCityProductionControls(void)
 {
 	CITY *pcit = &(g.City[l_city]);
 	xWORD i;
@@ -326,9 +326,9 @@ static void prodctyLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// prodctyCursor()
+// updateCityProductionCursor()
 //
-static void prodctyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCityProductionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -340,9 +340,9 @@ static void prodctyCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// prodctyPrePost()
+// handleCityProductionLifecycle()
 //
-static void prodctyPrePost(xWORD p_nFlag)
+static void handleCityProductionLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -387,9 +387,9 @@ static void prodctyPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// prodctyDraw()
+// drawCityProductionElement()
 //
-static void prodctyDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCityProductionElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
  	xWORD i,arm,ind;
 	CITY *pcit = &(g.City[l_city]);

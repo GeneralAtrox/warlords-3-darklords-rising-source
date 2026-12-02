@@ -34,11 +34,11 @@
 
 
 // Static function declarations
-static xWORD herolstEvent(xcEvent *p_e);
-static void herolstLegal(void);
-static void herolstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void herolstPrePost(xWORD p_nFlag);
-static void herolstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleHeroListEvent(xcEvent *p_e);
+static void updateHeroListControls(void);
+static void updateHeroListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleHeroListLifecycle(xWORD p_nFlag);
+static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_herolst(BOOL p_fDrawAll);
 
 #define MAX_HEROLIST 6
@@ -100,7 +100,7 @@ void openHerolst(void)
 	//gBigStratDisplay.SetMode(STRATMODE_CITYOWNERS);
 	gBigStratDisplay.SetMode(STRATMODE_HEROES,l_h->curr);
 
-    gDisplay.xOpenDialog(DLG_HEROLST, herolstEvent, herolstLegal, herolstCursor, herolstPrePost, herolstDraw,
+    gDisplay.xOpenDialog(DLG_HEROLST, handleHeroListEvent, updateHeroListControls, updateHeroListCursor, handleHeroListLifecycle, drawHeroListElement,
 		-1,-1,-1,TRUE);
 
 	applyListInfo();
@@ -113,9 +113,9 @@ void openHerolst(void)
 
 /////////////////////////////////////////////////////////
 //
-// herolstEvent()
+// handleHeroListEvent()
 //
-static xWORD herolstEvent(xcEvent *p_e)
+static xWORD handleHeroListEvent(xcEvent *p_e)
 {
 	xWORD id,x,y,lx,ly;
 	xINT ix,iy;
@@ -272,9 +272,9 @@ static xWORD herolstEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// herolstLegal()
+// updateHeroListControls()
 //
-static void herolstLegal(void)
+static void updateHeroListControls(void)
 {
 	short i;
 
@@ -307,9 +307,9 @@ static void herolstLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// herolstCursor()
+// updateHeroListCursor()
 //
-static void herolstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateHeroListCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -321,9 +321,9 @@ static void herolstCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// herolstPrePost()
+// handleHeroListLifecycle()
 //
-static void herolstPrePost(xWORD p_nFlag)
+static void handleHeroListLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -364,9 +364,9 @@ static void herolstPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// herolstDraw()
+// drawHeroListElement()
 //
-static void herolstDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawHeroListElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xWORD /*i,x,y,*/id,aid,/*hid,t,*/picid;
 	xcListbox *plb;

@@ -35,10 +35,10 @@
 
 
 // Static function declarations
-static xWORD dipactEvent(xcEvent *p_e);
-static void dipactLegal(void);
-static void dipactCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void dipactPrePost(xWORD p_nFlag);
+static xWORD handleDiplomacyActionEvent(xcEvent *p_e);
+static void updateDiplomacyActionControls(void);
+static void updateDiplomacyActionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleDiplomacyActionLifecycle(xWORD p_nFlag);
 static void dipactDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_dipact(BOOL p_fDrawAll);
 
@@ -51,7 +51,7 @@ static void getOffers(xWORD *you, xWORD *me);
 //
 void openDipact(void)
 {
-    gDisplay.xOpenDialog(DLG_DIPACT, dipactEvent, dipactLegal, dipactCursor, dipactPrePost, dipactDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_DIPACT, handleDiplomacyActionEvent, updateDiplomacyActionControls, updateDiplomacyActionCursor, handleDiplomacyActionLifecycle, dipactDraw,-1,-1,-1,TRUE);
 
     draw_dipact(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openDipact(void)
 
 /////////////////////////////////////////////////////////
 //
-// dipactEvent()
+// handleDiplomacyActionEvent()
 //
-static xWORD dipactEvent(xcEvent *p_e)
+static xWORD handleDiplomacyActionEvent(xcEvent *p_e)
 {
 	xWORD id;
 	DR_INFO dri;
@@ -222,9 +222,9 @@ static xWORD dipactEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// dipactLegal()
+// updateDiplomacyActionControls()
 //
-static void dipactLegal(void)
+static void updateDiplomacyActionControls(void)
 {
 	xWORD i,you[MAX_PLAYERS],me[MAX_PLAYERS];
 	DR_INFO dri;
@@ -278,9 +278,9 @@ static void dipactLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// dipactCursor()
+// updateDiplomacyActionCursor()
 //
-static void dipactCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateDiplomacyActionCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -292,9 +292,9 @@ static void dipactCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// dipactPrePost()
+// handleDiplomacyActionLifecycle()
 //
-static void dipactPrePost(xWORD p_nFlag)
+static void handleDiplomacyActionLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

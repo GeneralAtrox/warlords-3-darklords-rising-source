@@ -504,13 +504,13 @@ static xWORD mainscrEvent(xcEvent *p_e)
 					openPopbon(p_e->xGetX(),p_e->xGetY());
 					break;
 				case PAD_STRAT:
-					nAction = stratType(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,p_e->xGetData());
+					nAction = resolveStrategicMapAction(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,p_e->xGetData());
 					if (nAction)
 						performAction(nAction,p_e->xGetX(),p_e->xGetY(),nData);
 					break;
 				case PAD_TAC:
 					clickAwayScreenMessages();
-					nAction = tacType(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,p_e->xGetData(),TRUE);
+					nAction = resolveTacticalMapAction(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,p_e->xGetData(),TRUE);
 					if (nAction)
 						performAction(nAction,p_e->xGetX(),p_e->xGetY(),nData);
 					break;
@@ -571,12 +571,12 @@ static xWORD mainscrEvent(xcEvent *p_e)
 			nMouseButt = (p_e->xGetData() & xk_RIGHTMOUSE) ? xk_RIGHTMOUSE : xk_LEFTMOUSE;
 			switch (p_e->xGetMessage()) {
 				case PAD_STRAT:
-					nAction = stratType(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE);
+					nAction = resolveStrategicMapAction(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE);
 					if (nAction)
 						performAction(nAction,p_e->xGetX(),p_e->xGetY(),nData);
 					break;
 				case PAD_TAC:
-					nAction = tacType(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,0x00,FALSE);
+					nAction = resolveTacticalMapAction(p_e->xGetX(),p_e->xGetY(),nMouseButt,nData,FALSE,0x00,FALSE);
 					if (nAction)
 						performAction(nAction,p_e->xGetX(),p_e->xGetY(),nData);
 					break;
@@ -844,7 +844,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 						break;
 					}
 
-					xWORD msgid = gMessageArea.GetMessageAt(p_e->xGetX(),p_e->xGetY());
+					xWORD msgid = gMessageArea.GetMessageIndexAt(p_e->xGetX(),p_e->xGetY());
 					if (msgid >= 0) {
 
 						static xDWORD l_lOldTime=0L;
@@ -852,7 +852,7 @@ static xWORD mainscrEvent(xcEvent *p_e)
 
 						lTime = gTimer.xGetTimer();
 						if (lTime - l_lOldTime <= lTol) {
-							gMessageArea.ActOnMessage(msgid);
+							gMessageArea.CentreOnMessageLocation(msgid);
 						}
 						l_lOldTime = lTime;
 					}
@@ -973,7 +973,7 @@ static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
     if (idButt == PAD_STRAT) {
 
-		nAction = stratType(p_iX,p_iY,xk_LEFTMOUSE,nData,TRUE,p_nFlags);
+		nAction = resolveStrategicMapAction(p_iX,p_iY,xk_LEFTMOUSE,nData,TRUE,p_nFlags);
 		switch (nAction) {
 			case ACT_MOVEMAP:
 				if (gfWindowsCursors)
@@ -988,7 +988,7 @@ static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
     } else if (idButt == PAD_TAC) {
 
-		nAction = tacType(p_iX,p_iY,xk_LEFTMOUSE,nData,TRUE,p_nFlags,TRUE);
+		nAction = resolveTacticalMapAction(p_iX,p_iY,xk_LEFTMOUSE,nData,TRUE,p_nFlags,TRUE);
 		switch (nAction) {
 			case ACT_SELECTGROUP:
 			case ACT_GROUPALL:
@@ -1076,7 +1076,7 @@ static void mainscrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
     	SETCURS(IDC_POINTER);
     } else  {
 
-		if (gMessageArea.GetMessageAt(p_iX,p_iY) >= 0) {
+		if (gMessageArea.GetMessageIndexAt(p_iX,p_iY) >= 0) {
 			SETCURS(IDC_POINTER);
 		} else {
     		ARROWCURS;

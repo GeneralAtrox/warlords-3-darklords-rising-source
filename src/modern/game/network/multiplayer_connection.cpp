@@ -147,14 +147,14 @@ static HWND l_hListboxGame;
 static HWND l_hButtonStartGame;
 
 static void ChangeMode(xWORD p_nMode);
-static void Cleanup(void);
+static void releaseConnectionWindowResources(void);
 
 static xBOOL StartupBNet(char *szClassName, char *szWindowName);
 static void  BNetSetupDPSession(LPDPSESSIONDESC2 pSession, LPDPNAME pPlayerName, UINT Command);
 static xBOOL BNetStartDPGame(LPDIRECTPLAY2A pDP, LPDPNAME pPlayerName);
 static void EnsureBNetWindowActive(void);
 
-static char *myString(UINT id);
+static char *loadConnectionResourceString(UINT id);
 
 #define CONNECTCLASS "ConnectClass"
 #define CONNECTNAME  "Warlords III"
@@ -168,13 +168,13 @@ static char *myString(UINT id);
 #define APP_LANGUAGE BNET_LANGUAGE_ID_US
 //#define APP_LANGUAGE BNET_LANGUAGE_ID_BRITISH
 
-static void myDrawText(HDC hdc, int x, int y, char *str, char *font=DEFAULTFONT, int size=24, int centre=TRUE, COLORREF col=RGB(255,255,255));
+static void drawConnectionTextWithShadow(HDC hdc, int x, int y, char *str, char *font=DEFAULTFONT, int size=24, int centre=TRUE, COLORREF col=RGB(255,255,255));
 static void readResolution(void);
 static void writeResolution(void);
 static void readVideo(void);
 static void writeVideo(void);
-static void readNames(void);
-static void writeNames(void);
+static void loadNetworkGameAndPlayerNames(void);
+static void saveNetworkGameAndPlayerNames(void);
 static void WaitCursor(void);
 static void ArrowCursor(void);
 
@@ -244,7 +244,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 	// Name passed as parameter
 	if (gWar3Script.fUsed && gWar3Script.fName) {
 		strcpy(gNickName,gWar3Script.szName);
-		writeNames();
+		saveNetworkGameAndPlayerNames();
 	}
 
 	// Get a small font for listboxes
@@ -291,7 +291,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 	// Find the resolution
 	readResolution();
 	readVideo();
-	readNames();
+	loadNetworkGameAndPlayerNames();
 
 	// If I am a lobby application
 	if (xLaunchedByLobby()) {
@@ -299,7 +299,7 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 		l_fCreated = IsHost;
 		if (!gWar3Script.fUsed || !gWar3Script.fName) {
 			strcpy(gNickName,gszLobbyName);
-			writeNames();
+			saveNetworkGameAndPlayerNames();
 		}
 
 		// Initial Mode
@@ -363,7 +363,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	case WM_DESTROY:
 		if (!CanIStartNow) {
 			PostQuitMessage(0);
-			Cleanup();
+			releaseConnectionWindowResources();
 			exit(0);
 		}
 		return 0;
@@ -421,7 +421,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			switch (l_nMode) {
 			case MODE_SINGLEMULTIPLAYER:
 				PostQuitMessage(0);
-				Cleanup();
+				releaseConnectionWindowResources();
 				exit(0);
 				break;
 			case MODE_CREATEORCONNECT:
@@ -452,7 +452,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			case BUTTON_MULTIPLAYER:
 #ifdef WARLORDS3_DEMO
 #ifndef WARLORDS3_DEMO_MPLAYER
-				MessageBox(l_hWnd,myString(IDS_W3DEMO_MULTIPLAYER),myString(IDS_WARLORDS3DEMO),MB_OK);
+				MessageBox(l_hWnd,loadConnectionResourceString(IDS_W3DEMO_MULTIPLAYER),loadConnectionResourceString(IDS_WARLORDS3DEMO),MB_OK);
 #else
 				ChangeMode(MODE_CREATEORCONNECT);
 #endif
@@ -464,7 +464,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				l_nCount = 0;
 				ChangeMode(MODE_BNETWAIT);
 				if (!StartupBNet(CONNECTCLASS,CONNECTNAME)) {
-					MessageBox(l_hWnd,myString(IDS_ERROR_ROZ),myString(IDS_ERROR),MB_OK);
+					MessageBox(l_hWnd,loadConnectionResourceString(IDS_ERROR_ROZ),loadConnectionResourceString(IDS_ERROR),MB_OK);
 					ChangeMode(MODE_SINGLEMULTIPLAYER);
 				}
 				break;
@@ -474,7 +474,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 					extern char  gCDDrive;
 					sprintf(szCmdLine,"%c:\\MPlayNow\\MPlayNow.exe",gCDDrive);
 					PostQuitMessage(0);
-					Cleanup();
+					releaseConnectionWindowResources();
 					WinExec(szCmdLine,SW_SHOW);
 					exit(0);
 				}
@@ -506,14 +506,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			case BUTTON_CREATE:
 				SendMessage(l_hButtonEditName,WM_GETTEXT,79,(LPARAM)str);
 				strcpy(gNickName,str);
-				writeNames();
+				saveNetworkGameAndPlayerNames();
 				l_fCreated = TRUE;
 				ChangeMode(MODE_CHOOSECONNECTION);
 				break;
 			case BUTTON_CONNECT:
 				SendMessage(l_hButtonEditName,WM_GETTEXT,79,(LPARAM)str);
 				strcpy(gNickName,str);
-				writeNames();
+				saveNetworkGameAndPlayerNames();
 				l_fCreated = FALSE;
 				ChangeMode(MODE_CHOOSECONNECTION);
 				break;
@@ -521,13 +521,13 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				if (l_nMode == MODE_CREATEORCONNECT) {
 					SendMessage(l_hButtonEditName,WM_GETTEXT,79,(LPARAM)str);
 					strcpy(gNickName,str);
-					writeNames();
+					saveNetworkGameAndPlayerNames();
 					ChangeMode(MODE_SINGLEMULTIPLAYER);
 				} else if (l_nMode == MODE_CHOOSECONNECTION) {
 					if (l_fCreated) {
 						SendMessage(l_hButtonEditGame,WM_GETTEXT,79,(LPARAM)str);
 						strcpy(gNetName,str);
-						writeNames();
+						saveNetworkGameAndPlayerNames();
 					}
 					ChangeMode(MODE_CREATEORCONNECT);
 				} else if (l_nMode == MODE_CHOOSEGAME) {
@@ -553,7 +553,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				if (l_fCreated) {
 					SendMessage(l_hButtonEditGame,WM_GETTEXT,79,(LPARAM)str);
 					strcpy(gNetName,str);
-					writeNames();
+					saveNetworkGameAndPlayerNames();
 				}
 				CreateOrConnect(-1);
 				break;
@@ -682,16 +682,16 @@ static void OnPaint(HWND hWnd)
 
 	// Heading text
 #ifdef WARLORDS3_DEMO
-	myDrawText(hdc,296,10,myString(IDS_W3DEMO_STARTUPSCREEN),DEFAULTFONT,36,TRUE,RGB(255,255,200));
+	drawConnectionTextWithShadow(hdc,296,10,loadConnectionResourceString(IDS_W3DEMO_STARTUPSCREEN),DEFAULTFONT,36,TRUE,RGB(255,255,200));
 #else
-	myDrawText(hdc,296,10,myString(IDS_STARTUPSCREEN),       DEFAULTFONT,36,TRUE,RGB(255,255,200));
+	drawConnectionTextWithShadow(hdc,296,10,loadConnectionResourceString(IDS_STARTUPSCREEN),       DEFAULTFONT,36,TRUE,RGB(255,255,200));
 #endif
-	myDrawText(hdc,482,100,"Screen Resolution",DEFAULTFONT,16,TRUE,RGB(255,255,200));
-	myDrawText(hdc,482,230,"Video Playback",   DEFAULTFONT,16,TRUE,RGB(255,255,200));
+	drawConnectionTextWithShadow(hdc,482,100,"Screen Resolution",DEFAULTFONT,16,TRUE,RGB(255,255,200));
+	drawConnectionTextWithShadow(hdc,482,230,"Video Playback",   DEFAULTFONT,16,TRUE,RGB(255,255,200));
 #ifdef WARLORDS3_DEMO
-	myDrawText(hdc,482,260,"No video playback",   DEFAULTFONT,16,TRUE,RGB(200,200,200));
-	myDrawText(hdc,482,280,"in the Warlords 3",   DEFAULTFONT,16,TRUE,RGB(200,200,200));
-	myDrawText(hdc,482,300,"demo.",				  DEFAULTFONT,16,TRUE,RGB(200,200,200));
+	drawConnectionTextWithShadow(hdc,482,260,"No video playback",   DEFAULTFONT,16,TRUE,RGB(200,200,200));
+	drawConnectionTextWithShadow(hdc,482,280,"in the Warlords 3",   DEFAULTFONT,16,TRUE,RGB(200,200,200));
+	drawConnectionTextWithShadow(hdc,482,300,"demo.",				  DEFAULTFONT,16,TRUE,RGB(200,200,200));
 #endif
 
 	switch (l_nMode) {
@@ -700,35 +700,35 @@ static void OnPaint(HWND hWnd)
 	case MODE_SINGLEMULTIPLAYER:
 		break;
 	case MODE_CREATEORCONNECT:
-		myDrawText(hdc,52,110,"Player Name:",DEFAULTFONT,20,FALSE,RGB(255,255,200));
+		drawConnectionTextWithShadow(hdc,52,110,"Player Name:",DEFAULTFONT,20,FALSE,RGB(255,255,200));
 		break;
 	case MODE_CHOOSECONNECTION:
 		if (l_fCreated) {
-			myDrawText(hdc,52,101,"Game Name:",DEFAULTFONT,20,FALSE,RGB(255,255,200));
-			myDrawText(hdc,182,136,"Select a Connection Method",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,52,101,"Game Name:",DEFAULTFONT,20,FALSE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,136,"Select a Connection Method",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		} else {
-			myDrawText(hdc,182,100,"Select a Connection Method",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,100,"Select a Connection Method",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		}
 		break;
 	case MODE_CHOOSEGAME:
 		if (l_fSearching)
-			myDrawText(hdc,182,100,"Searching for games...",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,100,"Searching for games...",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		else
-			myDrawText(hdc,182,100,"Choose a game to connect to",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,100,"Choose a game to connect to",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		break;
 	case MODE_WAITING:
 		if (l_fCreated)
-			myDrawText(hdc,182,100,"Waiting for other players to join",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,100,"Waiting for other players to join",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		else
-			myDrawText(hdc,182,100,"Waiting for host to start game",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+			drawConnectionTextWithShadow(hdc,182,100,"Waiting for host to start game",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		for (i=0;i<l_nCount;i++) {
 			sprintf(str,"%s has joined",gPlayerNames[i]);
-			myDrawText(hdc,182,130+i*21,str,DEFAULTFONT,18,TRUE,RGB(200,200,200));
+			drawConnectionTextWithShadow(hdc,182,130+i*21,str,DEFAULTFONT,18,TRUE,RGB(200,200,200));
 		}
 		break;
 	case MODE_BNETWAIT:
-		myDrawText(hdc,182,180,"Waiting for",DEFAULTFONT,20,TRUE,RGB(255,255,200));
-		myDrawText(hdc,182,205,"Red Orb Zone...",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+		drawConnectionTextWithShadow(hdc,182,180,"Waiting for",DEFAULTFONT,20,TRUE,RGB(255,255,200));
+		drawConnectionTextWithShadow(hdc,182,205,"Red Orb Zone...",DEFAULTFONT,20,TRUE,RGB(255,255,200));
 		break;
 	}
 
@@ -1041,7 +1041,7 @@ static void ChangeMode(xWORD p_nMode)
 //		We're about to exit window...
 //		Clean EVERYTHING up
 //
-static void Cleanup(void)
+static void releaseConnectionWindowResources(void)
 {
 	LeaveGame();
 	if (l_hSmallFont) DeleteObject(l_hSmallFont);
@@ -1241,7 +1241,7 @@ static BOOL FAR PASCAL EnumSP(LPGUID lpGuid, LPSTR lpDesc, DWORD dwMajorVersion,
 			s1 = "Error";
 			s2 = "Memory Allocation Error";
 			MessageBox(l_hWnd,(LPCTSTR)s2,(LPCTSTR)s1,MB_ICONEXCLAMATION | MB_OK);
-			Cleanup();
+			releaseConnectionWindowResources();
 			exit(0);
 		}
 		*lpMyGuid = *lpGuid;
@@ -1434,7 +1434,7 @@ static int FAR PASCAL  EnumSession(DPSESSIONDESC2 const *lpDPGameDesc,
 		LPGUID lpMyGuid = (LPGUID) GlobalAllocPtr(GHND, sizeof(GUID));
 		if (!lpMyGuid) {
 			MessageBox(l_hWnd,"Memory allocation error","Error",MB_ICONEXCLAMATION | MB_OK);
-			Cleanup();
+			releaseConnectionWindowResources();
 			exit(0);
 		}
 		*lpMyGuid = lpDPGameDesc->guidInstance;
@@ -1600,7 +1600,7 @@ static BOOL StartGame(void)
 //		Simple routine to draw text in a window
 //		It handles creating fonts & textcolors & bkmodes...
 //
-static void myDrawText(HDC hdc, int x, int y, char *str, char *font, int fsize, int centre, COLORREF col)
+static void drawConnectionTextWithShadow(HDC hdc, int x, int y, char *str, char *font, int fsize, int centre, COLORREF col)
 {
 	SIZE size;
 
@@ -1738,7 +1738,7 @@ static void writeVideo(void)
 //		Read the Net.ini file to find the names
 //			Your Name / Game Name
 //
-static void readNames(void)
+static void loadNetworkGameAndPlayerNames(void)
 {
 	// Check for names
 	CStdioFile f;
@@ -1766,7 +1766,7 @@ static void readNames(void)
 //		Write the Net.ini file to save the names
 //			Your Name / Game Name
 //
-static void writeNames(void)
+static void saveNetworkGameAndPlayerNames(void)
 {
 	CStdioFile f;
 
@@ -1932,7 +1932,7 @@ static void myPlayerMsg(xWORD p_nMsg, BOOL fPlayerName, char *szText, xDWORD p_d
 }
 
 #define MAX_MYSTRING 8
-static char *myString(UINT id)
+static char *loadConnectionResourceString(UINT id)
 {
 	static CString s[MAX_MYSTRING];
 	static xWORD   s_idx=0;

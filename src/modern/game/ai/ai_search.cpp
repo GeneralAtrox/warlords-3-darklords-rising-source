@@ -470,7 +470,7 @@ static short attackThisCity(short p_ar)
 		short xp, yp, sea, xq, yq, ops;
 
 		if (g.City[cy].bLevel == 0) continue;
-		if (! amIAtWarWith(g.City[cy].bOwner)) continue;
+		if (! isHostileToCurrentAI(g.City[cy].bOwner)) continue;
 
 		xp = g.City[cy].nX;
 		yp = g.City[cy].nY;

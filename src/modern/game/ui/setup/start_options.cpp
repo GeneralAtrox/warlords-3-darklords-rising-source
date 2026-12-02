@@ -30,10 +30,10 @@
 
 
 // Static function declarations
-static xWORD optstrtEvent(xcEvent *p_e);
-static void optstrtLegal(void);
-static void optstrtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void optstrtPrePost(xWORD p_nFlag);
+static xWORD handleStartOptionsEvent(xcEvent *p_e);
+static void updateStartOptionsControls(void);
+static void updateStartOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleStartOptionsLifecycle(xWORD p_nFlag);
 static void optstrtDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_optstrt(BOOL p_fDrawAll);
 
@@ -50,7 +50,7 @@ void openOptstrt(xWORD x, xWORD y)
 	if (x >= 0 && y >= 0)
 		xGetDialogCentreCoords(DLG_OPTSTRT,x,y,&iX,&iY);
 
-    gDisplay.xOpenDialog(DLG_OPTSTRT, optstrtEvent, optstrtLegal, optstrtCursor, optstrtPrePost, NULL, iX, iY);
+    gDisplay.xOpenDialog(DLG_OPTSTRT, handleStartOptionsEvent, updateStartOptionsControls, updateStartOptionsCursor, handleStartOptionsLifecycle, NULL, iX, iY);
 
     draw_optstrt(TRUE);
     xLegalButtons();
@@ -61,9 +61,9 @@ void openOptstrt(xWORD x, xWORD y)
 
 /////////////////////////////////////////////////////////
 //
-// optstrtEvent()
+// handleStartOptionsEvent()
 //
-static xWORD optstrtEvent(xcEvent *p_e)
+static xWORD handleStartOptionsEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -139,9 +139,9 @@ static xWORD optstrtEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// optstrtLegal()
+// updateStartOptionsControls()
 //
-static void optstrtLegal(void)
+static void updateStartOptionsControls(void)
 {
     xSetButton(BUTT_MYCITIES,xk_UP);
     xSetButton(BUTT_ENEMYCITIES,xk_UP);
@@ -154,9 +154,9 @@ static void optstrtLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// optstrtCursor()
+// updateStartOptionsCursor()
 //
-static void optstrtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateStartOptionsCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -168,9 +168,9 @@ static void optstrtCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// optstrtPrePost()
+// handleStartOptionsLifecycle()
 //
-static void optstrtPrePost(xWORD p_nFlag)
+static void handleStartOptionsLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

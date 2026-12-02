@@ -32,11 +32,11 @@
 #include "game/ai/ai_diplomacy.h"
 
 // Static function declarations
-static xWORD diprptEvent(xcEvent *p_e);
-static void diprptLegal(void);
-static void diprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void diprptPrePost(xWORD p_nFlag);
-static void diprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleDiplomacyReportEvent(xcEvent *p_e);
+static void updateDiplomacyReportControls(void);
+static void updateDiplomacyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleDiplomacyReportLifecycle(xWORD p_nFlag);
+static void drawDiplomacyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_diprpt(BOOL p_fDrawAll);
 
 static void draw_diplomacy_report(xINT p_iX, xINT p_iY);
@@ -48,7 +48,7 @@ static void draw_diplomacy_report(xINT p_iX, xINT p_iY);
 //
 void openDiprpt(void)
 {
-    gDisplay.xOpenDialog(DLG_DIPRPT, diprptEvent, diprptLegal, diprptCursor, diprptPrePost, diprptDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_DIPRPT, handleDiplomacyReportEvent, updateDiplomacyReportControls, updateDiplomacyReportCursor, handleDiplomacyReportLifecycle, drawDiplomacyReportElement,-1,-1,-1,TRUE);
 
     draw_diprpt(TRUE);
     xLegalButtons();
@@ -59,9 +59,9 @@ void openDiprpt(void)
 
 /////////////////////////////////////////////////////////
 //
-// diprptEvent()
+// handleDiplomacyReportEvent()
 //
-static xWORD diprptEvent(xcEvent *p_e)
+static xWORD handleDiplomacyReportEvent(xcEvent *p_e)
 {
 	xWORD id;
 	DR_INFO dri;
@@ -152,9 +152,9 @@ static xWORD diprptEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// diprptLegal()
+// updateDiplomacyReportControls()
 //
-static void diprptLegal(void)
+static void updateDiplomacyReportControls(void)
 {
 	xWORD i;
 	DR_INFO dri;
@@ -179,9 +179,9 @@ static void diprptLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// diprptCursor()
+// updateDiplomacyReportCursor()
 //
-static void diprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateDiplomacyReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -193,9 +193,9 @@ static void diprptCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// diprptPrePost()
+// handleDiplomacyReportLifecycle()
 //
-static void diprptPrePost(xWORD p_nFlag)
+static void handleDiplomacyReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -232,9 +232,9 @@ static void diprptPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// diprptDraw()
+// drawDiplomacyReportElement()
 //
-static void diprptDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawDiplomacyReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_REPORT:

@@ -33,11 +33,11 @@
 #include "game/ui/reports/gold_report.h"
 
 // Static function declarations
-static xWORD rptcityEvent(xcEvent *p_e);
-static void rptcityLegal(void);
-static void rptcityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptcityPrePost(xWORD p_nFlag);
-static void rptcityDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleCityReportEvent(xcEvent *p_e);
+static void updateCityReportControls(void);
+static void updateCityReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleCityReportLifecycle(xWORD p_nFlag);
+static void drawCityReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptcity(BOOL p_fDrawAll);
 
 
@@ -73,7 +73,7 @@ void openRptcity(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_CITYREPORT);
 
-    gDisplay.xOpenDialog(DLG_RPTCITY, rptcityEvent, rptcityLegal, rptcityCursor, rptcityPrePost, rptcityDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTCITY, handleCityReportEvent, updateCityReportControls, updateCityReportCursor, handleCityReportLifecycle, drawCityReportElement,-1,-1,-1,TRUE);
 
  	xSetRadioGroup(BUTT_TYPE0);
 
@@ -86,9 +86,9 @@ void openRptcity(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptcityEvent()
+// handleCityReportEvent()
 //
-static xWORD rptcityEvent(xcEvent *p_e)
+static xWORD handleCityReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -198,9 +198,9 @@ static xWORD rptcityEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptcityLegal()
+// updateCityReportControls()
 //
-static void rptcityLegal(void)
+static void updateCityReportControls(void)
 {
 	xSetButton(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plNumCitiesHistory)
@@ -223,9 +223,9 @@ static void rptcityLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptcityCursor()
+// updateCityReportCursor()
 //
-static void rptcityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateCityReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -237,9 +237,9 @@ static void rptcityCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptcityPrePost()
+// handleCityReportLifecycle()
 //
-static void rptcityPrePost(xWORD p_nFlag)
+static void handleCityReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -283,9 +283,9 @@ static void rptcityPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptcityDraw()
+// drawCityReportElement()
 //
-static void rptcityDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawCityReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xDWORD lArray[MAX_PLAYERS];
 	xWORD i;

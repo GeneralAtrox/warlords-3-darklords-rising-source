@@ -32,10 +32,10 @@
 
 
 // Static function declarations
-static xWORD emlmsgEvent(xcEvent *p_e);
-static void emlmsgLegal(void);
-static void emlmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void emlmsgPrePost(xWORD p_nFlag);
+static xWORD handleEmailMessageEvent(xcEvent *p_e);
+static void updateEmailMessageControls(void);
+static void updateEmailMessageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleEmailMessageLifecycle(xWORD p_nFlag);
 static void emlmsgDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_emlmsg(BOOL p_fDrawAll);
 
@@ -69,7 +69,7 @@ void openEmlmsg(xWORD p_nSide, char *p_szFile)
 		f.xClose();
 	}
 
-    gDisplay.xOpenDialog(DLG_EMLMSG, emlmsgEvent, emlmsgLegal, emlmsgCursor, emlmsgPrePost, NULL);
+    gDisplay.xOpenDialog(DLG_EMLMSG, handleEmailMessageEvent, updateEmailMessageControls, updateEmailMessageCursor, handleEmailMessageLifecycle, NULL);
 
 	xSetStrv(STRV_NAME,g.EMail.szPlayer[p_nSide]);
 	xSetStrv(STRV_ADDRESS,g.EMail.szAddress[p_nSide]);
@@ -85,9 +85,9 @@ void openEmlmsg(xWORD p_nSide, char *p_szFile)
 
 /////////////////////////////////////////////////////////
 //
-// emlmsgEvent()
+// handleEmailMessageEvent()
 //
-static xWORD emlmsgEvent(xcEvent *p_e)
+static xWORD handleEmailMessageEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -148,9 +148,9 @@ static xWORD emlmsgEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// emlmsgLegal()
+// updateEmailMessageControls()
 //
-static void emlmsgLegal(void)
+static void updateEmailMessageControls(void)
 {
     xSetButton(BUTT_DONE,xk_UP);
     xRefresh();
@@ -160,9 +160,9 @@ static void emlmsgLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// emlmsgCursor()
+// updateEmailMessageCursor()
 //
-static void emlmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateEmailMessageCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
     if (idButt) SETCURS(IDC_POINTER)
@@ -173,9 +173,9 @@ static void emlmsgCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// emlmsgPrePost()
+// handleEmailMessageLifecycle()
 //
-static void emlmsgPrePost(xWORD p_nFlag)
+static void handleEmailMessageLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:

@@ -36,11 +36,11 @@
 
 
 // Static function declarations
-static xWORD resoffrEvent(xcEvent *p_e);
-static void resoffrLegal(void);
-static void resoffrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void resoffrPrePost(xWORD p_nFlag);
-static void resoffrDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleResignationOfferEvent(xcEvent *p_e);
+static void updateResignationOfferControls(void);
+static void updateResignationOfferCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleResignationOfferLifecycle(xWORD p_nFlag);
+static void drawResignationOfferElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_resoffr(BOOL p_fDrawAll);
 
 
@@ -51,7 +51,7 @@ static void draw_resoffr(BOOL p_fDrawAll);
 //
 void openResoffr(void)
 {
-    gDisplay.xOpenDialog(DLG_RESOFFR, resoffrEvent, resoffrLegal, resoffrCursor, resoffrPrePost, resoffrDraw);
+    gDisplay.xOpenDialog(DLG_RESOFFR, handleResignationOfferEvent, updateResignationOfferControls, updateResignationOfferCursor, handleResignationOfferLifecycle, drawResignationOfferElement);
 
     draw_resoffr(TRUE);
     xLegalButtons();
@@ -62,9 +62,9 @@ void openResoffr(void)
 
 /////////////////////////////////////////////////////////
 //
-// resoffrEvent()
+// handleResignationOfferEvent()
 //
-static xWORD resoffrEvent(xcEvent *p_e)
+static xWORD handleResignationOfferEvent(xcEvent *p_e)
 {
 	xWORD i;
 
@@ -146,9 +146,9 @@ static xWORD resoffrEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// resoffrLegal()
+// updateResignationOfferControls()
 //
-static void resoffrLegal(void)
+static void updateResignationOfferControls(void)
 {
     xSetButton(BUTT_OKAY,xk_UP);
     xSetButton(BUTT_CANCEL,xk_UP);
@@ -159,9 +159,9 @@ static void resoffrLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// resoffrCursor()
+// updateResignationOfferCursor()
 //
-static void resoffrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateResignationOfferCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -173,9 +173,9 @@ static void resoffrCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// resoffrPrePost()
+// handleResignationOfferLifecycle()
 //
-static void resoffrPrePost(xWORD p_nFlag)
+static void handleResignationOfferLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -211,9 +211,9 @@ static void resoffrPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// resoffrDraw()
+// drawResignationOfferElement()
 //
-static void resoffrDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawResignationOfferElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
     switch (p_id) {
         case IM_RESIGN:
@@ -263,8 +263,8 @@ static void readIt(xcTextFile *f)
 	//debugMsg((DL+2,"readIt: we have a file\n"));
 
 	// Read the OPTIONS
-	if (!seekSection(f,"[OPTION]")) return;
-	getEntry(f,0,str);
+	if (!seekTextSection(f,"[OPTION]")) return;
+	readTextSectionEntry(f,0,str);
 	if (stricmp(str,"DOMINATION")==0) {
 		g.resign.nOption = RESIGNOPTION_DOMINATION;
 	} else if (stricmp(str,"DIPLOMATIC")==0) {
@@ -280,11 +280,11 @@ static void readIt(xcTextFile *f)
 	//debugMsg((DL+2,"readIt: option <%s> %d\n",str,g.resign.nOption));
 
 	// Read the sides
-	if (seekSection(f,"[SIDES]")) {
-		nCount = countEntries(f);
+	if (seekTextSection(f,"[SIDES]")) {
+		nCount = countTextSectionEntries(f);
 		for (i=0,nIndex=0;i<nCount;i++) {
-			seekSection(f,"[SIDES]");
-			getEntry(f,i,str);
+			seekTextSection(f,"[SIDES]");
+			readTextSectionEntry(f,i,str);
 
 			for (j=0;j<MAX_PLAYERS;j++) {
 				if (!g.Player[j].fUsed) continue;
@@ -300,11 +300,11 @@ static void readIt(xcTextFile *f)
 	}
 
 	// Read the cities
-	if (seekSection(f,"[CITIES]")) {
-		nCount = countEntries(f);
+	if (seekTextSection(f,"[CITIES]")) {
+		nCount = countTextSectionEntries(f);
 		for (i=0,nIndex=0;i<nCount;i++) {
-			seekSection(f,"[CITIES]");
-			getEntry(f,i,str);
+			seekTextSection(f,"[CITIES]");
+			readTextSectionEntry(f,i,str);
 
 			for (j=0;j<g.nMaxCities;j++) {
 				if (stricmp(g.City[j].szName,str)==0) {
@@ -318,15 +318,15 @@ static void readIt(xcTextFile *f)
 	}
 
 	// Read the offer text
-	if (seekSection(f,"[RESIGNOFFER]")) {
-		getEntry(f,0,str);
+	if (seekTextSection(f,"[RESIGNOFFER]")) {
+		readTextSectionEntry(f,0,str);
 		strcpy(g.resign.szOffer,str);
 		//debugMsg((DL+2,"readIt: offer <%s>\n",str));
 	}
 
 	// Read the decline text
-	if (seekSection(f,"[RESIGNREFUSE]")) {
-		getEntry(f,0,str);
+	if (seekTextSection(f,"[RESIGNREFUSE]")) {
+		readTextSectionEntry(f,0,str);
 		strcpy(g.resign.szDecline,str);
 		//debugMsg((DL+2,"readIt: decline <%s>\n",str));
 	}

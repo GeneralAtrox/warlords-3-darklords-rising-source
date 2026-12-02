@@ -32,11 +32,11 @@
 #include "game/rules/game_history.h"
 
 // Static function declarations
-static xWORD rptgoldEvent(xcEvent *p_e);
-static void rptgoldLegal(void);
-static void rptgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
-static void rptgoldPrePost(xWORD p_nFlag);
-static void rptgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
+static xWORD handleGoldReportEvent(xcEvent *p_e);
+static void updateGoldReportControls(void);
+static void updateGoldReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags);
+static void handleGoldReportLifecycle(xWORD p_nFlag);
+static void drawGoldReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData);
 static void draw_rptgold(BOOL p_fDrawAll);
 
 static xDWORD *l_plGoldHistory;
@@ -66,7 +66,7 @@ void openRptgold(void)
 	gBigStratDisplay.Init(0,0,200,250,NULL,TRUE);
 	gBigStratDisplay.SetMode(STRATMODE_GOLDREPORT);
 
-    gDisplay.xOpenDialog(DLG_RPTGOLD, rptgoldEvent, rptgoldLegal, rptgoldCursor, rptgoldPrePost, rptgoldDraw,-1,-1,-1,TRUE);
+    gDisplay.xOpenDialog(DLG_RPTGOLD, handleGoldReportEvent, updateGoldReportControls, updateGoldReportCursor, handleGoldReportLifecycle, drawGoldReportElement,-1,-1,-1,TRUE);
 
 	xSetRadioGroup(BUTT_TYPE0);
 
@@ -79,9 +79,9 @@ void openRptgold(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptgoldEvent()
+// handleGoldReportEvent()
 //
-static xWORD rptgoldEvent(xcEvent *p_e)
+static xWORD handleGoldReportEvent(xcEvent *p_e)
 {
     switch (p_e->xGetType()) {
         case xk_ET_MOUSEMOVE:
@@ -191,9 +191,9 @@ static xWORD rptgoldEvent(xcEvent *p_e)
 
 /////////////////////////////////////////////////////////
 //
-// rptgoldLegal()
+// updateGoldReportControls()
 //
-static void rptgoldLegal(void)
+static void updateGoldReportControls(void)
 {
 	xSetButton(BUTT_TYPE0,xk_UP);
 	if (gTurn.GetCurrentTurn() == 1 || !l_plGoldHistory)
@@ -216,9 +216,9 @@ static void rptgoldLegal(void)
 
 /////////////////////////////////////////////////////////
 //
-// rptgoldCursor()
+// updateGoldReportCursor()
 //
-static void rptgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
+static void updateGoldReportCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 {
 	if (checkCountdownCursor()) return;
     xID idButt = xGetButtonAt(p_iX,p_iY,xk_GB_UPDOWN);
@@ -230,9 +230,9 @@ static void rptgoldCursor(xINT p_iX, xINT p_iY, xWORD p_nFlags)
 
 /////////////////////////////////////////////////////////
 //
-// rptgoldPrePost()
+// handleGoldReportLifecycle()
 //
-static void rptgoldPrePost(xWORD p_nFlag)
+static void handleGoldReportLifecycle(xWORD p_nFlag)
 {
     switch (p_nFlag) {
         case xk_PRE_ON:
@@ -273,9 +273,9 @@ static void rptgoldPrePost(xWORD p_nFlag)
 
 /////////////////////////////////////////////////////////
 //
-// rptgoldDraw()
+// drawGoldReportElement()
 //
-static void rptgoldDraw(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
+static void drawGoldReportElement(xID p_id, xINT p_iX, xINT p_iY, xINT p_iData)
 {
 	xDWORD lArray[MAX_PLAYERS];
 	xWORD i;

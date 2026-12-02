@@ -25,8 +25,8 @@ public:
 	xBOOL Init(xWORD p_nX, xWORD p_nY, xWORD p_nW, xWORD p_nH);
 
 	xBOOL Contains(xWORD p_nX,xWORD p_nY);
-	xWORD GetMessageAt(xWORD p_nX,xWORD p_nY);
-	void  ActOnMessage(xWORD p_nIndex);
+	xWORD GetMessageIndexAt(xWORD p_nX,xWORD p_nY);
+	void  CentreOnMessageLocation(xWORD p_nIndex);
 
 	void  ResetData(void);
 	void  AddMessage(xWORD p_nType, xWORD p_nSide, xWORD p_nData,
