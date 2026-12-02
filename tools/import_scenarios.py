@@ -1,4 +1,4 @@
-"""Install the scenarios and campaigns named in the original Deluxe packaging script."""
+"""Install the source's Deluxe scenarios and the campaigns corrected by patch 1.01."""
 import argparse
 from hashlib import sha256
 import os
@@ -10,10 +10,25 @@ from tempfile import TemporaryDirectory
 from prepare_runtime import GAME, SOURCE, pack_resources
 
 
-def content_folders():
+def content_folders(steam):
     script = (GAME / "buildd.bat").read_text(encoding="cp1252")
     names = re.findall(r'^xcopy\s+"?((?:SCENARIO|CAMPAIGN)\\[^\\]+)\\\*\.\*', script, re.I | re.M)
-    return [Path(name.replace("\\", "/")) for name in names]
+    folders = [Path(name.replace("\\", "/")) for name in names]
+    # These retail campaigns contain the three changes listed by the updater.
+    # The checked descriptors identify their chapters in campaign order.
+    for name, checksum in (
+        ("banerevg", "a726b630bccff76677eebe90c51eebcf32f710d813eeaeff94c79a9dcf603f72"),
+        ("hok", "4c150f86778e38e5303230a4d095bd78c55a56efa20da2d925a8e95035f178f4"),
+    ):
+        campaign = Path("CAMPAIGN") / name
+        data = (steam / campaign / "CAMPAIGN.DAT").read_bytes()
+        if sha256(data).hexdigest() != checksum:
+            raise ValueError(f"Unrecognized retail campaign descriptor in {campaign}")
+        episodes, = struct.unpack_from("<h", data, 44)
+        folders.append(campaign)
+        for i in range(episodes):
+            folders.append(Path("SCENARIO") / field(data, 46 + i * 9, 9))
+    return folders
 
 
 def field(data, start, width):
@@ -24,7 +39,7 @@ def field(data, start, width):
 
 
 def scenario_content(steam):
-    folders = content_folders()
+    folders = content_folders(steam)
     files = {}
     repaired = []
     unlocks = {}
@@ -88,7 +103,7 @@ def scenario_content(steam):
     for rel in sorted(files, key=lambda p: p.as_posix().lower()):
         digest.update(rel.as_posix().lower().encode("ascii") + b"\0")
         digest.update(sha256(files[rel]).digest())
-    if digest.hexdigest() != "6b6555d79a89ee91a7571f2518b8267611fb82933abf60dadb354d2751f89653":
+    if digest.hexdigest() != "3c422633fe1bcbb6b2e9b19af7a7cf02b721c817cef4f14863cd51a96427c0c4":
         raise ValueError("Scenario data differs from the verified Steam installation")
     return files, repaired, unlocks
 

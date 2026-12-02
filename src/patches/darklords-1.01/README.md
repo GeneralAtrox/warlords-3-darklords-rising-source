@@ -1,6 +1,6 @@
 # Darklords Rising 1.01
 
-The Deluxe game calls these recovered rules from its existing combat, quest, turn and spell systems. The [changelog](../../../research/darklords-1.01-changelog.md) compares each documented change with the playable baseline and records the remaining uncertainties.
+The Deluxe game calls these recovered rules from its existing combat, quest, turn and spell systems. The [research sources](../../../research/darklords-1.01-sources.md) identify the donor header, original updater, release notes and recovered 1.01 executable, with archive links and file hashes. The [changelog](../../../research/darklords-1.01-changelog.md) compares each documented change with the playable baseline and records the remaining uncertainties.
 
 | Files | What they implement |
 | --- | --- |

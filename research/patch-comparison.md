@@ -51,7 +51,7 @@ These records establish IDs and stored arguments. The recovery uses the archived
 
 ## Separating 1.01 from 1.02
 
-The supplied `ResearchFiles/w3d102us/Darklords102.rtf` has separate release notes for both updates. Its 1.02 section describes summoned armies surviving over water, a Curse fix, a city-near-shrine mercenary fix, half credit for defending kills on slay-unit quests, and a 50% rule for the additional barracks/ranger-tower choices on random maps. A genuine US Darklords Rising 1.01 executable would allow a direct comparison with US 1.02. Until then, the 1.01 notes can date documented changes, and the 1.02 executable can confirm their later implementation. A difference seen only in the later executable has an undetermined introduction version.
+The 1.01 updater supplies `Darklords101.rtf`. The supplied `ResearchFiles/w3d102us/Darklords102.rtf` has separate release notes for both updates. Its 1.02 section describes summoned armies surviving over water, a Curse fix, a city-near-shrine mercenary fix, half credit for defending kills on slay-unit quests, and a 50% rule for the additional barracks/ranger-tower choices on random maps. The [1.01 research sources](darklords-1.01-sources.md) identify the recovered English executable and the data verified directly with that updater. The Speed comparison described below originally used US 1.02.
 
 ### How the 1.01 Speed rule appears in the binary
 

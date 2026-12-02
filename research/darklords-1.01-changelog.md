@@ -2,7 +2,7 @@
 
 The comparison starts at playable commit `f8ffacb`. Its executable comes from the donated C++ source. Its installed gameplay records come from Steam and were converted to fit that source. A balance change can therefore be present in a local data file even when the engine cannot apply its associated power.
 
-The original [release notes](../ResearchFiles/w3d102us/Darklords102.rtf) distinguish the two updates. The **1.01** section dates the changes below. The supplied US **1.02** executable and data show how the game behaved by the next release. The two local installers named `*v101.exe` identify their product as **Reign of Heroes**. Exact behavioral parity with a Darklords Rising **1.01** executable remains unverified. For file versions, hashes, data layouts and the test setup, see the [patch comparison](patch-comparison.md).
+The original updater supplies `Darklords101.rtf`, and the US 1.02 notes date the follow-up changes separately. The [research sources](darklords-1.01-sources.md) identify both releases, the donor header and the recovered English 1.01 executable. The gameplay comparisons below originally used US **1.02**. Exact behavioral parity with **1.01** remains unverified. The [patch comparison](patch-comparison.md) describes the data layouts and test setup.
 
 ## Engine and interface
 
@@ -23,7 +23,7 @@ The original [release notes](../ResearchFiles/w3d102us/Darklords102.rtf) disting
 | Teleport | The Cast Spell screen lacks a Re-group action for a secondary caster. | The Cast Spell dialog has a Re-group action that groups armies on the same square around the selected caster. A secondary caster can then teleport the group. |
 | Email games and logging | Email Stats opens a message from a player entry. The source also has diagnostic logging. | The Email Stats dialog edits a human player’s name and email address. Launching with `-log` writes a session log containing scenario, sides, turns, elapsed minutes, ability-point spending and gold transactions. |
 | Right-click displays | The bonus popup lists the older effects. The stack hero popup has four ability/spell fields. | The stack bonus popup shows Slayer chances and group Warding, Acid, Lightning and Life Drain. The stack hero popup can display seven abilities or spells. |
-| Campaign corrections | The local build uses the source menus and imported scenario-specific text. | Unresolved. The notes mention text and data corrections without naming a campaign, chapter, string or value. The local build uses the previously staged two campaigns. They cannot establish the original 1.01 edits. |
+| Campaign corrections | The local build uses the source menus and imported scenario-specific text. | The update changes two Horn of Kor chapter texts and the Banes Revenge options file. The importer stages these campaigns with their chapters. All three corrected files match the 1.01 updater output. See the [paths and evidence](darklords-1.01-sources.md#where-the-notes-and-shipped-data-differ). |
 
 ## New powers
 
@@ -68,7 +68,7 @@ The US 1.02 update also contains Catapult and Undead Dragon records. The 1.01 no
 
 ## Heroes
 
-The 11 later hero records already supply the ordinary statistics and experience tables to the local build. The converter now preserves their abilities, spell references and medal adjustments. All ten slots of the later Monk record are occupied. Its standalone Elfslayer purchase remains unresolved. The table gives the documented 1.01 targets. Numbers in parentheses are hero ability-point costs where specified.
+The 11 later hero records already supply the ordinary statistics and experience tables to the local build. The converter now preserves their abilities, spell references and medal adjustments. The table gives the targets in the 1.01 release notes. Numbers in parentheses are hero ability-point costs where specified.
 
 | Hero | Removed or repriced | Added abilities and stat changes |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ The 11 later hero records already supply the ordinary statistics and experience 
 | Vampire | Strength +1, Reanimate, Flying (3), Assassin +1 | Life Drain (3), Mana Drain (3), Manslayer (2), Flying (1). Strength 8. |
 | Priest | View +2, Bravery, Augury | Bless (2), Divine Aid (2), Deathslayer (1). |
 | Summoner | View +2, Terror, Chaos +1 (2) | Demonslayer (1), Chaos +1 (1), Demonic Horde. Hits 2. |
-| Monk | Strength +1, Hits +1, Move Bonus, Fear +1 | Manslayer (2), Elfslayer (1), Dwarfslayer (2), Critical Strike (3), Wrath of Kali (4). The US 1.02 Monk record lacks a separately buyable Elfslayer slot. Critical Strike does include Elfslayer. |
+| Monk | Strength +1, Hits +1, Move Bonus, Fear +1 | The notes list Manslayer (2), Elfslayer (1), Dwarfslayer (2), Critical Strike (3) and Wrath of Kali (4). The shipped 1.01 Monk has no separate Elfslayer slot. Critical Strike includes Elfslayer. |
 | Necromancer | Terror, Flight | Manslayer (1), Necromancy +1 (1). Strength 4. |
 | Wizard | Strength, Flight, Haste, Phantom Steed, Hits +1 | Chain Lightning (1), Dispel Magic (2), Banishment (2), Teleport (2), Shatter (3). |
 
@@ -95,7 +95,7 @@ The notes explicitly leave the Shaman, Alchemist, Thief and Bard unchanged.
 | Restored fourth effect | Wrath of Kali (10) grants Chaos +1, Assassin +2, Poison +3 and Group Acid +1. |
 | Restored spell records and effects | Life Drain (14), Mana Drain (6), Critical Strike (8), Banishment (10), Shatter (11), Dispel Magic (9) and Chain Lightning (7). |
 
-The US 1.02 records charge **5 mana** for Mana Drain and Chain Lightning. The 1.01 notes specify **6** and **7** respectively. The converter sets the documented 1.01 prices. The exact retail 1.01 records remain unavailable.
+The shipped 1.01 records charge **5 mana** for both Mana Drain and Chain Lightning. The 1.01 notes specify **6** and **7** respectively. The importer preserves the shipped prices and upgrades existing installations that used the values from the notes. [Verified spell records](darklords-1.01-sources.md#where-the-notes-and-shipped-data-differ)
 
 Six item records now retain powers lost in the baseline conversion. Their file stems are `helmhoul` (Deathslayer), `staflit` (group Lightning), `stonsand` (Necromancy), `swrdkatn` (Dragonslayer), `swrdswdn` (Demonslayer) and `taltrym` (group Warding). Their presence establishes a data dependency. The 1.01 notes do not date each item edit.
 
@@ -128,4 +128,4 @@ python tests/compare_archery.py "ResearchFiles/w3d102us/Darklord.exe" build/delu
 python tests/compare_patch101.py "ResearchFiles/w3d102us/Darklord.exe" build/deluxe/war3.exe build/deluxe/war3.map
 ```
 
-A native play check reached turn one in The Borderlands on its 100 by 125 map and verified the optional turn log. In a separate test copy, adding a Griffon summoning spell to a hero definition made the running game discover the Griffon and its three-turn production time. The local runtime audit checks 517 gameplay files, 1,058 media files and 949 scenario, campaign and world files. It compares the global text with the archived source. The [asset inventory](runtime-assets.txt) records origins and hashes. Exact 1.01 campaign edits, the Monk purchase and the historical quest-theft case still require contemporary evidence. A complete campaign playthrough, multiplayer interoperability and retail save compatibility have not been verified.
+A native play check reached turn one in The Borderlands on its 100 by 125 map and verified the optional turn log. In a separate test copy, adding a Griffon summoning spell to a hero definition made the running game discover the Griffon and its three-turn production time. The local runtime audit checks 517 gameplay files, 1,058 media files and 1,521 scenario, campaign and world files. It compares the global text with the archived source. The [asset inventory](runtime-assets.txt) records origins and hashes. The historical quest-theft case remains unconfirmed. A complete campaign playthrough, multiplayer interoperability and retail save compatibility have not been verified.

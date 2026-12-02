@@ -89,10 +89,6 @@ def convert(records, *, patch101=True):
         else:
             slots = ()
 
-        if patch101 and ext == ".spl" and rel.stem.lower() in ("mndrain", "chnlight"):
-            mana = 6 if rel.stem.lower() == "mndrain" else 7
-            data = data[:144] + struct.pack("<h", mana) + data[146:]
-
         for offset in slots:
             power, = struct.unpack_from("<h", data, offset)
             spell = data[offset + 6:offset + 16].split(b"\0", 1)[0].lower()
@@ -126,6 +122,12 @@ def install(steam, build):
     records = steam_records(steam)
     files, omitted = convert(records)
     baseline, _ = convert(records, patch101=False)
+    # The first recovery used the prices printed in the notes. Upgrade only
+    # those exact records to the five-mana spells shipped in the 1.01 update.
+    earlier_spells = {}
+    for name, mana in (("mndrain", 6), ("chnlight", 7)):
+        rel = Path("SPELL") / (name + ".SPL")
+        earlier_spells[rel] = files[rel][:144] + struct.pack("<h", mana) + files[rel][146:]
     pending = []
     for rel, data in files.items():
         target = build / rel
@@ -133,8 +135,11 @@ def install(steam, build):
             raise ValueError(f"Destination outside the build: {rel}")
         if not target.exists():
             pending.append(rel)
-        elif target.read_bytes() != data:
-            if target.read_bytes() != baseline.get(rel):
+        else:
+            existing = target.read_bytes()
+            if existing == data:
+                continue
+            if existing not in (baseline.get(rel), earlier_spells.get(rel)):
                 raise ValueError(f"Existing game data differs: {target}")
             pending.append(rel)
     with TemporaryDirectory(dir=build) as tmp:
@@ -144,7 +149,7 @@ def install(steam, build):
             staged.write_bytes(files[rel])
             target = build / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            if target.is_file() and target.read_bytes() == baseline.get(rel):
+            if target.is_file() and target.read_bytes() in (baseline.get(rel), earlier_spells.get(rel)):
                 staged.replace(target)
                 continue
             try:

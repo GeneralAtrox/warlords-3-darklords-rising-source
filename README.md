@@ -30,9 +30,9 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 | `research/extern-patch.h` | Later header preserved verbatim |
 | `ResearchFiles/` | Local patch installers, extracted update and demo distribution |
 
-The [Darklords Rising 1.01 changelog](research/darklords-1.01-changelog.md) compares the documented patch with the playable build and tracks each port. The [patch comparison](research/patch-comparison.md) records the executable and data evidence.
+The [Darklords Rising 1.01 changelog](research/darklords-1.01-changelog.md) compares the documented patch with the playable build and tracks each port. The [1.01 research sources](research/darklords-1.01-sources.md) identify where the reference files came from and how the recovered executable was verified. The [patch comparison](research/patch-comparison.md) records the executable and data measurements.
 
-[The working build's asset list](research/runtime-assets.txt) records the installed paths, origin and SHA-256 of each file for this recovery branch. Run the three import commands below to recreate the local data from your Steam installation. The source supplies the global text and interface. The soundtrack rows refer to the corresponding numbered Steam Ogg files. Settings, strategic maps and campaign progress can change during play.
+[The working build's asset list](research/runtime-assets.txt) records the installed paths, origin and SHA-256 of each file in the recovered Deluxe installation. Run the three import commands below to recreate the local data from your Steam installation. The source supplies the global text and interface. The soundtrack rows refer to the corresponding numbered Steam Ogg files. Settings, strategic maps and campaign progress can change during play.
 
 ## Game data in the source build
 
@@ -64,7 +64,7 @@ After the media import, install the compatible templates and gameplay definition
 python tools/import_random_map.py "C:\Program Files (x86)\Steam\steamapps\common\Warlords III Darklords Rising" build/deluxe
 ```
 
-The importer verifies the Steam 1.04 input files by checksum, converts the army and hero records to the archived layouts, and preserves the source's power IDs. On the 1.01 recovery branch it stages all twenty recovered power IDs, the formerly omitted spells and a local medal-chance table. Running the same command upgrades an existing baseline import when its records match the original conversion. The local report is `.steam-media/random-map.json`. Choose **Random Map → Begin** to generate a map. Click a side's helmet to cycle its controller, then choose **Begin Play**. Previously generated maps appear under **New Scenario → Random Maps**.
+The importer verifies the Steam 1.04 input files by checksum, converts the army and hero records to the archived layouts, and preserves the source's power IDs. For the 1.01 recovery it stages all twenty recovered power IDs, the formerly omitted spells and a local medal-chance table. Running the same command upgrades an existing baseline import when its records match the original conversion. The local report is `.steam-media/random-map.json`. Choose **Random Map → Begin** to generate a map. Click a side's helmet to cycle its controller, then choose **Begin Play**. Previously generated maps appear under **New Scenario → Random Maps**.
 
 ### Original scenario and campaign selection
 
@@ -74,7 +74,7 @@ After importing the media and Random Map data, install the campaigns and scenari
 python tools/import_scenarios.py "C:\Program Files (x86)\Steam\steamapps\common\Warlords III Darklords Rising" build/deluxe
 ```
 
-This installs the 32 scenarios and two campaigns listed in the source's Deluxe packaging script, plus the Etheria world entry for the menus. It adds one trailing zero byte to each of the 24 short scenario descriptors. The source supplies the global text tables and UI. The Steam scenario folders supply their own names, briefings and chapter stories. The original campaign rules unlock individual chapters for standalone selection as the player completes them. Run `python tools/validate_game.py --scope scenarios` to verify the imported files.
+This installs the 32 scenarios and two campaigns listed in the source's Deluxe packaging script, the two additional campaigns corrected in the retail 1.01 patch (Banes Revenge and The Horn of Kor), their 20 chapters and the Etheria world entry. It adds one trailing zero byte to each of the 26 short scenario descriptors. The source supplies the global text tables and UI. The Steam scenario folders supply their own names, briefings and chapter stories. The original campaign rules unlock individual chapters for standalone selection as the player completes them. Run `python tools/validate_game.py --scope scenarios` to verify the imported files.
 
 ### Validate the files
 
