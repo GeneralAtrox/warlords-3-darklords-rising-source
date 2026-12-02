@@ -1,0 +1,61 @@
+# Refactoring the maintained game
+
+Work on the playable C++ game in [src/modern](../src/modern/). Use [the historical editions](../src/versions/), the pre-reorganization projects under `src/War3` and `src/Sage4.1`, and the [pre-reorganization patch sources](../src/patches/) to answer what an earlier version did. The editors, engine samples and supplied SDKs are outside the three playable build targets.
+
+## What has been done
+
+The first layout commit is [b641636](https://github.com/GeneralAtrox/warlords-3-darklords-rising-source/commit/b641636). Its baseline is `b12fbbb295743e4e8cd6c574f74f9de78b63cb79`. The [file map](refactor-file-map.tsv) covers 679 paths. Of these, 648 have maintained copies, including all 253 C/C++ compilation units, 393 headers and both Windows resource scripts. The remaining 31 entries identify files shared at their historical locations, build inputs and unused headers. Each row gives the exact old and new paths, target membership in all three builds, an archival path when available and a migration note. Files outside that inventory keep their historical identities.
+
+The [ordered CMake manifest](../src/modern/sources.cmake) builds from the new tree. The standard game takes 200 inputs, Deluxe takes 204, and Deluxe with US 1.02 takes 205, including the Windows resource script in each count. Each also builds SAGE from the same 49 units. Cursors, icons, UI tables, global text and third-party libraries are shared from the original paths. This keeps existing runtime asset IDs and staging rules usable.
+
+Both layouts were built from scratch with x86 MSVC 14.44.35207 and the same SDKs, settings and input order. After zeroing just the four-byte `TimeDateStamp` field in the PE file header and the matching field in its debug-directory record, **the complete executable matched byte for byte in all three configurations**. All 20 staged outputs per configuration matched. All nine automated retail comparison runs passed on each side of the reorganization. The native 1.02 alternate-site reader also passed all 11 valid, missing and malformed file fixtures against both layouts. These tests exercise specific game rules, including Speed, Archery, combat, quests and random-map selection. Interactive campaigns, networking and save interchange were outside this comparison.
+
+| Configuration | Executable bytes | Normalized executable SHA-256 |
+| --- | ---: | --- |
+| Standard | 999,936 | `267b5e045474d28045be908b6a748774082ad8305a150d3013de588169807d55` |
+| Deluxe 1.01 | 1,050,624 | `41503196d6b7c5e6192e67a1596660da4171aa9e3e81d4641b5314a5aefd34cd` |
+| Deluxe US 1.02 | 1,051,648 | `ea5661f3e1ad2ebdd6b0b7c8bc0020ad9b790162d4d99c18f051a3e753b9ba23` |
+
+## How to follow a change
+
+For the latest maintained build, begin with `python tools/query_callgraph.py source-102 callers NAME` or `callees NAME`. Use `build-102` for what the optimized executable actually calls and `retail-1.02` for the historical executable. The same views are available for both other build configurations and retail releases. For example, `python tools/query_callgraph.py source-102 path msgResetMovement darklords101::speedBonus` traces the call through `applyGroupSpeed` and prints the two source locations.
+
+The source map identifies 3,642 maintained function definitions in Deluxe US 1.02. Each of its 36 explicit indirect call sites has been reviewed. Twenty-six have evidence for at least one local handler. The other ten have no local handler registered under the guard or mode at that site. Virtual dispatch is tracked separately. The [site audit](callgraph/callback-sites.tsv) and [callback registrations](callgraph/callbacks.tsv) record why a particular handler can run. In the retail 1.01 graph, 2,132 of 3,309 functions still use address identities. Those functions can be followed in either direction by address. [Coverage and limitations of the source analysis](callgraph/source-method.md) · [Retail 1.01 naming evidence](callgraph/retail-method.md)
+
+1. Look up the active file in the file map. Its `current_path` identifies the file at the baseline commit and its `proposed_path` identifies the maintained file once `state` is `applied`. Preserve that baseline key when updating a location.
+2. Look up the function in the [call graphs](callgraph/README.md). Read both incoming and outgoing sites for the relevant edition. A direct call, a possible tail transfer and an indirect call through a pointer have different meanings. Keep the instruction or source location with each relationship. For an indirect call, record the registration, table entry or observed runtime target before assigning a specific callee.
+3. For each function being renamed, add its old qualified signature and proposed name to the [symbol map](refactor-symbol-map.tsv). Include its defining module, overload parameters, archived definition, available PDB or linker identity, separate addresses for each evidenced retail match, and a caller or test that explains its meaning. Identify a reconstructed helper by its containing retail behavior if the helper has no independent retail address. The initial 18 reviewed definitions are a naming pilot. The call graphs cover a much wider population.
+4. Make a naming change in its own commit on `main`. Update the maintained declaration, definition, callers and any tooling that consumes the decorated name. Keep the historical indexes and aliases as lookup keys. Mark the mapping applied after the build and focused behavior check pass. The Git commit connecting the source and map edits records when it happened.
+
+## First function renames
+
+The message area is the first module. All eleven of its method definitions have been mapped. Its [implementation](../src/modern/game/ui/message_area.cpp) and [declaration](../src/modern/game/ui/message_area.h) are already in the maintained tree. The two proposed method names below still await implementation.
+
+| Current member of `cMessageArea` | Proposed member | Behavior to preserve |
+| --- | --- | --- |
+| `GetMessageAt` | `GetMessageIndexAt` | Returns a signed row index or `-1`. Check initialization, first and last valid pixels, row boundaries, an empty row and out-of-bounds clicks. The main-screen click and pointer paths both use the result. |
+| `ActOnMessage` | `CentreOnMessageLocation` | A valid message on a previously seen tile centers the map and redraws the strategic view. Check the valid path and that an invalid index, location or unseen tile has no effect. |
+
+Keep clear existing names such as `cMessageArea::Contains`. Explicitly name the result or effect when a historical name hides it. Use the spelling and casing of the surrounding class or namespace. Preserve public SAGE entry points, callback signatures, Windows calling conventions, overload identities, serialized layouts, and numeric game and resource IDs. A shorter implementation or a performance change gets a separate comparison.
+
+After validating this pilot in the maintained build, work through one connected set of functions at a time. Start with callers of the changed module, then continue into game rules and world state, patch-specific behavior and shared SAGE services as their callers require. Use the same map for retained names and aliases. This lets someone reviewing a later change follow it from the maintained source to the earlier implementation.
+
+## Evaluating performance later
+
+The measured Release builds already use `/O2 /Ob2 /DNDEBUG` for C and C++. The source and executable views answer different questions. Inlining can remove a machine-level call altogether, and class dispatch can leave its target dependent on the object used at runtime. A static edge count measures how many places can call a routine. To establish time spent, run the same saved turn, map generation or other repeatable workload under a sampling profiler against the baseline. Record the build, input, scenario settings, inclusive and self time, and the observed stack beside the mapped functions. A seeded or recorded input is needed when randomness changes the workload.
+
+For any later compiler or code experiment, change one setting or implementation at a time. Compare repeated timings on the same input and check game outcomes, saved records or rendered results affected by that function. Performance measurements were outside this layout change.
+
+One workload already has measured *call counts*. In the existing 16 turn-start Speed cases, the maintained 1.02 binary executed 400 calls at 12 instruction sites. `msgResetMovement` called `applyGroupSpeed` 32 times across four sites. In turn, `applyGroupSpeed` called `darklords101::speedBonus` 224 times from one site. Capstone decoded the executed instructions and Unicorn supplied each actual destination. Every observed call agreed with the maintained 1.02 executable graph (`build-102`) and all 144 unit movement outcomes matched their expected values. This count describes that fixture's workload. It does not measure how much time either function consumes. [Observed sites and counts](callgraph/movement-observed.tsv) Â· [Repeat the trace](../tools/trace_movement_calls.py)
+
+## Reproduce the layout checks
+
+From the repository root, use the build instructions in the [project README](../README.md). For the historical side use a separate checkout of the baseline commit. Supply the matching pair of executable paths for each configuration to the last command. The executable comparison uses Python's `pefile` package.
+
+```powershell
+python tools/verify_refactor_map.py --layout-only
+python tools/validate_game.py --scope source
+python tools/compare_layout_builds.py build/refactor-planning/baseline/msvc-14.44/deluxe-102/war3.exe build/refactor-planning/modern/msvc-14.44/deluxe-102/war3.exe
+```
+
+The ordinary map check omits `--layout-only` once intentional implementation edits begin. The layout-only check compares all copied source bodies with their predecessors while allowing include-path edits. The executable comparison checks the compiled result, including the resolved includes, linked code, data and resources.

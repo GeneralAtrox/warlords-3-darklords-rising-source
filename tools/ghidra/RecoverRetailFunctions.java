@@ -1,4 +1,4 @@
-// Recognize additional functions among already decoded x86 instructions in the two retail games.
+// Recognize additional functions among already decoded x86 instructions in the retail games.
 // @category Warlords
 import ghidra.app.cmd.function.CreateFunctionCmd;
 import ghidra.app.script.GhidraScript;
@@ -12,6 +12,7 @@ import java.util.*;
 public class RecoverRetailFunctions extends GhidraScript {
     private static final Set<String> RETAIL = Set.of(
         "98360374aef42ce6542c824f9f8d9f2a9a0d30784d5f2cfe99085bf3f90189bb",
+        "df8868f9b8f667cac5cb17cecf558930717fce3049104412085b3504cba31243",
         "5b22563b90fdaf539f8889e4b7a02dd1c221ae746e7addba7780baedd3446824");
 
     private boolean prologue(Instruction first) {
@@ -73,7 +74,7 @@ public class RecoverRetailFunctions extends GhidraScript {
     @Override
     public void run() throws Exception {
         if (!RETAIL.contains(currentProgram.getExecutableSHA256().toLowerCase(Locale.ROOT))) {
-            throw new IllegalArgumentException("Expected the documented DLR 1.00 or US 1.02 executable");
+            throw new IllegalArgumentException("Expected a documented DLR 1.00, 1.01 or US 1.02 executable");
         }
         Listing listing = currentProgram.getListing();
         FunctionManager functions = currentProgram.getFunctionManager();

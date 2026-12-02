@@ -22,6 +22,8 @@ The launcher uses a plain background when its original `Winga2.bmp` is missing. 
 
 Builds now compile the [maintained source](src/modern/). Start there to work on the game. The [version folders](src/versions/) contain the donated Deluxe 0.10b source and the recovered English 1.00 and US 1.02 retail code. The latest playable target is the [Darklords Rising US 1.02 reconstruction](src/modern/patches/darklords-1.02/).
 
+Use the [function call graphs](research/callgraph/README.md) to trace callers and callees. The [refactor plan](research/refactor-plan.md) links the file and symbol maps, the first proposed method renames and the executable comparison for the new layout.
+
 | Location | Contents |
 | --- | --- |
 | [src/modern/game](src/modern/game/) | Maintained game code grouped by UI, rules, AI, world, network and other systems |

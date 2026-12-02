@@ -1,8 +1,9 @@
 """Check the file and symbol maps against the pre-refactor tree and retail indexes."""
-import csv
 import argparse
+import csv
 from collections import Counter
 from functools import lru_cache
+import io
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
@@ -10,6 +11,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "b12fbbb295743e4e8cd6c574f74f9de78b63cb79"
+LAYOUT = "b641636d787fac6b230745196f9575ebe856275e"
 CONFIGS = ("classic_targets", "deluxe_targets", "deluxe_1_02_targets")
 
 
@@ -48,6 +50,10 @@ def check_files(files, baseline):
         if archive and (not archive.startswith("src/versions/0.10b/") or archive not in baseline):
             raise ValueError(f"Missing archived input for {old}: {archive}")
         entries[old] = row
+    initial = subprocess.check_output(["git", "show", f"{LAYOUT}:research/refactor-file-map.tsv"], cwd=ROOT)
+    required = {row["current_path"] for row in csv.DictReader(io.StringIO(initial.decode("utf-8")), delimiter="\t")}
+    if not required <= entries.keys():
+        raise ValueError(f"Lost file mappings: {sorted(required - entries.keys())}")
     # Include unmapped files in the projection. An existing editor or resource path
     # can collide on Windows even when no two proposal rows collide with each other.
     destinations = {old.casefold(): old for old in baseline}

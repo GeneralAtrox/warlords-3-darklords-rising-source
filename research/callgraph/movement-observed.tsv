@@ -1,0 +1,13 @@
+caller_rva	caller	site_rva	static_kind	observed_target_rva	observed_target	calls
+0003edd0	applyGroupSpeed	0003ee03	direct_call	0000d6a0	countArmy	32
+0003edd0	applyGroupSpeed	0003ee38	direct_call	000be140	darklords101::speedBonus	224
+0003edd0	applyGroupSpeed	0003ee82	direct_call	000dbfbb	@__security_check_cookie	32
+0003f940	msgResetMovement	0003fb2d	direct_call	0003edd0	applyGroupSpeed	8
+0003f940	msgResetMovement	0003fb40	direct_call	0003edd0	applyGroupSpeed	8
+0003f940	msgResetMovement	0003fde2	direct_call	000803d0	isSpellActive	16
+0003f940	msgResetMovement	0003fdef	direct_call	0003edd0	applyGroupSpeed	8
+0003f940	msgResetMovement	0003fdfa	direct_call	000802a0	getSpellPower	16
+0003f940	msgResetMovement	0003fe37	direct_call	000802a0	getSpellPower	16
+0003f940	msgResetMovement	0003ff3d	direct_call	0000da10	getHeroPower	16
+0003f940	msgResetMovement	0003ff4a	direct_call	0003edd0	applyGroupSpeed	8
+0003f940	msgResetMovement	0003ffc0	direct_call	000dbfbb	@__security_check_cookie	16
