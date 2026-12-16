@@ -3,7 +3,7 @@ from pathlib import Path
 import struct
 import sys
 
-SOURCE = Path(__file__).resolve().parents[1] / "src"
+SOURCE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "src"
 GAME = SOURCE / "War3"
 
 # Project::Compile and CResFile::AddFile/AddView in src/Sage4Ed define this format.

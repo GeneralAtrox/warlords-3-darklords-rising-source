@@ -324,6 +324,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Warlords III: Darklords Rising standalone launcher")
     parser.add_argument("--reconfigure", action="store_true", help="Re-select and re-import game assets")
     parser.add_argument("--check-detect", action="store_true", help="Print auto-detected installation and exit")
+    parser.add_argument("--setup-only", action="store_true", help="Run full headless setup without launching war3.exe")
     parser.add_argument("--game-folder", type=Path, help="Original Warlords III installation folder")
     parser.add_argument("--install-dir", type=Path, default=default_install_dir(), help="Target runtime folder")
     args, extra = parser.parse_known_args()
@@ -333,6 +334,14 @@ def main() -> int:
         found = detect_w3_install(dest)
         print(f"Detected: {found}" if found else "Detected: NONE")
         return 0 if found else 1
+
+    if args.setup_only:
+        src = args.game_folder or detect_w3_install(dest)
+        if src is None or not is_valid_w3_source(src, dest):
+            print("Setup failed: no valid Warlords III installation found.", file=sys.stderr)
+            return 1
+        run_asset_import(src.resolve(), dest, lambda msg: print(msg, flush=True))
+        return 0
 
     ready_marker = dest / ".release-ready"
     if not args.reconfigure and (dest / "war3.exe").is_file() and ready_marker.is_file():

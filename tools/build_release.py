@@ -77,6 +77,26 @@ def main() -> int:
         shutil.copy2(dll, PAYLOAD_DIR / dll.name)
         print(f"Bundled redist DLL: {dll.name}")
 
+    # 1b. Stage open-source reference files needed by prepare_runtime / importers at setup time
+    src_stage = WORK_DIR / "src-stage"
+    if src_stage.exists():
+        shutil.rmtree(src_stage, onexc=lambda fn, p, _e: (os.chmod(p, stat.S_IWRITE), fn(p)))
+    war3_stage = src_stage / "War3"
+    sage_stage = src_stage / "Sage4.1"
+    war3_stage.mkdir(parents=True)
+    sage_stage.mkdir(parents=True)
+    war3_src = ROOT / "src" / "War3"
+    keep_names = {
+        "VREC.RCE", "war3.pal", "buildd.bat",
+        "SCREEN.INI", "VIDEO.INI", "net.ini", "OPTIONSFILE", "AREA.DAT", "HISTORY.DAT",
+        "Sagetext.tex", "mptext.tex", "WIN.PAL", "keys.w3", "help.txt", "tutorial.txt",
+        "becker_0.TTF", "becker_m.ttf", "chancery.ttf",
+    }
+    for item in war3_src.iterdir():
+        if item.is_file() and (item.suffix.upper() == ".RCG" or item.name in keep_names):
+            shutil.copy2(item, war3_stage / item.name)
+    shutil.copy2(ROOT / "src" / "Sage4.1" / "initerrs.txt", sage_stage / "initerrs.txt")
+
     # 2. Build single-file exe with PyInstaller
     py = ensure_venv()
     cmd = [
@@ -91,6 +111,7 @@ def main() -> int:
         "--specpath", str(WORK_DIR),
         "--paths", str(ROOT / "tools"),
         "--add-data", f"{PAYLOAD_DIR};payload",
+        "--add-data", f"{src_stage};src",
         "--hidden-import", "av",
         str(ROOT / "tools" / "release_launcher.py"),
     ]
