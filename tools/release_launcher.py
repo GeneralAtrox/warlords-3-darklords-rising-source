@@ -3,7 +3,7 @@
 Checks Steam, GOG, and Windows Registry for an installed copy of Warlords III:
 Darklords Rising; prompts with a native folder browser if not found; stages
 the open-source war3.exe runtime and imports the user's original game assets
-into %LOCALAPPDATA%\\Warlords3DarklordsRising; then launches war3.exe.
+in the folder where the launcher is run; then launches war3.exe.
 """
 from __future__ import annotations
 
@@ -45,10 +45,9 @@ def bundle_payload_dir() -> Path:
 
 
 def default_install_dir() -> Path:
-    local_app = os.environ.get("LOCALAPPDATA")
-    if local_app:
-        return Path(local_app) / APP_DIR_NAME
-    return Path.home() / APP_DIR_NAME
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path.cwd().resolve()
 
 
 def is_valid_w3_source(folder: Path, dest: Path) -> bool:

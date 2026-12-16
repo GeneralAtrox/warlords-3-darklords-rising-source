@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -65,7 +66,7 @@ def main() -> int:
         raise FileNotFoundError(f"Missing {war3_exe}. Build Deluxe 1.02 first.")
 
     if PAYLOAD_DIR.exists():
-        shutil.rmtree(PAYLOAD_DIR)
+        shutil.rmtree(PAYLOAD_DIR, onexc=lambda fn, p, _e: (os.chmod(p, stat.S_IWRITE), fn(p)))
     PAYLOAD_DIR.mkdir(parents=True)
 
     # 1. Stage ONLY clean open-source runtime files via prepare_runtime.py
