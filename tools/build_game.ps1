@@ -1,22 +1,58 @@
+param(
+    [switch]$BuildOnly,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$GameArgs
+)
+
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $root 'build\deluxe-102'
 
-function Find-BuildTool($name, $bundledPath) {
+function Refresh-ProcessPath {
+    $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $user = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $env:Path = (@($machine, $user) | Where-Object { $_ }) -join ';'
+}
+
+function Install-WingetPackage($id, $label, $extraArgs = @()) {
+    $winget = Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $winget) {
+        throw "$label is missing and winget is not available. Install $label manually and re-run play game.bat."
+    }
+    Write-Host "Installing missing dependency: $label ($id)..." -ForegroundColor Cyan
+    & $winget.Source install --id $id -e --accept-package-agreements --accept-source-agreements @extraArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install $label via winget (exit code $LASTEXITCODE)."
+    }
+    Refresh-ProcessPath
+}
+
+function Find-BuildTool($name, $bundledPath, $wingetId = $null, $label = $null) {
     $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command) { return $command.Source }
-    if (Test-Path -LiteralPath $bundledPath -PathType Leaf) { return $bundledPath }
+    if ($bundledPath -and (Test-Path -LiteralPath $bundledPath -PathType Leaf)) { return $bundledPath }
+    if ($wingetId) {
+        Install-WingetPackage $wingetId $(if ($label) { $label } else { $name })
+        $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($command) { return $command.Source }
+        if ($bundledPath -and (Test-Path -LiteralPath $bundledPath -PathType Leaf)) { return $bundledPath }
+    }
     throw "Cannot find $name. Install the Visual Studio C++ CMake tools for Windows or add $name to PATH."
 }
 
 function Find-Python {
-    foreach ($name in 'python.exe', 'py.exe') {
-        $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $command) { continue }
-        $arguments = @('-c', 'import sys; print(sys.executable); sys.exit(sys.version_info < (3, 9))')
-        if ($name -eq 'py.exe') { $arguments = @('-3') + $arguments }
-        $path = & $command.Source @arguments
-        if ($LASTEXITCODE -eq 0 -and $path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return $path }
+    foreach ($try in 1, 2) {
+        foreach ($name in 'python.exe', 'py.exe') {
+            $command = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $command) { continue }
+            $arguments = @('-c', 'import sys; print(sys.executable); sys.exit(sys.version_info < (3, 9))')
+            if ($name -eq 'py.exe') { $arguments = @('-3') + $arguments }
+            $path = & $command.Source @arguments
+            if ($LASTEXITCODE -eq 0 -and $path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return $path }
+        }
+        if ($try -eq 1) {
+            Install-WingetPackage 'Python.Python.3.12' 'Python 3.12'
+        }
     }
     throw 'Install Python 3.9 or newer for Windows and make python.exe or the py launcher available on PATH.'
 }
@@ -71,26 +107,38 @@ function Get-DirectPlay {
 Push-Location -LiteralPath $root
 try {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-    if (-not (Test-Path -LiteralPath $vswhere)) {
-        throw 'Install Visual Studio 2022 or newer, or its Build Tools, with Desktop development with C++, the v143 x86/x64 tools, x86 MFC and a Windows SDK.'
-    }
-    $installations = & $vswhere -products '*' -version '[17.0,)' -property installationPath
-    foreach ($installation in $installations) {
-        $toolsets = Get-ChildItem -LiteralPath "$installation\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^14\.[34]\d\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
-        $toolset = $toolsets | Where-Object {
-            (Test-Path -LiteralPath "$($_.FullName)\bin\Hostx86\x86\cl.exe") -and
-            (Test-Path -LiteralPath "$($_.FullName)\atlmfc\include\afxwin.h") -and
-            (Test-Path -LiteralPath "$($_.FullName)\atlmfc\lib\x86\mfc140.lib")
-        } | Select-Object -First 1
+    $toolset = $null
+    $installation = $null
+    foreach ($try in 1, 2) {
+        if (Test-Path -LiteralPath $vswhere) {
+            $installations = & $vswhere -products '*' -version '[17.0,)' -property installationPath
+            foreach ($cand in $installations) {
+                $toolsets = Get-ChildItem -LiteralPath "$cand\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -match '^14\.[34]\d\.\d+$' } | Sort-Object { [version]$_.Name } -Descending
+                $toolset = $toolsets | Where-Object {
+                    (Test-Path -LiteralPath "$($_.FullName)\bin\Hostx86\x86\cl.exe") -and
+                    (Test-Path -LiteralPath "$($_.FullName)\atlmfc\include\afxwin.h") -and
+                    (Test-Path -LiteralPath "$($_.FullName)\atlmfc\lib\x86\mfc140.lib")
+                } | Select-Object -First 1
+                if ($toolset) {
+                    $installation = $cand
+                    break
+                }
+            }
+        }
         if ($toolset) { break }
+        if ($try -eq 1) {
+            Install-WingetPackage 'Microsoft.VisualStudio.2022.BuildTools' 'Visual Studio 2022 C++ & MFC Build Tools' @(
+                '--override', '--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.ATLMFC --add Microsoft.VisualStudio.Component.VC.CMake.Project --includeRecommended'
+            )
+        }
     }
     if (-not $toolset) {
         throw 'In the Visual Studio Installer, install MSVC v143 x86/x64 build tools and C++ MFC for v143 build tools (x86 & x64) for the same toolset version.'
     }
     $vsCmake = "$installation\Common7\IDE\CommonExtensions\Microsoft\CMake"
-    $cmake = Find-BuildTool 'cmake.exe' "$vsCmake\CMake\bin\cmake.exe"
-    $ninja = Find-BuildTool 'ninja.exe' "$vsCmake\Ninja\ninja.exe"
+    $cmake = Find-BuildTool 'cmake.exe' "$vsCmake\CMake\bin\cmake.exe" 'Kitware.CMake' 'CMake'
+    $ninja = Find-BuildTool 'ninja.exe' "$vsCmake\Ninja\ninja.exe" 'Ninja-build.Ninja' 'Ninja'
     $python = Find-Python
     Import-Module "$installation\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
     Enter-VsDevShell -VsInstallPath $installation -SkipAutomaticLocation -DevCmdArguments "-arch=x86 -host_arch=x86 -vcvars_ver=$($toolset.Name) -no_logo"
@@ -112,11 +160,24 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & $cmake --build $build --target war3
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "Built $(Join-Path $build 'war3.exe')"
+    $exe = Join-Path $build 'war3.exe'
+    Write-Host "Built $exe"
     & $python (Join-Path $PSScriptRoot 'import_game_assets.py')
-    exit $LASTEXITCODE
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if ($BuildOnly -or $env:W3_BUILD_ONLY) {
+        exit 0
+    }
+    if ($GameArgs -and $GameArgs.Count -gt 0) {
+        Start-Process -FilePath $exe -WorkingDirectory $build -ArgumentList $GameArgs
+    } else {
+        Start-Process -FilePath $exe -WorkingDirectory $build
+    }
+    exit 0
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
+    if (-not $BuildOnly -and -not $env:W3_NO_PAUSE) {
+        Read-Host 'Press Enter to close'
+    }
     exit 1
 } finally {
     Pop-Location
