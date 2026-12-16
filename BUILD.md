@@ -2,19 +2,25 @@
 
 The archive contains the game, SAGE engine and two editor projects. The donated source appears to be an early Darklords Rising development snapshot on the Reign of Heroes 1.02 code line. Its Deluxe configuration identifies itself as 0.10b. Its data layouts differ from the sampled Darklords Rising 1.00 retail CD. The [source lineage](research/source-lineage.md) places the original import against each known release and gives the evidence for that conclusion.
 
-## Build the game
+## Build and play the game
 
-On Windows, install **Visual Studio 2022 or its Build Tools** with **Desktop development with C++**, the v143 x86 tools, the matching **C++ MFC** component, a Windows SDK, and **C++ CMake tools for Windows** (includes Ninja). Install Python **3.9 or newer** with the standard library and pip. [Visual Studio Build Tools components](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022)
-
-Clone the repository, then run the batch file from a regular command prompt. If you downloaded the repository as a ZIP, extract it and open `Build.bat` in the extracted folder.
+On Windows, clone the repository (or extract the ZIP) and double-click or run `play game.bat`:
 
 ```bat
 git clone https://github.com/GeneralAtrox/warlords-3-darklords-rising-source.git
 cd warlords-3-darklords-rising-source
-Build.bat
+"play game.bat"
 ```
 
-This builds the maintained **Darklords Rising US 1.02** game at `build\deluxe-102\war3.exe`. After the build, paste the folder containing your installed Steam copy of *Warlords III: Darklords Rising*, or press **Enter** to skip importing assets. Steam’s **Manage → Browse local files** opens the right folder. You can run `Build.bat` again to supply the path later. To run just the asset step, use `python tools\import_game_assets.py` from the repository root.
+`play game.bat` checks for required dependencies — **Visual Studio 2022 C++ Build Tools** (v143 x86/x64, **C++ MFC**, Windows SDK), **CMake**, **Ninja**, and **Python 3.9+** — and automatically installs any missing ones via `winget`. (You can also install them manually via the [Visual Studio Build Tools components](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022).)
+
+This builds the maintained **Darklords Rising US 1.02** game at `build\deluxe-102\war3.exe`, imports your assets, and launches the game. Pass `-BuildOnly` to `tools\build_game.ps1` (or set `W3_BUILD_ONLY=1`) to build without launching. After the build, paste the folder containing your installed Steam copy of *Warlords III: Darklords Rising*, or press **Enter** to skip importing assets. Steam’s **Manage → Browse local files** opens the right folder. You can run `play game.bat` again to supply the path later. To run just the asset step, use `python tools\import_game_assets.py` from the repository root.
+
+### Restored Darklords Rising 1.01 & 1.02 content (`extern-patch.h` + retail patch)
+
+The donated `0.10b` source predates Darklords Rising's 1.01/1.02 powers and struct updates (its `War3/extern.h` ends at `POWER_PARALYSIS = 40`). The archive also included a later header (`"Extra file called extern.h"`, kept at [research/extern-patch.h](research/extern-patch.h)) that documents the updated record sizes (`ARMYTYPE`, `HEROTYPE`, `CITY`, `PLAYER`, `GAMEDATA`) and adds power IDs `41`–`60` — including `POWER_WARDING`, Group Acid/Lightning, eight Slayer types, Group Warding, `POWER_NECROMANCY` (53), `POWER_RENOWN` (55), `POWER_MANADRAIN` (56), `POWER_QUESTXP` (57), and `POWER_BANISH` / `POWER_SHATTER` / `POWER_DISPEL` (58–60).
+
+To restore this content cleanly on top of the `0.10b` source, we combined `research/extern-patch.h` with the official retail 1.01 and US 1.02 patch files (`Darklord.exe`, release notes `Darklords101.rtf` / `Darklords102.rtf`, and the patched `.SPL`/`.ARM`/`.HER` records), implemented the rules in `src/modern/game/rules/army_powers.cpp` and `src/modern/patches/darklords-1.01/` + `darklords-1.02/`, and verified behavior directly against the retail executables (`tests/compare_patch101.py`, `tests/compare_speed.py`). See [research/patch-comparison.md](research/patch-comparison.md) and [research/darklords-1.01-changelog.md](research/darklords-1.01-changelog.md) for the full breakdown.
 
 The first build uses an installed legacy DirectPlay SDK if available. Otherwise it downloads two headers and the x86 import library into `build\dependencies\directplay` and verifies their SHA-256 hashes. For an offline build, set `DXSDK_ROOT` to a local SDK containing those files before running the batch file. [DirectPlay archive used by the build](https://github.com/Olde-Skuul/directplay/tree/28047498012b1985e27102378b359c08a7ba4717)
 
