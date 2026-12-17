@@ -126,7 +126,7 @@ void openCombat(xWORD p_nSide,
 
 	start_of_combat();
 
-	if (!gCombatOptions.Display(l_pfd->bAttSide,l_pfd->bDefSide)) {
+	if (gWar3Script.fHeadless || !gCombatOptions.Display(l_pfd->bAttSide,l_pfd->bDefSide)) {
 		end_of_combat();
 		return;
 	}

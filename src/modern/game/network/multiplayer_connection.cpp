@@ -247,6 +247,13 @@ xWORD openConnectionWindow(LPSTR FullName, LPSTR NickName)
 		saveNetworkGameAndPlayerNames();
 	}
 
+	if (gWar3Script.fAiOnly) {
+		readResolution();
+		readMovieQualitySetting();
+		loadNetworkGameAndPlayerNames();
+		return xk_NO_ERROR;
+	}
+
 	// Get a small font for listboxes
 	l_hSmallFont = CreateFont(-14, 0,0,0,0, 0,0,0,0, 0,0,0,0, "Arial");
 

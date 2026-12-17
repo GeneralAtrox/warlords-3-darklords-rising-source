@@ -18,6 +18,7 @@ static char THIS_FILE[] = __FILE__;
 CDirDraw *gpDirectDraw = NULL;
 
 extern xBOOL g_fApplicationActive;
+extern xBOOL g_fSageHeadless;
 
 #define TOL 400L
 
@@ -213,7 +214,7 @@ void CMfcdemoView::OnTimer(UINT nIDEvent)
 			PostQuitMessage(1);
 			return;
 		}
-	} else if (g_fApplicationActive && gTimer.xGetID() == (xWORD)nIDEvent) {
+	} else if ((g_fApplicationActive || g_fSageHeadless) && gTimer.xGetID() == (xWORD)nIDEvent) {
 		POINT pt;
 		gpDirectDraw->CursorPosition(&pt);
 		l_iMouseX = pt.x;

@@ -34,6 +34,7 @@ static void draw_death(BOOL p_fDrawAll, xWORD p_nSide);
 //
 void openDeath(xWORD p_nSide)
 {
+	if (gWar3Script.fHeadless) return;
     gDisplay.xOpenDialog(DLG_DEATH, deathEvent, updateDeathControls, deathCursor, handleDeathLifecycle, NULL);
 
     draw_death(TRUE,p_nSide);

@@ -1373,6 +1373,9 @@ BOOL doNextPlayer(void)
 
 		// Check for a winner
 		if (gTurn.CheckWinners()) {
+			if (gWar3Script.fAiOnly && gWar3Script.fHeadless) {
+				ExitProcess(0);
+			}
 			// If any players are left -> throw up the eog dialog
 			for (i=0;i<MAX_PLAYERS;i++) {
 				if (g.Player[i].fAlive) {

@@ -326,6 +326,8 @@ void xcDisplay::xLightenBehind(void)
 
 void xcDisplay::xRefresh(void)
 {
+	extern xBOOL g_fSageHeadless;
+	if (g_fSageHeadless) return;
 	//debugMsg((DL+0, "xcDisplay::xRefresh: entry\n"));
 
 	// Refresh anything in the list that needs it

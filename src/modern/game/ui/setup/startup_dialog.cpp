@@ -61,7 +61,7 @@ void openStartup(void)
 #ifdef RJK_ANIMATION_ON // xrjk
 	// Credits - Intro
 	static xBOOL fFirst=TRUE;
-	if (fFirst && xCommPlayerCount() <= 1 && !xFileExists("INTRO.INI")) {
+	if (fFirst && xCommPlayerCount() <= 1 && !xFileExists("INTRO.INI") && !gWar3Script.fAiOnly) {
 		fFirst = FALSE;
 		playVideo("INTRO.SMK",kPathVideo,
 			PV_ESCAPE|PV_MOUSE|PV_BLACKSCREEN|

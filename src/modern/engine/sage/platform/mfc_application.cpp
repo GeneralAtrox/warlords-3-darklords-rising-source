@@ -11,6 +11,7 @@ static char THIS_FILE[] = __FILE__;
 
 static xBOOL l_fInit=FALSE;
 extern xBOOL g_fApplicationActive;
+xBOOL g_fSageHeadless = FALSE;
 
 /////////////////////////////////////////////////////////////////////////////
 // CMfcdemoApp
@@ -76,6 +77,14 @@ BOOL CMfcdemoApp::InitInstance()
 	// Parse command line for standard shell commands, DDE, file open
 	CCommandLineInfo cmdInfo;
 	ParseCommandLine(cmdInfo);
+	if (m_lpCmdLine && (strstr(m_lpCmdLine, "--ai-only") || strstr(m_lpCmdLine, "--headless"))) {
+		cmdInfo.m_nShellCommand = CCommandLineInfo::FileNew;
+		cmdInfo.m_strFileName.Empty();
+		if (strstr(m_lpCmdLine, "--headless")) {
+			g_fSageHeadless = TRUE;
+			m_nCmdShow = SW_HIDE;
+		}
+	}
 
 	// Dispatch commands specified on the command line
 	if (!ProcessShellCommand(cmdInfo))
@@ -93,7 +102,7 @@ BOOL CMfcdemoApp::OnIdle(LONG lCount)
 	
 	CWinApp::OnIdle(lCount);
 
-	if (!g_fApplicationActive) return TRUE;
+	if (!g_fApplicationActive && !g_fSageHeadless) return TRUE;
 
 	gSage.xPresentFrameAndPollServices();
 	short nret=xEventPump();

@@ -154,7 +154,8 @@ void CMainFrame::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
 	//else if (nState == WA_CLICKACTIVE) tell("CMainFrame::OnActivate  WA_CLICKACTIVE"); 
 	//else tell("CMainFrame::OnActivate  WA_?????"); 
 	
-	if (nState == WA_INACTIVE && g_fApplicationActive && gpDirectDraw) {
+	extern xBOOL g_fSageHeadless;
+	if (!g_fSageHeadless && nState == WA_INACTIVE && g_fApplicationActive && gpDirectDraw) {
 		//tell("CMainFrame::OnActivate: GOING DOWN");
 
 

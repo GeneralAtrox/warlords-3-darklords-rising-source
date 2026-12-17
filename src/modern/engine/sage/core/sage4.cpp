@@ -241,7 +241,8 @@ short xcSage::xOneLoop(BOOL p_fActOnMessages)
 void xcSage::xPresentFrameAndPollServices(void)
 {
 	//debugMsg((9, "xcSage::xSystemTask:\n"));
-	if (gpDirectDraw) gpDirectDraw->Present();
+	extern xBOOL g_fSageHeadless;
+	if (gpDirectDraw && !g_fSageHeadless) gpDirectDraw->Present();
 	gMultimediaList.xServiceActiveMedia();
 	gComm.xPollChannelMessages();
 //	if (gAnimCursor)

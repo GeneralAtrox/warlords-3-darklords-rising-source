@@ -35,6 +35,7 @@ static xDWORD l_lExitTime=0L;
 //
 void openMessage(char *str1, char *str2, xWORD p_nWait, xBOOL p_fMessages, xWORD p_nMaxTenths)
 {
+	if (gWar3Script.fHeadless) return;
 	l_nMaxTenths = p_nMaxTenths;
 	l_fAutoExit = (l_nMaxTenths > 0);
 	l_lExitTime = gTimer.xGetTimer() + l_nMaxTenths*100;

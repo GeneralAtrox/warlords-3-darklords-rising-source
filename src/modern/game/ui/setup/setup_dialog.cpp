@@ -1738,6 +1738,11 @@ void msgAllInSetup(void)
 	}
 
 	if (gWar3Script.fUsed && gWar3Script.fAiOnly) {
+		if (gWar3Script.fHeadless) {
+			gPreferences.fFastComputer = TRUE;
+			gPreferences.fAnimation = 0;
+			g.fDiscreteMovement = TRUE;
+		}
 		for (xWORD s = 0; s < MAX_PLAYERS; s++) {
 			if (g.Player[s].nLevel == HUMAN)
 				ccSetSideControlLevel(s, WARLORD);

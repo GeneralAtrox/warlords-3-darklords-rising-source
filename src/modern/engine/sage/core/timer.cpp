@@ -67,6 +67,8 @@ void  xcTimer::xClose(void)
 // Waiting functions
 xcEvent *xcTimer::xWaitOrEvent(xWORD p_n10ths, xWORD p_nMode)	// True if an event takes place
 {
+	extern xBOOL g_fSageHeadless;
+	if (g_fSageHeadless) return (xcEvent *)NULL;
 	xcEvent *pe;
 	xDWORD lTime;
 
@@ -129,6 +131,12 @@ void  xcTimer::xSetFutureWait(xWORD p_n10ths, xWORD p_nMode)
 
 void  xcTimer::xFutureWait(xBOOL p_fSystemTask/*=TRUE*/)
 {
+	extern xBOOL g_fSageHeadless;
+	if (g_fSageHeadless) {
+		if (p_fSystemTask)
+			gSage.xPresentFrameAndPollServices();
+		return;
+	}
 	xDWORD lTime=0;
 
 	while (lTime < m_lTime) {
@@ -140,6 +148,8 @@ void  xcTimer::xFutureWait(xBOOL p_fSystemTask/*=TRUE*/)
 
 xcEvent *xcTimer::xFutureWaitOrEvent(void)
 {
+	extern xBOOL g_fSageHeadless;
+	if (g_fSageHeadless) return (xcEvent *)NULL;
 	xcEvent *pe;
 	xDWORD lTime=0;
 
