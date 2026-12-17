@@ -1,10 +1,12 @@
 # Warlords III: Darklords Rising
 
+> **Original game required for assets:** [Buy Warlords III: Darklords Rising on GOG](https://www.gog.com/en/game/warlords_iii_darklords_rising) · [Buy Warlords III: Darklords Rising on Steam](https://store.steampowered.com/app/2916220/Warlords_III_Darklords_Rising/)
+
 Windows source and patch history through Darklords Rising 1.02.
 
 <a id="build-the-game"></a>
 
-Run `play game.bat` on Windows to build and launch Darklords Rising US 1.02 (missing Visual Studio C++/MFC Build Tools, CMake, Ninja, Python, and DirectPlay SDK dependencies are installed automatically). When it asks for assets, paste your Steam game folder or press **Enter** to skip. [Build requirements and instructions](BUILD.md) · [Game on Steam](https://store.steampowered.com/app/2916220/Warlords_III_Darklords_Rising/)
+Run `play game.bat` on Windows to build and launch Darklords Rising US 1.02 (missing Visual Studio C++/MFC Build Tools, CMake, Ninja, Python, and DirectPlay SDK dependencies are installed automatically). When it asks for assets, paste your Steam or GOG game folder or press **Enter** to skip. [Build requirements and instructions](BUILD.md) · [GOG](https://www.gog.com/en/game/warlords_iii_darklords_rising) · [Steam](https://store.steampowered.com/app/2916220/Warlords_III_Darklords_Rising/)
 
 ## Screenshots
 
