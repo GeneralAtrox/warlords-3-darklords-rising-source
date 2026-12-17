@@ -6,6 +6,20 @@ Windows source and patch history through Darklords Rising 1.02.
 
 Run `play game.bat` on Windows to build and launch Darklords Rising US 1.02 (missing Visual Studio C++/MFC Build Tools, CMake, Ninja, Python, and DirectPlay SDK dependencies are installed automatically). When it asks for assets, paste your Steam game folder or press **Enter** to skip. [Build requirements and instructions](BUILD.md) · [Game on Steam](https://store.steampowered.com/app/2916220/Warlords_III_Darklords_Rising/)
 
+## Screenshots
+
+| Main Menu | Game Start (Random Map) |
+| :---: | :---: |
+| ![Main Menu](docs/screenshots/main-menu.png) | ![Game Start](docs/screenshots/start.png) |
+
+| Combat | Hero Spellcasting |
+| :---: | :---: |
+| ![Battle](docs/screenshots/battle.png) | ![Ability Use](docs/screenshots/ability.png) |
+
+| Total Victory |
+| :---: |
+| ![Victory](docs/screenshots/win.png) |
+
 ## How Darklords Rising 1.01 & 1.02 were restored
 
 The donated source (`src/versions/0.10b/`) is an early Darklords Rising snapshot (`0.10b`) on the Reign of Heroes code line whose `War3/extern.h` stops at `POWER_PARALYSIS` (40). Alongside that snapshot came a separate, later header (`"Extra file called extern.h"`, preserved at [research/extern-patch.h](research/extern-patch.h)) defining the Darklords Rising 1.01/1.02 struct layout updates and twenty new power IDs (`41`–`60`): `POWER_WARDING`, Group Acid/Lightning, eight Slayer types, Group Warding, `POWER_NECROMANCY`, `POWER_RENOWN`, `POWER_MANADRAIN`, `POWER_QUESTXP`, `POWER_BANISH`, `POWER_SHATTER`, and `POWER_DISPEL`.
