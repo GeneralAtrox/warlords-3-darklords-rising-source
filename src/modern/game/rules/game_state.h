@@ -130,6 +130,9 @@ typedef struct {
 	char  szName[32];
 	xBOOL fNoVersionChecking;
 	xWORD nSide;
+	xBOOL fAiOnly;
+	xWORD nAiTurns;
+	xBOOL fHeadless;
 } WAR3_SCRIPT;
 
 

@@ -1737,6 +1737,15 @@ void msgAllInSetup(void)
 		l_fAllowedToChangeLevels = (xCommLocalPlayerSlot() == 0);
 	}
 
+	if (gWar3Script.fUsed && gWar3Script.fAiOnly) {
+		for (xWORD s = 0; s < MAX_PLAYERS; s++) {
+			if (g.Player[s].nLevel == HUMAN)
+				ccSetSideControlLevel(s, WARLORD);
+		}
+		ccSetupBegin();
+		return;
+	}
+
 	xWORD i;
 	for (i=0;i<MAX_PLAYERS;i++)
 		xRequestIconRedraw(IM_LEVEL0+i);

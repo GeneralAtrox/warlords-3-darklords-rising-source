@@ -376,6 +376,56 @@ static void applyCommandLineOptions(void)
 		if (!str[ind]) fDone = TRUE;
 		if (!fDone) {
 			ind++;
+			if (str[ind] == '-') ind++;
+			if (!_strnicmp(str + ind,"ai-only",7) && (!str[ind+7] || isspace((unsigned char)str[ind+7]))) {
+				gWar3Script.fUsed = TRUE;
+				gWar3Script.fAutoAdvance = TRUE;
+				gWar3Script.fAiOnly = TRUE;
+				if (!gWar3Script.fScenario && !gWar3Script.fRandomMap)
+					gWar3Script.fRandomMap = TRUE;
+				ind += 7;
+				continue;
+			}
+			if (!_strnicmp(str + ind,"headless",8) && (!str[ind+8] || isspace((unsigned char)str[ind+8]))) {
+				gWar3Script.fHeadless = TRUE;
+				xTurnSoundOff();
+				ind += 8;
+				continue;
+			}
+			if (!_strnicmp(str + ind,"ai-turns",8) && isspace((unsigned char)str[ind+8])) {
+				ind += 8;
+				while (isspace((unsigned char)str[ind])) ind++;
+				int turns = atoi(str + ind);
+				if (turns > 0) {
+					gWar3Script.nAiTurns = (xWORD)turns;
+					gWar3Script.nGameLimit = DUR_TURNS;
+					gWar3Script.nGameLimitDuration = (xWORD)turns;
+				}
+				while (str[ind] && !isspace((unsigned char)str[ind])) ind++;
+				continue;
+			}
+			if (!_strnicmp(str + ind,"seed",4) && isspace((unsigned char)str[ind+4])) {
+				ind += 4;
+				while (isspace((unsigned char)str[ind])) ind++;
+				int seed = atoi(str + ind);
+				if (seed > 0) {
+					gWar3Script.nRMapSeed = (xWORD)seed;
+					gWar3Script.fRMapSurpriseMe = FALSE;
+				}
+				while (str[ind] && !isspace((unsigned char)str[ind])) ind++;
+				continue;
+			}
+			if (!_strnicmp(str + ind,"scenario",8) && isspace((unsigned char)str[ind+8])) {
+				ind += 8;
+				while (isspace((unsigned char)str[ind])) ind++;
+				xWORD out = 0;
+				while (str[ind] && !isspace((unsigned char)str[ind]) && out + 1 < sizeof(gWar3Script.szScenario))
+					gWar3Script.szScenario[out++] = str[ind++];
+				gWar3Script.szScenario[out] = 0;
+				gWar3Script.fScenario = TRUE;
+				gWar3Script.fRandomMap = FALSE;
+				continue;
+			}
 #ifdef WARLORDS_3_DELUXE
 			if (!_strnicmp(str + ind,"log",3) && (!str[ind+3] || isspace((unsigned char)str[ind+3]))) {
 				darklords101::enableTurnLog();
@@ -431,6 +481,9 @@ static void initializeStartupScriptDefaults(void)
 	gWar3Script.fName = FALSE;
 	gWar3Script.fNoVersionChecking = FALSE;
 	gWar3Script.nSide = -1;
+	gWar3Script.fAiOnly = FALSE;
+	gWar3Script.nAiTurns = 0;
+	gWar3Script.fHeadless = FALSE;
 	gWar3Script.fMPlayer = FALSE;
 	gWar3Script.szName[0] = 0;
 	return;

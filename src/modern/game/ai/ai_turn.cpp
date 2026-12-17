@@ -92,6 +92,9 @@ void runComputerPlayerTurnWithDiagnostics(short p_do)
 	g_aiPrintOut = p_do ? TRUE : FALSE;
 	g_currentPlayer = g.nThisPlayer;
 
+	if (gWar3Script.fAiOnly && gWar3Script.nAiTurns > 0 && gTurn.GetCurrentTurn() >= gWar3Script.nAiTurns) {
+		ExitProcess(0);
+	}
 	if (gTurn.GetCurrentTurn() == 1 && g.Player[g_currentPlayer].fExposedMap && g.fCampaign) {
 		exposeMap(g_currentPlayer);
 	}
@@ -518,6 +521,9 @@ void runComputerPlayerTurnWithDiagnostics(short p_do)
 	g_aiPrintOut = p_do ? TRUE : FALSE;
 	g_currentPlayer = g.nThisPlayer;
 
+	if (gWar3Script.fAiOnly && gWar3Script.nAiTurns > 0 && gTurn.GetCurrentTurn() >= gWar3Script.nAiTurns) {
+		ExitProcess(0);
+	}
 	if (gTurn.GetCurrentTurn() == 1 && g.Player[g_currentPlayer].fExposedMap && g.fCampaign) {
 		exposeMap(g_currentPlayer);
 	}
